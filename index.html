@@ -2,549 +2,79 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blocktown Groove</title>
 <style>
-html,body{margin:0;padding:0;height:100%;background:#111;overflow:hidden}
-#g{display:block;margin:0 auto;background:#000;cursor:crosshair}
+body{margin:0;background:#160a2a;color:#fff;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:24px}
+h1{font-size:52px;color:#ffd43b;margin:16px 0 0;text-align:center}
+.tag{text-align:center;font-size:22px;margin:0 0 24px}
+.play{display:block;width:320px;margin:0 auto 32px;padding:20px 0;background:#3c9;color:#fff;font-size:34px;font-weight:bold;text-align:center;text-decoration:none;border:4px solid #fff}
+.play:hover,.play:focus{background:#51cf66}
+h2{color:#ffd43b;margin:28px 0 8px;font-size:26px}
+.card{background:#24133f;padding:4px 20px 12px;margin-bottom:16px}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #4a3a6a;padding:8px 10px;text-align:left}
+th{background:#33205a;color:#ffd43b}
+li{margin:6px 0}
+b{color:#ffd43b}
+.foot{color:#a99cc4;font-size:15px;margin-top:28px;text-align:center}
 </style>
 </head>
 <body>
-<canvas id="g" width="960" height="540"></canvas>
-<script>
-/* Blocktown Groove. Written in plain ES5 with Canvas 2D only, so it also
-   runs in old console browsers (PS4). Input: keyboard, gamepad, or pointer. */
-(function(){
-'use strict';
-var W=960,H=540,T=32,MW=60,MH=44;
-var cv=document.getElementById('g'),ctx=cv.getContext('2d');
-function resize(){
-  var s=Math.min(window.innerWidth/W,window.innerHeight/H);
-  if(!(s>0))s=1;
-  cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';
-}
-window.addEventListener('resize',resize,false);resize();
-var raf=window.requestAnimationFrame||window.webkitRequestAnimationFrame||
-  function(f){return setTimeout(function(){f();},16);};
-function RNG(seed){return function(){seed=(seed*1664525+1013904223)|0;return((seed>>>8)&0xffffff)/0x1000000;};}
+<div class="wrap">
+<h1>BLOCKTOWN GROOVE</h1>
+<p class="tag">Build. Drive. Dance.</p>
+<a class="play" href="play.html">PLAY</a>
 
-/* ---------- audio ---------- */
-var AC=window.AudioContext||window.webkitAudioContext,ac=null,master=null,noiseBuf=null;
-var BPM=112,BEAT=60/BPM,STEP=BEAT/4,musicT0=0,nextStep=0,audioChecked=0;
-function clock(){return ac?ac.currentTime:Date.now()/1000;}
-function mkGain(){return ac.createGain?ac.createGain():ac.createGainNode();}
-function initAudio(){
-  if(ac||!AC)return;
-  try{
-    ac=new AC();master=mkGain();master.gain.value=0.3;master.connect(ac.destination);
-    var n=Math.floor(ac.sampleRate*0.3);noiseBuf=ac.createBuffer(1,n,ac.sampleRate);
-    var d=noiseBuf.getChannelData(0),i;for(i=0;i<n;i++)d[i]=Math.random()*2-1;
-    if(ac.resume)ac.resume();
-  }catch(e){ac=null;}
-  musicT0=clock()+0.1;nextStep=0;audioChecked=Date.now();
-}
-function tone(type,f0,f1,t,dur,vol){
-  var o=ac.createOscillator(),g=mkGain();
-  o.type=type;o.frequency.setValueAtTime(f0,t);
-  if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  o.connect(g);g.connect(master);
-  if(o.start){o.start(t);o.stop(t+dur+0.02);}else{o.noteOn(t);o.noteOff(t+dur+0.02);}
-}
-function noise(t,dur,vol,hp){
-  var s=ac.createBufferSource(),g=mkGain(),f=ac.createBiquadFilter();
-  s.buffer=noiseBuf;f.type='highpass';f.frequency.value=hp;
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  s.connect(f);f.connect(g);g.connect(master);
-  if(s.start)s.start(t);else s.noteOn(t);
-}
-var BASS=[0,-1,-1,0,-1,-1,12,-1,0,-1,10,12,-1,-1,7,-1];
-var ROOTS=[82.4,82.4,110,82.4,82.4,82.4,98,110];
-function schedStep(s,t){
-  var st=s%16,bar=Math.floor(s/16)%8,root=ROOTS[bar];
-  if(st%4===0)tone('sine',150,45,t,0.16,0.9);
-  if(st===4||st===12)noise(t,0.14,0.5,1500);
-  if(st%2===0)noise(t,0.04,st%4===2?0.22:0.08,7000);
-  if(BASS[st]>=0)tone('sawtooth',root*Math.pow(2,BASS[st]/12),root*Math.pow(2,BASS[st]/12),t,0.14,0.28);
-  if(st===3||st===10){tone('triangle',root*4,root*4,t,0.1,0.12);tone('triangle',root*4.8,root*4.8,t,0.1,0.1);tone('triangle',root*6,root*6,t,0.1,0.1);}
-}
-function music(){
-  if(!ac)return;
-  var now=ac.currentTime;
-  if(audioChecked&&Date.now()-audioChecked>2500){ /* context never started: go silent */
-    if(now<0.05){ac=null;musicT0=Date.now()/1000;return;}
-    audioChecked=0;
-  }
-  if(musicT0+nextStep*STEP<now-0.1)nextStep=Math.ceil((now-musicT0)/STEP);
-  while(musicT0+nextStep*STEP<now+0.15){try{schedStep(nextStep,musicT0+nextStep*STEP);}catch(e){}nextStep++;}
-}
-function sfx(kind){
-  if(!ac)return;var t=ac.currentTime;
-  try{
-    if(kind==='hit')tone('square',660,990,t,0.08,0.18);
-    else if(kind==='miss')tone('sawtooth',160,90,t,0.15,0.2);
-    else if(kind==='coin'){tone('square',880,880,t,0.07,0.2);tone('square',1320,1320,t+0.07,0.12,0.2);}
-    else if(kind==='block')noise(t,0.06,0.4,900);
-    else if(kind==='win'){tone('square',523,523,t,0.12,0.2);tone('square',659,659,t+0.12,0.12,0.2);tone('square',784,784,t+0.24,0.12,0.2);tone('square',1047,1047,t+0.36,0.3,0.2);}
-  }catch(e){}
-}
+<div class="card">
+<h2>What is it?</h2>
+<p>A free game you play right in the browser, on a PS4, a computer, a tablet or a phone.
+You explore a blocky city, build with blocks, drive cars, deliver pizza and win dance battles
+against the best dancers in town.</p>
+</div>
 
-/* ---------- world ---------- */
-var tiles=[],PAL=['#e4572e','#4f86c6','#f2c14e','#8f6ac4','#3fa796','#d96c9f'];
-var SOLID={2:1,3:1,4:1,7:1};
-function tget(x,y){return(x<0||y<0||x>=MW||y>=MH)?3:tiles[y*MW+x];}
-function solidAt(px,py){return SOLID[tget(Math.floor(px/T),Math.floor(py/T))]===1;}
-function boxHits(x,y,r){return solidAt(x-r,y-r)||solidAt(x+r,y-r)||solidAt(x-r,y+r)||solidAt(x+r,y+r);}
-function genWorld(){
-  var rnd=RNG(77),x,y,lx,ly,bx,by,t,h;
-  for(y=0;y<MH;y++)for(x=0;x<MW;x++){
-    lx=x%10;ly=y%9;bx=Math.floor((x+4)/10);by=Math.floor((y+3)/9);
-    if(x===0||y===0||x===MW-1||y===MH-1)t=3;
-    else if(lx===4||lx===5||ly===4||ly===5)t=1;
-    else if(lx===6||lx===3||ly===6||ly===3)t=6;
-    else if(bx===3&&by===2)t=5;
-    else{h=(bx*7+by*13+bx*by*3)%10;if(h<3)t=rnd()<0.16?7:0;else t=2;}
-    tiles[y*MW+x]=t;
-  }
-}
-function bcol(x,y){var bx=Math.floor((x+4)/10),by=Math.floor((y+3)/9);return PAL[(bx*3+by*5+Math.floor(((x+4)%10)/3))%6];}
-var mini=document.createElement('canvas');mini.width=MW*2;mini.height=MH*2;var mctx=mini.getContext('2d');
-var MINI={0:'#6cbf5a',1:'#4a4a52',2:'#b0b0c0',3:'#3b8fd9',4:'#b07a3a',5:'#f0f',6:'#c9c4b8',7:'#2f7d32',8:'#9a8f80'};
-function miniTile(x,y){mctx.fillStyle=MINI[tget(x,y)];mctx.fillRect(x*2,y*2,2,2);}
-function corner(bx,by){return{x:(10*bx-4)*T+16,y:(9*by-3)*T+16};}
+<div class="card">
+<h2>The goal</h2>
+<p>Collect all <b>5 outfit pieces</b> to become the <b>King of Groove</b>.</p>
+<ol>
+<li>Follow the <b>yellow arrow</b> to a dance rival, stand next to them and press <b>GO</b>.</li>
+<li>Beat the 3 rivals to win the <b>hat</b>, the <b>sparkle glove</b> and the <b>red jacket</b>.</li>
+<li>Talk to DJ Zone and survive the Shrinking Dance Floor to win the <b>gold shoes</b>.</li>
+<li>With all four pieces, challenge The Groovemaster on the colourful plaza for the <b>crown</b>.</li>
+</ol>
+</div>
 
-/* ---------- state ---------- */
-var state='title',keys={},toastMsg='',toastT=0,frame=0;
-var save={coins:0,blocks:10,items:{},done:{}};
-try{var sv=JSON.parse(localStorage.getItem('blocktown-groove'));if(sv&&sv.items){save=sv;}}catch(e){}
-function persist(){try{localStorage.setItem('blocktown-groove',JSON.stringify(save));}catch(e){}}
-var P={x:30*T+16,y:21*T+16,dx:0,dy:1,car:null,target:null,stuck:0,walk:0,
-  look:{skin:'#f1c27d',shirt:'#3b6fd9',pants:'#222a44'}};
-var cars=[],npcs=[],delivery=null,zone=null,battle=null,cam={x:0,y:0};
-function mkCars(){
-  var spots=[[28,22],[35,18],[14,30],[44,13],[20,40],[54,26]],cols=['#e33','#fc3','#3c9','#39f','#f6c','#eee'],i;
-  for(i=0;i<spots.length;i++)cars.push({x:spots[i][0]*T+16,y:spots[i][1]*T+16,vx:0,vy:0,ang:spots[i][0]%10>=4&&spots[i][0]%10<=5?Math.PI/2:0,color:cols[i]});
-}
-function mkNpcs(){
-  function add(type,name,pos,look,o){var n={type:type,name:name,x:pos.x,y:pos.y,look:look};var k;for(k in o)n[k]=o[k];npcs.push(n);}
-  add('rival','Sideways Sam',corner(2,2),{skin:'#c68642',shirt:'#2a9d8f',pants:'#333'},{id:'r1',item:'hat',diff:1,dens:0.5,len:24});
-  add('rival','Twirl Tina',corner(5,1),{skin:'#ffdbac',shirt:'#e76f51',pants:'#553'},{id:'r2',item:'glove',diff:1.25,dens:0.62,len:28});
-  add('rival','Tiptoe Tony',corner(1,4),{skin:'#8d5524',shirt:'#9b5de5',pants:'#222'},{id:'r3',item:'jacket',diff:1.5,dens:0.72,len:32});
-  add('boss','The Groovemaster',{x:30*T,y:18*T+16},{skin:'#e0ac69',shirt:'#111',pants:'#111'},{id:'boss',item:'crown',diff:1.8,dens:0.85,len:40,items:{hat:1,glove:1}});
-  add('dj','DJ Zone',corner(3,2),{skin:'#c68642',shirt:'#ff0',pants:'#06c'},{});
-  add('pizza','Pizza Pat',corner(4,3),{skin:'#ffdbac',shirt:'#fff',pants:'#c22'},{});
-}
-var ITEM_NAMES={hat:'Fedora Hat',glove:'Sparkle Glove',jacket:'Red Jacket',shoes:'Gold Shoes',crown:'Groove Crown'};
-var ITEM_ORDER=['hat','glove','jacket','shoes','crown'];
-function toast(m,s){toastMsg=m;toastT=s||3;}
-function rivalsDone(){return(save.done.r1?1:0)+(save.done.r2?1:0)+(save.done.r3?1:0);}
+<div class="card">
+<h2>Rules</h2>
+<ul>
+<li><b>Dance battles:</b> arrows fall down the screen. Press the matching arrow when it reaches the outline at the bottom.
+Hits push the bar green, misses push it red. Finish with the green past the white middle line and you win. You can retry as often as you like.</li>
+<li><b>Shrinking Dance Floor:</b> a circle closes in around the plaza for 45 seconds. Stay inside it. Step outside for more than a moment and you are out.</li>
+<li><b>Cars:</b> press GO next to any car to drive it. Press GO again to hop out.</li>
+<li><b>Blocks:</b> BUILD places a block in the white square in front of you. BREAK smashes blocks, trees and even building walls, and gives you a block back.</li>
+<li><b>Pizza delivery:</b> talk to Pizza Pat for a timed delivery. Reach the glowing spot in time to earn 10 coins and 5 blocks. A car helps.</li>
+<li>Your progress saves automatically on the device you play on.</li>
+</ul>
+</div>
 
-/* ---------- input ---------- */
-var padPrev={},pointerMode=false,lastDown=0;
-var LANE_KEYS={37:0,65:0,40:1,83:1,38:2,87:2,39:3,68:3};
-function press(name){
-  if(state==='title'){initAudio();state='play';toast('Welcome to Blocktown! Follow the arrow.',4);return;}
-  if(state==='win'){if(name==='action')state='play';return;}
-  if(state==='battle'){
-    if(battle.over){if(name==='action'&&clock()-battle.overT>0.8)endBattle();return;}
-    if(name==='left')lanePress(0);else if(name==='down')lanePress(1);else if(name==='up')lanePress(2);else if(name==='right')lanePress(3);
-    else if(name==='any')lanePress(-1);
-    return;
-  }
-  if(name==='action')doAction();else if(name==='place')doBlock(true);else if(name==='break')doBlock(false);
-}
-document.addEventListener('keydown',function(e){
-  var k=e.keyCode||e.which;
-  if(k>=32&&k<=40||k===13)e.preventDefault();
-  if(keys[k])return;keys[k]=1;pointerMode=false;
-  if(state==='battle'&&LANE_KEYS[k]!==undefined){press(['left','down','up','right'][LANE_KEYS[k]]);return;}
-  if(k===32||k===13)press('action');
-  else if(k===66||k===90)press('place');
-  else if(k===88||k===67)press('break');
-  else if(state==='title')press('action');
-},false);
-document.addEventListener('keyup',function(e){keys[e.keyCode||e.which]=0;},false);
-function pollPad(){
-  var gp=null,list,i;
-  try{list=navigator.getGamepads?navigator.getGamepads():(navigator.webkitGetGamepads?navigator.webkitGetGamepads():[]);}catch(e){list=[];}
-  for(i=0;list&&i<list.length;i++)if(list[i]){gp=list[i];break;}
-  var out={x:0,y:0};if(!gp)return out;
-  function b(n){return gp.buttons[n]&&(gp.buttons[n].pressed||gp.buttons[n]===1||gp.buttons[n].value>0.5);}
-  function edge(n){var d=b(n),was=padPrev[n];padPrev[n]=d;return d&&!was;}
-  if(Math.abs(gp.axes[0])>0.3)out.x=gp.axes[0];if(Math.abs(gp.axes[1])>0.3)out.y=gp.axes[1];
-  if(b(14))out.x=-1;if(b(15))out.x=1;if(b(12))out.y=-1;if(b(13))out.y=1;
-  var e0=edge(0),e1=edge(1),e2=edge(2),e3=edge(3),eu=edge(12),ed=edge(13),el=edge(14),er=edge(15);
-  if(e0||e1||e2||e3||eu||ed||el||er)pointerMode=false;
-  if(state==='battle'&&!battle.over){
-    if(e2||el)press('left');if(e0||ed)press('down');if(e3||eu)press('up');if(e1||er)press('right');
-  }else{if(e0)press('action');if(e2)press('place');if(e1)press('break');}
-  return out;
-}
-var BTN=[{x:770,y:488,l:'GO',n:'action',c:'#3c9'},{x:842,y:488,l:'BUILD',n:'place',c:'#b07a3a'},{x:914,y:488,l:'BREAK',n:'break',c:'#e55'}];
-var PADS=[{x:360,l:0},{x:440,l:1},{x:520,l:2},{x:600,l:3}];
-function pointer(e){
-  var now=Date.now();if(now-lastDown<250)return;lastDown=now;
-  var r=cv.getBoundingClientRect(),src=(e.touches&&e.touches[0])?e.touches[0]:e;
-  var x=(src.clientX-r.left)*W/r.width,y=(src.clientY-r.top)*H/r.height,i;
-  if(e.preventDefault)e.preventDefault();
-  pointerMode=true;
-  if(state==='title'||state==='win'){press('action');return;}
-  if(state==='battle'){
-    if(battle.over){press('action');return;}
-    for(i=0;i<4;i++)if(Math.abs(x-PADS[i].x)<36&&y>470){press(['left','down','up','right'][i]);return;}
-    press('any');return;
-  }
-  for(i=0;i<BTN.length;i++)if((x-BTN[i].x)*(x-BTN[i].x)+(y-BTN[i].y)*(y-BTN[i].y)<34*34){press(BTN[i].n);return;}
-  P.target={x:x+cam.x,y:y+cam.y};P.stuck=0;
-}
-cv.addEventListener('mousedown',pointer,false);
-cv.addEventListener('touchstart',pointer,false);
-cv.addEventListener('click',pointer,false);
+<div class="card">
+<h2>Controls</h2>
+<table>
+<tr><th>Action</th><th>PS4 controller</th><th>Keyboard</th><th>Mouse or touch</th></tr>
+<tr><td>Move or drive</td><td>Stick or D-pad</td><td>Arrow keys or WASD</td><td>Click where you want to go</td></tr>
+<tr><td>GO (talk, car)</td><td>Cross</td><td>Enter or Space</td><td>GO button</td></tr>
+<tr><td>Place a block</td><td>Square</td><td>B</td><td>BUILD button</td></tr>
+<tr><td>Break a block</td><td>Circle</td><td>X</td><td>BREAK button</td></tr>
+<tr><td>Dance moves</td><td>D-pad or the four buttons</td><td>Arrow keys</td><td>Click anywhere on the beat</td></tr>
+<tr><td>Help screen</td><td>Options</td><td>H</td><td>HELP button</td></tr>
+</table>
+<p>On a PS4 the browser may only give the game a pointer. That still works: move the pointer and press Cross to walk there,
+and use the round buttons on the screen.</p>
+</div>
 
-/* ---------- actions ---------- */
-function nearNpc(){var i,n,best=null,bd=52*52,d;for(i=0;i<npcs.length;i++){n=npcs[i];d=(n.x-P.x)*(n.x-P.x)+(n.y-P.y)*(n.y-P.y);if(d<bd){bd=d;best=n;}}return best;}
-function nearCar(){var i,c,best=null,bd=46*46,d;for(i=0;i<cars.length;i++){c=cars[i];d=(c.x-P.x)*(c.x-P.x)+(c.y-P.y)*(c.y-P.y);if(d<bd){bd=d;best=c;}}return best;}
-function exitCar(){
-  var c=P.car,o=[[0,30],[0,-30],[30,0],[-30,0],[0,44],[44,0],[0,-44],[-44,0]],i;
-  for(i=0;i<o.length;i++)if(!boxHits(c.x+o[i][0],c.y+o[i][1],9)){P.x=c.x+o[i][0];P.y=c.y+o[i][1];P.car=null;c.vx=c.vy=0;return;}
-  toast('No room to get out here!');
-}
-function doAction(){
-  if(P.car){exitCar();return;}
-  var n=nearNpc();
-  if(n){
-    if(n.type==='rival'){if(save.done[n.id])toast(n.name+': "You already out-danced me!"');else startBattle(n);}
-    else if(n.type==='boss'){
-      if(save.done.boss)toast('The Groovemaster: "The crown is yours. Respect."');
-      else if(!(save.items.hat&&save.items.glove&&save.items.jacket&&save.items.shoes))toast('"Come back with the hat, glove, jacket and gold shoes."',4);
-      else startBattle(n);
-    }
-    else if(n.type==='dj'){if(!zone)startZone();}
-    else if(n.type==='pizza'){if(delivery)toast('Pizza Pat: "Hurry, it is getting cold!"');else startDelivery();}
-    return;
-  }
-  var c=nearCar();if(c){P.car=c;P.target=null;toast('Vroom! Press GO again to hop out.',2);}
-}
-function targetTile(){
-  var tx=Math.floor(P.x/T)+P.dx,ty=Math.floor(P.y/T)+P.dy;
-  if(tx*T<P.x+10&&tx*T+T>P.x-10&&ty*T<P.y+10&&ty*T+T>P.y-10){tx+=P.dx;ty+=P.dy;}
-  return{x:tx,y:ty};
-}
-function doBlock(place){
-  if(P.car){toast('Hop out of the car to build.',2);return;}
-  var tt=targetTile(),tx=tt.x,ty=tt.y,t=tget(tx,ty),i,n;
-  if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)return;
-  if(place){
-    if(save.blocks<=0){toast('Out of blocks! Break some or deliver pizza.',2);return;}
-    if(SOLID[t]){return;}
-    for(i=0;i<npcs.length;i++){n=npcs[i];if(Math.floor(n.x/T)===tx&&Math.floor(n.y/T)===ty)return;}
-    for(i=0;i<cars.length;i++){n=cars[i];if(Math.abs(n.x-(tx*T+16))<30&&Math.abs(n.y-(ty*T+16))<30)return;}
-    tiles[ty*MW+tx]=4;save.blocks--;
-  }else{
-    if(t===2||t===4)tiles[ty*MW+tx]=8;else if(t===7)tiles[ty*MW+tx]=0;else return;
-    save.blocks++;
-  }
-  sfx('block');miniTile(tx,ty);persist();
-}
-function startDelivery(){
-  var bx,by,c,pz=corner(4,3),tries=0;
-  do{bx=1+Math.floor(Math.random()*5);by=1+Math.floor(Math.random()*4);c=corner(bx,by);tries++;}
-  while(tries<30&&(Math.abs(c.x-pz.x)+Math.abs(c.y-pz.y)<500||(bx===3&&by===2)));
-  var d=Math.abs(c.x-pz.x)+Math.abs(c.y-pz.y);
-  delivery={x:c.x+T,y:c.y,t:Math.max(25,Math.round(d/45))};
-  toast('Deliver the pizza before the timer runs out! Grab a car.',4);
-}
-function startZone(){
-  var i,bots=[],names=['Bop','Zig','Mimi','Rex','Lulu','Dash'],cols=['#e55','#5ae','#fa3','#a6e','#3c9','#f6c'];
-  for(i=0;i<6;i++)bots.push({name:names[i],x:30*T+(Math.random()-0.5)*300,y:18.5*T+(Math.random()-0.5)*300,tx:30*T,ty:18.5*T,outAt:6+i*6.5,
-    look:{skin:'#f1c27d',shirt:cols[i],pants:'#333'}});
-  zone={cx:30*T,cy:18.5*T,r:430,t:0,dur:45,bots:bots,outT:0};
-  toast('Shrinking Dance Floor! Stay inside the circle for 45 seconds.',4);
-}
-function startBattle(n){
-  var rnd=RNG(n.name.length*131+7),notes=[],k,barLen=4*BEAT,now=clock(),last=-1,lane;
-  for(k=10;k<10+n.len*2;k++){
-    if(rnd()<(k%2===0?n.dens+0.25:n.dens*0.4)){do{lane=Math.floor(rnd()*4);}while(lane===last&&rnd()<0.6);last=lane;notes.push({t:k*BEAT/2,lane:lane,hit:0});}
-  }
-  if(P.car)exitCar();
-  battle={n:n,notes:notes,t0:musicT0+Math.ceil((now-musicT0)/barLen)*barLen,meter:0.5,combo:0,best:0,pose:'idle',poseT:0,rpose:'idle',rposeT:0,fb:'',fbT:0,over:null,overT:0,end:notes[notes.length-1].t+1.3};
-  P.target=null;state='battle';if(master)master.gain.value=0.7;
-}
-function lanePress(l){
-  var b=battle,t=clock()-b.t0,win=l<0?0.24:0.18,i,n,best=null,bd=win,d;
-  for(i=0;i<b.notes.length;i++){n=b.notes[i];if(n.hit)continue;if(l>=0&&n.lane!==l)continue;d=Math.abs(n.t-t);if(d<bd){bd=d;best=n;}if(n.t>t+win)break;}
-  if(best){
-    best.hit=1;b.combo++;if(b.combo>b.best)b.best=b.combo;
-    b.meter=Math.min(1,b.meter+(bd<0.08?0.045:0.032));b.fb=bd<0.08?'PERFECT!':'GOOD';b.fbT=t;
-    b.pose=['left','down','up','right'][best.lane];b.poseT=t;sfx('hit');
-  }else if(l>=0){b.meter=Math.max(0,b.meter-0.008);b.pose=['left','down','up','right'][l];b.poseT=t;}
-}
-function endBattle(){
-  var b=battle,n=b.n;
-  if(b.over.win){
-    save.done[n.id]=1;save.items[n.item]=1;save.coins+=20;persist();
-    if(n.id==='boss'){state='win';battle=null;if(master)master.gain.value=0.3;return;}
-    toast('You won the '+ITEM_NAMES[n.item]+'! +20 coins',4);
-  }else toast(n.name+' wins this time. Try again!',3);
-  state='play';battle=null;if(master)master.gain.value=0.3;
-}
-
-/* ---------- update ---------- */
-function moveEnt(e,dx,dy,r){
-  var hit=0;
-  if(dx!==0){if(!boxHits(e.x+dx,e.y,r))e.x+=dx;else hit|=1;}
-  if(dy!==0){if(!boxHits(e.x,e.y+dy,r))e.y+=dy;else hit|=2;}
-  return hit;
-}
-function update(dt){
-  var pad=pollPad(),mx=pad.x,my=pad.y,l,d,i,b,h;
-  music();
-  if(toastT>0)toastT-=dt;
-  if(state==='battle'){updateBattle();return;}
-  if(state!=='play')return;
-  if(keys[37]||keys[65])mx=-1;if(keys[39]||keys[68])mx=1;if(keys[38]||keys[87])my=-1;if(keys[40]||keys[83])my=1;
-  if(mx||my)P.target=null;
-  else if(P.target){
-    var ent=P.car||P;mx=P.target.x-ent.x;my=P.target.y-ent.y;d=Math.sqrt(mx*mx+my*my);
-    if(d<10){P.target=null;mx=my=0;}else{mx/=d;my/=d;}
-  }
-  l=Math.sqrt(mx*mx+my*my);if(l>1){mx/=l;my/=l;}
-  if(P.car){
-    var c=P.car;
-    c.vx+=mx*620*dt;c.vy+=my*620*dt;
-    var fr=Math.pow(0.25,dt);c.vx*=fr;c.vy*=fr;
-    var sp=Math.sqrt(c.vx*c.vx+c.vy*c.vy);if(sp>340){c.vx*=340/sp;c.vy*=340/sp;}
-    h=moveEnt(c,c.vx*dt,c.vy*dt,12);if(h&1)c.vx=0;if(h&2)c.vy=0;
-    if(sp>15)c.ang=Math.atan2(c.vy,c.vx);
-    P.x=c.x;P.y=c.y;
-    if(P.target&&h){P.stuck+=dt;if(P.stuck>0.6)P.target=null;}
-  }else{
-    if(l>0.01){
-      if(Math.abs(mx)>Math.abs(my)){P.dx=mx>0?1:-1;P.dy=0;}else{P.dx=0;P.dy=my>0?1:-1;}
-      h=moveEnt(P,mx*140*dt,my*140*dt,9);P.walk+=dt*10;
-      if(P.target&&h){P.stuck+=dt;if(P.stuck>0.6)P.target=null;}
-    }
-  }
-  if(delivery){
-    delivery.t-=dt;
-    if((delivery.x-P.x)*(delivery.x-P.x)+(delivery.y-P.y)*(delivery.y-P.y)<48*48){save.coins+=10;save.blocks+=5;delivery=null;persist();sfx('coin');toast('Delivered! +10 coins, +5 blocks',3);}
-    else if(delivery.t<=0){delivery=null;toast('Too slow, the pizza went cold. Try again at Pizza Pat.',3);}
-  }
-  if(zone){
-    zone.t+=dt;zone.r=430-(430-75)*Math.min(1,zone.t/zone.dur);
-    for(i=zone.bots.length-1;i>=0;i--){
-      b=zone.bots[i];
-      if(zone.t>b.outAt){toast(b.name+' is out! '+i+' dancers left.',2);zone.bots.splice(i,1);continue;}
-      d=Math.sqrt((b.tx-b.x)*(b.tx-b.x)+(b.ty-b.y)*(b.ty-b.y));
-      if(d<8||Math.sqrt((b.tx-zone.cx)*(b.tx-zone.cx)+(b.ty-zone.cy)*(b.ty-zone.cy))>zone.r*0.8){var a=Math.random()*6.283,rr=Math.random()*zone.r*0.7;b.tx=zone.cx+Math.cos(a)*rr;b.ty=zone.cy+Math.sin(a)*rr;}
-      else{b.x+=(b.tx-b.x)/d*90*dt;b.y+=(b.ty-b.y)/d*90*dt;}
-    }
-    d=Math.sqrt((P.x-zone.cx)*(P.x-zone.cx)+(P.y-zone.cy)*(P.y-zone.cy));
-    if(d>zone.r){zone.outT+=dt;if(zone.outT>1.5){zone=null;sfx('miss');toast('You left the dance floor! Talk to DJ Zone to retry.',4);}}
-    else zone.outT=0;
-    if(zone&&zone.t>=zone.dur){
-      zone=null;sfx('win');
-      if(!save.items.shoes){save.items.shoes=1;toast('Last dancer standing! You won the Gold Shoes!',5);}else{toast('Last dancer standing again! +15 coins',4);}
-      save.coins+=15;persist();
-    }
-  }
-  cam.x=Math.max(0,Math.min(MW*T-W,P.x-W/2));cam.y=Math.max(0,Math.min(MH*T-H,P.y-H/2));
-}
-function updateBattle(){
-  var b=battle,t=clock()-b.t0,i,n;
-  if(b.over)return;
-  for(i=0;i<b.notes.length;i++){
-    n=b.notes[i];if(n.t>t)break;
-    if(!n.hit&&t>n.t+0.25){n.hit=2;b.combo=0;b.meter=Math.max(0,b.meter-0.03*b.n.diff);b.fb='MISS';b.fbT=t;sfx('miss');}
-    if(!n.rdone&&t>=n.t){n.rdone=1;b.rpose=['left','down','up','right'][(n.lane+1)%4];b.rposeT=t;}
-  }
-  if(t>b.end){b.over={win:b.meter>=0.5};b.overT=clock();sfx(b.over.win?'win':'miss');}
-}
-
-/* ---------- drawing ---------- */
-function guy(x,y,u,look,items,pose,ph){
-  var ox=0,oy=0,sx=1,spread=1,armUp=false;items=items||{};
-  if(pose==='up'){oy=-4*u*Math.sin(ph*Math.PI);armUp=true;}
-  else if(pose==='left'){ox=-3*u*Math.sin(ph*Math.PI);}
-  else if(pose==='right'){sx=Math.cos(ph*Math.PI*2);if(Math.abs(sx)<0.08)sx=0.08;}
-  else if(pose==='down'){oy=-1.2*u*Math.sin(ph*Math.PI);spread=0;armUp=true;}
-  else if(pose==='walk'){oy=-Math.abs(Math.sin(ph))*u;}
-  ctx.save();ctx.translate(x+ox,y+oy);ctx.scale(sx,1);
-  function r(c,a,b,w,h){ctx.fillStyle=c;ctx.fillRect(a*u,b*u,w*u,h*u);}
-  var body=items.jacket?'#d62828':look.shirt,shoe=items.shoes?'#ffcf33':'#1a1a1a',la=spread?-2:-1.6,ra=spread?0.5:0.1;
-  r(look.pants,la,-4,1.5,3.2);r(look.pants,ra,-4,1.5,3.2);
-  r(shoe,la-0.3,-1,1.9,1);r(shoe,ra,-1,1.9,1);
-  r(body,-3,-8,6,4.2);r(body,-4,-8,1,3.5);
-  if(armUp){r(body,3,-11,1,3.5);r(items.glove?'#fff':look.skin,2.9,-12.1,1.2,1.2);}
-  else{r(body,3,-8,1,3.5);r(items.glove?'#fff':look.skin,2.9,-4.6,1.2,1.2);}
-  r(look.skin,-4.1,-4.6,1.2,1.2);
-  r(look.skin,-2,-12,4,4);r('#222',-1.3,-10.5,0.8,0.8);r('#222',0.5,-10.5,0.8,0.8);
-  if(items.hat){r('#111',-3,-12.7,6,0.9);r('#111',-2,-14.4,4,1.8);r('#fff',-2,-13.3,4,0.4);}
-  if(items.crown){var cy=items.hat?-16:-13.6;r('#ffcf33',-2,cy+0.8,4,1);r('#ffcf33',-2,cy,0.9,1);r('#ffcf33',-0.45,cy,0.9,1);r('#ffcf33',1.1,cy,0.9,1);}
-  ctx.restore();
-}
-function text(s,x,y,size,col,align){
-  ctx.font='bold '+size+'px Arial, sans-serif';ctx.textAlign=align||'left';
-  ctx.fillStyle='#000';ctx.fillText(s,x+2,y+2);ctx.fillStyle=col||'#fff';ctx.fillText(s,x,y);
-}
-function panel(x,y,w,h){ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(x,y,w,h);}
-function arrowShape(x,y,s,lane,fill){
-  ctx.save();ctx.translate(x,y);ctx.rotate([Math.PI,Math.PI/2,-Math.PI/2,0][lane]);
-  ctx.beginPath();ctx.moveTo(s,0);ctx.lineTo(0,-s);ctx.lineTo(0,-s*0.4);ctx.lineTo(-s,-s*0.4);ctx.lineTo(-s,s*0.4);ctx.lineTo(0,s*0.4);ctx.lineTo(0,s);ctx.closePath();
-  ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();ctx.restore();
-}
-var LCOL=['#ff4d6d','#4dabf7','#51cf66','#ffd43b'];
-function beatPhase(){var t=(clock()-musicT0)/BEAT;return t-Math.floor(t);}
-function drawWorld(){
-  var x0=Math.floor(cam.x/T),y0=Math.floor(cam.y/T),x1=Math.min(MW-1,x0+31),y1=Math.min(MH-1,y0+18),x,y,t,sx,sy;
-  var bt=Math.floor((clock()-musicT0)/BEAT);
-  for(y=y0;y<=y1;y++)for(x=x0;x<=x1;x++){
-    t=tiles[y*MW+x];sx=x*T-Math.floor(cam.x);sy=y*T-Math.floor(cam.y);
-    if(t===0||t===7){ctx.fillStyle=(x+y)&1?'#6cbf5a':'#64b653';ctx.fillRect(sx,sy,T,T);
-      if(t===7){ctx.fillStyle='#2f7d32';ctx.fillRect(sx+3,sy+3,26,26);ctx.fillStyle='#3d9b41';ctx.fillRect(sx+7,sy+6,12,12);}}
-    else if(t===1){ctx.fillStyle='#4a4a52';ctx.fillRect(sx,sy,T,T);
-      var hr=(y%9===4||y%9===5),vr=(x%10===4||x%10===5);
-      ctx.fillStyle='#e9e2a0';
-      if(hr&&!vr&&y%9===4&&x%2===0)ctx.fillRect(sx+6,sy+30,20,3);
-      if(vr&&!hr&&x%10===4&&y%2===0)ctx.fillRect(sx+30,sy+6,3,20);}
-    else if(t===6){ctx.fillStyle='#c9c4b8';ctx.fillRect(sx,sy,T,T);ctx.fillStyle='#bdb7aa';ctx.fillRect(sx,sy,T,1);ctx.fillRect(sx,sy,1,T);}
-    else if(t===2){ctx.fillStyle=bcol(x,y);ctx.fillRect(sx,sy,T,T);ctx.fillStyle='rgba(255,255,255,0.25)';ctx.fillRect(sx+2,sy+2,T-4,3);
-      ctx.fillStyle='rgba(0,0,0,0.25)';ctx.fillRect(sx+6,sy+10,8,8);ctx.fillRect(sx+18,sy+10,8,8);ctx.fillRect(sx,sy+T-3,T,3);}
-    else if(t===3){ctx.fillStyle='#3b8fd9';ctx.fillRect(sx,sy,T,T);ctx.fillStyle='#63a9e8';ctx.fillRect(sx+((frame>>4)+x*7)%24,sy+10+(y*5)%12,8,2);}
-    else if(t===4){ctx.fillStyle='#b07a3a';ctx.fillRect(sx,sy,T,T);ctx.fillStyle='#8a5a24';ctx.fillRect(sx,sy,T,3);ctx.fillRect(sx,sy+T-3,T,3);ctx.fillRect(sx,sy,3,T);ctx.fillRect(sx+T-3,sy,3,T);ctx.fillRect(sx+14,sy,4,T);}
-    else if(t===5){ctx.fillStyle=LCOL[(x+y+bt)%4];ctx.fillRect(sx,sy,T,T);ctx.fillStyle='rgba(255,255,255,0.3)';ctx.fillRect(sx+3,sy+3,T-6,T-6);}
-    else{ctx.fillStyle='#9a8f80';ctx.fillRect(sx,sy,T,T);ctx.fillStyle='#8a7f70';ctx.fillRect(sx+5,sy+8,6,4);ctx.fillRect(sx+18,sy+20,7,4);}
-  }
-}
-function objective(){
-  var i,n,best=null,bd=1e12,d;
-  if(delivery)return{txt:'Deliver the pizza!  '+Math.ceil(delivery.t)+'s',x:delivery.x,y:delivery.y};
-  if(zone)return{txt:'Stay inside the circle!  '+Math.ceil(zone.dur-zone.t)+'s',x:zone.cx,y:zone.cy};
-  if(rivalsDone()<3){
-    for(i=0;i<npcs.length;i++){n=npcs[i];if(n.type==='rival'&&!save.done[n.id]){d=(n.x-P.x)*(n.x-P.x)+(n.y-P.y)*(n.y-P.y);if(d<bd){bd=d;best=n;}}}
-    return{txt:'Beat the dance rivals ('+rivalsDone()+'/3)',x:best.x,y:best.y};
-  }
-  if(!save.items.shoes)return{txt:'Win DJ Zone\'s Shrinking Dance Floor',x:npcs[4].x,y:npcs[4].y};
-  if(!save.done.boss)return{txt:'Challenge The Groovemaster on the plaza',x:npcs[3].x,y:npcs[3].y};
-  return{txt:'You rule Blocktown! Build, drive and deliver.',x:0,y:0,none:1};
-}
-function drawPlay(){
-  var i,n,c,o,sx,sy,a,d,bp=beatPhase();
-  drawWorld();
-  if(!P.car){ /* build target */
-    var tt=targetTile(),tx=tt.x,ty=tt.y;
-    ctx.strokeStyle='rgba(255,255,255,0.7)';ctx.lineWidth=2;ctx.strokeRect(tx*T-cam.x+1,ty*T-cam.y+1,T-2,T-2);
-  }
-  if(delivery){sx=delivery.x-cam.x;sy=delivery.y-cam.y;ctx.fillStyle='rgba(255,220,0,'+(0.4+0.3*Math.sin(frame/6))+')';ctx.beginPath();ctx.arc(sx,sy,26,0,6.283,false);ctx.fill();text('PIZZA HERE',sx,sy-32,13,'#ffd43b','center');}
-  for(i=0;i<cars.length;i++){
-    c=cars[i];ctx.save();ctx.translate(c.x-cam.x,c.y-cam.y);ctx.rotate(c.ang);
-    ctx.fillStyle='#111';ctx.fillRect(-18,-14,8,28);ctx.fillRect(10,-14,8,28);
-    ctx.fillStyle=c.color;ctx.fillRect(-22,-12,44,24);ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(2,-10,9,20);ctx.fillRect(-16,-10,6,20);
-    ctx.fillStyle='#ffe';ctx.fillRect(20,-10,2,5);ctx.fillRect(20,5,2,5);ctx.restore();
-  }
-  for(i=0;i<npcs.length;i++){
-    n=npcs[i];sx=n.x-cam.x;sy=n.y-cam.y;if(sx<-60||sy<-60||sx>W+60||sy>H+60)continue;
-    var its=n.items||{};if(n.type==='rival'&&!save.done[n.id]){its={};its[n.item]=1;}
-    guy(sx,sy+12,2.4,n.look,its,(n.type==='pizza')?'idle':['left','up','right','down'][Math.floor((clock()-musicT0)/BEAT+i)%4],bp);
-    text(n.name,sx,sy-28,12,'#fff','center');
-    if(!(n.id&&save.done[n.id]))text('!',sx,sy-42-4*Math.abs(Math.sin(frame/8)),20,'#ffd43b','center');
-  }
-  if(zone){for(i=0;i<zone.bots.length;i++){n=zone.bots[i];guy(n.x-cam.x,n.y-cam.y+12,2.4,n.look,{},['left','up','right','down'][(Math.floor((clock()-musicT0)/BEAT)+i)%4],bp);}}
-  if(!P.car)guy(P.x-cam.x,P.y-cam.y+12,2.4,P.look,save.items,(keys[37]||keys[38]||keys[39]||keys[40]||keys[65]||keys[68]||keys[83]||keys[87]||P.target)?'walk':'idle',P.walk);
-  if(zone){
-    ctx.strokeStyle='rgba(120,0,160,0.42)';ctx.lineWidth=1400;ctx.beginPath();ctx.arc(zone.cx-cam.x,zone.cy-cam.y,zone.r+700,0,6.283,false);ctx.stroke();
-    ctx.strokeStyle='#f0f';ctx.lineWidth=4;ctx.beginPath();ctx.arc(zone.cx-cam.x,zone.cy-cam.y,zone.r,0,6.283,false);ctx.stroke();
-    if(zone.outT>0)text('GET BACK IN THE CIRCLE!',W/2,H/2-80,30,'#ff4d6d','center');
-  }
-  /* HUD */
-  o=objective();
-  panel(0,0,W,34);text(o.txt,W/2,23,17,'#fff','center');
-  text('Coins '+save.coins,12,23,16,'#ffd43b');text('Blocks '+save.blocks,120,23,16,'#e0a060');
-  for(i=0;i<5;i++){ctx.fillStyle=save.items[ITEM_ORDER[i]]?'#ffd43b':'rgba(255,255,255,0.2)';ctx.fillRect(W-130+i*24,8,18,18);}
-  text('Outfit',W-140,23,14,'#fff','right');
-  if(!o.none){
-    sx=o.x-cam.x;sy=o.y-cam.y;
-    if(sx<20||sy<50||sx>W-20||sy>H-20){
-      a=Math.atan2(o.y-P.y,o.x-P.x);ctx.save();ctx.translate(W/2+Math.cos(a)*130,H/2+Math.sin(a)*130);ctx.rotate(a);
-      ctx.fillStyle='#ffd43b';ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-10,-12);ctx.lineTo(-10,12);ctx.closePath();ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.stroke();ctx.restore();
-    }
-  }
-  ctx.globalAlpha=0.85;ctx.drawImage(mini,10,H-98);ctx.globalAlpha=1;
-  ctx.fillStyle='#fff';ctx.fillRect(10+P.x/T*2-2,H-98+P.y/T*2-2,4,4);
-  if(!o.none){ctx.fillStyle='#ffd43b';ctx.fillRect(10+o.x/T*2-2,H-98+o.y/T*2-2,4,4);}
-  /* prompt */
-  var pr='';n=nearNpc();
-  if(P.car)pr='GO: hop out';
-  else if(n&&!(zone&&n.type==='dj'))pr='GO: '+(n.type==='pizza'?'pizza delivery job':n.type==='dj'?'start Shrinking Dance Floor':'dance battle '+n.name);
-  else if(nearCar())pr='GO: drive car';
-  if(pr){panel(W/2-190,H-74,380,28);text(pr,W/2,H-54,16,'#fff','center');}
-  for(i=0;i<BTN.length;i++){
-    ctx.fillStyle=BTN[i].c;ctx.globalAlpha=0.8;ctx.beginPath();ctx.arc(BTN[i].x,BTN[i].y,30,0,6.283,false);ctx.fill();ctx.globalAlpha=1;
-    text(BTN[i].l,BTN[i].x,BTN[i].y+5,13,'#fff','center');
-  }
-  if(toastT>0){ctx.font='bold 18px Arial, sans-serif';d=ctx.measureText(toastMsg).width+40;panel(W/2-d/2,44,d,34);text(toastMsg,W/2,67,18,'#fff','center');}
-}
-function drawBattle(){
-  var b=battle,t=clock()-b.t0,i,n,y,bp=beatPhase(),bt=Math.floor((clock()-musicT0)/BEAT),x;
-  ctx.fillStyle='#160a2a';ctx.fillRect(0,0,W,H);
-  for(i=0;i<12;i++){ctx.fillStyle=LCOL[(i+bt)%4];ctx.globalAlpha=0.25+0.2*(1-bp);ctx.fillRect(i*80,400,80,140);}
-  ctx.globalAlpha=1;
-  ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(310,40,340,500);
-  for(i=0;i<4;i++){arrowShape(PADS[i].x,430,24,i,'rgba(255,255,255,0.15)');}
-  for(i=0;i<b.notes.length;i++){
-    n=b.notes[i];if(n.hit===1)continue;y=430-(n.t-t)*270;if(y<30)break;if(y>560)continue;
-    ctx.globalAlpha=n.hit===2?0.3:1;arrowShape(PADS[n.lane].x,y,22,n.lane,LCOL[n.lane]);ctx.globalAlpha=1;
-  }
-  var pph=Math.min(1,(t-b.poseT)/0.35),rph=Math.min(1,(t-b.rposeT)/0.35);
-  guy(160,400,14,P.look,save.items,pph<1?b.pose:'idle',pph);
-  var ri=b.n.items||{};if(b.n.type==='rival'){ri={};ri[b.n.item]=1;}
-  guy(800,400,14,b.n.look,ri,rph<1?b.rpose:'idle',rph);
-  text('YOU',160,440,20,'#fff','center');text(b.n.name,800,440,20,'#fff','center');
-  ctx.fillStyle='#333';ctx.fillRect(180,12,600,20);ctx.fillStyle='#51cf66';ctx.fillRect(180,12,600*b.meter,20);
-  ctx.fillStyle='#ff4d6d';ctx.fillRect(180+600*b.meter,12,600*(1-b.meter),20);ctx.fillStyle='#fff';ctx.fillRect(478,8,4,28);
-  if(t<b.notes[0].t-0.6)text('Hit the arrows on the beat!',W/2,200,24,'#ffd43b','center');
-  if(t-b.fbT<0.5&&b.fb)text(b.fb,W/2,360,26,b.fb==='MISS'?'#ff4d6d':'#51cf66','center');
-  if(b.combo>2)text('Combo x'+b.combo,W/2,70,20,'#ffd43b','center');
-  if(pointerMode){for(i=0;i<4;i++){ctx.strokeStyle=LCOL[i];ctx.lineWidth=3;ctx.strokeRect(PADS[i].x-34,476,68,58);}text('Click anywhere on the beat',W/2,H-30,14,'#fff','center');}
-  else text('Arrow keys or D-pad',W/2,H-12,14,'#aaa','center');
-  if(b.over){
-    panel(0,180,W,170);
-    text(b.over.win?'YOU WIN!':'SO CLOSE!',W/2,250,54,b.over.win?'#51cf66':'#ff4d6d','center');
-    text(b.over.win?'Prize: '+ITEM_NAMES[b.n.item]+'   Best combo: '+b.best:'Keep the bar on your side to win.',W/2,290,20,'#fff','center');
-    text('Press GO to continue',W/2,325,16,'#ffd43b','center');
-  }
-}
-function drawTitle(){
-  var bp=beatPhase(),i;
-  ctx.fillStyle='#160a2a';ctx.fillRect(0,0,W,H);
-  for(i=0;i<12;i++){ctx.fillStyle=LCOL[(i+Math.floor(Date.now()/500))%4];ctx.globalAlpha=0.35;ctx.fillRect(i*80,420,80,120);}ctx.globalAlpha=1;
-  text('BLOCKTOWN GROOVE',W/2,130,64,'#ffd43b','center');
-  text('Build. Drive. Dance.',W/2,175,24,'#fff','center');
-  guy(W/2,400,12,P.look,{hat:1,glove:1,jacket:1,shoes:1},['left','up','right','down'][Math.floor(Date.now()/500)%4],(Date.now()%500)/500);
-  text('Move: stick, D-pad, arrow keys, or click where you want to go',W/2,455,16,'#fff','center');
-  text('GO: X button, Enter or Space     Build: Square or B     Break: Circle or X key',W/2,480,16,'#fff','center');
-  text('Press any button or click to start',W/2,515,20,Math.floor(Date.now()/400)%2?'#ffd43b':'#fff','center');
-}
-function drawWin(){
-  drawPlay();panel(0,120,W,300);
-  text('KING OF GROOVE!',W/2,200,60,'#ffd43b','center');
-  text('You beat The Groovemaster and won the Groove Crown.',W/2,245,22,'#fff','center');
-  guy(W/2,385,9,P.look,save.items,['left','up','right','down'][Math.floor(Date.now()/500)%4],(Date.now()%500)/500);
-  text('Press GO to keep playing',W/2,410,16,'#ffd43b','center');
-}
-var lastT=0;
-function loop(){
-  var now=Date.now(),dt=lastT?Math.min(0.05,(now-lastT)/1000):0.016;lastT=now;frame++;
-  update(dt);
-  if(state==='title')drawTitle();else if(state==='battle')drawBattle();else if(state==='win')drawWin();else drawPlay();
-  raf.call(window,loop);
-}
-genWorld();mkCars();mkNpcs();
-(function(){var x,y;for(y=0;y<MH;y++)for(x=0;x<MW;x++)miniTile(x,y);})();
-musicT0=Date.now()/1000;
-window.__bg={P:P,save:save,npcs:npcs,get state(){return state;},get battle(){return battle;},get zone(){return zone;},press:press,clock:clock};
-loop();
-})();
-</script>
+<a class="play" href="play.html">PLAY</a>
+<p class="foot">An original game. Runs entirely in your browser, with nothing to install and no data collected.</p>
+</div>
 </body>
 </html>

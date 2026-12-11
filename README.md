@@ -1,13 +1,14 @@
 # Blocktown Groove
 
 An original browser game: a blocky open city where you build, drive and win dance battles.
-One self-contained file (`index.html`), plain ES5 and Canvas 2D, no dependencies, so it can
+The game is one self-contained file (`play.html`); `index.html` is a landing page with the rules, plain ES5 and Canvas 2D, no dependencies, so it can
 run in old console browsers such as the PS4 one.
 
 ## Play
 
-Open `index.html` in any browser, or host the folder on any static web host and open the URL
-in the PS4 browser.
+Play online: https://okaynowhat.github.io/Blocktown-Groove/
+
+Or open `play.html` in any browser. Rules are on the landing page and on the in-game help screen (H, Options or the HELP button).
 
 | Action | Keyboard | Gamepad | Pointer (PS4 cursor, mouse, touch) |
 |---|---|---|---|
