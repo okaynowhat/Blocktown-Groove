@@ -1,7 +1,7 @@
 # Blocktown Groove
 
 An original browser game: a blocky open city where you build, drive and win dance battles.
-The game is one self-contained file (`play.html`); `index.html` is a landing page with the rules, plain ES5 and Canvas 2D, no dependencies, so it can
+The game is one self-contained file (`play.html`); `index.html` is a landing page with the rules in English and Estonian, plain ES5 and Canvas 2D, no dependencies, so it can
 run in old console browsers such as the PS4 one.
 
 ## Play
