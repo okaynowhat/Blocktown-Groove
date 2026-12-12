@@ -1,6 +1,6 @@
 # Blocktown Groove
 
-Version 1.0.0-rc.2 (release candidate). See [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ONLINE.md](docs/ONLINE.md), [docs/FORMATS.md](docs/FORMATS.md) and [docs/BITCOIN_ACADEMY.md](docs/BITCOIN_ACADEMY.md).
+Version 1.0.0-rc.3 (release candidate). See [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ONLINE.md](docs/ONLINE.md), [docs/FORMATS.md](docs/FORMATS.md) and [docs/BITCOIN_ACADEMY.md](docs/BITCOIN_ACADEMY.md).
 
 An original browser game: a blocky open city where you build, drive and win dance battles.
 The game is `play.html` plus `net.js` (online play); `index.html` is a landing page with the rules in English and Estonian, plain ES5 and Canvas 2D, no dependencies, so it can

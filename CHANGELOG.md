@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/). While the version is below 1.0.0 the game is still
 untested on a real PS4, and save data or online message formats may change between minor versions.
 
+## [1.0.0-rc.3] - 2026-12-12
+
+Security hotfix found by an adversarial review of the project.
+
+### Security
+- Fixed: a stranger could put arbitrary text on another player's screen through the build gallery. A shared build whose block list was not a real list, but an object with a text "length", passed validation, and the gallery printed that text as the block count. Shared builds and player looks must now be real lists of the exact shape expected, and the count is always shown as a number. Affected versions: 0.12.0 to 1.0.0-rc.2, only with online play switched on.
+
 ## [1.0.0-rc.2] - 2026-12-12
 
 Second release candidate for 1.0.0.
@@ -214,6 +221,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[1.0.0-rc.3]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.3
 [1.0.0-rc.2]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.1
 [0.14.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.14.0
