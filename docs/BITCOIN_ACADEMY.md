@@ -32,6 +32,42 @@ A lesson opens once the one before it is done. A wrong answer gets a gentle "try
 penalty. Each finished lesson pays 15 coins and season points. Finishing all seven earns the Orange
 Hoodie and the "Block Scholar" label on the player card.
 
+## Course 2: Going deeper
+
+Course 2 opens once Course 1 is finished. It keeps the same simple comparisons, but each lesson ends
+with a short "For grown-ups" note that gives the proper term and one practical tip, so the same
+lesson works for a child and for an adult reading along. Finishing it earns the Scholar Gown and the
+"Block Master" label.
+
+| Step | Lesson | The simple picture | What is learned | Note for grown-ups |
+|---|---|---|---|---|
+| 1 | Coins in your pocket | Bitcoin is a handful of chunks, like banknotes; you pay with whole chunks and get change | Why balances are not one number; why nothing can be spent twice | The term UTXO, and combining small ones while fees are low |
+| 2 | The waiting room | Payments wait in a room everyone can see; a block has limited seats | How fees work as a bid for space. Includes a fee mini-game: too low, just right, or overpaying | Fees depend on size in bytes, not the amount sent |
+| 3 | Run the rules yourself | A node is a computer that checks every block | Miners propose, nodes decide; why nobody can change the 21 million limit alone | Your own node means not asking someone else's server |
+| 4 | The halving | The reward goes 50, 25, 12.5 and so on | A supply schedule known in advance, ending around 2140 | Most coins already exist; later, miners live on fees |
+| 5 | Keeping keys safe | Online keys are handy, offline keys are safer; words on paper or metal | "Not your keys, not your coins" | Test a restore; hardware signer; two-of-three keys |
+| 6 | Lightning | Two people share a channel and pay back and forth instantly | Why small payments move off the main chain. Includes a channel mini-game: open, pay five times, close | Payments hop across channels; keep only spending money there |
+| 7 | Privacy and good sense | Payments are public but show addresses, not names | Fresh addresses, no bragging, how support and giveaway scams work | Past price falls of more than half; time horizon; tax records; urgency as a scam sign |
+
+### What a player should take away from Course 2
+
+1. Bitcoin is made of separate chunks, and paying means spending whole chunks and getting change.
+2. Block space is limited, and the fee is how you bid for it.
+3. Anyone who runs a node checks the rules for themselves, which is why the rules hold.
+4. New supply halves on a public schedule and ends.
+5. Keys kept offline with a tested backup are the safe way to hold savings.
+6. Lightning is for quick everyday payments; the main chain is for settling.
+7. Stay quiet about what you hold, use fresh addresses, and treat urgency as a warning.
+
+## Lightning Hills, the fourth district
+
+The district turns the same ideas into play. It is reached by ferry after the Frost Crown.
+
+- **Payment rush** with Miner Mila: collect ten waiting payments and fill a block before time runs out.
+- **Lightning deliveries** with Zap Zoe: the same delivery job on a much shorter clock.
+- **Dance battles** where the arrows speed up the better you dance, the way mining difficulty rises as miners improve.
+- Rivals named after the ideas (Nonce Nora, Mempool Mo, Fee Fiona, Dame Difficulty), and outfit pieces to match.
+
 ## Safeguards
 
 - Every lesson screen carries the line "This is for learning how money works. It is not advice to buy anything."
@@ -50,10 +86,12 @@ Hoodie and the "Block Scholar" label on the player card.
 | Reward halving | about every four years | The lessons give no current reward figure, so nothing needs updating |
 | Difficulty adjustment | about every two weeks | No |
 | Secret words | 12 or 24 | Common practice; recheck if wallets change |
+| Share of coins already issued | "more than nineteen of every twenty" (Course 2, lesson 4) | True from 2026 on; stays true |
+| Year the last coins arrive | around 2140 | No |
 | Signatures in this game | The same kind used by Bitcoin (Schnorr signatures over the secp256k1 curve, BIP-340) | Only if `net.js` changes |
 
 ## Ideas for later
 
-- A second course on the Lightning Network and on running a node.
+- A third course for older players: multi-key setups, running a Lightning node, inheritance planning.
 - A "spot the scam" practice mode with more scenarios.
 - A printable certificate for finishing the academy.

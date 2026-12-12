@@ -1,6 +1,6 @@
 # Blocktown Groove
 
-Version 1.0.0-rc.1 (release candidate). See [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ONLINE.md](docs/ONLINE.md), [docs/FORMATS.md](docs/FORMATS.md) and [docs/BITCOIN_ACADEMY.md](docs/BITCOIN_ACADEMY.md).
+Version 1.0.0-rc.2 (release candidate). See [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ONLINE.md](docs/ONLINE.md), [docs/FORMATS.md](docs/FORMATS.md) and [docs/BITCOIN_ACADEMY.md](docs/BITCOIN_ACADEMY.md).
 
 An original browser game: a blocky open city where you build, drive and win dance battles.
 The game is `play.html` plus `net.js` (online play); `index.html` is a landing page with the rules in English and Estonian, plain ES5 and Canvas 2D, no dependencies, so it can
@@ -47,8 +47,9 @@ Or open `play.html` in any browser. Rules are on the landing page and on the in-
 
 - Free seasons that never close, a settings screen, a break reminder and a parents page.
 
-- Three districts: Downtown, Sunset Shore and Frosty Harbour.
-- Block Academy: seven short lessons on how Bitcoin works.
+- Four districts: Downtown, Sunset Shore, Frosty Harbour and Lightning Hills.
+- District guide at the ferry, with look-only tours of locked districts.
+- Block Academy: two courses of seven short lessons on how Bitcoin works, the second with notes for grown-ups.
 
 ## Releasing
 

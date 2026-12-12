@@ -5,6 +5,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/). While the version is below 1.0.0 the game is still
 untested on a real PS4, and save data or online message formats may change between minor versions.
 
+## [1.0.0-rc.2] - 2026-12-12
+
+Second release candidate for 1.0.0.
+
+### Added
+- Fourth district, Lightning Hills, reached by ferry after the Frost Crown and built around Bitcoin: a payment rush (collect ten waiting payments to fill a block), lightning deliveries on a short clock, three rivals and a boss whose arrows speed up the better you dance, its own song and five outfit pieces.
+- Block Academy Course 2, "Going deeper": seven lessons on spendable chunks and change, fees and the waiting room, nodes, the halving, safe key storage, Lightning, and privacy and scams. Each lesson ends with a "For grown-ups" note giving the proper term and a practical tip. It opens once Course 1 is finished and earns the Scholar Gown.
+- Two new mini-games: the fee market (pick a fee and see whether you get into the block) and a payment channel (open, pay five times instantly, close).
+- A sixth wardrobe tab for Lightning Hills, and the Scholar Gown under Special.
+- District guide at the ferry: a card for each district with its map, what is in it, outfit progress and how to unlock it. Open districts can be travelled to directly.
+- Look-only tours of locked districts: walk and drive around, with rivals, events, the academy, building and quest progress switched off until the district is unlocked.
+
+### Changed
+- The academy screen has two course tabs.
+- Captain Coral now opens the district guide instead of sailing to the next district.
+- Freeplay lists sixteen songs.
+- The parents page and the academy study plan describe both courses.
+
 ## [1.0.0-rc.1] - 2026-12-12
 
 Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real PS4 Pro.
@@ -196,6 +214,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[1.0.0-rc.2]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.1
 [0.14.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.14.0
 [0.13.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.13.0
