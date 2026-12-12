@@ -1,33 +1,128 @@
-# Roadmap ideas
+# Roadmap
 
-Proposed after looking at what comparable games for this age group do (December 2026). Findings came
-from search summaries and should be re-checked before relying on them. Sources are listed at the end.
+This plan turns the December 2026 competitor research into releases. Each release is small enough to
+ship and test on its own, follows semantic versioning, and gets a changelog entry and a "What's new"
+screen. The research came from search summaries, so the findings are leads, not proof. Sources are at
+the end.
 
-## Proposed next features, in priority order
+## Principles for every release
 
-1. **Daily and weekly quests with no penalty for missing a day.** The standard loop in browser games such as Bloxd.io; rewards are coins. No streaks.
-2. **Song story "weeks" and a Freeplay list.** The structure that made Friday Night Funkin' work; our districts and rivals map onto it directly.
-3. **Accuracy grades and a skill rating from best scores.** As in osu!, this rewards skill, not time played.
-4. **Party modifiers in dance rooms** (speed up, mirrored arrows, hidden arrows). Just Dance uses mid-song twists to keep group play fresh.
-5. **Pets or companions that are earned, never bought.** The strongest collection hook on Roblox for this age.
-6. **Preset emotes and quick phrases in rooms.** The safe-chat pattern used by kid-focused games.
-7. **Build gallery with themed contests and preset reactions.** Extends build codes.
-8. **Player vote on the next district or mode.** Cheap engagement without chat.
-9. **More small modes on existing systems** (car tag, build race, co-op team score in rooms). Mode variety is a main draw of .io games.
-10. **Seasonal outfit track that is free and whose rewards return later.** Keeps events fresh without fear-of-missing-out pressure.
-11. **Break reminder and a plain-language parents page.** In line with children's design codes.
+- **Runs on the weakest target.** Plain ES5, Canvas 2D, pointer-only play must work, automatic detail reduction stays on.
+- **Safe for children.** No free text, no typed names, no adverts, no trackers, online off by default.
+- **No pressure mechanics.** No paid random rewards, expiring exclusives, countdown offers, punishing streaks or pay-to-win.
+- **Both languages.** Every new string ships in English and Estonian.
+- **Release checklist.** Old-browser syntax check, console-like pointer run, simulated controller run, slow-processor run, two-player run against the local relay, changelog entry, version bump in `VERSION` and `play.html`.
 
-## Deliberately avoided
+## Overview
 
-Paid random rewards, expiring exclusives, countdown offers, streaks that punish a missed day,
-pay-to-win, free-text chat, typed usernames, adverts and analytics trackers.
+| Version | Theme | Main finding it answers | Size |
+|---|---|---|---|
+| 0.8.1 | Hardening | Online play is unproven on real relays and on the PS4 | Small |
+| 0.9.0 | Daily Groove | Daily challenges and skill-based scoring drive return visits | Medium |
+| 0.10.0 | Party Rooms | Playing with friends is the strongest retention driver | Medium |
+| 0.11.0 | Companions | Earned pets are the top collection hook for this age | Medium |
+| 0.12.0 | Builders | Sharing creations keeps sandbox players engaged | Medium |
+| 0.13.0 | More Modes | Mode variety is the main draw of browser games | Large |
+| 0.14.0 | Seasons and Care | Events keep a game fresh; children's design codes ask for break nudges | Medium |
+| 1.0.0 | Stable | Proven on a PS4 Pro, formats frozen | Small |
 
-## Technical follow-ups
+Sizes are relative: small is about a day of focused work, medium two to three, large four or more.
 
-- Run the online features against the public relays and on a real PS4, and record the results.
-- Honour relay `rate-limited` replies with back-off, and show relay errors to the player.
-- Optional: verify signatures of incoming events, or run a dedicated relay for the game.
-- If real-time shared movement is ever wanted, use relays only to find friends and WebRTC for the data, with a relay-only fallback.
+## 0.8.1 Hardening
+
+**Goal:** know that what already exists works outside the test bench.
+
+- Run every online flow against the public relays and record which relays accept and return the messages.
+- Handle relay replies: show "saved" or the refusal reason, and back off when a relay says `rate-limited`.
+- Drop relays that fail repeatedly during a session and show a clear message when none is reachable.
+- Play through both districts on a real PS4 Pro and write down controller behaviour, sound and speed.
+- Fix what those two test passes find.
+
+**Done when:** a results table is in `docs/ONLINE.md`, the relay list reflects it, and a PS4 test note is in the repository.
+**Needs:** a person with a PS4 Pro and an open network connection.
+
+## 0.9.0 Daily Groove
+
+**Goal:** a reason to come back tomorrow that never punishes a missed day.
+
+- **Quests:** three daily and one weekly, drawn from a fixed pool (win a battle, deliver twice, place 20 blocks, full combo on any song). Rewards are coins and blocks. Unfinished quests simply rotate out.
+- **Accuracy grades:** every battle ends with a grade from C to S, and each song keeps its best grade.
+- **Groove rating:** one number built from the player's best scores across all songs, shown on the profile card and leaderboard.
+- **Freeplay:** a song list reachable from the pause menu without going online, with grade and best score per song.
+
+**Done when:** quests rotate by date without a server, grades and rating survive a reload, and Freeplay works with online switched off.
+**Risk:** date-based rotation depends on the device clock; use the local date only for choosing quests, never for removing rewards.
+
+## 0.10.0 Party Rooms
+
+**Goal:** make dance rooms something a group replays.
+
+- **Modifiers** chosen by the host: faster arrows, mirrored lanes, arrows that fade before the line.
+- **Preset emotes and quick phrases** in the lobby and after a song, picked from a short fixed list.
+- **Team goal:** an optional co-op mode where the room's combined score must pass a target.
+- **Rematch flow:** results screen with medals and a one-press rematch for the host.
+
+**Done when:** two simulated players complete a modified song, exchange emotes and finish a team goal against the local relay, with message rates still under ten a minute per player.
+**Depends on:** 0.8.1, because it adds message types.
+
+## 0.11.0 Companions
+
+**Goal:** a collection that is earned through play.
+
+- Six small original companions that follow the player in the city and dance during battles.
+- Each is unlocked by a clear achievement (an S grade, ten deliveries, finishing a district, a weekly quest).
+- A collection screen in the wardrobe showing owned companions and how to earn the rest.
+- The active companion appears on the profile card and in dance rooms.
+
+**Done when:** every companion can be earned in a test run and none can be bought.
+**Risk:** more moving sprites on screen; companions are skipped at the lowest detail level.
+
+## 0.12.0 Builders
+
+**Goal:** give builders an audience.
+
+- **Gallery:** a list of recently shared builds to visit, alongside entering a code.
+- **Themed contest:** a weekly building theme from a fixed list, with visitors leaving one of four preset reactions.
+- **New blocks:** coloured blocks, glass, lamps and ramps, bought with coins.
+- **Photo mode:** hide the interface and frame a screenshot.
+
+**Done when:** a build shared by one simulated player appears in another's gallery, reactions are counted once per player, and new blocks save and load.
+**Risk:** an open gallery shows strangers' builds. The gallery ships behind the online switch and can be limited to code-only if abused.
+
+## 0.13.0 More Modes
+
+**Goal:** variety built on systems that already exist.
+
+- **Car tag:** one driver is "it"; tagged by touch, timed rounds, against bots offline or friends in a room.
+- **Build race:** copy a small pattern faster than the others.
+- **District vote:** players vote on the theme of the third district from three options, counted through the relays.
+- The winning district is designed and announced in this release and built for 1.0.0 or later.
+
+**Done when:** both modes are playable offline against bots, and the vote shows a tally.
+**Risk:** car tag between real players needs position updates. It ships bot-only first; real-time play would need peer-to-peer connections, which is a separate decision.
+
+## 0.14.0 Seasons and Care
+
+**Goal:** freshness without fear of missing out, and care features parents expect.
+
+- **Season track:** a free line of cosmetic rewards earned by playing, changing every few weeks. Past seasons stay available to finish later.
+- **Break reminder:** a gentle prompt after a long session, adjustable or off in settings.
+- **Settings screen:** volume, arrow speed, colour-blind arrow shapes, break reminder.
+- **Parents page:** a plain-language page on the site about what the game stores and sends.
+
+**Done when:** an old season can still be completed, and all settings persist per player.
+
+## 1.0.0 Stable
+
+- Everything above has been played on a PS4 Pro.
+- Save data and the online message format (`btg1`) are frozen; later changes come with migration.
+- Third district, if ready.
+
+## Deliberately not planned
+
+Paid currency, loot boxes, typed names, free-text chat, friend lists, adverts, analytics trackers and
+accounts. Real-time shared movement stays out until a peer-to-peer approach has been tried on the
+target console. All characters, music and art stay original to this game.
 
 ## Sources
 
@@ -39,6 +134,8 @@ pay-to-win, free-text chat, typed usernames, adverts and analytics trackers.
 - osu! performance points: https://osu.ppy.sh/wiki/en/Performance_points
 - Ofcom Children's Media Lives 2026: https://www.ofcom.org.uk/siteassets/resources/documents/research-and-data/media-literacy-research/children/children-media-lives-2026/childrens-media-lives-2026-summary-report.pdf
 - UK ICO Children's Code tips for game designers: https://ico.org.uk/for-organisations/childrens-code-hub/top-tips-for-games-designers-how-to-comply-with-the-children-s-code
+- Battle passes and fear of missing out: https://arxiv.org/pdf/2305.07392
+- Proposed EU Digital Fairness Act: https://www.osborneclarke.com/insights/proposed-eu-digital-fairness-act-targets-addictive-design-dark-patterns-and-unfair
 - Epic cabined accounts: https://www.epicgames.com/site/en-US/cabinedaccounts
 - COPPA FAQ: https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions
 - GDPR in Estonia (consent age 13): https://www.whitecase.com/insight-our-thinking/gdpr-guide-national-implementation-estonia

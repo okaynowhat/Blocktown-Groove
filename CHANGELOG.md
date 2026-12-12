@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/). While the version is below 1.0.0 the game is still
 untested on a real PS4, and save data or online message formats may change between minor versions.
 
+## [Unreleased]
+
+### Added
+- Release workflow: tags and publishes a GitHub release for the version in the `VERSION` file.
+- Phased roadmap in `docs/ROADMAP.md`.
+
 ## [0.8.0] - 2026-12-12
 
 ### Added

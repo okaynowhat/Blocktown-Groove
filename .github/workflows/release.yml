@@ -1,0 +1,70 @@
+name: Release
+
+# Creates the git tag and GitHub release for the version in the VERSION file.
+# Safe to run repeatedly: it does nothing when the tag already exists.
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Read and check the version
+        id: v
+        run: |
+          v="$(tr -d ' \n\r' < VERSION)"
+          echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "VERSION is not MAJOR.MINOR.PATCH: $v"; exit 1; }
+          grep -q "var VERSION='$v'" play.html || { echo "play.html does not carry version $v"; exit 1; }
+          grep -q "^## \[$v\]" CHANGELOG.md || { echo "CHANGELOG.md has no entry for $v"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Check old-browser syntax
+        run: |
+          cd tests
+          npm install --no-audit --no-fund acorn
+          node es5-check.js
+      - name: Tag earlier versions if they are missing
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          while read -r tag sha; do
+            if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null && git cat-file -e "$sha^{commit}" 2>/dev/null; then
+              git tag -a "$tag" "$sha" -m "Blocktown Groove $tag"
+              git push origin "$tag"
+            fi
+          done <<'TAGS'
+          v0.1.0 cb94947
+          v0.2.0 0e53602
+          v0.3.0 97c063d
+          v0.4.0 ffc82a4
+          v0.5.0 526687b
+          v0.6.0 311f578
+          v0.7.0 1a9c94b
+          v0.8.0 4150e36
+          TAGS
+      - name: Tag and release this version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          tag="v$V"
+          if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            git tag -a "$tag" -m "Blocktown Groove $tag"
+            git push origin "$tag"
+          fi
+          awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on && /^\[[0-9]/ {exit} on {print}' CHANGELOG.md > notes.md
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --title "Blocktown Groove $tag" --notes-file notes.md
+          fi

@@ -35,6 +35,11 @@ Or open `play.html` in any browser. Rules are on the landing page and on the in-
 
 - Optional online play over Nostr with no game server: leaderboards, dance rooms by code, challenge codes and build codes. Off by default.
 
+## Releasing
+
+1. Update `VERSION`, the `VERSION` constant in `play.html`, and add the entry to `CHANGELOG.md`.
+2. Push to `main`. The Release workflow checks the three agree, runs the old-browser syntax check, then creates the tag and the GitHub release. It can also be started by hand from the Actions tab.
+
 ## Goal
 
 Beat three dance rivals (neon cap, star shades, comet jacket), survive DJ Zone's Shrinking Dance Floor, then challenge
