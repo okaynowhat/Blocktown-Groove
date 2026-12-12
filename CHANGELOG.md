@@ -5,6 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/). While the version is below 1.0.0 the game is still
 untested on a real PS4, and save data or online message formats may change between minor versions.
 
+## [0.11.0] - 2026-12-12
+
+### Added
+- Six original companions earned through play: Boxel (an S grade), Pip (10 deliveries), Sprout (100 blocks placed), Disco (the Groove Crown), Snips (the Shell Crown) and Comet (a weekly quest).
+- The chosen companion follows the player in the city, dances along in battles and appears on the player card, in the wardrobe and in dance rooms.
+- Companions screen, reached from the wardrobe, showing owned companions and how to earn the rest with progress.
+- Lifetime counters for deliveries, blocks placed, S grades and weekly quests.
+
+### Changed
+- The wardrobe's bottom row is now Companions, Change look and Close. Switch player stays in the pause menu.
+- Online messages carry an optional `p` field with the sender's companion. Older versions ignore it.
+- Companions are not drawn at the lowest detail level in the city.
+
 ## [0.10.0] - 2026-12-12
 
 ### Added
@@ -109,6 +122,7 @@ untested on a real PS4, and save data or online message formats may change betwe
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[0.11.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.11.0
 [0.10.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.10.0
 [0.9.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.9.0
 [0.8.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.8.0

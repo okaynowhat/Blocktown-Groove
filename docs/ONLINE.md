@@ -13,7 +13,7 @@ use a relay you run yourself.
 
 Every message is an addressable event of kind 30078 (NIP-78) with a `d` tag and a `t` tag, and a JSON
 content that always carries `v` (format version 1), `n` (index into the preset name list) and `l`
-(five indices describing the dancer's look).
+(five indices describing the dancer's look). From 0.11.0 it may also carry `p`, the sender's companion (0 for none, 1 to 6).
 
 | Purpose | `d` tag | `t` tag | Extra content |
 |---|---|---|---|
