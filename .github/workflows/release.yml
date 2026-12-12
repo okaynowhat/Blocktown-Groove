@@ -36,14 +36,18 @@ jobs:
           npm install --no-audit --no-fund acorn
           node es5-check.js
       - name: Tag earlier versions if they are missing
+        # Best effort: GitHub refuses some old commits whose workflow files differ from today's.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           while read -r tag sha; do
-            if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null && git cat-file -e "$sha^{commit}" 2>/dev/null; then
-              git tag -a "$tag" "$sha" -m "Blocktown Groove $tag"
-              git push origin "$tag"
-            fi
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then continue; fi
+            full="$(git rev-parse -q --verify "$sha^{commit}" || true)"
+            if [ -z "$full" ]; then continue; fi
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$full" >/dev/null 2>&1 \
+              && echo "created $tag" || echo "could not create $tag, skipping"
           done <<'TAGS'
           v0.1.0 cb94947
           v0.2.0 0e53602
@@ -54,6 +58,7 @@ jobs:
           v0.7.0 1a9c94b
           v0.8.0 4150e36
           TAGS
+          git fetch --tags --quiet origin
       - name: Tag and release this version
         env:
           GH_TOKEN: ${{ github.token }}
