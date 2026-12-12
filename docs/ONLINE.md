@@ -21,6 +21,7 @@ content that always carries `v` (format version 1), `n` (index into the preset n
 | Challenge code | `btg1:c:<code>` | `btg1-c-<code>` | `s` score, `c` song index |
 | Build code | `btg1:b:<code>` | `btg1-b-<code>` and `btg1-gallery` | `d` district, `m` list of `[tile index, tile]`, and from 0.12.0 `k` code, `w` week number, `th` theme (0 to 7) |
 | Reaction to a build | `btg1:x:<code>` | `btg1-x-<code>` | `r` reaction (1 to 4) |
+| Vote for the third district | `btg1:v:d3` | `btg1-v-d3` | `o` option (1 to 3) |
 | Dance room state | `btg1:r:<code>` | `btg1-r-<code>` | `h` host flag, `g` game number, `st` lobby, play or done, `c` song, `s` score, and optionally `m` twist (0 to 3), `t` team goal (0 or 1), `e` emote (0 to 6), `ec` emote counter |
 
 Room members republish their state about every nine seconds, and changes are batched to at most one

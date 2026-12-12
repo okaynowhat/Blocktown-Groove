@@ -5,6 +5,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/). While the version is below 1.0.0 the game is still
 untested on a real PS4, and save data or online message formats may change between minor versions.
 
+## [0.13.0] - 2026-12-12
+
+### Added
+- Car tag at Marshal Max in Downtown: a 75 second round against three bot drivers who follow the road grid. Touching another car passes "it" on, and the least time as "it" wins. Pays 20, 10 or 5 coins by place.
+- Build race at Foreman Flo by the park: copy a three by three block pattern onto a marked plot before two rival builders finish. Blocks are lent if you are short and the plot is restored afterwards. Pays 20, 10 or 5 coins by place.
+- District vote under Online: choose between Neon Night, Rooftop Gardens and Frosty Harbour for the third district. One vote per player, changeable, with a live tally.
+- Winning car tag or the build race counts towards the "win a district event" quest.
+
+### Changed
+- The Online menu has nine entries; "Vote for the next district" is new.
+- Votes are a new message type (`btg1:v:d3`).
+
+### Notes
+- Car tag is against bots only. Playing it between real players would need live position updates, which the relay design does not provide.
+- The vote has no closing date yet, so no winning district is announced in this release.
+
 ## [0.12.0] - 2026-12-12
 
 ### Added
@@ -136,6 +152,7 @@ untested on a real PS4, and save data or online message formats may change betwe
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[0.13.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.13.0
 [0.12.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.12.0
 [0.11.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.11.0
 [0.10.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.10.0
