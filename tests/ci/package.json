@@ -1,0 +1,8 @@
+{
+  "name": "blocktown-groove-ci",
+  "private": true,
+  "description": "The only package the release and deploy checks install. Pinned by the lockfile next to this file.",
+  "dependencies": {
+    "acorn": "8.15.0"
+  }
+}

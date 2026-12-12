@@ -15,11 +15,31 @@ Stored in the browser's local storage under the key `blocktown-groove-v2`, with 
 A slot holds: `name` and `ni` (index into the preset names), `look` (five indices), `coins`, `blocks`,
 `items`, `done`, `owned`, `wear`, `best` (score per song), `d` (district), `mods` (block changes per
 district), `q` (quests), `stat` (lifetime counters), `pets` and `pet`, `kit` and `bt` (block types),
-`sea` (seasons), `set` (settings), `acad` (lessons done), `vote`, `sk` (signing key) and `seenHelp`.
+`sea` (seasons), `set` (settings), `acad` and `acad2` (lessons done), `vote` and `voteFor`.
 
-On load the game repairs anything missing or of the wrong type and never removes fields it does not
-know. A save whose `fmt` is higher than this version understands is left as it is. The single save of
-versions before 0.5 (`blocktown-groove`) is copied into slot one.
+`sk` (signing key), `pubd` (the codes this player has published, used for the deletion request) and
+`seenHelp` complete the list.
+
+What the game does with saved data, from 1.0.0-rc.4:
+
+- **Repair.** On load, a field that is missing or of the wrong type is replaced by its default. Fields
+  the game does not know are kept. A value of the right type that this version does not recognise is
+  not rewritten in storage; the game uses a safe value while playing.
+- **Newer format.** A save whose `fmt` is higher than this version understands is opened read-only
+  from a copy. Nothing is written back, so an older cached copy of the game cannot damage it. The
+  player is told that progress will not be saved.
+- **Unreadable data.** If the stored text cannot be parsed, it is first copied to
+  `blocktown-groove-v2-backup-<time>` (the three most recent are kept) and only then does a fresh
+  game start. If the copy cannot be made, the game plays without saving and leaves the data alone.
+- **Two tabs.** Before each write the game re-reads storage and keeps other players' slots as they
+  are there, so two open tabs playing different players do not overwrite each other. Two tabs playing
+  the same player still overwrite each other, last write wins.
+- **Failed writes.** If the browser refuses a write (storage full or blocked), the player is warned
+  that progress is not being saved.
+
+Earlier versions of this page said that a newer-format save "is left as it is". Until 1.0.0-rc.3 that
+was not true: out-of-range values were reset on load. The single save of versions before 0.5
+(`blocktown-groove`) is copied into slot one when no newer save exists.
 
 ## Online messages
 
@@ -29,7 +49,7 @@ All messages are Nostr addressable events of kind 30078 in the `btg1` namespace,
 - New optional content fields may be added. Receivers ignore fields they do not know.
 - The meaning and range of an existing field does not change.
 - A change that older versions could not read uses a new `d` and `t` prefix, as the district vote did when it moved from `btg1:v:d3` to `btg1:v:d4`.
-- `play.html?ns=<name>` selects another namespace. It exists for testing and keeps test data out of the real one.
+- `play.html?ns=<name>` selects another namespace. It exists for testing, keeps test data out of the real one, and works only from a local copy of the game.
 
 ## What is not frozen
 

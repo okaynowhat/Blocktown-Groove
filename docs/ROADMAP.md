@@ -85,11 +85,11 @@ Sizes are relative: small is about a day of focused work, medium two to three, l
 
 - **Gallery:** a list of recently shared builds to visit, alongside entering a code.
 - **Themed contest:** a weekly building theme from a fixed list, with visitors leaving one of four preset reactions.
-- **New blocks:** coloured blocks, glass, lamps and ramps, bought with coins.
+- **New blocks:** coloured blocks, glass and lamps, bought with coins. (Ramps were planned and not built.)
 - **Photo mode:** hide the interface and frame a screenshot.
 
 **Done when:** a build shared by one simulated player appears in another's gallery, reactions are counted once per player, and new blocks save and load.
-**Risk:** an open gallery shows strangers' builds. The gallery ships behind the online switch and can be limited to code-only if abused.
+**Risk:** an open gallery shows strangers' builds. The gallery ships behind the online switch and can be limited to code-only if abused. (It was: 1.0.0-rc.4 removed the open gallery after a security review showed builds can spell words.)
 
 ## 0.13.0 More Modes
 
@@ -117,7 +117,7 @@ Sizes are relative: small is about a day of focused work, medium two to three, l
 ## 1.0.0-rc.1 Release candidate (shipped)
 
 - Third district, Frosty Harbour, chosen by the project owner instead of waiting for the vote.
-- Block Academy: seven lessons on how Bitcoin works. See [BITCOIN_ACADEMY.md](BITCOIN_ACADEMY.md).
+- Block Academy: two courses of seven lessons on how Bitcoin works. See [BITCOIN_ACADEMY.md](BITCOIN_ACADEMY.md).
 - Wardrobe tabs, Freeplay unlocks, a display cache for speed, and frozen formats. See [FORMATS.md](FORMATS.md).
 - Online play confirmed on three public relays. See [ONLINE.md](ONLINE.md).
 

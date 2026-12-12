@@ -41,9 +41,9 @@ Or open `play.html` in any browser. Rules are on the landing page and on the in-
 
 - Six companions earned through play, never bought.
 
-- Build gallery with a weekly theme and preset reactions, a builder kit with colour blocks, glass and lamps, and a photo mode.
+- Builds shared and visited by friend code, with preset reactions, a builder kit with colour blocks, glass and lamps, and a photo mode.
 
-- Car tag against bot drivers, a build race, and an online vote on the third district.
+- Car tag against bot drivers, a build race, and an online vote on the next district.
 
 - Free seasons that never close, a settings screen, a break reminder and a parents page.
 

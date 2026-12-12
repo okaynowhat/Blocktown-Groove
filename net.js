@@ -110,12 +110,63 @@ function paddG(p){ /* p + G, with G affine */
   var HH=fmul(Hh,Hh),HHH=fmul(Hh,HH),V=fmul(X1,HH),X3=fsub(fsub(fmul(R,R),HHH),fadd(V,V));
   return[X3,fsub(fmul(R,fsub(V,X3)),fmul(Y1,HHH)),fmul(Z1,Hh)];
 }
-function mulG(k){
-  var q=null,i,j;
-  for(i=15;i>=0;i--)for(j=15;j>=0;j--){q=pdbl(q);if((k[i]>>j)&1)q=paddG(q);}
-  if(!q)return null;
+function paddA(p,ax,ay){ /* p + (ax,ay), the second point affine */
+  if(!p)return[ax,ay,ONE];
+  var X1=p[0],Y1=p[1],Z1=p[2],ZZ=fmul(Z1,Z1),U2=fmul(ax,ZZ),S2=fmul(ay,fmul(Z1,ZZ)),Hh=fsub(U2,X1),R=fsub(S2,Y1);
+  if(isZero(Hh))return isZero(R)?pdbl(p):null;
+  var HH=fmul(Hh,Hh),HHH=fmul(Hh,HH),V=fmul(X1,HH),X3=fsub(fsub(fmul(R,R),HHH),fadd(V,V));
+  return[X3,fsub(fmul(R,fsub(V,X3)),fmul(Y1,HHH)),fmul(Z1,Hh)];
+}
+function toAff(q){
+  if(!q||isZero(q[2]))return null;
   var zi=finv(q[2]),zi2=fmul(zi,zi);
   return{x:fmul(q[0],zi2),y:fmul(q[1],fmul(zi2,zi))};
+}
+function mulGJ(k){
+  var q=null,i,j;
+  for(i=15;i>=0;i--)for(j=15;j>=0;j--){q=pdbl(q);if((k[i]>>j)&1)q=paddG(q);}
+  return q;
+}
+function mulG(k){return toAff(mulGJ(k));}
+function mulA(k,ax,ay){
+  var q=null,i,j;
+  for(i=15;i>=0;i--)for(j=15;j>=0;j--){q=pdbl(q);if((k[i]>>j)&1)q=paddA(q,ax,ay);}
+  return q;
+}
+var SEVEN=num('0000000000000000000000000000000000000000000000000000000000000007');
+var SQRT_E=num('3fffffffffffffffffffffffffffffffffffffffffffffffffffffffbfffff0c');
+function fpow(a,e){
+  var r=ONE,i,j,started=false;
+  for(i=15;i>=0;i--)for(j=15;j>=0;j--){
+    if(started)r=fmul(r,r);
+    if((e[i]>>j)&1){r=started?fmul(r,a):a;started=true;}
+  }
+  return r;
+}
+function liftX(x){
+  var c,y;
+  if(cmp(x,P)>=0)return null;
+  c=fadd(fmul(fmul(x,x),x),SEVEN);y=fpow(c,SQRT_E);
+  if(cmp(fmul(y,y),c)!==0)return null;
+  if(y[0]&1)y=sub(P,y);
+  y.c=0;return{x:x,y:y};
+}
+/* BIP-340 verification. msg: 32 bytes, pubHex: 64 hex characters, sig: 64 bytes. */
+function schnorrVerify(msg,pubHex,sig){
+  var pk,pb,r,s,e,A,B,Bf,R;
+  try{
+    if(msg.length!==32||sig.length!==64||!/^[0-9a-f]{64}$/.test(pubHex))return false;
+    pb=fromHex(pubHex);pk=liftX(b2n(pb));if(!pk)return false;
+    r=b2n(sig.slice(0,32));s=b2n(sig.slice(32,64));
+    if(cmp(r,P)>=0||cmp(s,N)>=0)return false;
+    e=nmod(b2n(tagged('BIP0340/challenge',sig.slice(0,32).concat(pb,msg))));
+    A=mulGJ(s);
+    if(isZero(e))R=A;
+    else{B=mulA(sub(N,e),pk.x,pk.y);Bf=toAff(B);R=Bf?paddA(A,Bf.x,Bf.y):A;}
+    R=toAff(R);
+    if(!R||(R.y[0]&1))return false;
+    return cmp(R.x,r)===0;
+  }catch(err){return false;}
 }
 /* scalar arithmetic mod N */
 function nmod(a){var r=a;while(cmp(r,N)>=0)r=sub(r,N);return r;}
@@ -156,11 +207,25 @@ function schnorrSign(msg,skHex,aux){
   s=nadd(kk,nmul(e,k.d));
   return rx.concat(n2b(s));
 }
+var pool=[],poolN=0,weakRandom=false;
+/* The game feeds in the timing and position of every key press and click, for browsers with no secure random source. */
+function addEntropy(arr){
+  try{pool=sha256(pool.concat(arr,[poolN&255,(poolN>>8)&255]));poolN++;}catch(e){}
+}
+function jitter(){
+  var out=[],i,j,t,x=0,pn=(typeof performance!=='undefined'&&performance.now)?function(){return performance.now();}:function(){return new Date().getTime();};
+  for(i=0;i<64;i++){t=pn();for(j=0;j<200+(i*37)%300;j++)x=(x*31+j)|0;t=(pn()-t)*1000000;out.push(Math.floor(t)&255,Math.floor(t/256)&255,x&255);}
+  return out;
+}
 function randomBytes(n){
-  var b=[],i,a;
-  try{a=new Uint8Array(n);(root.crypto||root.msCrypto).getRandomValues(a);for(i=0;i<n;i++)b[i]=a[i];return b;}catch(e){}
-  for(i=0;i<n;i++)b[i]=Math.floor(Math.random()*256)^((new Date().getTime()>>(i%24))&255);
-  return sha256(b.concat(utf8(String(Math.random())+new Date().getTime()))).slice(0,n);
+  var b=[],i,a,c=(typeof crypto!=='undefined'&&crypto)||root.crypto||root.msCrypto,seed,out=[],ctr=0;
+  try{if(c&&c.getRandomValues&&typeof Uint8Array!=='undefined'){a=new Uint8Array(n);c.getRandomValues(a);for(i=0;i<n;i++)b[i]=a[i];return b;}}catch(e){}
+  weakRandom=true;
+  for(i=0;i<64;i++)b.push(Math.floor(Math.random()*256));
+  seed=sha256(pool.concat(b,jitter(),utf8(String(new Date().getTime())+'|'+poolN+'|'+((root.navigator&&root.navigator.userAgent)||'')+'|'+((root.screen&&(root.screen.width+'x'+root.screen.height))||''))));
+  addEntropy(seed);
+  while(out.length<n){out=out.concat(sha256(seed.concat([ctr&255,(ctr>>8)&255],pool)));ctr++;}
+  return out.slice(0,n);
 }
 function randomKeyHex(){
   var b,d;
@@ -175,16 +240,35 @@ function makeEvent(skHex,kind,tags,content,createdAt){
   ev.id=toHex(idb);ev.sig=toHex(schnorrSign(idb,skHex));
   return ev;
 }
+function isArr(x){return Object.prototype.toString.call(x)==='[object Array]';}
 function validShape(ev){
-  return ev&&typeof ev.id==='string'&&ev.id.length===64&&typeof ev.pubkey==='string'&&ev.pubkey.length===64&&
-    typeof ev.content==='string'&&ev.content.length<200000&&typeof ev.created_at==='number'&&typeof ev.kind==='number';
+  var i,j,now=new Date().getTime()/1000;
+  if(!ev||typeof ev!=='object'||typeof ev.id!=='string'||!/^[0-9a-f]{64}$/.test(ev.id)||typeof ev.pubkey!=='string'||!/^[0-9a-f]{64}$/.test(ev.pubkey))return false;
+  if(typeof ev.sig!=='string'||!/^[0-9a-f]{128}$/.test(ev.sig)||typeof ev.content!=='string'||ev.content.length>60000)return false;
+  if(typeof ev.kind!=='number'||typeof ev.created_at!=='number'||!isFinite(ev.created_at)||ev.created_at<0||ev.created_at>now+900||Math.floor(ev.created_at)!==ev.created_at)return false;
+  if(!isArr(ev.tags)||ev.tags.length>40)return false;
+  for(i=0;i<ev.tags.length;i++){if(!isArr(ev.tags[i])||ev.tags[i].length>6)return false;for(j=0;j<ev.tags[i].length;j++)if(typeof ev.tags[i][j]!=='string'||ev.tags[i][j].length>200)return false;}
+  return true;
+}
+/* True only if the id matches the content and the signature matches the id. The result is cached on the event. */
+function verifyEvent(ev){
+  var idb;
+  if(ev._ok!==undefined)return ev._ok;
+  ev._ok=false;
+  try{
+    if(!validShape(ev))return false;
+    idb=sha256(utf8(JSON.stringify([0,ev.pubkey,ev.created_at,ev.kind,ev.tags,ev.content])));
+    if(toHex(idb)!==ev.id)return false;
+    ev._ok=schnorrVerify(idb,ev.pubkey,fromHex(ev.sig));
+  }catch(e){ev._ok=false;}
+  return ev._ok;
 }
 function Client(urls,WS){
   this.urls=urls;this.WS=WS||root.WebSocket;this.socks=[];this.subs={};this.queue=[];this.closed=false;this.onstatus=null;this.sent=0;this.recv=0;this.accepted=0;this.refusedAt=0;this.slowAt=0;this.startedAt=new Date().getTime();
 }
 Client.prototype.connect=function(){var i;this.closed=false;for(i=0;i<this.urls.length;i++)this._open(i,0);};
 Client.prototype._open=function(i,tries){
-  var self=this,s={ok:false,ws:null,url:this.urls[i]},ws;
+  var self=this,s={ok:false,ws:null,url:this.urls[i],winT:0,winN:0},ws;
   this.socks[i]=s;
   if(this.closed)return;
   function retry(){
@@ -201,12 +285,19 @@ Client.prototype._open=function(i,tries){
     self._status();
   };
   ws.onmessage=function(m){
-    var d,sub;
+    var d,sub,now=new Date().getTime();
+    if(typeof m.data!=='string'||m.data.length>200000)return;
     try{d=JSON.parse(m.data);}catch(e){return;}
-    if(!d||!d.length)return;
+    if(!isArr(d)||!d.length)return;
     if(d[0]==='EVENT'){
-      sub=self.subs[d[1]];
-      if(sub&&validShape(d[2])&&!sub.seen[d[2].id]){sub.seen[d[2].id]=1;self.recv++;try{sub.on(d[2]);}catch(e2){}}
+      sub=(typeof d[1]==='string'&&Object.prototype.hasOwnProperty.call(self.subs,d[1]))?self.subs[d[1]]:null;
+      /* at most 300 events a second from one relay, and a bounded memory of what was already seen */
+      if(now-s.winT>1000){s.winT=now;s.winN=0;}
+      if(++s.winN>300)return;
+      if(sub&&validShape(d[2])&&!Object.prototype.hasOwnProperty.call(sub.seen,d[2].id)){
+        if(sub.seenN>=4000){sub.seen={};sub.seenN=0;}
+        sub.seen[d[2].id]=1;sub.seenN++;self.recv++;try{sub.on(d[2]);}catch(e2){}
+      }
     }else if(d[0]==='OK'){
       if(d[2]===false){
         s.rej=(s.rej||0)+1;self.refusedAt=new Date().getTime();
@@ -214,7 +305,7 @@ Client.prototype._open=function(i,tries){
         if(s.rej>=5)s.off=true; /* stop writing to a relay that refuses everything */
       }else{s.rej=0;self.accepted++;}
     }else if(d[0]==='EOSE'){
-      sub=self.subs[d[1]];if(sub&&sub.eose&&!sub.eosed){sub.eosed=true;try{sub.eose();}catch(e3){}}
+      sub=(typeof d[1]==='string'&&Object.prototype.hasOwnProperty.call(self.subs,d[1]))?self.subs[d[1]]:null;if(sub&&sub.eose&&!sub.eosed){sub.eosed=true;try{sub.eose();}catch(e3){}}
     }
   };
   ws.onclose=retry;ws.onerror=retry;
@@ -223,7 +314,7 @@ Client.prototype._send=function(s,arr){try{if(s.ok&&s.ws.readyState===1){s.ws.se
 Client.prototype._status=function(){if(this.onstatus)try{this.onstatus(this.openCount());}catch(e){}};
 Client.prototype.openCount=function(){var n=0,i;for(i=0;i<this.socks.length;i++)if(this.socks[i]&&this.socks[i].ok)n++;return n;};
 Client.prototype.sub=function(id,filter,on,eose){
-  var i;this.subs[id]={filter:filter,on:on,eose:eose,seen:{},eosed:false};
+  var i;this.subs[id]={filter:filter,on:on,eose:eose,seen:{},seenN:0,eosed:false};
   for(i=0;i<this.socks.length;i++)this._send(this.socks[i],['REQ',id,filter]);
 };
 Client.prototype.unsub=function(id){
@@ -242,6 +333,6 @@ Client.prototype.close=function(){
   this._status();
 };
 
-var api={sha256:sha256,utf8:utf8,toHex:toHex,fromHex:fromHex,pubKey:pubKey,schnorrSign:schnorrSign,randomKeyHex:randomKeyHex,makeEvent:makeEvent,Client:Client};
+var api={sha256:sha256,utf8:utf8,toHex:toHex,fromHex:fromHex,pubKey:pubKey,schnorrSign:schnorrSign,schnorrVerify:schnorrVerify,verifyEvent:verifyEvent,validShape:validShape,randomKeyHex:randomKeyHex,addEntropy:addEntropy,isWeakRandom:function(){return weakRandom;},makeEvent:makeEvent,Client:Client};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BTGNet=api;
 })(typeof window!=='undefined'?window:this);

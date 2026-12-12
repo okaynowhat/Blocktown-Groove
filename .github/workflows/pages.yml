@@ -7,21 +7,52 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  check:
+    # Read-only job. It is the only one that installs anything from npm:
+    # one package, pinned with an integrity hash in tests/ci/package-lock.json, with install scripts off.
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read and check the version
+        id: v
+        run: |
+          v="$(tr -d ' \n\r' < VERSION)"
+          echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' || { echo "VERSION is not a semantic version: $v"; exit 1; }
+          grep -q "var VERSION='$v'" play.html || { echo "play.html does not carry version $v"; exit 1; }
+          grep -q "^## \[$v\]" CHANGELOG.md || { echo "CHANGELOG.md has no entry for $v"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Check old-browser syntax
+        run: |
+          (cd tests/ci && npm ci --ignore-scripts --no-audit --no-fund)
+          NODE_PATH="$PWD/tests/ci/node_modules" node tests/es5-check.js
+
+  deploy:
+    # Publishes only after the checks pass. It installs nothing from npm.
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/configure-pages@v5
       - name: Collect site files
         run: mkdir _site && cp -r index.html play.html parents.html net.js assets _site/

@@ -254,7 +254,7 @@ function loadDistrict(i){
   D=d;DI=i;
   if(!w){
     w={tiles:d.gen(),cars:[],npcs:[]};
-    if(visiting&&visiting.d===i){for(k=0;k<visiting.m.length;k++)w.tiles[visiting.m[k][0]]=visiting.m[k][1];}
+    if(visiting&&visiting.d===i){for(k=0;k<visiting.m.length;k++){if(visiting.m[k][0]!==d.spawn[0]+d.spawn[1]*MW)w.tiles[visiting.m[k][0]]=visiting.m[k][1];}}
     else if(save&&save.mods&&save.mods[i]){for(k in save.mods[i])if(save.mods[i].hasOwnProperty(k))w.tiles[+k]=save.mods[i][k];}
     for(k=0;k<d.cars.length;k++){x=d.cars[k][0];y=d.cars[k][1];
       w.cars.push({x:x*T+16,y:y*T+16,vx:0,vy:0,ang:((x%10===4||x%10===5)&&!(y%9===4||y%9===5))?Math.PI/2:0,color:cols[k%6]});}
@@ -356,14 +356,15 @@ function chunkAt(cx,cy){
 /* ---------- language ---------- */
 var LANG='en';
 var L={en:{
+saveBackup:'Your saved game could not be read. A backup copy was kept and a fresh game was started.',saveUnreadable:'Your saved game could not be read. Nothing will be saved in this session, so the old data stays untouched.',saveNewer:'This saved game comes from a newer version of the game. Reload the page to update. Nothing will be saved until then.',saveFailMsg:'Saving failed: the browser storage is full or blocked.',profileBroken:'That player could not be opened.',
 guideT:'Districts',gHere:'You are here',gGo:'Travel here',gTour:'Take a tour',gLock:'Unlock: win the {0}',gOutfit:'Outfit {0}/5',
 g0:'Rhythm battles, the Shrinking Dance Floor, car tag and the build race',g1:'Double arrows, a shell hunt on the beach and ice cream runs',
 g2:'Icy roads, snow gusts and a lantern run',g3:'The Bitcoin district: a payment rush, lightning deliveries and arrows that speed up',
 tourObj:'Touring {0}. Talk to Captain Coral to leave.',tourOnly:'You are on a tour. Unlock this district to play here.',prGuide:'Ferry and district guide',
 tryAgainB:'Try another fee',
-dHills:"Lightning Hills",objMila:"Win Miner Mila's payment rush",prMila:"Start the payment rush",txStart:"Payment rush! Collect 10 waiting payments and fill the block in 60 seconds.",objTx:"Collect payments {0}/10  {1}s",txWin:"Block full! You won the Node Boots!",txWin2:"Block full again! +15 coins",txFail:"Time is up! Talk to Miner Mila to retry.",objBoss4:"Challenge Dame Difficulty on the block stage",bossNeed4:"\"Come back with the helmet, key necklace, vest and boots.\"",king4:"Hills Champion!",kingP4:"You beat Dame Difficulty and won the Block Crown.",pizzaHurry4:"Zap Zoe: \"Hurry, this one is instant!\"",delStart4:"Lightning delivery! This parcel has to arrive fast.",tooSlow4:"Too slow. Try another lightning delivery at Zap Zoe.",objDeliver4:"Lightning delivery!  {0}s",pizzaHere4:"DELIVER HERE",prPizza4:"Lightning delivery job",adjHint:"New here: the better you dance, the faster the arrows!",i_miner:"Miner Helmet",i_keyneck:"Key Necklace",i_vest:"Lightning Vest",i_boots:"Node Boots",i_blockcrown:"Block Crown",locked4:"Win it in the hills",i_gown:"Scholar Gown",master:"Block Master",lockAcad2:"Finish Course 2 of the academy",course1:"Course 1: Basics",course2:"Course 2: Going deeper",course2Locked:"Finish Course 1 first.",acadP2:"Seven deeper lessons. Each ends with a note for grown-ups.",acad2Done:"You finished Course 2 and earned the Scholar Gown!",grown:"FOR GROWN-UPS",feeT:"A block fits 5 payments and 8 are waiting. Pick your fee, then press GO.",feeB0:"Low fee",feeB1:"Medium fee",feeB2:"High fee",feeR0:"Too low this time. Your payment waits for a later block.",feeR1:"Just right. You got in without overpaying.",feeR2:"You got in first, but you paid more than you needed to.",feeYou:"You",feeLine:"The block is full here",lnT:"First open a channel with the cafe. That is one payment on the main chain. Press GO.",lnPay:"Channel open! Press GO to pay for a cocoa instantly.",lnClose:"Five cocoas paid in a blink. Press GO to close the channel and settle up.",lnDone:"Done: 5 instant payments, and only 2 payments on the main chain.",lnInstant:"Instant payments: {0}",lnChain:"Main chain payments: {0}",b1t:"Coins in your pocket",b1s1:"Your bitcoin is not one number in an account. It is a handful of separate chunks, like the banknotes and coins in a pocket.",b1s2:"When you pay, you hand over whole chunks. If a chunk is bigger than the price, you get change back, just like paying with a large banknote.",b1s3:"Each chunk can be spent only once. Every computer on the network checks that, so nobody can spend the same bitcoin twice.",b1q:"You pay 3 using a chunk worth 5. What happens?",b1o1:"The extra 2 is lost",b1o2:"You get 2 back as change",b1o3:"The payment fails",b1x:"Right. Bitcoin pays with whole chunks and returns the rest to you as change.",b1g:"These chunks are called UTXOs. Many small ones cost more in fees to spend later, so it pays to combine them while fees are low.",b2t:"The waiting room",b2s1:"A new payment first goes into a waiting room that every computer can see. It is called the mempool.",b2s2:"A block has limited space, so miners pick the payments that offer the highest fee for the space they take up.",b2s3:"When many people want to pay at once, fees rise. When it is quiet, fees fall. Try it yourself!",b2q:"Why would someone choose a higher fee?",b2o1:"To get into a block sooner",b2o2:"To make more bitcoin exist",b2o3:"To hide the payment",b2x:"Right. The fee is your bid for space in one of the next blocks.",b2g:"Fees depend on how much space a payment takes in bytes, not on the amount sent. If you are not in a hurry, a low fee often confirms within hours.",b3t:"Run the rules yourself",b3s1:"A node is a computer that keeps the whole notebook and checks every block against the rules.",b3s2:"Miners make blocks, but nodes decide whether a block is valid. A block that breaks the rules is simply ignored.",b3s3:"That is why nobody can change the 21 million limit alone: everyone else's nodes would refuse it. Anyone can run a node at home.",b3q:"A miner makes a block that creates extra bitcoin. What happens?",b3o1:"Everyone gets richer",b3o2:"Nodes reject the block",b3o3:"The limit quietly changes",b3x:"Right. The rules are enforced by everyone who checks, not by whoever is biggest.",b3g:"With your own node, your wallet does not have to ask someone else's server about your balance. That is better for privacy and for certainty.",b4t:"The halving",b4s1:"At the start, each new block created 50 new bitcoins. About every four years that number is cut in half: 50, 25, 12.5 and so on.",b4s2:"Because it keeps halving, the total creeps towards 21 million but never passes it. The last tiny pieces arrive around the year 2140.",b4s3:"Everyone has known this schedule since the first day. No meeting can change it, unlike money that can be printed whenever someone decides to.",b4q:"What happens to the number of new bitcoins per block over time?",b4o1:"It doubles",b4o2:"It stays the same",b4o3:"It halves about every four years",b4x:"Right. Fewer and fewer new coins, on a schedule known in advance.",b4g:"More than nineteen of every twenty bitcoins already exist. Once the last ones are issued, miners will be paid by fees alone.",b5t:"Keeping keys safe",b5s1:"Keys kept on a phone or computer that is online are handy but easier to steal. Keys kept on a device that never goes online are much safer.",b5s2:"Write the secret words on paper or metal and keep them safe from fire, water and curious eyes. Never keep them in photos, email or the cloud.",b5s3:"If a company holds the keys for you, you are trusting that company. People say: not your keys, not your coins.",b5q:"Where is the safest place for secret words?",b5o1:"A photo on your phone",b5o2:"An email to yourself",b5o3:"Written down and stored somewhere safe, offline",b5x:"Right. Offline and out of sight. And check that the backup really works before you rely on it.",b5g:"Test a restore with a small amount first. For larger savings, consider a hardware signing device and a setup that needs two of three keys, so that one loss or theft is not fatal.",b6t:"Lightning",b6s1:"Blocks come about every ten minutes and space is limited, so paying for a cocoa on the main chain is slow and wasteful.",b6s2:"Lightning fixes that. Two people lock some bitcoin into a shared channel, then pay each other back and forth instantly, as often as they like.",b6s3:"Only opening and closing the channel is written into a block. Everything in between is instant and costs almost nothing. Try it!",b6q:"What is Lightning best for?",b6o1:"Small, fast everyday payments",b6o2:"Creating new bitcoin",b6o3:"Storing your secret words",b6x:"Right. The main chain is for settling up, and Lightning is for quick everyday payments.",b6g:"Payments can hop across several channels to reach people you have no channel with. Lightning funds are online by nature, so keep spending money there and savings in cold storage.",b7t:"Privacy and good sense",b7s1:"Every bitcoin payment is public forever, but it shows addresses, not names. If your name gets linked to an address, others can follow what it did.",b7s2:"So use a fresh address each time you receive, and do not tell the world how much you hold. Bragging attracts thieves.",b7s3:"Real support staff never message you first. Free giveaways that ask you to send coins first are always scams. When unsure, stop and ask.",b7q:"Someone posts their address online with their full name and brags about their savings. What is the problem?",b7o1:"Nothing at all",b7o2:"Anyone can now watch that address, and they have made themselves a target",b7o3:"Their coins will vanish",b7x:"Right. Quiet and careful beats loud and flashy.",b7g:"The price has fallen by more than half several times. Only save what you will not need for years, keep records for tax, and treat urgency as the clearest sign of a scam.",
+dHills:"Lightning Hills",objMila:"Win Miner Mila's payment rush",prMila:"Start the payment rush",txStart:"Payment rush! Collect 10 waiting payments and fill the block in 60 seconds.",objTx:"Collect payments {0}/10  {1}s",txWin:"Block full! You won the Node Boots!",txWin2:"Block full again! +15 coins",txFail:"Time is up! Talk to Miner Mila to retry.",objBoss4:"Challenge Dame Difficulty on the block stage",bossNeed4:"\"Come back with the helmet, key necklace, vest and boots.\"",king4:"Hills Champion!",kingP4:"You beat Dame Difficulty and won the Block Crown.",pizzaHurry4:"Zap Zoe: \"Hurry, this one is instant!\"",delStart4:"Lightning delivery! This parcel has to arrive fast.",tooSlow4:"Too slow. Try another lightning delivery at Zap Zoe.",objDeliver4:"Lightning delivery!  {0}s",pizzaHere4:"DELIVER HERE",prPizza4:"Lightning delivery job",adjHint:"New here: the better you dance, the faster the arrows!",i_miner:"Miner Helmet",i_keyneck:"Key Necklace",i_vest:"Lightning Vest",i_boots:"Node Boots",i_blockcrown:"Block Crown",locked4:"Win it in the hills",i_gown:"Scholar Gown",master:"Block Master",lockAcad2:"Finish Course 2 of the academy",course1:"Course 1: Basics",course2:"Course 2: Going deeper",course2Locked:"Finish Course 1 first.",acadP2:"Seven deeper lessons. Each ends with a note for grown-ups.",acad2Done:"You finished Course 2 and earned the Scholar Gown!",grown:"FOR GROWN-UPS",feeT:"A block fits 5 payments and 8 are waiting. Pick your fee, then press GO.",feeB0:"Low fee",feeB1:"Medium fee",feeB2:"High fee",feeR0:"Too low this time. Your payment waits for a later block.",feeR1:"Just right. You got in without overpaying.",feeR2:"You got in first, but you paid more than you needed to.",feeYou:"You",feeLine:"The block is full here",lnT:"First open a channel with the cafe. That is one payment on the main chain. Press GO.",lnPay:"Channel open! Press GO to pay for a cocoa instantly.",lnClose:"Five cocoas paid in a blink. Press GO to close the channel and settle up.",lnDone:"Done: 5 instant payments, and only 2 payments on the main chain.",lnInstant:"Instant payments: {0}",lnChain:"Main chain payments: {0}",b1t:"Coins in your pocket",b1s1:"Your bitcoin is not one number in an account. It is a handful of separate chunks, like the banknotes and coins in a pocket.",b1s2:"When you pay, you hand over whole chunks. If a chunk is bigger than the price, you get change back, just like paying with a large banknote.",b1s3:"Each chunk can be spent only once. Every computer on the network checks that, so nobody can spend the same bitcoin twice.",b1q:"You pay 3 using a chunk worth 5. What happens?",b1o1:"The extra 2 is lost",b1o2:"You get 2 back as change",b1o3:"The payment fails",b1x:"Right. Bitcoin pays with whole chunks and returns the rest to you as change.",b1g:"These chunks are called UTXOs. Many small ones cost more in fees to spend later, so combining them while fees are low saves money. It also shows they belong to one owner.",b2t:"The waiting room",b2s1:"A new payment first goes into a waiting room that every computer can see. It is called the mempool.",b2s2:"A block has limited space, so miners pick the payments that offer the highest fee for the space they take up.",b2s3:"When many people want to pay at once, fees rise. When it is quiet, fees fall. Try it yourself!",b2q:"Why would someone choose a higher fee?",b2o1:"To get into a block sooner",b2o2:"To make more bitcoin exist",b2o3:"To hide the payment",b2x:"Right. The fee is your bid for space in one of the next blocks.",b2g:"Fees depend on how much space a payment takes in bytes, not on the amount sent. A fee set too low can leave a payment waiting for days. A confirmed payment cannot be taken back, so check the address first.",b3t:"Run the rules yourself",b3s1:"A node is a computer that keeps the whole notebook and checks every block against the rules.",b3s2:"Miners make blocks, but nodes decide whether a block is valid. A block that breaks the rules is simply ignored.",b3s3:"That is why nobody can change the 21 million limit alone: everyone else's nodes would refuse it. Anyone can run a node at home.",b3q:"A miner makes a block that creates extra bitcoin. What happens?",b3o1:"Everyone gets richer",b3o2:"Nodes reject the block",b3o3:"The limit quietly changes",b3x:"Right. The rules are enforced by everyone who checks, not by whoever is biggest.",b3g:"With your own node, your wallet does not have to ask someone else's server about your balance. That is better for privacy and for certainty.",b4t:"The halving",b4s1:"At the start, each new block created 50 new bitcoins. About every four years that number is cut in half: 50, 25, 12.5 and so on.",b4s2:"Because it keeps halving, the total creeps towards 21 million but never passes it. The last tiny pieces arrive around the year 2140.",b4s3:"Everyone has known this schedule since the first day. No meeting can change it, unlike money that can be printed whenever someone decides to.",b4q:"What happens to the number of new bitcoins per block over time?",b4o1:"It doubles",b4o2:"It stays the same",b4o3:"It halves about every four years",b4x:"Right. Fewer and fewer new coins, on a schedule known in advance.",b4g:"More than nineteen of every twenty bitcoins already exist. Once the last ones are issued, miners will be paid by fees alone.",b5t:"Keeping keys safe",b5s1:"Keys kept on a phone or computer that is online are handy but easier to steal. Keys kept on a device that never goes online are much safer.",b5s2:"Write the secret words on paper or metal and keep them safe from fire, water and curious eyes. Never keep them in photos, email or the cloud.",b5s3:"If a company holds the keys for you, you are trusting that company. People say: not your keys, not your coins.",b5q:"Where is the safest place for secret words?",b5o1:"A photo on your phone",b5o2:"An email to yourself",b5o3:"Written down and stored somewhere safe, offline",b5x:"Right. Offline and out of sight. And check that the backup really works before you rely on it.",b5g:"Practise a restore before you rely on a backup, on your own wallet device and never by typing the words into a website. For larger savings, consider a hardware signer and two of three keys. That setup also needs a backup of its wallet description, not only the words.",b6t:"Lightning",b6s1:"Blocks come about every ten minutes and space is limited, so paying for a cocoa on the main chain is slow and wasteful.",b6s2:"Lightning fixes that. Two people lock some bitcoin into a shared channel, then pay each other back and forth instantly, as often as they like.",b6s3:"Only opening and closing the channel is written into a block. Everything in between is instant and costs almost nothing. Try it!",b6q:"What is Lightning best for?",b6o1:"Small, fast everyday payments",b6o2:"Creating new bitcoin",b6o3:"Storing your secret words",b6x:"Right. The main chain is for settling up, and Lightning is for quick everyday payments.",b6g:"Payments can hop across several channels to reach people you have no channel with. Lightning money is online, so keep only spending money there. A Lightning wallet needs its own backup: the words alone may not restore channel funds.",b7t:"Privacy and good sense",b7s1:"Every bitcoin payment is public forever, but it shows addresses, not names. If your name gets linked to an address, others can follow what it did.",b7s2:"So use a fresh address each time you receive, and do not tell the world how much you hold. Bragging attracts thieves.",b7s3:"Real support staff never message you first. Free giveaways that ask you to send coins first are always scams. When unsure, stop and ask.",b7q:"Someone posts their address online with their full name and brags about their savings. What is the problem?",b7o1:"Nothing at all",b7o2:"Anyone can now watch that address, and they have made themselves a target",b7o3:"Their coins will vanish",b7x:"Right. Quiet and careful beats loud and flashy.",b7g:"The price has fallen by more than half several times and may do so again. Only put in what you can leave untouched for years, keep records (tax rules differ by country), and treat urgency as a clear sign of a scam.",
 lockedSong:'Locked',tabShop:'Shop',tabSpecial:'Special',lockSeason:'Earn it in a season',lockAcad:'Finish the Block Academy',songLocked:'Beat {0} in the city to unlock this song.',
-acadT:"Block Academy",acadP:"Seven short lessons about how Bitcoin works. Each ends with a question.",acadNote:"This is for learning how money works. It is not advice to buy anything.",acadLocked:"Finish the lesson before it first.",lessonN:"Lesson {0} of 7",next:"Next",answer:"Answer",tryAgain:"Not quite. Have another look and try again.",acadReward:"Lesson complete! +15 coins",acadDone:"You finished the Block Academy and earned the Orange Hoodie!",prAcad:"Visit the Block Academy",i_hoodie:"Orange Hoodie",scholar:"Block Scholar",mineT:"Press GO to guess a number. A guess below the target finds the block.",mineGuess:"Your guess: {0}",mineTarget:"Target: below {0}",mineCount:"Guesses: {0}",mineFound:"Block found after {0} guesses!",mineHarder:"More miners joined, so the puzzle got harder. Find one more block.",mineDone:"Bitcoin makes the puzzle harder or easier about every two weeks, so a block still takes about ten minutes.",a1t:"What is money?",a1s1:"Long ago people swapped things: fish for bread, shoes for wood. That only works if each person wants what the other one has.",a1s2:"Money fixes this. It is a tool that everyone agrees to accept, so you can trade with anyone and save for later.",a1s3:"Good money is hard to make more of, easy to carry and split, lasts a long time and is easy to check.",a1q:"Why did people invent money?",a1o1:"To make trading and saving easier",a1o2:"Because coins look pretty",a1o3:"So that only kings could trade",a1x:"Right. Money is a tool for trading and for keeping the value of your work for later.",a2t:"Only 21 million",a2s1:"Bitcoin is money that lives on the internet. It started in 2009. Nobody knows who invented it. The inventor used the name Satoshi Nakamoto.",a2s2:"There will never be more than 21 million bitcoins. No person, company or country can print extra.",a2s3:"Each bitcoin splits into 100 million tiny pieces called sats, so nobody needs a whole one.",a2q:"How many bitcoins can ever exist?",a2o1:"As many as people want",a2o2:"21 million",a2o3:"One for every person",a2x:"Right. The limit of 21 million is written into the rules, and everyone can check it.",a3t:"The shared notebook",a3s1:"Bitcoin has no bank in the middle. Instead, thousands of computers around the world each keep the same notebook of every payment.",a3s2:"New payments are added in pages called blocks, about one every ten minutes. Each block is locked to the one before it, like links in a chain.",a3s3:"Changing an old page would break every link after it, and everyone would notice. That is why the history is so hard to cheat.",a3q:"Who keeps Bitcoin's notebook of payments?",a3o1:"One big bank",a3o2:"A secret company",a3o3:"Thousands of computers that each hold a copy",a3x:"Right. Nobody is in charge. Everyone holds a copy and follows the same rules.",a4t:"Mining",a4s1:"Who adds the next block? Special computers called miners compete. They guess numbers again and again until one guess wins.",a4s2:"Guessing uses real electricity and work, so it cannot be faked. The winner adds the block and earns new bitcoin as a reward.",a4s3:"About every four years that reward is cut in half. New bitcoins arrive more and more slowly until all 21 million exist. Now try mining yourself!",a4q:"Why does mining take so much work?",a4o1:"So that cheating costs too much and the rules stay fair",a4o2:"To make computers hot",a4o3:"Because the miners are slow",a4x:"Right. Real work protects the notebook. Faking it would cost more than it is worth.",a5t:"Keys and secrets",a5s1:"You hold bitcoin with a pair of keys. The public one works like an address: you can share it so people can pay you.",a5s2:"The private one is your secret. Whoever knows it can spend the coins. It is often written down as 12 or 24 secret words.",a5s3:"Never show the secret words to anyone, never type them into a website and never photograph them. Nobody honest will ever ask for them.",a5q:"Someone online says: send me your secret words and I will double your coins. What do you do?",a5o1:"Send them quickly",a5o2:"Say no and tell a grown-up, because it is a scam",a5o3:"Send only half of the words",a5x:"Right. That is always a scam. Secret words stay secret, and a trusted grown-up should hear about it.",a6t:"Don't trust, verify",a6s1:"In Bitcoin you do not have to believe what someone tells you. Your own computer can check every rule and every payment by itself.",a6s2:"Each payment is signed with a private key. Anyone can check the signature, but nobody can fake it.",a6s3:"This game uses the same kind of signature. When you share a score online, your device signs it so others can check it came from you.",a6q:"What does \"don't trust, verify\" mean?",a6o1:"Believe whoever is loudest",a6o2:"Check things for yourself instead of just believing",a6o3:"Never talk to anyone",a6x:"Right. Checking for yourself is a good habit with money, and with things you read online too.",a7t:"Saving and care",a7s1:"Because bitcoin cannot be printed, some people use it to save for the far future. Saving means choosing later over right now.",a7s2:"But be careful: bitcoin's price jumps up and down a lot, and nobody knows what it will do next. People can and do lose money.",a7s3:"Understanding how money works is the valuable part. Real money decisions belong with a grown-up you trust. This game never uses real money.",a7q:"A stranger promises you will get rich fast if you hand over money today. What is wise?",a7o1:"Hurry before the chance is gone",a7o2:"Borrow money to join in",a7o3:"Slow down, be suspicious and ask a grown-up",a7x:"Right. Promises of fast riches are a warning sign. Patience and questions protect you.",
+acadT:"Block Academy",acadP:"Seven short lessons about how Bitcoin works. Each ends with a question.",acadNote:"This is for learning how money works. It is not advice to buy anything.",acadLocked:"Finish the lesson before it first.",lessonN:"Lesson {0} of 7",next:"Next",answer:"Answer",tryAgain:"Not quite. Have another look and try again.",acadReward:"Lesson complete! +15 coins",acadDone:"You finished the Block Academy and earned the Orange Hoodie!",prAcad:"Visit the Block Academy",i_hoodie:"Orange Hoodie",scholar:"Block Scholar",mineT:"Press GO to guess a number. A guess below the target finds the block.",mineGuess:"Your guess: {0}",mineTarget:"Target: below {0}",mineCount:"Guesses: {0}",mineFound:"Block found after {0} guesses!",mineHarder:"More miners joined, so the puzzle got harder. Find one more block.",mineDone:"Bitcoin makes the puzzle harder or easier about every two weeks, so a block still takes about ten minutes.",a1t:"What is money?",a1s1:"Long ago people swapped things: fish for bread, shoes for wood. That only works if each person wants what the other one has.",a1s2:"Money fixes this. It is a tool that everyone agrees to accept, so you can trade with anyone and save for later.",a1s3:"Good money is hard to make more of, easy to carry and split, lasts a long time and is easy to check.",a1q:"Why did people invent money?",a1o1:"To make trading and saving easier",a1o2:"Because coins look pretty",a1o3:"So that only kings could trade",a1x:"Right. Money is a tool for trading and for keeping the value of your work for later.",a2t:"Only 21 million",a2s1:"Bitcoin is money that lives on the internet. It started in 2009. Nobody knows who invented it. The inventor used the name Satoshi Nakamoto.",a2s2:"There will never be more than 21 million bitcoins. No person, company or country can print extra.",a2s3:"Each bitcoin splits into 100 million tiny pieces called sats, so nobody needs a whole one.",a2q:"How many bitcoins can ever exist?",a2o1:"As many as people want",a2o2:"21 million",a2o3:"One for every person",a2x:"Right. The limit of 21 million is written into the rules, and everyone can check it.",a3t:"The shared notebook",a3s1:"Bitcoin has no bank in the middle. Instead, thousands of computers around the world each keep the same notebook of every payment.",a3s2:"New payments are added in pages called blocks, about one every ten minutes. Each block is locked to the one before it, like links in a chain.",a3s3:"Changing an old page would break every link after it, and everyone would notice. That is why the history is so hard to cheat.",a3q:"Who keeps Bitcoin's notebook of payments?",a3o1:"One big bank",a3o2:"A secret company",a3o3:"Thousands of computers that each hold a copy",a3x:"Right. Nobody is in charge. Everyone holds a copy and follows the same rules.",a4t:"Mining",a4s1:"Who adds the next block? Special computers called miners compete. They guess numbers again and again until one guess wins.",a4s2:"Guessing uses real electricity and work, so it cannot be faked. The winner adds the block and earns new bitcoin as a reward.",a4s3:"About every four years that reward is cut in half. New bitcoins arrive more and more slowly until all 21 million exist. Now try mining yourself!",a4q:"Why does mining take so much work?",a4o1:"So that cheating costs too much and the rules stay fair",a4o2:"To make computers hot",a4o3:"Because the miners are slow",a4x:"Right. Real work protects the notebook. Faking it would cost more than it is worth.",a5t:"Keys and secrets",a5s1:"You hold bitcoin with a pair of keys. The public one works like an address: you can share it so people can pay you.",a5s2:"The private one is your secret. Whoever knows it can spend the coins. It is often written down as 12 or 24 secret words.",a5s3:"Never show the secret words to anyone, never type them into a website and never photograph them. Nobody honest will ever ask for them.",a5q:"Someone online says: send me your secret words and I will double your coins. What do you do?",a5o1:"Send them quickly",a5o2:"Say no and tell a grown-up, because it is a scam",a5o3:"Send only half of the words",a5x:"Right. That is always a scam. Secret words stay secret, and a trusted grown-up should hear about it.",a6t:"Don't trust, verify",a6s1:"In Bitcoin you do not have to believe what someone tells you. Your own computer can check every rule and every payment by itself.",a6s2:"Each payment is signed with a private key. Anyone can check the signature, but nobody can fake it.",a6s3:"This game uses the same kind of signature. When you share a score online, your device signs it so other players' games can check it came from you.",a6q:"What does \"don't trust, verify\" mean?",a6o1:"Believe whoever is loudest",a6o2:"Check things for yourself instead of just believing",a6o3:"Never talk to anyone",a6x:"Right. Checking for yourself is a good habit with money, and with things you read online too.",a7t:"Saving and care",a7s1:"Because bitcoin cannot be printed, some people use it to save for the far future. Saving means choosing later over right now.",a7s2:"But be careful: bitcoin's price jumps up and down a lot, and nobody knows what it will do next. People can and do lose money.",a7s3:"Understanding how money works is the valuable part. Real money decisions belong with a grown-up you trust. This game never uses real money.",a7q:"A stranger promises you will get rich fast if you hand over money today. What is wise?",a7o1:"Hurry before the chance is gone",a7o2:"Borrow money to join in",a7o3:"Slow down, be suspicious and ask a grown-up",a7x:"Right. Promises of fast riches are a warning sign. Patience and questions protect you.",
 dFrost:'Frosty Harbour',objKeeper:"Win Keeper Kai's lantern run",prKeeper:'Start the lantern run',objBoss3:'Challenge Baron Frost on the ice rink',
 bossNeed3:'"Come back with the bobble hat, scarf, parka and skates."',king3:'Harbour Hero!',kingP3:'You beat Baron Frost and won the Frost Crown.',
 lanStart:'Lantern run! Light all 8 lanterns in 75 seconds. A car helps, but the roads are icy.',objLan:'Light the lanterns {0}/8  {1}s',
@@ -381,7 +382,7 @@ prTag:'Start car tag',prRace:'Start build race',tagStart:'Car tag! Touch another
 tagYouIt:'You are IT! Tag someone  {0}s',tagRun:'{0} is IT. Keep away  {1}s',tagNow:'{0} is IT!',tagNowYou:'You are IT!',it:'IT',
 tagEnd:'Car tag over: place {0} of 4. +{1} coins',tagStay:'Stay in the car until the round ends.',
 raceStart:'Build race! Copy the pattern onto the marked plot.',objRace:'Copy the pattern  {0}s',raceEnd:'Pattern done: place {0} of 3. +{1} coins',raceFail:'Time is up. Try the build race again!',pattern:'PATTERN',
-oVote:'Vote for the next district',voteT:'Vote: the next district',voteP:'Which district should be built next? You can change your vote any time.',
+oVote:'Vote for the next district',voteT:'Vote: the next district',voteP:'Which district would you like next? The makers use the votes as a guide. You can change your vote any time.',
 v1:'Neon Night',v1d:'A city of lights that only wakes after dark',v2:'Rooftop Gardens',v2d:'Bridges and gardens high above the streets',v3:'Jungle Falls',v3d:'A river, rope bridges and a hidden waterfall',votes:'Votes: {0}',yourVote:'Your vote',
 gallery:'Build gallery',galTheme:"This week's theme: {0}",galEmpty:'No builds shared yet. Share yours!',galVisit:'Visit',galCode:'Enter a code',galBlocks:'Blocks: {0}',galReact:'Reactions: {0}',
 react:'React:',rx1:'Cool',rx2:'Clever',rx3:'Funny',rx4:'Huge',rxSent:'Reaction sent: {0}',buildTheme:"Entered in this week's theme: {0}",
@@ -391,16 +392,16 @@ th0:'Castle',th1:'Bridge',th2:'Maze',th3:'Tower',th4:'Garden',th5:'Rocket',th6:'
 pets:'Companions',petNew:'New companion: {0}!',petActive:'With you',petChoose:'Take along',petNote:'Companions are earned by playing. They cannot be bought.',
 pe1:'Earn an S grade on any song',pe2:'Make 10 deliveries',pe3:'Place 100 blocks',pe4:'Win the Groove Crown',pe5:'Win the Shell Crown',pe6:'Complete a weekly quest',
 mod0:'Normal',mod1:'Fast arrows',mod2:'Mirror',mod3:'Fading arrows',modBtn:'Twist: {0}',teamOn:'Team goal: ON',teamOff:'Team goal: OFF',emoteBtn:'Send emote',rematch:'Rematch',
-teamBar:'Team {0} / {1}',teamWin:'Team goal reached! +10 coins',teamMiss:'Team goal missed. Try a rematch!',e1:'Nice!',e2:'Good game!',e3:'Again!',e4:'Wow!',e5:'Ready!',e6:'Ha ha!',
+teamBar:'Team {0} / {1}',teamWin:'Team goal reached! +10 coins',teamMiss:'Team goal not reached this time. Rematch?',teamWin0:'Team goal reached!',roomTwoHosts:'Two players say they are the host. Leave and make a new room.',visitOnly:'You can only look here. Go back to your own city to build.',pickT:'Which one?',pickWarn:'More than one player uses this code. Pick the one you know. If you are not sure, go back.',relayAskT:'Different servers',relayAsk:'This link asks the game to use {0} other relay server(s).',relayAsk2:'Only agree if a grown-up you trust set this up.',relayYes:'Use them',e1:'Nice!',e2:'Good game!',e3:'Again!',e4:'Wow!',e5:'Ready!',e6:'Ha ha!',
 quests:'Quests',qDaily:'TODAY',qWeekly:'THIS WEEK',qDone:'Quest complete: {0}  +{1} coins',qNote:'New quests arrive every day. Nothing is lost if you miss one.',
 q_win:'Win {0} dance battles',q_del:'Make {0} deliveries',q_blocks:'Place {0} blocks',q_combo:'Reach a combo of {0}',q_grade:'Earn grade A or better',q_drive:'Drive {0} metres',q_perfect:'Hit {0} perfect arrows',q_event:'Win a district event',
 w_win:'Win {0} dance battles this week',w_del:'Make {0} deliveries this week',w_s:'Earn {0} S grades this week',w_blocks:'Place {0} blocks this week',
 freeplay:'Freeplay',fpTitle:'Freeplay',grade:'Grade',rating:'Groove rating: {0}',ratingShort:'Groove {0}',
 onNone:'No relay reachable right now.',onRefused:'A relay refused the last message.',onSlow:'Relays asked us to slow down. Waiting a moment.',
 online:'Online',onTitle:'Online play',onToggleOn:'Online play: ON',onToggleOff:'Online play: OFF',
-onNotice:"Online play sends your dancer's name, look, scores and shared builds to public Nostr relays so friends can see them. There is no chat and no account. Ask a grown-up before switching it on.",
+onNotice:"Online play sends your dancer's name, look, companion, scores, vote, shared builds, reactions and dance-room activity to public Nostr relays, where anyone can read them. There is no chat and no account. Only use codes from people you know. Ask a grown-up first.",
 onNoWs:'Online play is not available in this browser.',onConn:'Connected to {0} of {1} relays',onConnecting:'Connecting...',onFirst:'Switch online play on first.',
-oLb:'Leaderboards and practice',oRoomNew:'Dance room: create',oRoomJoin:'Dance room: join with a code',oChal:'Enter a challenge code',oShare:'Share my build',oVisit:'Build gallery',oLeave:'Return to my own city',back:'Back',
+oLb:'Leaderboards and practice',oRoomNew:'Dance room: create',oRoomJoin:'Dance room: join with a code',oChal:'Enter a challenge code',oShare:'Share my build',oVisit:'Visit a build with a code',oLeave:'Return to my own city',back:'Back',
 lbTitle:'Leaderboard',lbEmpty:'No scores yet. Be the first!',lbLoading:'Loading...',lbBest:'Your best: {0}',lbPlay:'Play this song',lbChal:'Challenge code',lbNoBest:'Play the song first to set a score.',
 codeJoin:'Enter the room code',codeChal:'Enter the challenge code',codeVisit:'Enter the build code',ok:'OK',
 roomTitle:'Dance room',roomCode:'ROOM CODE',roomShare:'Tell your friends this code.',roomStart:'Start the song',roomLeave:'Leave room',roomWait:'Waiting for the host to start...',roomAlone:'Waiting for friends to join...',
@@ -408,7 +409,7 @@ stReady:'Ready',stDance:'Dancing',roomSong:'Song: {0}',host:'host',songDone:'Son
 chalMade:'Challenge code',chalMadeP:'Friends who enter this code try to beat your {0} on {1}.',chalFrom:'Challenge from {0}',chalBeat:'Beat {0} points on {1}.',playNow:'Play now',chalWin:'You beat {0}!',chalLose:'{0} keeps the record.',
 searching:'Searching...',notFound:'Nothing found for that code.',buildCode:'Build code',buildP:'Friends who enter this code can visit your {0}.',buildNone:'Place or break some blocks in your own city first.',
 visitingT:"Visiting {0}'s build. Changes here are not saved.",needShore:'Unlock Sunset Shore first to visit this build.',backHome:'Back in your own city.',
-newsT:"What's new",news1:'Lightning Hills: a fourth district built around Bitcoin',news2:'Academy Course 2: fees, nodes, the halving, Lightning',news3:'Two new mini-games: the fee market and a payment channel',news4:'Every Course 2 lesson ends with a note for grown-ups',news5:'Also new lately: Frosty Harbour and Course 1.',
+newsT:"What's new",news1:'A safety update: online play is now much harder to misuse',news2:'Dance rooms follow one host only, and strangers cannot start songs',news3:'Builds are visited by friend code only; the open gallery is gone',news4:'Saved games are never overwritten when they cannot be read',news5:'Also new lately: Lightning Hills and Academy Course 2.',
 del:'Delete',delQ:'Delete {0}?',delWarn:'All progress will be lost.',delYes:'Yes, delete',cancel:'Cancel',hintDel:'X key or Circle: delete the selected player',
 btnMenu:'MENU',paused:'Paused',resume:'Resume',langRow:'Language: English',noPause:'',
 dDown:'Downtown',dShore:'Sunset Shore',prFerry:'Take the ferry to {0}',ferryLocked:'Captain Coral: "The ferry sails once you wear the Groove Crown."',
@@ -455,14 +456,15 @@ makeYou:'Create your dancer',c_name:'Name',c_skin:'Skin',c_hair:'Hair',c_hairc:'
 hair0:'None',hair1:'Short',hair2:'Tall',hair3:'Long',wardrobe:'Wardrobe',wearing:'Wearing',wear:'Put on',locked:'Win it in the city',
 notEnough:'Not enough coins. Deliver pizza to earn more.',bought:'Bought: {0}',changeLook:'Change look',switchP:'Switch player',close:'Close'
 },et:{
+saveBackup:'Sinu salvestatud mängu ei õnnestunud lugeda. Sellest hoiti alles varukoopia ja alustati uut mängu.',saveUnreadable:'Sinu salvestatud mängu ei õnnestunud lugeda. Sel korral ei salvestata midagi, et vanad andmed jääksid puutumata.',saveNewer:'See salvestatud mäng pärineb mängu uuemast versioonist. Uuendamiseks laadi leht uuesti. Seni ei salvestata midagi.',saveFailMsg:'Salvestamine ebaõnnestus: brauseri salvestusruum on täis või blokeeritud.',profileBroken:'Seda mängijat ei õnnestunud avada.',
 guideT:'Linnaosad',gHere:'Sa oled siin',gGo:'Sõida siia',gTour:'Tee ringkäik',gLock:'Avamiseks võida {0}',gOutfit:'Kostüüm {0}/5',
 g0:'Rütmilahingud, kahanev tantsupõrand, autokull ja ehitusvõistlus',g1:'Topeltnooled, merikarbijaht rannas ja jäätiseveod',
 g2:'Jäised teed, lumeiilid ja laternajooks',g3:'Bitcoini linnaosa: maksetorm, välkveod ja kiirenevad nooled',
 tourObj:'Ringkäik: {0}. Lahkumiseks räägi Captain Coraliga.',tourOnly:'Oled ringkäigul. Siin mängimiseks ava see linnaosa.',prGuide:'Praam ja linnaosade ülevaade',
 tryAgainB:'Proovi teist tasu',
-dHills:"Välgumäed",objMila:"Võida Miner Mila maksetorm",prMila:"Alusta maksetormi",txStart:"Maksetorm! Korja 60 sekundiga 10 ootel makset ja täida plokk.",objTx:"Korja makseid {0}/10  {1} s",txWin:"Plokk on täis! Võitsid sõlmesaapad!",txWin2:"Plokk on jälle täis! +15 münti",txFail:"Aeg sai otsa! Räägi Miner Milaga, et uuesti proovida.",objBoss4:"Kutsu Dame Difficulty plokilaval välja",bossNeed4:"\"Tule tagasi kiivri, võtmekee, vesti ja saabastega.\"",king4:"Mägede meister!",kingP4:"Võitsid Dame Difficulty ja said plokikrooni.",pizzaHurry4:"Zap Zoe: \"Kiirusta, see on välkmakse!\"",delStart4:"Välkvedu! See pakk peab kiiresti kohale jõudma.",tooSlow4:"Liiga aeglane. Proovi Zap Zoe juures uut välkvedu.",objDeliver4:"Välkvedu!  {0} s",pizzaHere4:"TOO SIIA",prPizza4:"Välkveo töö",adjHint:"Uus: mida paremini tantsid, seda kiiremad on nooled!",i_miner:"Kaevurikiiver",i_keyneck:"Võtmekee",i_vest:"Välguvest",i_boots:"Sõlmesaapad",i_blockcrown:"Plokikroon",locked4:"Võida mägedes",i_gown:"Õpetlase rüü",master:"Plokimeister",lockAcad2:"Lõpeta akadeemia 2. kursus",course1:"1. kursus: põhitõed",course2:"2. kursus: süvitsi",course2Locked:"Lõpeta kõigepealt 1. kursus.",acadP2:"Seitse põhjalikumat õppetundi. Iga tunni lõpus on märkus täiskasvanule.",acad2Done:"Lõpetasid 2. kursuse ja teenisid õpetlase rüü!",grown:"TÄISKASVANULE",feeT:"Plokki mahub 5 makset ja ootel on 8. Vali tasu ja vajuta GO.",feeB0:"Madal tasu",feeB1:"Keskmine tasu",feeB2:"Kõrge tasu",feeR0:"Seekord liiga madal. Sinu makse jääb hilisemat plokki ootama.",feeR1:"Täpselt paras. Said sisse ilma üle maksmata.",feeR2:"Said esimesena sisse, kuid maksid rohkem kui vaja.",feeYou:"Sina",feeLine:"Siin saab plokk täis",lnT:"Kõigepealt ava kohvikuga kanal. See on üks makse põhiahelas. Vajuta GO.",lnPay:"Kanal on avatud! Vajuta GO, et maksta kakao eest hetkega.",lnClose:"Viis kakaod makstud silmapilkselt. Vajuta GO, et kanal sulgeda ja arveldada.",lnDone:"Valmis: 5 välkmakset ja ainult 2 makset põhiahelas.",lnInstant:"Välkmakseid: {0}",lnChain:"Makseid põhiahelas: {0}",b1t:"Mündid taskus",b1s1:"Sinu bitcoin ei ole üks arv kontol. See on peotäis eraldi tükke, nagu rahatähed ja mündid taskus.",b1s2:"Makstes annad ära terved tükid. Kui tükk on hinnast suurem, saad vahetusraha tagasi, täpselt nagu suure rahatähega makstes.",b1s3:"Iga tükki saab kulutada ainult ühe korra. Seda kontrollib iga võrgus olev arvuti, nii et keegi ei saa sama bitcoini kaks korda kulutada.",b1q:"Maksad 3, kasutades tükki väärtusega 5. Mis juhtub?",b1o1:"Ülejäänud 2 läheb kaduma",b1o2:"Saad 2 vahetusrahana tagasi",b1o3:"Makse ebaõnnestub",b1x:"Õige. Bitcoinis makstakse tervete tükkidega ja ülejääk tuleb sulle vahetusrahana tagasi.",b1g:"Neid tükke nimetatakse UTXO-deks. Paljude väikeste tükkide kulutamine maksab hiljem rohkem teenustasu, seega tasub need liita siis, kui tasud on madalad.",b2t:"Ooteruum",b2s1:"Uus makse läheb kõigepealt ooteruumi, mida näeb iga arvuti. Seda kutsutakse mempooliks.",b2s2:"Plokis on ruumi piiratud hulgal, seega valivad kaevandajad need maksed, mis pakuvad enda võetava ruumi eest kõige kõrgemat tasu.",b2s3:"Kui paljud tahavad korraga maksta, tasud tõusevad. Kui on vaikne, tasud langevad. Proovi ise!",b2q:"Miks peaks keegi valima kõrgema tasu?",b2o1:"Et jõuda varem plokki",b2o2:"Et bitcoine tekiks juurde",b2o3:"Et makset varjata",b2x:"Õige. Tasu on sinu pakkumine ruumi eest mõnes järgmises plokis.",b2g:"Tasu sõltub sellest, kui palju ruumi makse baitides võtab, mitte saadetavast summast. Kui kiiret pole, kinnitub madala tasuga makse sageli mõne tunni jooksul.",b3t:"Kontrolli reegleid ise",b3s1:"Sõlm on arvuti, mis hoiab tervet märkmikku ja kontrollib iga ploki vastavust reeglitele.",b3s2:"Kaevandajad teevad plokke, kuid sõlmed otsustavad, kas plokk on kehtiv. Reegleid rikkuvat plokki lihtsalt eiratakse.",b3s3:"Seepärast ei saa keegi üksi 21 miljoni piiri muuta: kõigi teiste sõlmed keelduksid sellest. Sõlme võib kodus pidada igaüks.",b3q:"Kaevandaja teeb ploki, mis loob liigseid bitcoine. Mis juhtub?",b3o1:"Kõik saavad rikkamaks",b3o2:"Sõlmed lükkavad ploki tagasi",b3o3:"Piir muutub vaikselt",b3x:"Õige. Reeglite täitmise tagavad kõik, kes kontrollivad, mitte see, kes on kõige suurem.",b3g:"Oma sõlmega ei pea sinu rahakott küsima jääki kellegi teise serverilt. See on parem nii privaatsuse kui ka kindluse mõttes.",b4t:"Poolitumine",b4s1:"Alguses lõi iga uus plokk 50 uut bitcoini. Umbes iga nelja aasta tagant see arv poolitub: 50, 25, 12,5 ja nii edasi.",b4s2:"Kuna see muudkui poolitub, läheneb koguhulk 21 miljonile, kuid ei ületa seda kunagi. Viimased pisikesed osad saabuvad umbes aastal 2140.",b4s3:"Seda ajakava on kõik teadnud esimesest päevast peale. Ükski koosolek ei saa seda muuta, erinevalt rahast, mida saab juurde trükkida siis, kui keegi nii otsustab.",b4q:"Mis juhtub aja jooksul uute bitcoinide arvuga ploki kohta?",b4o1:"See kahekordistub",b4o2:"See jääb samaks",b4o3:"See poolitub umbes iga nelja aasta tagant",b4x:"Õige. Uusi münte tuleb aina vähem ja ajakava on ette teada.",b4g:"Enam kui üheksateist bitcoini igast kahekümnest on juba olemas. Kui viimased on välja antud, saavad kaevandajad tasu ainult teenustasudest.",b5t:"Võtmete turvaline hoidmine",b5s1:"Võtmeid on mugav hoida internetis olevas telefonis või arvutis, kuid neid on sealt kergem varastada. Seadmes, mis kunagi internetti ei lähe, on võtmed palju paremini kaitstud.",b5s2:"Kirjuta salasõnad paberile või metallile ja hoia neid tule, vee ja uudishimulike pilkude eest. Ära hoia neid kunagi fotodes, e-kirjades ega pilves.",b5s3:"Kui võtmeid hoiab sinu eest firma, siis usaldad seda firmat. Öeldakse: pole sinu võtmed, pole sinu mündid.",b5q:"Kus on salasõnade jaoks kõige turvalisem koht?",b5o1:"Foto telefonis",b5o2:"E-kiri iseendale",b5o3:"Üles kirjutatuna turvalises kohas, internetist eemal",b5x:"Õige. Internetist eemal ja silma alt ära. Ja enne varukoopiale lootmist kontrolli, et see päriselt toimib.",b5g:"Proovi taastamist esmalt väikese summaga. Suuremate säästude jaoks kaalu riistvaralist allkirjastamisseadet ja lahendust, mis nõuab kahte võtit kolmest, et ühe kaotus või vargus ei oleks saatuslik.",b6t:"Lightning",b6s1:"Plokke tuleb umbes iga kümne minuti tagant ja ruumi on vähe, seega on kakao eest põhiahelas maksmine aeglane ja raiskav.",b6s2:"Lightning lahendab selle. Kaks inimest lukustavad osa bitcoinist ühisesse kanalisse ja maksavad seejärel teineteisele hetkega edasi-tagasi nii tihti, kui soovivad.",b6s3:"Plokki kirjutatakse ainult kanali avamine ja sulgemine. Kõik vahepealne toimub hetkega ja peaaegu tasuta. Proovi järele!",b6q:"Milleks sobib Lightning kõige paremini?",b6o1:"Väikesteks ja kiireteks igapäevamakseteks",b6o2:"Uute bitcoinide loomiseks",b6o3:"Salasõnade hoidmiseks",b6x:"Õige. Põhiahel on arveldamiseks ja Lightning kiireteks igapäevamakseteks.",b6g:"Maksed saavad liikuda läbi mitme kanali ka nendeni, kellega sul kanalit ei ole. Lightningi raha on olemuselt internetis, seega hoia seal kulutamiseks mõeldud raha ja sääste külmhoiustuses.",b7t:"Privaatsus ja terve mõistus",b7s1:"Iga bitcoinimakse on igavesti avalik, kuid näha on aadressid, mitte nimed. Kui sinu nimi seotakse aadressiga, saavad teised selle tegevust jälgida.",b7s2:"Seega kasuta raha vastuvõtmiseks iga kord uut aadressi ja ära kuuluta maailmale, kui palju sul on. Kiitlemine meelitab vargaid ligi.",b7s3:"Päris klienditugi ei kirjuta sulle kunagi esimesena. Tasuta loosimised, mis paluvad kõigepealt münte saata, on alati pettus. Kui kahtled, peatu ja küsi.",b7q:"Keegi postitab internetti oma aadressi koos täisnimega ja kiitleb säästudega. Milles on probleem?",b7o1:"Mitte milleski",b7o2:"Nüüd saab igaüks seda aadressi jälgida ja ta on teinud endast sihtmärgi",b7o3:"Tema mündid kaovad ära",b7x:"Õige. Vaikne ja ettevaatlik on parem kui vali ja uhkeldav.",b7g:"Hind on mitu korda langenud rohkem kui poole võrra. Säästa ainult seda, mida sul aastaid vaja ei lähe, pea maksude jaoks arvestust ja pea kiirustamist kõige selgemaks pettuse märgiks.",
+dHills:"Välgumäed",objMila:"Võida Miner Mila maksetorm",prMila:"Alusta maksetormi",txStart:"Maksetorm! Korja 60 sekundiga 10 ootel makset ja täida plokk.",objTx:"Korja makseid {0}/10  {1} s",txWin:"Plokk on täis! Võitsid sõlmesaapad!",txWin2:"Plokk on jälle täis! +15 münti",txFail:"Aeg sai otsa! Räägi Miner Milaga, et uuesti proovida.",objBoss4:"Kutsu Dame Difficulty plokilaval välja",bossNeed4:"\"Tule tagasi kiivri, võtmekee, vesti ja saabastega.\"",king4:"Mägede meister!",kingP4:"Võitsid Dame Difficulty ja said plokikrooni.",pizzaHurry4:"Zap Zoe: \"Kiirusta, see on välkmakse!\"",delStart4:"Välkvedu! See pakk peab kiiresti kohale jõudma.",tooSlow4:"Liiga aeglane. Proovi Zap Zoe juures uut välkvedu.",objDeliver4:"Välkvedu!  {0} s",pizzaHere4:"TOO SIIA",prPizza4:"Välkveo töö",adjHint:"Uus: mida paremini tantsid, seda kiiremad on nooled!",i_miner:"Kaevurikiiver",i_keyneck:"Võtmekee",i_vest:"Välguvest",i_boots:"Sõlmesaapad",i_blockcrown:"Plokikroon",locked4:"Võida mägedes",i_gown:"Õpetlase rüü",master:"Plokimeister",lockAcad2:"Lõpeta akadeemia 2. kursus",course1:"1. kursus: põhitõed",course2:"2. kursus: süvitsi",course2Locked:"Lõpeta kõigepealt 1. kursus.",acadP2:"Seitse põhjalikumat õppetundi. Iga tunni lõpus on märkus täiskasvanule.",acad2Done:"Lõpetasid 2. kursuse ja teenisid õpetlase rüü!",grown:"TÄISKASVANULE",feeT:"Plokki mahub 5 makset ja ootel on 8. Vali tasu ja vajuta GO.",feeB0:"Madal tasu",feeB1:"Keskmine tasu",feeB2:"Kõrge tasu",feeR0:"Seekord liiga madal. Sinu makse jääb hilisemat plokki ootama.",feeR1:"Täpselt paras. Said sisse ilma üle maksmata.",feeR2:"Said esimesena sisse, kuid maksid rohkem kui vaja.",feeYou:"Sina",feeLine:"Siin saab plokk täis",lnT:"Kõigepealt ava kohvikuga kanal. See on üks makse põhiahelas. Vajuta GO.",lnPay:"Kanal on avatud! Vajuta GO, et maksta kakao eest hetkega.",lnClose:"Viis kakaod makstud silmapilkselt. Vajuta GO, et kanal sulgeda ja arveldada.",lnDone:"Valmis: 5 välkmakset ja ainult 2 makset põhiahelas.",lnInstant:"Välkmakseid: {0}",lnChain:"Makseid põhiahelas: {0}",b1t:"Mündid taskus",b1s1:"Sinu bitcoin ei ole üks arv kontol. See on peotäis eraldi tükke, nagu rahatähed ja mündid taskus.",b1s2:"Makstes annad ära terved tükid. Kui tükk on hinnast suurem, saad vahetusraha tagasi, täpselt nagu suure rahatähega makstes.",b1s3:"Iga tükki saab kulutada ainult ühe korra. Seda kontrollib iga võrgus olev arvuti, nii et keegi ei saa sama bitcoini kaks korda kulutada.",b1q:"Maksad 3, kasutades tükki väärtusega 5. Mis juhtub?",b1o1:"Ülejäänud 2 läheb kaduma",b1o2:"Saad 2 vahetusrahana tagasi",b1o3:"Makse ebaõnnestub",b1x:"Õige. Bitcoinis makstakse tervete tükkidega ja ülejääk tuleb sulle vahetusrahana tagasi.",b1g:"Neid tükke nimetatakse UTXO-deks. Paljude väikeste tükkide kulutamine maksab hiljem rohkem teenustasu, seega säästab nende liitmine madalate tasude ajal raha. See näitab aga ka, et need kuuluvad ühele omanikule.",b2t:"Ooteruum",b2s1:"Uus makse läheb kõigepealt ooteruumi, mida näeb iga arvuti. Seda kutsutakse mempooliks.",b2s2:"Plokis on ruumi piiratud hulgal, seega valivad kaevandajad need maksed, mis pakuvad enda võetava ruumi eest kõige kõrgemat tasu.",b2s3:"Kui paljud tahavad korraga maksta, tasud tõusevad. Kui on vaikne, tasud langevad. Proovi ise!",b2q:"Miks peaks keegi valima kõrgema tasu?",b2o1:"Et jõuda varem plokki",b2o2:"Et bitcoine tekiks juurde",b2o3:"Et makset varjata",b2x:"Õige. Tasu on sinu pakkumine ruumi eest mõnes järgmises plokis.",b2g:"Tasu sõltub sellest, kui palju ruumi makse baitides võtab, mitte saadetavast summast. Liiga madala tasuga makse võib jääda päevadeks ootele. Kinnitatud makset tagasi võtta ei saa, seega kontrolli enne aadressi.",b3t:"Kontrolli reegleid ise",b3s1:"Sõlm on arvuti, mis hoiab tervet märkmikku ja kontrollib iga ploki vastavust reeglitele.",b3s2:"Kaevandajad teevad plokke, kuid sõlmed otsustavad, kas plokk on kehtiv. Reegleid rikkuvat plokki lihtsalt eiratakse.",b3s3:"Seepärast ei saa keegi üksi 21 miljoni piiri muuta: kõigi teiste sõlmed keelduksid sellest. Sõlme võib kodus pidada igaüks.",b3q:"Kaevandaja teeb ploki, mis loob liigseid bitcoine. Mis juhtub?",b3o1:"Kõik saavad rikkamaks",b3o2:"Sõlmed lükkavad ploki tagasi",b3o3:"Piir muutub vaikselt",b3x:"Õige. Reeglite täitmise tagavad kõik, kes kontrollivad, mitte see, kes on kõige suurem.",b3g:"Oma sõlmega ei pea sinu rahakott küsima jääki kellegi teise serverilt. See on parem nii privaatsuse kui ka kindluse mõttes.",b4t:"Poolitumine",b4s1:"Alguses lõi iga uus plokk 50 uut bitcoini. Umbes iga nelja aasta tagant see arv poolitub: 50, 25, 12,5 ja nii edasi.",b4s2:"Kuna see muudkui poolitub, läheneb koguhulk 21 miljonile, kuid ei ületa seda kunagi. Viimased pisikesed osad saabuvad umbes aastal 2140.",b4s3:"Seda ajakava on kõik teadnud esimesest päevast peale. Ükski koosolek ei saa seda muuta, erinevalt rahast, mida saab juurde trükkida siis, kui keegi nii otsustab.",b4q:"Mis juhtub aja jooksul uute bitcoinide arvuga ploki kohta?",b4o1:"See kahekordistub",b4o2:"See jääb samaks",b4o3:"See poolitub umbes iga nelja aasta tagant",b4x:"Õige. Uusi münte tuleb aina vähem ja ajakava on ette teada.",b4g:"Enam kui üheksateist bitcoini igast kahekümnest on juba olemas. Kui viimased on välja antud, saavad kaevandajad tasu ainult teenustasudest.",b5t:"Võtmete turvaline hoidmine",b5s1:"Võtmeid on mugav hoida internetis olevas telefonis või arvutis, kuid neid on sealt kergem varastada. Seadmes, mis kunagi internetti ei lähe, on võtmed palju paremini kaitstud.",b5s2:"Kirjuta salasõnad paberile või metallile ja hoia neid tule, vee ja uudishimulike pilkude eest. Ära hoia neid kunagi fotodes, e-kirjades ega pilves.",b5s3:"Kui võtmeid hoiab sinu eest firma, siis usaldad seda firmat. Öeldakse: pole sinu võtmed, pole sinu mündid.",b5q:"Kus on salasõnade jaoks kõige turvalisem koht?",b5o1:"Foto telefonis",b5o2:"E-kiri iseendale",b5o3:"Üles kirjutatuna turvalises kohas, internetist eemal",b5x:"Õige. Internetist eemal ja silma alt ära. Ja enne varukoopiale lootmist kontrolli, et see päriselt toimib.",b5g:"Enne varukoopiale lootmist harjuta taastamist oma rahakotiseadmes, mitte kunagi sõnu veebilehele trükkides. Suuremate säästude jaoks kaalu riistvaralist allkirjastajat ja kahte võtit kolmest. See lahendus vajab varukoopiat ka rahakoti kirjeldusest, mitte ainult sõnadest.",b6t:"Lightning",b6s1:"Plokke tuleb umbes iga kümne minuti tagant ja ruumi on vähe, seega on kakao eest põhiahelas maksmine aeglane ja raiskav.",b6s2:"Lightning lahendab selle. Kaks inimest lukustavad osa bitcoinist ühisesse kanalisse ja maksavad seejärel teineteisele hetkega edasi-tagasi nii tihti, kui soovivad.",b6s3:"Plokki kirjutatakse ainult kanali avamine ja sulgemine. Kõik vahepealne toimub hetkega ja peaaegu tasuta. Proovi järele!",b6q:"Milleks sobib Lightning kõige paremini?",b6o1:"Väikesteks ja kiireteks igapäevamakseteks",b6o2:"Uute bitcoinide loomiseks",b6o3:"Salasõnade hoidmiseks",b6x:"Õige. Põhiahel on arveldamiseks ja Lightning kiireteks igapäevamakseteks.",b6g:"Maksed saavad liikuda läbi mitme kanali ka nendeni, kellega sul kanalit ei ole. Lightningi raha on internetis, seega hoia seal ainult kulutamiseks mõeldud raha. Lightningi rahakott vajab oma varukoopiat: ainult sõnadest ei pruugi kanalite raha taastamiseks piisata.",b7t:"Privaatsus ja terve mõistus",b7s1:"Iga bitcoinimakse on igavesti avalik, kuid näha on aadressid, mitte nimed. Kui sinu nimi seotakse aadressiga, saavad teised selle tegevust jälgida.",b7s2:"Seega kasuta raha vastuvõtmiseks iga kord uut aadressi ja ära kuuluta maailmale, kui palju sul on. Kiitlemine meelitab vargaid ligi.",b7s3:"Päris klienditugi ei kirjuta sulle kunagi esimesena. Tasuta loosimised, mis paluvad kõigepealt münte saata, on alati pettus. Kui kahtled, peatu ja küsi.",b7q:"Keegi postitab internetti oma aadressi koos täisnimega ja kiitleb säästudega. Milles on probleem?",b7o1:"Mitte milleski",b7o2:"Nüüd saab igaüks seda aadressi jälgida ja ta on teinud endast sihtmärgi",b7o3:"Tema mündid kaovad ära",b7x:"Õige. Vaikne ja ettevaatlik on parem kui vali ja uhkeldav.",b7g:"Hind on mitu korda langenud rohkem kui poole võrra ja võib seda uuesti teha. Pane sisse ainult see, mida saad aastateks puutumata jätta, pea arvestust (maksureeglid on riigiti erinevad) ja pea kiirustamist selgeks pettuse märgiks.",
 lockedSong:'Lukus',tabShop:'Pood',tabSpecial:'Erilised',lockSeason:'Teeni hooajal',lockAcad:'Lõpeta Plokiakadeemia',songLocked:'Selle loo avamiseks võida linnas {0}.',
-acadT:"Plokiakadeemia",acadP:"Seitse lühikest õppetundi sellest, kuidas Bitcoin töötab. Iga tunni lõpus on küsimus.",acadNote:"See on raha toimimise õppimiseks. See ei ole soovitus midagi osta.",acadLocked:"Lõpeta kõigepealt eelmine õppetund.",lessonN:"Õppetund {0}/7",next:"Edasi",answer:"Vasta",tryAgain:"Päris nii see ei ole. Vaata uuesti ja proovi veel kord.",acadReward:"Õppetund läbitud! +15 münti",acadDone:"Lõpetasid Plokiakadeemia ja teenisid oranži pusa!",prAcad:"Külasta Plokiakadeemiat",i_hoodie:"Oranž pusa",scholar:"Plokitark",mineT:"Vajuta GO, et arvata arv. Sihtarvust väiksem arv leiab ploki.",mineGuess:"Sinu arv: {0}",mineTarget:"Siht: alla {0}",mineCount:"Katseid: {0}",mineFound:"Plokk leitud {0} katsega!",mineHarder:"Kaevandajaid tuli juurde ja mõistatus läks raskemaks. Leia veel üks plokk.",mineDone:"Bitcoin teeb mõistatuse umbes iga kahe nädala tagant raskemaks või kergemaks, nii et ploki leidmiseks kulub ikka umbes kümme minutit.",a1t:"Mis on raha?",a1s1:"Ammu vahetasid inimesed asju: kala leiva vastu, kingi puude vastu. See toimib ainult siis, kui kumbki tahab just seda, mis teisel on.",a1s2:"Raha lahendab selle mure. See on vahend, mida kõik on nõus vastu võtma, nii et saad kaubelda ükskõik kellega ja säästa hilisemaks.",a1s3:"Head raha on raske juurde teha, seda on lihtne kaasas kanda ja jagada, see peab kaua vastu ja seda on kerge kontrollida.",a1q:"Miks inimesed raha leiutasid?",a1o1:"Et kauplemine ja säästmine oleks lihtsam",a1o2:"Sest mündid on ilusad",a1o3:"Et kaubelda saaksid ainult kuningad",a1x:"Õige. Raha on vahend kauplemiseks ja oma töö väärtuse hoidmiseks tuleviku jaoks.",a2t:"Ainult 21 miljonit",a2s1:"Bitcoin on raha, mis elab internetis. See sai alguse 2009. aastal. Keegi ei tea, kes selle leiutas. Leiutaja kasutas nime Satoshi Nakamoto.",a2s2:"Bitcoine ei tule kunagi rohkem kui 21 miljonit. Ükski inimene, firma ega riik ei saa neid juurde trükkida.",a2s3:"Iga bitcoin jaguneb 100 miljoniks pisikeseks osaks, mida kutsutakse sattideks, nii et kellelgi pole vaja tervet bitcoini.",a2q:"Kui palju bitcoine saab üldse olemas olla?",a2o1:"Nii palju, kui inimesed tahavad",a2o2:"21 miljonit",a2o3:"Üks iga inimese kohta",a2x:"Õige. 21 miljoni piir on reeglitesse kirjutatud ja igaüks saab seda kontrollida.",a3t:"Ühine märkmik",a3s1:"Bitcoinil ei ole keskel panka. Selle asemel peavad tuhanded arvutid üle maailma igaüks sama märkmikku kõigi maksete kohta.",a3s2:"Uued maksed lisatakse lehekülgedena, mida kutsutakse plokkideks, umbes üks iga kümne minuti järel. Iga plokk on lukustatud eelmise külge nagu ketilülid.",a3s3:"Vana lehekülje muutmine lõhuks kõik järgmised lülid ja kõik märkaksid seda. Seepärast on ajalugu nii raske võltsida.",a3q:"Kes peab Bitcoini maksete märkmikku?",a3o1:"Üks suur pank",a3o2:"Üks salajane firma",a3o3:"Tuhanded arvutid, millest igaühel on oma koopia",a3x:"Õige. Keegi ei ole üksi juht. Kõigil on koopia ja kõik järgivad samu reegleid.",a4t:"Kaevandamine",a4s1:"Kes lisab järgmise ploki? Selle nimel võistlevad erilised arvutid, mida kutsutakse kaevandajateks. Nad arvavad arve ikka ja jälle, kuni üks arv võidab.",a4s2:"Arvamine kulutab päris elektrit ja tööd, seega ei saa seda võltsida. Võitja lisab ploki ja saab tasuks uusi bitcoine.",a4s3:"Umbes iga nelja aasta tagant väheneb see tasu poole võrra. Uusi bitcoine tuleb aina aeglasemalt, kuni kõik 21 miljonit on olemas. Proovi nüüd ise kaevandada!",a4q:"Miks nõuab kaevandamine nii palju tööd?",a4o1:"Et petmine oleks liiga kallis ja reeglid püsiksid ausad",a4o2:"Et arvutid läheksid kuumaks",a4o3:"Sest kaevandajad on aeglased",a4x:"Õige. Päris töö kaitseb märkmikku. Selle võltsimine maksaks rohkem, kui sellest kasu oleks.",a5t:"Võtmed ja saladused",a5s1:"Bitcoini hoitakse võtmepaari abil. Avalik võti on nagu aadress: võid seda jagada, et sulle saaks maksta.",a5s2:"Privaatvõti on sinu saladus. Kes seda teab, saab mündid ära kulutada. Sageli pannakse see kirja 12 või 24 salasõnana.",a5s3:"Ära näita salasõnu kunagi kellelegi, ära sisesta neid ühelegi veebilehele ega pildista neid. Ükski aus inimene ei küsi neid kunagi.",a5q:"Keegi ütleb internetis: saada mulle oma salasõnad ja ma teen su mündid kahekordseks. Mida sa teed?",a5o1:"Saadan need kiiresti",a5o2:"Ütlen ei ja räägin täiskasvanule, sest see on pettus",a5o3:"Saadan ainult pooled sõnad",a5x:"Õige. See on alati pettus. Salasõnad jäävad saladuseks ja sellest tasub rääkida usaldusväärsele täiskasvanule.",a6t:"Ära usalda, kontrolli",a6s1:"Bitcoinis ei pea sa uskuma seda, mida keegi sulle ütleb. Sinu enda arvuti saab iga reegli ja iga makse ise üle kontrollida.",a6s2:"Iga makse allkirjastatakse privaatvõtmega. Igaüks saab allkirja kontrollida, kuid keegi ei saa seda võltsida.",a6s3:"See mäng kasutab sama tüüpi allkirja. Kui jagad tulemust internetis, allkirjastab sinu seade selle, et teised saaksid kontrollida, et see tuli sinult.",a6q:"Mida tähendab \"ära usalda, kontrolli\"?",a6o1:"Usu seda, kes on kõige valjem",a6o2:"Kontrolli asju ise, selle asemel et lihtsalt uskuda",a6o3:"Ära räägi kunagi kellegagi",a6x:"Õige. Ise kontrollimine on hea harjumus nii raha kui ka internetist loetu puhul.",a7t:"Säästmine ja ettevaatus",a7s1:"Kuna bitcoini ei saa juurde trükkida, kasutavad mõned inimesed seda kauge tuleviku jaoks säästmiseks. Säästmine tähendab, et valid praeguse asemel tuleviku.",a7s2:"Aga ole ettevaatlik: bitcoini hind kõigub palju üles ja alla ning keegi ei tea, mida see edasi teeb. Inimesed võivad raha kaotada ja kaotavadki.",a7s3:"Kõige väärtuslikum on mõista, kuidas raha toimib. Päris rahaga seotud otsused tehakse koos täiskasvanuga, keda usaldad. See mäng ei kasuta kunagi päris raha.",a7q:"Võõras lubab, et saad kiiresti rikkaks, kui annad talle täna raha. Mis on tark tegu?",a7o1:"Kiirustan, enne kui võimalus kaob",a7o2:"Laenan raha, et osaleda",a7o3:"Võtan aja maha, olen umbusklik ja küsin täiskasvanult",a7x:"Õige. Kiire rikkuse lubadus on ohumärk. Kannatlikkus ja küsimused kaitsevad sind.",
+acadT:"Plokiakadeemia",acadP:"Seitse lühikest õppetundi sellest, kuidas Bitcoin töötab. Iga tunni lõpus on küsimus.",acadNote:"See on raha toimimise õppimiseks. See ei ole soovitus midagi osta.",acadLocked:"Lõpeta kõigepealt eelmine õppetund.",lessonN:"Õppetund {0}/7",next:"Edasi",answer:"Vasta",tryAgain:"Päris nii see ei ole. Vaata uuesti ja proovi veel kord.",acadReward:"Õppetund läbitud! +15 münti",acadDone:"Lõpetasid Plokiakadeemia ja teenisid oranži pusa!",prAcad:"Külasta Plokiakadeemiat",i_hoodie:"Oranž pusa",scholar:"Plokitark",mineT:"Vajuta GO, et pakkuda arv. Sihtarvust väiksem arv leiab ploki.",mineGuess:"Sinu arv: {0}",mineTarget:"Siht: alla {0}",mineCount:"Katseid: {0}",mineFound:"Plokk leitud {0} katsega!",mineHarder:"Kaevandajaid tuli juurde ja mõistatus läks raskemaks. Leia veel üks plokk.",mineDone:"Bitcoin teeb mõistatuse umbes iga kahe nädala tagant raskemaks või kergemaks, nii et ploki leidmiseks kulub ikka umbes kümme minutit.",a1t:"Mis on raha?",a1s1:"Ammu vahetasid inimesed asju: kala leiva vastu, kingi küttepuude vastu. See toimib ainult siis, kui kumbki tahab just seda, mis teisel on.",a1s2:"Raha lahendab selle mure. See on vahend, mida kõik on nõus vastu võtma, nii et saad kaubelda ükskõik kellega ja säästa hilisemaks.",a1s3:"Head raha on raske juurde teha, seda on lihtne kaasas kanda ja jagada, see peab kaua vastu ja seda on kerge kontrollida.",a1q:"Miks inimesed raha leiutasid?",a1o1:"Et kauplemine ja säästmine oleks lihtsam",a1o2:"Sest mündid on ilusad",a1o3:"Et kaubelda saaksid ainult kuningad",a1x:"Õige. Raha on vahend kauplemiseks ja oma töö väärtuse hoidmiseks tuleviku jaoks.",a2t:"Ainult 21 miljonit",a2s1:"Bitcoin on raha, mis elab internetis. See sai alguse 2009. aastal. Keegi ei tea, kes selle leiutas. Leiutaja kasutas nime Satoshi Nakamoto.",a2s2:"Bitcoine ei tule kunagi rohkem kui 21 miljonit. Ükski inimene, firma ega riik ei saa neid juurde trükkida.",a2s3:"Iga bitcoin jaguneb 100 miljoniks pisikeseks osaks, mida kutsutakse sattideks, nii et kellelgi pole vaja tervet bitcoini.",a2q:"Kui palju bitcoine saab üldse olemas olla?",a2o1:"Nii palju, kui inimesed tahavad",a2o2:"21 miljonit",a2o3:"Üks iga inimese kohta",a2x:"Õige. 21 miljoni piir on reeglitesse kirjutatud ja igaüks saab seda kontrollida.",a3t:"Ühine märkmik",a3s1:"Bitcoinil ei ole keskel panka. Selle asemel peavad tuhanded arvutid üle maailma igaüks sama märkmikku kõigi maksete kohta.",a3s2:"Uued maksed lisatakse lehekülgedena, mida kutsutakse plokkideks, umbes üks iga kümne minuti järel. Iga plokk on lukustatud eelmise külge nagu ketilülid.",a3s3:"Vana lehekülje muutmine lõhuks kõik järgmised lülid ja kõik märkaksid seda. Seepärast on ajalugu nii raske võltsida.",a3q:"Kes peab Bitcoini maksete märkmikku?",a3o1:"Üks suur pank",a3o2:"Üks salajane firma",a3o3:"Tuhanded arvutid, millest igaühel on oma koopia",a3x:"Õige. Keegi ei ole üksi juht. Kõigil on koopia ja kõik järgivad samu reegleid.",a4t:"Kaevandamine",a4s1:"Kes lisab järgmise ploki? Selle nimel võistlevad erilised arvutid, mida kutsutakse kaevandajateks. Nad pakuvad arve ikka ja jälle, kuni üks arv võidab.",a4s2:"Pakkumine kulutab päris elektrit ja tööd, seega ei saa seda võltsida. Võitja lisab ploki ja saab tasuks uusi bitcoine.",a4s3:"Umbes iga nelja aasta tagant väheneb see tasu poole võrra. Uusi bitcoine tuleb aina aeglasemalt, kuni kõik 21 miljonit on olemas. Proovi nüüd ise kaevandada!",a4q:"Miks nõuab kaevandamine nii palju tööd?",a4o1:"Et petmine oleks liiga kallis ja reeglid püsiksid ausad",a4o2:"Et arvutid läheksid kuumaks",a4o3:"Sest kaevandajad on aeglased",a4x:"Õige. Päris töö kaitseb märkmikku. Selle võltsimine maksaks rohkem, kui sellest kasu oleks.",a5t:"Võtmed ja saladused",a5s1:"Bitcoini hoitakse võtmepaari abil. Avalik võti on nagu aadress: võid seda jagada, et sulle saaks maksta.",a5s2:"Privaatvõti on sinu saladus. Kes seda teab, saab mündid ära kulutada. Sageli pannakse see kirja 12 või 24 salasõnana.",a5s3:"Ära näita salasõnu kunagi kellelegi, ära sisesta neid ühelegi veebilehele ega pildista neid. Ükski aus inimene ei küsi neid kunagi.",a5q:"Keegi ütleb internetis: saada mulle oma salasõnad ja ma teen su mündid kahekordseks. Mida sa teed?",a5o1:"Saadan need kiiresti",a5o2:"Ütlen ei ja räägin täiskasvanule, sest see on pettus",a5o3:"Saadan ainult pooled sõnad",a5x:"Õige. See on alati pettus. Salasõnad jäävad saladuseks ja sellest tasub rääkida usaldusväärsele täiskasvanule.",a6t:"Ära usalda, kontrolli",a6s1:"Bitcoinis ei pea sa uskuma seda, mida keegi sulle ütleb. Sinu enda arvuti saab iga reegli ja iga makse ise üle kontrollida.",a6s2:"Iga makse allkirjastatakse privaatvõtmega. Igaüks saab allkirja kontrollida, kuid keegi ei saa seda võltsida.",a6s3:"See mäng kasutab sama tüüpi allkirja. Kui jagad tulemust internetis, allkirjastab sinu seade selle, et teised saaksid kontrollida, et see tuli sinult.",a6q:"Mida tähendab \"ära usalda, kontrolli\"?",a6o1:"Usu seda, kes on kõige valjem",a6o2:"Kontrolli asju ise, selle asemel et lihtsalt uskuda",a6o3:"Ära räägi kunagi kellegagi",a6x:"Õige. Ise kontrollimine on hea harjumus nii raha kui ka internetist loetu puhul.",a7t:"Säästmine ja ettevaatus",a7s1:"Kuna bitcoini ei saa juurde trükkida, kasutavad mõned inimesed seda kauge tuleviku jaoks säästmiseks. Säästmine tähendab, et valid praeguse asemel tuleviku.",a7s2:"Aga ole ettevaatlik: bitcoini hind kõigub palju üles ja alla ning keegi ei tea, mida see edasi teeb. Inimesed võivad raha kaotada ja kaotavadki.",a7s3:"Kõige väärtuslikum on mõista, kuidas raha toimib. Päris rahaga seotud otsused tehakse koos täiskasvanuga, keda usaldad. See mäng ei kasuta kunagi päris raha.",a7q:"Võõras lubab, et saad kiiresti rikkaks, kui annad talle täna raha. Mis on tark tegu?",a7o1:"Kiirustan, enne kui võimalus kaob",a7o2:"Laenan raha, et osaleda",a7o3:"Võtan aja maha, olen umbusklik ja küsin täiskasvanult",a7x:"Õige. Kiire rikkuse lubadus on ohumärk. Kannatlikkus ja küsimused kaitsevad sind.",
 dFrost:'Härmasadam',objKeeper:'Võida Keeper Kai laternajooks',prKeeper:'Alusta laternajooksu',objBoss3:'Kutsu Baron Frost liuväljal välja',
 bossNeed3:'"Tule tagasi tutimütsi, salli, sulejope ja uiskudega."',king3:'Sadama kangelane!',kingP3:'Võitsid Baron Frosti ja said härmakrooni.',
 lanStart:'Laternajooks! Süüta 75 sekundiga kõik 8 laternat. Auto aitab, aga teed on libedad.',objLan:'Süüta laternad {0}/8  {1} s',
@@ -480,7 +482,7 @@ prTag:'Alusta autokulli',prRace:'Alusta ehitusvõistlust',tagStart:'Autokull! Pu
 tagYouIt:'Sina oled kull! Püüa keegi kinni  {0} s',tagRun:'{0} on kull. Hoia eemale  {1} s',tagNow:'{0} on kull!',tagNowYou:'Sina oled kull!',it:'KULL',
 tagEnd:'Autokull läbi: {0}. koht 4-st. +{1} münti',tagStay:'Püsi autos, kuni voor lõpeb.',
 raceStart:'Ehitusvõistlus! Ehita muster märgitud platsile.',objRace:'Ehita muster  {0} s',raceEnd:'Muster valmis: {0}. koht 3-st. +{1} münti',raceFail:'Aeg sai otsa. Proovi ehitusvõistlust uuesti!',pattern:'MUSTER',
-oVote:'Hääleta järgmise linnaosa poolt',voteT:'Hääletus: järgmine linnaosa',voteP:'Milline linnaosa tuleks järgmisena ehitada? Oma häält saad igal ajal muuta.',
+oVote:'Hääleta järgmise linnaosa poolt',voteT:'Hääletus: järgmine linnaosa',voteP:'Millist linnaosa sooviksid järgmisena? Tegijad kasutavad hääli suunanäitajana. Oma häält saad igal ajal muuta.',
 v1:'Neoonöö',v1d:'Tulede linn, mis ärkab alles pimedas',v2:'Katuseaiad',v2d:'Sillad ja aiad kõrgel tänavate kohal',v3:'Džunglikosk',v3d:'Jõgi, köissillad ja peidetud kosk',votes:'Hääli: {0}',yourVote:'Sinu hääl',
 gallery:'Ehitiste galerii',galTheme:'Selle nädala teema: {0}',galEmpty:'Ühtegi ehitist pole veel jagatud. Jaga enda oma!',galVisit:'Külasta',galCode:'Sisesta kood',galBlocks:'Klotse: {0}',galReact:'Reaktsioone: {0}',
 react:'Reageeri:',rx1:'Lahe',rx2:'Nutikas',rx3:'Naljakas',rx4:'Hiiglaslik',rxSent:'Reaktsioon saadetud: {0}',buildTheme:'Osaleb selle nädala teemas: {0}',
@@ -490,16 +492,16 @@ th0:'Loss',th1:'Sild',th2:'Labürint',th3:'Torn',th4:'Aed',th5:'Rakett',th6:'Sta
 pets:'Kaaslased',petNew:'Uus kaaslane: {0}!',petActive:'Sinuga kaasas',petChoose:'Võta kaasa',petNote:'Kaaslased teenitakse mängides. Neid ei saa osta.',
 pe1:'Teeni mis tahes loos S-hinne',pe2:'Tee 10 kohalevedu',pe3:'Pane 100 klotsi',pe4:"Võida Groove'i kroon",pe5:'Võida merikarbikroon',pe6:'Täida nädalaülesanne',
 mod0:'Tavaline',mod1:'Kiired nooled',mod2:'Peegel',mod3:'Hajuvad nooled',modBtn:'Vimka: {0}',teamOn:'Meeskonnaeesmärk: SEES',teamOff:'Meeskonnaeesmärk: VÄLJAS',emoteBtn:'Saada emotsioon',rematch:'Uus mäng',
-teamBar:'Meeskond {0} / {1}',teamWin:'Meeskonnaeesmärk täidetud! +10 münti',teamMiss:'Meeskonnaeesmärk jäi täitmata. Proovi uuesti!',e1:'Tubli!',e2:'Hea mäng!',e3:'Uuesti!',e4:'Vau!',e5:'Valmis!',e6:'Ha-ha!',
+teamBar:'Meeskond {0} / {1}',teamWin:'Meeskonnaeesmärk täidetud! +10 münti',teamMiss:'Meeskonnaeesmärk jäi seekord täitmata. Uus katse?',teamWin0:'Meeskonnaeesmärk täidetud!',roomTwoHosts:'Kaks mängijat väidavad end olevat juht. Lahku ja loo uus tuba.',visitOnly:'Siin saad ainult vaadata. Ehitamiseks mine tagasi oma linna.',pickT:'Milline?',pickWarn:'Seda koodi kasutab mitu mängijat. Vali see, keda tunned. Kui sa pole kindel, mine tagasi.',relayAskT:'Teised serverid',relayAsk:'See link palub mängul kasutada {0} muud releeserverit.',relayAsk2:'Nõustu ainult siis, kui selle seadistas täiskasvanu, keda usaldad.',relayYes:'Kasuta neid',e1:'Tubli!',e2:'Hea mäng!',e3:'Uuesti!',e4:'Vau!',e5:'Valmis!',e6:'Ha-ha!',
 quests:'Ülesanded',qDaily:'TÄNA',qWeekly:'SEL NÄDALAL',qDone:'Ülesanne täidetud: {0}  +{1} münti',qNote:'Uued ülesanded tulevad iga päev. Kui mõni jääb tegemata, ei kaota sa midagi.',
 q_win:'Võida {0} tantsulahingut',q_del:'Tee {0} kohalevedu',q_blocks:'Pane {0} klotsi',q_combo:'Saavuta kombo {0}',q_grade:'Teeni hinne A või parem',q_drive:'Sõida {0} meetrit',q_perfect:'Taba {0} täiuslikku noolt',q_event:'Võida linnaosa üritus',
 w_win:'Võida sel nädalal {0} tantsulahingut',w_del:'Tee sel nädalal {0} kohalevedu',w_s:'Teeni sel nädalal {0} S-hinnet',w_blocks:'Pane sel nädalal {0} klotsi',
 freeplay:'Vabamäng',fpTitle:'Vabamäng',grade:'Hinne',rating:"Groove'i reiting: {0}",ratingShort:'Groove {0}',
 onNone:'Ükski relee pole praegu kättesaadav.',onRefused:'Relee keeldus viimasest sõnumist.',onSlow:'Releed palusid aeglustada. Ootan hetke.',
 online:'Võrgumäng',onTitle:'Võrgumäng',onToggleOn:'Võrgumäng: SEES',onToggleOff:'Võrgumäng: VÄLJAS',
-onNotice:'Võrgumäng saadab sinu tantsija nime, välimuse, tulemused ja jagatud ehitised avalikesse Nostri releedesse, et sõbrad neid näeksid. Vestlust ega kontot ei ole. Enne sisselülitamist küsi täiskasvanult luba.',
+onNotice:'Võrgumäng saadab sinu tantsija nime, välimuse, kaaslase, tulemused, hääle, jagatud ehitised, reaktsioonid ja tantsutoa tegevuse avalikesse Nostri releedesse, kus igaüks saab neid lugeda. Vestlust ega kontot ei ole. Kasuta ainult tuttavate inimeste koode. Küsi enne täiskasvanult luba.',
 onNoWs:'Võrgumäng ei ole selles brauseris saadaval.',onConn:'Ühendatud: {0} releed {1}-st',onConnecting:'Ühendan...',onFirst:'Lülita kõigepealt võrgumäng sisse.',
-oLb:'Edetabelid ja harjutamine',oRoomNew:'Tantsutuba: loo uus',oRoomJoin:'Tantsutuba: liitu koodiga',oChal:'Sisesta väljakutse kood',oShare:'Jaga minu ehitist',oVisit:'Ehitiste galerii',oLeave:'Tagasi oma linna',back:'Tagasi',
+oLb:'Edetabelid ja harjutamine',oRoomNew:'Tantsutuba: loo uus',oRoomJoin:'Tantsutuba: liitu koodiga',oChal:'Sisesta väljakutse kood',oShare:'Jaga minu ehitist',oVisit:'Külasta ehitist koodiga',oLeave:'Tagasi oma linna',back:'Tagasi',
 lbTitle:'Edetabel',lbEmpty:'Tulemusi veel pole. Ole esimene!',lbLoading:'Laadin...',lbBest:'Sinu parim: {0}',lbPlay:'Mängi seda lugu',lbChal:'Väljakutse kood',lbNoBest:'Tulemuse saamiseks mängi lugu kõigepealt läbi.',
 codeJoin:'Sisesta toa kood',codeChal:'Sisesta väljakutse kood',codeVisit:'Sisesta ehitise kood',ok:'OK',
 roomTitle:'Tantsutuba',roomCode:'TOA KOOD',roomShare:'Ütle see kood oma sõpradele.',roomStart:'Alusta lugu',roomLeave:'Lahku toast',roomWait:'Ootan, kuni toa looja alustab...',roomAlone:'Ootan sõprade liitumist...',
@@ -507,7 +509,7 @@ stReady:'Valmis',stDance:'Tantsib',roomSong:'Lugu: {0}',host:'looja',songDone:'L
 chalMade:'Väljakutse kood',chalMadeP:'Sõbrad, kes selle koodi sisestavad, proovivad ületada sinu tulemust {0} loos {1}.',chalFrom:'Väljakutse mängijalt {0}',chalBeat:'Ületa {0} punkti loos {1}.',playNow:'Mängi kohe',chalWin:'Sa võitsid mängijat {0}!',chalLose:'{0} hoiab rekordit.',
 searching:'Otsin...',notFound:'Selle koodiga ei leitud midagi.',buildCode:'Ehitise kood',buildP:'Sõbrad, kes selle koodi sisestavad, saavad külastada sinu linnaosa: {0}.',buildNone:'Pane või lõhu kõigepealt oma linnas mõni klots.',
 visitingT:'Külastad mängija {0} ehitist. Muudatusi siin ei salvestata.',needShore:'Selle ehitise külastamiseks ava kõigepealt Loojangurand.',backHome:'Oled tagasi oma linnas.',
-newsT:'Mis on uut',news1:'Välgumäed: neljas linnaosa, mis on üles ehitatud Bitcoini ümber',news2:'Akadeemia 2. kursus: tasud, sõlmed, poolitumine, Lightning',news3:'Kaks uut minimängu: tasuturg ja maksekanal',news4:'Iga 2. kursuse õppetund lõpeb märkusega täiskasvanule',news5:'Hiljuti lisandusid ka Härmasadam ja 1. kursus.',
+newsT:'Mis on uut',news1:'Turvauuendus: võrgumängu on nüüd palju raskem kuritarvitada',news2:'Tantsutoas kehtib ainult ühe juhi sõna ja võõrad ei saa lugusid käivitada',news3:'Ehitisi saab külastada ainult sõbra koodiga; avalikku galeriid enam pole',news4:'Salvestatud mängu ei kirjutata üle, kui seda ei õnnestu lugeda',news5:'Hiljuti lisandusid ka Välgumäed ja akadeemia 2. kursus.',
 del:'Kustuta',delQ:'Kustutada {0}?',delWarn:'Kogu edu läheb kaotsi.',delYes:'Jah, kustuta',cancel:'Tühista',hintDel:'X-klahv või Ring: kustuta valitud mängija',
 btnMenu:'MENÜÜ',paused:'Paus',resume:'Jätka',langRow:'Keel: eesti',
 dDown:'Kesklinn',dShore:'Loojangurand',prFerry:'Sõida praamiga: {0}',ferryLocked:'Captain Coral: "Praam väljub siis, kui kannad Groove\'i krooni."',
@@ -569,40 +571,118 @@ var PANTS=['#222a44','#3a3a3a','#5b4636','#1f5f8b','#6a2c70','#c9c4b8'];
 var NAMES=['Dash','Pixel','Nova','Ziggy','Blaze','Luna','Rocket','Echo','Miko','Jazz','Turbo','Kiki','Bolt','Sunny','Rio','Koda'];
 var SHOP=[['phones',30],['cape',50],['pack',40],['party',25],['visor',60]];
 var ICOL={cap:'#19d3da',shades:'#15131c',jacket:'#12a39a',shoes:'#ffcf33',crown:'#ffb300',phones:'#ff4d6d',cape:'#7c3aed',pack:'#ff8a3d',party:'#ff6fb5',visor:'#00e5ff',straw:'#e8c36a',lei:'#ff6fb5',palm:'#2f9e44',sandals:'#4dabf7',shell:'#ff8fab',miner:'#ffd43b',keyneck:'#cfd3dc',vest:'#3a3d4d',boots:'#f7931a',blockcrown:'#f7931a',gown:'#22252e',beanie:'#e4572e',scarf:'#d62828',parka:'#4dabf7',skates:'#cfd3dc',icecrown:'#9fd0f2',hoodie:'#f7931a',sband:'#ffd43b',glowj:'#ff6fb5',boltcap:'#22252e',stormcape:'#1f3a6e',bloom:'#2f9e44',leaf:'#51cf66'};
-var STORE_KEY='blocktown-groove-v2',store={cur:0,slots:[null,null,null]},save=null;
+var STORE_KEY='blocktown-groove-v2',store={cur:0,slots:[null,null,null]},save=null,SAVE_FMT=1;
+/* saveRO: never write (the stored data is newer or could not be backed up). saveNote: message key shown on the player screen. */
+var saveRO=false,saveNote='',saveFail=0,saveWarnT=0,dirty=[false,false,false];
 function newSlot(){return{name:'Dash',ni:0,look:{skin:0,hair:1,hairc:0,shirt:0,pants:0},coins:0,blocks:10,items:{},done:{},owned:{},wear:{}};}
+function isObj(x){return !!x&&typeof x==='object'&&Object.prototype.toString.call(x)==='[object Object]';}
+function isList(x){return Object.prototype.toString.call(x)==='[object Array]';}
+function obj(x){return isObj(x)?x:{};}
+function nni(x){return typeof x==='number'&&isFinite(x)&&x>=0&&Math.floor(x)===x;}
+function inti(x,lo,hi,dflt){return(nni(x)&&x>=lo&&x<=hi)?x:dflt;}
+function readStore(){
+  var raw=null,v;
+  try{raw=localStorage.getItem(STORE_KEY);}catch(e){return{none:1};}
+  if(raw===null||raw===undefined)return{none:1};
+  try{v=JSON.parse(raw);}catch(e2){return{ok:0,raw:raw};}
+  if(!isObj(v)||!isList(v.slots))return{ok:0,raw:raw};
+  return{ok:1,v:v};
+}
+/* Keep an unreadable save aside instead of overwriting it. */
+function backupRaw(raw){
+  var keys=[],i,k;
+  try{
+    for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf(STORE_KEY+'-backup-')===0)keys.push(k);}
+    keys.sort();while(keys.length>=3)localStorage.removeItem(keys.shift());
+    localStorage.setItem(STORE_KEY+'-backup-'+new Date().getTime(),raw);return true;
+  }catch(e){return false;}
+}
 (function(){
-  var sv,old,s;
-  try{sv=JSON.parse(localStorage.getItem(STORE_KEY));if(sv&&sv.slots&&sv.slots.length===3){store=sv;return;}}catch(e){}
+  var r=readStore(),old,s,i;
+  if(r.ok===1){
+    if(r.v.fmt>SAVE_FMT||r.v.slots.length!==3){
+      /* written by a newer version: play from a copy and never write over it */
+      saveRO=true;saveNote='saveNewer';
+      for(i=0;i<3;i++){try{store.slots[i]=isObj(r.v.slots[i])?JSON.parse(JSON.stringify(r.v.slots[i])):null;}catch(e3){store.slots[i]=null;}}
+      return;
+    }
+    store=r.v;return;
+  }
+  if(r.ok===0){if(backupRaw(r.raw))saveNote='saveBackup';else{saveRO=true;saveNote='saveUnreadable';}return;}
   try{old=JSON.parse(localStorage.getItem('blocktown-groove'));
-    if(old&&old.items){s=newSlot();s.coins=old.coins||0;s.blocks=old.blocks||0;s.done=old.done||{};s.seenHelp=1;
+    if(isObj(old)&&isObj(old.items)){s=newSlot();s.coins=nni(old.coins)?old.coins:0;s.blocks=nni(old.blocks)?old.blocks:0;s.done=obj(old.done);s.seenHelp=1;
       if(old.items.hat)s.items.cap=1;if(old.items.glove)s.items.shades=1;if(old.items.jacket)s.items.jacket=1;if(old.items.shoes)s.items.shoes=1;if(old.items.crown)s.items.crown=1;
       store.slots[0]=s;}}catch(e2){}
 })();
-/* Save format 1 (frozen at 1.0). Older or damaged saves are repaired here; nothing is ever removed. */
-var SAVE_FMT=1;
-function obj(x){return(x&&typeof x==='object'&&!(x instanceof Array))?x:{};}
-function num(x,lo,hi,dflt){return(typeof x==='number'&&x===x&&x>=lo&&x<=hi)?Math.floor(x):dflt;}
+/* Save format 1 (frozen at 1.0). Loading repairs values of the wrong TYPE only. Values it does not
+   recognise but that have the right type (for example an index from a newer version) are left alone
+   and handled with a fallback where they are used. */
+function cleanMap(m,test){var k;for(k in m)if(m.hasOwnProperty(k)&&!test(k,m[k]))delete m[k];}
+function okTile(t){return t===0||t===4||t===8||(nni(t)&&t>=13&&t<=18);}
 function migrateSlot(s){
-  var l;
-  if(!s||typeof s!=='object')return null;
-  s.ni=num(s.ni,0,NAMES.length-1,0);if(typeof s.name!=='string'||NAMES.indexOf(s.name)<0)s.name=NAMES[s.ni];
-  l=s.look=obj(s.look);l.skin=num(l.skin,0,SKINS.length-1,0);l.hair=num(l.hair,0,3,1);l.hairc=num(l.hairc,0,HAIRC.length-1,0);l.shirt=num(l.shirt,0,SHIRTS.length-1,0);l.pants=num(l.pants,0,PANTS.length-1,0);
-  s.coins=num(s.coins,0,1e9,0);s.blocks=num(s.blocks,0,1e9,10);
+  var l,i,k,q,ok,keys=['skin','hair','hairc','shirt','pants'];
+  if(!isObj(s))return null;
+  if(!nni(s.ni))s.ni=0;
+  if(typeof s.name!=='string'||s.name.length>24)s.name=NAMES[s.ni]||NAMES[0];
+  if(!isObj(s.look))s.look={};l=s.look;
+  for(i=0;i<5;i++)if(!nni(l[keys[i]]))l[keys[i]]=keys[i]==='hair'?1:0;
+  s.coins=(typeof s.coins==='number'&&isFinite(s.coins)&&s.coins>=0)?Math.floor(s.coins):0;
+  s.blocks=(typeof s.blocks==='number'&&isFinite(s.blocks)&&s.blocks>=0)?Math.floor(s.blocks):10;
   s.items=obj(s.items);s.done=obj(s.done);s.owned=obj(s.owned);s.wear=obj(s.wear);s.best=obj(s.best);
-  if(s.d!==undefined)s.d=num(s.d,0,DIST.length-1,0);
+  cleanMap(s.best,function(k2,v){return typeof v==='number'&&isFinite(v)&&v>=0;});
+  if(s.d!==undefined&&!nni(s.d))s.d=0;
+  if(s.q!==undefined){
+    q=s.q;ok=isObj(q)&&typeof q.day==='number'&&typeof q.wk==='number'&&isList(q.list)&&q.list.length<=3&&isObj(q.w);
+    for(i=0;ok&&i<q.list.length;i++)ok=isObj(q.list[i])&&inti(q.list[i].i,0,QD.length-1,-1)>=0&&nni(q.list[i].p)&&(q.list[i].d===0||q.list[i].d===1);
+    if(ok)ok=inti(q.w.i,0,QW.length-1,-1)>=0&&nni(q.w.p)&&(q.w.d===0||q.w.d===1);
+    if(!ok)delete s.q;
+  }
+  if(s.sea!==undefined){
+    ok=isObj(s.sea)&&inti(s.sea.act,0,SEAS.length-1,-1)>=0&&isList(s.sea.p);
+    for(i=0;ok&&i<s.sea.p.length;i++)ok=nni(s.sea.p[i]);
+    if(!ok)delete s.sea;
+  }
+  if(s.set!==undefined&&!(isObj(s.set)&&inti(s.set.vol,0,4,-1)>=0&&inti(s.set.spd,0,2,-1)>=0&&(s.set.hc===0||s.set.hc===1)&&inti(s.set.brk,0,3,-1)>=0))delete s.set;
+  if(s.pets!==undefined&&!isObj(s.pets))s.pets={};
+  if(s.pet!==undefined&&inti(s.pet,0,6,-1)<0)s.pet=0;
+  if(s.stat!==undefined){if(!isObj(s.stat))s.stat={};cleanMap(s.stat,function(k2,v){return typeof v==='number'&&isFinite(v)&&v>=0;});}
+  if(s.kit!==undefined&&!isObj(s.kit))s.kit={};
+  if(s.bt!==undefined&&inti(s.bt,0,6,-1)<0)s.bt=0;
+  for(i=0;i<2;i++){k=i?'acad2':'acad';if(s[k]!==undefined&&!(isList(s[k])&&s[k].length===7))delete s[k];}
+  if(s.mods!==undefined){
+    if(!isObj(s.mods))delete s.mods;
+    else for(k in s.mods)if(s.mods.hasOwnProperty(k)){
+      if(!isObj(s.mods[k])||!/^[0-9]{1,2}$/.test(k))delete s.mods[k];
+      else cleanMap(s.mods[k],function(k2,v){return /^[0-9]{1,5}$/.test(k2)&&(+k2)<MW*MH&&okTile(v);});
+    }
+  }
+  if(s.vote!==undefined&&inti(s.vote,0,3,-1)<0)s.vote=0;
+  if(s.sk!==undefined&&!(typeof s.sk==='string'&&/^[0-9a-f]{64}$/.test(s.sk)))delete s.sk;
+  if(s.pubd!==undefined&&!isList(s.pubd))delete s.pubd;
   return s;
 }
 function migrate(){
   var i;
-  if(!store||typeof store!=='object')store={cur:0,slots:[null,null,null]};
-  if(!(store.slots instanceof Array)||store.slots.length!==3)store.slots=[null,null,null];
-  for(i=0;i<3;i++)store.slots[i]=migrateSlot(store.slots[i]);
-  store.cur=num(store.cur,0,2,0);if(!(store.fmt>SAVE_FMT))store.fmt=SAVE_FMT;
+  if(!isObj(store))store={cur:0,slots:[null,null,null]};
+  if(!isList(store.slots)||store.slots.length!==3)store.slots=[null,null,null];
+  for(i=0;i<3;i++){try{store.slots[i]=migrateSlot(store.slots[i]);}catch(e){store.slots[i]=null;}}
+  store.cur=inti(store.cur,0,2,0);if(!saveRO)store.fmt=SAVE_FMT;
 }
-migrate();
-function persist(){try{localStorage.setItem(STORE_KEY,JSON.stringify(store));}catch(e){}}
-function lookOf(s){var l=s.look;return{skin:SKINS[l.skin],shirt:SHIRTS[l.shirt],pants:PANTS[l.pants],hair:l.hair,hairc:HAIRC[l.hairc]};}
+/* Write only this session's own player. Other players are re-read first, so a second tab cannot be overwritten. */
+function persist(){
+  var r,i;
+  if(saveRO)return false;
+  try{
+    r=readStore();
+    if(r.ok===1){
+      if(r.v.fmt>SAVE_FMT||r.v.slots.length!==3){saveRO=true;saveNote='saveNewer';return false;}
+      for(i=0;i<3;i++)if(!dirty[i]){try{store.slots[i]=migrateSlot(r.v.slots[i]);}catch(e2){}}
+    }else if(r.ok===0){if(!backupRaw(r.raw)){saveRO=true;saveNote='saveUnreadable';return false;}}
+    localStorage.setItem(STORE_KEY,JSON.stringify(store));
+    saveFail=0;return true;
+  }catch(e){if(!saveFail)saveFail=new Date().getTime();return false;}
+}
+function lookOf(s){var l=s.look;return{skin:SKINS[l.skin]||SKINS[0],shirt:SHIRTS[l.shirt]||SHIRTS[0],pants:PANTS[l.pants]||PANTS[0],hair:inti(l.hair,0,3,1),hairc:HAIRC[l.hairc]||HAIRC[0]};}
 function wornOf(s){var o={},i,k;if(!s)return o;for(i=0;i<DIST.length*5;i++){k=DIST[Math.floor(i/5)].items[i%5];if(s.items[k]&&s.wear[k]!==0)o[k]=1;}
   if(s.owned&&s.owned.hoodie&&s.wear.hoodie!==0)o.hoodie=1;
   if(s.owned&&s.owned.gown&&s.wear.gown!==0)o.gown=1;
@@ -613,16 +693,19 @@ var P={x:30*T+16,y:21*T+16,dx:0,dy:1,car:null,target:null,stuck:0,walk:0,
   look:{skin:'#f1c27d',shirt:'#3b6fd9',pants:'#222a44',hair:1,hairc:'#2b1b12'}};
 var delivery=null,zone=null,hunt=null,battle=null,cam={x:0,y:0,rx:0,ry:0},conf=[],padMove=false;
 function toast(m,s){toastMsg=m;toastT=toastD=s||3;}
-var pdel=-1,pdsel=0,pmsel=0,psel=0,crow=0,cfrom='',menuT=0,helpFirst=0,hot=[],MENU={profiles:1,creator:1,shop:1,pause:1,online:1,lb:1,code:1,room:1,info:1,news:1,quests:1,pets:1,gallery:1,kit:1,vote:1,season:1,settings:1,acad:1,lesson:1,guide:1};
+var pdel=-1,pdsel=0,pmsel=0,psel=0,crow=0,cfrom='',menuT=0,helpFirst=0,hot=[],MENU={profiles:1,creator:1,shop:1,pause:1,online:1,lb:1,code:1,room:1,info:1,news:1,quests:1,pets:1,pick:1,kit:1,vote:1,season:1,settings:1,acad:1,lesson:1,guide:1};
 var CROWS=['name','skin','hair','hairc','shirt','pants'];
 function hz(x,y,w,h,fn){hot.push([x,y,w,h,fn]);}
 function enterGame(i){
-  save=store.slots[i];store.cur=i;P.look=lookOf(save);worlds=[];visiting=null;tour=false;if(store.online)netStart();loadDistrict(DIST[save.d]?save.d:0);P.x=D.spawn[0]*T+16;P.y=D.spawn[1]*T+16;P.car=null;P.target=null;
-  qRoll();petCheck();seaInit();setGain(gainBase);petPos.x=P.x;petPos.y=P.y;
-  if(!save.seenHelp){save.seenHelp=1;state='help';helpT=Date.now();helpFirst=1;}else{state='play';toast(tr('welcomeBack',save.name),3);}
-  persist();
+  try{
+    dirty=[false,false,false];dirty[i]=true;
+    save=store.slots[i];store.cur=i;P.look=lookOf(save);worlds=[];visiting=null;tour=false;if(store.online&&relayOk)netStart();loadDistrict(DIST[save.d]?save.d:0);P.x=D.spawn[0]*T+16;P.y=D.spawn[1]*T+16;P.car=null;P.target=null;
+    qRoll();petCheck();seaInit();setGain(gainBase);petPos.x=P.x;petPos.y=P.y;
+    if(!save.seenHelp){save.seenHelp=1;state='help';helpT=Date.now();helpFirst=1;}else{state='play';toast(tr('welcomeBack',NAMES[save.ni]||save.name),3);}
+    persist();
+  }catch(e){loopErr(e);save=null;state='profiles';menuT=Date.now();saveNote='profileBroken';}
 }
-function delProfile(i){store.slots[i]=null;if(store.cur===i)store.cur=0;save=null;persist();sfx('miss');}
+function delProfile(i){forget(store.slots[i]);dirty[i]=true;store.slots[i]=null;if(store.cur===i)store.cur=0;save=null;persist();dirty[i]=false;sfx('miss');}
 function askDel(i){if(store.slots[i]){psel=i;pdel=i;pdsel=0;}}
 function resume(){state='play';setGain(0.3);}
 function pauseAct(i){
@@ -639,7 +722,7 @@ function pauseAct(i){
 }
 function pickProfile(i){
   psel=i;pdel=-1;if(Date.now()-menuT<300)return;
-  if(!store.slots[i]){var s=newSlot();s.ni=Math.floor(Math.random()*NAMES.length);s.name=NAMES[s.ni];s.look.shirt=i%SHIRTS.length;store.slots[i]=s;save=s;crow=0;cfrom='new';state='creator';menuT=Date.now();}
+  if(!store.slots[i]){dirty[i]=true;var s=newSlot();s.ni=Math.floor(Math.random()*NAMES.length);s.name=NAMES[s.ni];s.look.shirt=i%SHIRTS.length;store.slots[i]=s;save=s;crow=0;cfrom='new';state='creator';menuT=Date.now();}
   else enterGame(i);
 }
 function cChange(row,d){
@@ -649,19 +732,36 @@ function cChange(row,d){
 }
 function cDone(){persist();P.look=lookOf(save);menuT=Date.now();if(cfrom==='shop')state='shop';else enterGame(psel);}
 /* ---------- online (Nostr) ---------- */
-var VERSION='1.0.0-rc.3',NS=(function(){var m=/[?&]ns=([a-z0-9]{3,12})(&|$)/.exec(location.search);return m?m[1]:'btg1';})(); /* ?ns= gives a separate space for testing */
-var RELAYS=(function(){var m=/[?&]relay=([^&]+)/.exec(location.search);return m?decodeURIComponent(m[1]).split(','):['wss://relay.primal.net','wss://relay.ditto.pub','wss://relay.coinos.io'];})();
+var VERSION='1.0.0-rc.4';
+/* ?ns= and plain ws:// relays are for testing and only work from a local copy of the game. */
+var LOCAL=(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
+var NS=(function(){var m=/[?&]ns=([a-z0-9]{3,12})(&|$)/.exec(location.search);return(m&&LOCAL)?m[1]:'btg1';})();
+var RELAY_DEF=['wss://relay.primal.net','wss://relay.ditto.pub','wss://relay.coinos.io'],relayCustom=false,relayOk=true;
+var RELAYS=(function(){
+  var m=/[?&]relay=([^&]+)/.exec(location.search),a,out=[],i,u;
+  if(!m)return RELAY_DEF;
+  try{a=decodeURIComponent(m[1]).split(',');}catch(e){return RELAY_DEF;}
+  for(i=0;i<a.length&&out.length<4;i++){
+    u=a[i];
+    if(/^wss:\/\/[a-z0-9.-]{1,80}(:[0-9]{1,5})?(\/[A-Za-z0-9._~\/-]{0,60})?$/.test(u)||(LOCAL&&/^ws:\/\/(localhost|127\.0\.0\.1)(:[0-9]{1,5})?$/.test(u)))out.push(u);
+  }
+  if(!out.length)return RELAY_DEF;
+  relayCustom=true;relayOk=LOCAL; /* on the live site the player has to agree first */
+  return out;
+})();
 var net=null,netN=0,CHARTS=[],osel=0,lbI=0,lbRows=[],lbSel=0,lbBusy=false,code=[0,0,0,0,0],codeI=0,codeFor='',room=null,rsel=0,info=null,visiting=null,qTimer=0;
 (function(){var i;function col(type,name,pos,look,o){var n={type:type,name:name,look:look},q;for(q in o)n[q]=o[q];if(type==='rival'||type==='boss')CHARTS.push(n);}
   for(i=0;i<DIST.length;i++)DIST[i].npcs(col);})();
 function netAvail(){return !!(window.BTGNet&&window.WebSocket);}
-function netStart(){if(net||!netAvail())return;net=new BTGNet.Client(RELAYS);net.onstatus=function(n){netN=n;};net.connect();}
+function netStart(){if(net||!netAvail()||!relayOk)return;net=new BTGNet.Client(RELAYS);net.onstatus=function(n){netN=n;};net.connect();}
 function netStop(){if(net){net.close();net=null;netN=0;}room=null;}
-function ident(){if(!save.sk){save.sk=BTGNet.randomKeyHex();persist();}return save.sk;}
+function ident(){var ok=false;try{ok=typeof save.sk==='string'&&/^[0-9a-f]{64}$/.test(save.sk)&&!!BTGNet.pubKey(save.sk);}catch(e){ok=false;}if(!ok){save.sk=BTGNet.randomKeyHex();persist();}return save.sk;}
 function pub(tagD,tagT,obj){pubTags(tagD,[tagT],obj);}
 function pubTags(tagD,tagTs,obj){
-  var k,l=save.look,o={v:1,n:save.ni,l:[l.skin,l.hair,l.hairc,l.shirt,l.pants],p:save.pet||0};
+  /* only checked values ever leave the device */
+  var k,l=save.look,o={v:1,n:inti(save.ni,0,NAMES.length-1,0),l:[inti(l.skin,0,SKINS.length-1,0),inti(l.hair,0,3,1),inti(l.hairc,0,HAIRC.length-1,0),inti(l.shirt,0,SHIRTS.length-1,0),inti(l.pants,0,PANTS.length-1,0)],p:inti(save.pet,0,6,0)};
   for(k in obj)if(obj.hasOwnProperty(k))o[k]=obj[k];
+  if(tagD.indexOf(NS+':s:')!==0&&tagD.indexOf(NS+':v:')!==0){if(!isList(save.pubd))save.pubd=[];if(save.pubd.indexOf(tagD)<0){save.pubd.push(tagD);if(save.pubd.length>200)save.pubd.shift();}}
   var tg=[['d',tagD]],ti;for(ti=0;ti<tagTs.length;ti++)tg.push(['t',tagTs[ti]]);
   try{net.publish(BTGNet.makeEvent(ident(),30078,tg,JSON.stringify(o)));}catch(e){}
 }
@@ -689,18 +789,32 @@ function genCode(){var s='',i;for(i=0;i<5;i++)s+=Math.floor(Math.random()*10);re
 function codeStr(){return code.join('');}
 function showInfo(o){info=o;state='info';menuT=Date.now();}
 function openOnline(){osel=0;state='online';menuT=Date.now();setGain(0.3);if(store.online)netStart();}
+var lbMap={},lbN=0,lbDirty=false,lbAt=0;
 function lbLoad(){
-  var idx=lbI,map={},ch=CHARTS[idx];
-  lbRows=[];lbBusy=true;if(!net)return;
+  var idx=lbI,ch=CHARTS[idx];
+  lbRows=[];lbBusy=true;lbMap={};lbN=0;lbDirty=false;if(!net)return;
   net.unsub('lb');
   net.sub('lb',{kinds:[30078],'#t':[NS+'-s-'+ch.id],limit:200},function(ev){
-    var o=parseMsg(ev),k,a=[];
+    var o=parseMsg(ev);
     if(idx!==lbI||!o||!ival(o.s,1,maxScore(ch)))return;
-    if(map[o.pk]&&map[o.pk].at>=o.at)return;
-    map[o.pk]=o;for(k in map)if(map.hasOwnProperty(k))a.push(map[k]);
-    a.sort(function(x,y){return y.s-x.s;});lbRows=a.slice(0,8);
+    if(has(lbMap,o.pk)){if(lbMap[o.pk].at>=o.at)return;}else{if(lbN>=400)return;lbN++;}
+    o.ev=ev;lbMap[o.pk]=o;lbDirty=true;
   },function(){if(idx===lbI)lbBusy=false;});
   setTimeout(function(){if(idx===lbI)lbBusy=false;},5000);
+}
+/* Rebuilt a few times a second at most; a row is shown only after its signature has been checked. */
+function lbRebuild(){
+  var a=[],k,out=[],i,checks=0;
+  if(!lbDirty||now0()-lbAt<400)return;lbAt=now0();lbDirty=false;
+  for(k in lbMap)if(has(lbMap,k)&&!lbMap[k].bad)a.push(lbMap[k]);
+  a.sort(function(x,y){return y.s-x.s;});
+  for(i=0;i<a.length&&out.length<8;i++){
+    if(a[i].okd){out.push(a[i]);continue;}
+    if(checks>=4){lbDirty=true;break;}
+    checks++;if(BTGNet.verifyEvent(a[i].ev)){a[i].okd=1;out.push(a[i]);}else a[i].bad=1;
+    a[i].ev=null;
+  }
+  lbRows=out;
 }
 function lbOpen(){lbSel=0;state='lb';menuT=Date.now();if(!lbOff)lbLoad();}
 function lbShift(d){lbI=(lbI+d+CHARTS.length)%CHARTS.length;if(!lbOff)lbLoad();}
@@ -710,16 +824,30 @@ function lbAct(i){
   if(lbOff){if(i===0)startBattle(ch,'free');else{lbOff=false;state='pause';menuT=Date.now();setGain(0.12);}return;}
   if(i===0)startBattle(ch,'free');
   else if(i===1){
-    if(!(save.best&&save.best[ch.id])){toast(tr('lbNoBest'),3);return;}
-    c=genCode();pub(NS+':c:'+c,NS+'-c-'+c,{s:save.best[ch.id],c:lbI});
-    showInfo({title:tr('chalMade'),code:c,lines:[tr('chalMadeP',save.best[ch.id],ch.name)],back:'lb'});
+    c=Math.floor(Math.min(maxScore(ch),(save.best&&typeof save.best[ch.id]==='number'&&isFinite(save.best[ch.id]))?save.best[ch.id]:0));
+    if(c<1){toast(tr('lbNoBest'),3);return;}
+    i=c;c=genCode();pub(NS+':c:'+c,NS+'-c-'+c,{s:i,c:lbI});
+    showInfo({title:tr('chalMade'),code:c,lines:[tr('chalMadeP',i,ch.name)],back:'lb'});
   }else{if(net)net.unsub('lb');state='online';}
 }
 function query(tagT,check,found){
-  var best=null,done=false;
+  var cand={},n=0,done=false;
   showInfo({title:tr('searching'),wait:true,back:'online'});
-  function finish(){if(done)return;done=true;if(net)net.unsub('q');if(state!=='info'||!info||!info.wait)return;if(best)found(best);else showInfo({title:tr('notFound'),back:'online'});}
-  net.sub('q',{kinds:[30078],'#t':[tagT],limit:5},function(ev){var o=parseMsg(ev);if(o&&check(o)&&(!best||o.at>best.at))best=o;},function(){setTimeout(finish,600);});
+  function finish(){
+    var a=[],k;
+    if(done)return;done=true;if(net)net.unsub('q');if(state!=='info'||!info||!info.wait)return;
+    for(k in cand)if(has(cand,k))a.push(cand[k]);
+    a.sort(function(x,y){return x.at-y.at;});
+    if(!a.length)showInfo({title:tr('notFound'),back:'online'});
+    else if(a.length===1)found(a[0]);
+    else{pickList=a.slice(0,4);pickSel=0;pickFn=found;info=null;state='pick';menuT=Date.now();}
+  }
+  net.sub('q',{kinds:[30078],'#t':[tagT],limit:12},function(ev){
+    var o;
+    if(n>=6&&!has(cand,ev.pubkey))return;
+    o=parseMsg(ev);if(!o||!check(o)||!BTGNet.verifyEvent(ev))return;
+    if(!has(cand,o.pk)){n++;cand[o.pk]=o;}else if(o.at>cand[o.pk].at)cand[o.pk]=o;
+  },function(){setTimeout(finish,600);});
   clearTimeout(qTimer);qTimer=setTimeout(finish,6000);
 }
 function codeOpen(what){codeFor=what;code=[0,0,0,0,0];codeI=0;state='code';menuT=Date.now();}
@@ -734,18 +862,22 @@ function codeOk(){
     query(NS+'-b-'+c,validBuild,function(o){visitBuild(o,c);});
   }
 }
-function leaveVisit(){visiting=null;worlds=[];loadDistrict(DIST[save.d]?save.d:0);P.x=D.spawn[0]*T+16;P.y=D.spawn[1]*T+16;P.car=null;P.target=null;state='play';toast(tr('backHome'),3);}
+function leaveVisit(){if(net)net.unsub('rx');tour=false;visiting=null;worlds=[];loadDistrict(DIST[save.d]?save.d:0);P.x=D.spawn[0]*T+16;P.y=D.spawn[1]*T+16;P.car=null;P.target=null;state='play';toast(tr('backHome'),3);}
 function shareBuild(){
-  var m=[],k,src=save.mods&&save.mods[DI],c;
-  if(visiting){toast(tr('buildNone'),3);return;}
-  if(src)for(k in src)if(src.hasOwnProperty(k)&&m.length<1500)m.push([+k,src[k]]);
+  var m=[],k,src=save.mods&&save.mods[DI],c,x,y;
+  if(visiting||tour){toast(tr('buildNone'),3);return;}
+  if(src)for(k in src)if(src.hasOwnProperty(k)&&m.length<600&&/^[0-9]{1,5}$/.test(k)&&okTile(src[k])){x=(+k)%MW;y=Math.floor((+k)/MW);if(x>=1&&y>=1&&x<=MW-2&&y<=MH-2)m.push([+k,src[k]]);}
   if(!m.length){toast(tr('buildNone'),3);return;}
-  c=genCode();pubTags(NS+':b:'+c,[NS+'-b-'+c,NS+'-gallery'],{d:DI,m:m,k:c,w:weekNum(),th:themeNow()});
-  showInfo({title:tr('buildCode'),code:c,lines:[tr('buildP',tr(D.nameK)),tr('buildTheme',tr('th'+themeNow()))],back:'online'});
+  c=genCode();pub(NS+':b:'+c,NS+'-b-'+c,{d:DI,m:m,k:c,w:weekNum(),th:themeNow()});
+  showInfo({title:tr('buildCode'),code:c,lines:[tr('buildP',tr(D.nameK))],back:'online'});
 }
 function onlineAct(i){
   if(i===0){
     if(!netAvail()){toast(tr('onNoWs'),3);return;}
+    if(relayCustom&&!relayOk){
+      showInfo({title:tr('relayAskT'),lines:[tr('relayAsk',RELAYS.length),tr('relayAsk2')],btn:tr('relayYes'),act:function(){relayOk=true;store.online=true;persist();netStart();info=null;state='online';menuT=Date.now();},back:'online'});
+      return;
+    }
     store.online=!store.online;persist();if(store.online)netStart();else netStop();return;
   }
   if(i===8){state='pause';menuT=Date.now();setGain(0.12);return;}
@@ -756,39 +888,50 @@ function onlineAct(i){
   else if(i===3)codeOpen('join');
   else if(i===4)codeOpen('chal');
   else if(i===5)shareBuild();
-  else if(i===6)galOpen();
+  else if(i===6)codeOpen('visit');
   else voteOpen();
 }
 /* dance rooms: every member republishes one small replaceable state message */
-var EMOTES=6;
+var EMOTES=6,ROOM_MAX=12;
 function roomSend(){room.lastSend=Date.now();room.dirty=false;pub(NS+':r:'+room.code,NS+'-r-'+room.code,{h:room.host?1:0,g:room.g,st:room.st,c:room.c,s:room.s,m:room.m,t:room.t,e:room.e,ec:room.ec});}
 function roomDirty(){room.dirty=true;}
 function opt(x,lo,hi){return x===undefined||ival(x,lo,hi);}
+function has(o,k){return Object.prototype.hasOwnProperty.call(o,k);}
 function roomEnter(c,host){
   var mine=BTGNet.pubKey(ident());
-  room={code:c,host:host,g:0,st:'lobby',c:0,s:0,m:0,t:0,e:0,ec:0,eAt:0,members:{},lastSend:0,dirty:false,paidG:-1,note:''};rsel=0;state='room';menuT=Date.now();
+  room={code:c,host:host,hostPk:host?mine:'',twoHosts:false,g:0,st:'lobby',c:0,s:0,m:0,t:0,e:0,ec:0,eAt:0,members:{},mcount:0,lastSend:0,dirty:false,paidG:-1,note:''};rsel=0;state='room';menuT=Date.now();
   net.unsub('room');
   net.sub('room',{kinds:[30078],'#t':[NS+'-r-'+c],since:Math.floor(Date.now()/1000)-45},function(ev){
-    var o=parseMsg(ev),cur,eAt;
-    if(!room||!o||o.pk===mine)return;
-    if(!ival(o.g,0,100000)||!ival(o.c,0,CHARTS.length-1)||!ival(o.s,0,maxScore(CHARTS[o.c]))||(o.st!=='lobby'&&o.st!=='play'&&o.st!=='done'))return;
-    if(!opt(o.m,0,3)||!opt(o.t,0,1)||!opt(o.e,0,EMOTES)||!opt(o.ec,0,100000))return;
-    cur=room.members[o.pk];if(cur&&cur.o.at>o.at)return;
+    var o,cur,eAt,known;
+    if(!room||ev.pubkey===mine)return;
+    known=has(room.members,ev.pubkey);
+    if(!known&&room.mcount>=ROOM_MAX)return; /* the room is full */
+    o=parseMsg(ev);
+    if(!o||!ival(o.g,0,100000)||!ival(o.c,0,CHARTS.length-1)||!ival(o.s,0,maxScore(CHARTS[o.c]))||(o.st!=='lobby'&&o.st!=='play'&&o.st!=='done'))return;
+    if(!opt(o.m,0,3)||!opt(o.t,0,1)||!opt(o.e,0,EMOTES)||!opt(o.ec,0,100000)||!opt(o.h,0,1))return;
+    /* a host steers the room, so a host's signature is always checked; other players are checked when first seen */
+    if((o.h===1||!known)&&!BTGNet.verifyEvent(ev))return;
+    cur=known?room.members[o.pk]:null;if(cur&&cur.o.at>o.at)return;
     eAt=cur?cur.eAt:0;if(o.e&&(!cur||cur.o.ec!==o.ec))eAt=Date.now();
+    if(!known)room.mcount++;
     room.members[o.pk]={o:o,seen:Date.now(),eAt:eAt};
-    if(!room.host&&o.h===1){
+    if(o.h===1&&o.pk!==room.hostPk){
+      if(!room.hostPk)room.hostPk=o.pk; /* a guest follows the first host it sees, and nobody else */
+      else{room.twoHosts=true;room.note='roomTwoHosts';return;}
+    }
+    if(!room.host&&!room.twoHosts&&o.pk===room.hostPk&&o.h===1){
       if(room.st!=='play'){room.c=o.c;room.m=o.m||0;room.t=o.t||0;}
-      if(o.st==='play'&&o.g>room.g&&state==='room'){room.g=o.g;room.c=o.c;room.m=o.m||0;room.t=o.t||0;roomPlay();}
+      if(o.st==='play'&&o.g>room.g&&o.g<=room.g+50&&state==='room'){room.g=o.g;room.c=o.c;room.m=o.m||0;room.t=o.t||0;roomPlay();}
     }
   });
   roomSend();
 }
-function roomPlay(){room.st='play';room.s=0;room.note='';roomSend();startBattle(CHARTS[room.c],'room');}
+function roomPlay(){room.st='play';room.s=0;if(room.note!=='roomTwoHosts')room.note='';roomSend();startBattle(CHARTS[room.c],'room');}
 function roomLeave(){if(net)net.unsub('room');room=null;state='online';}
 function roomList(){
   var a=[],k,m,now=Date.now();
-  a.push({name:save.name,look:P.look,pet:save.pet||0,st:room.st,s:room.s,me:1,h:room.host?1:0,g:room.g,e:(now-room.eAt<6000)?room.e:0});
-  for(k in room.members)if(room.members.hasOwnProperty(k)){m=room.members[k];a.push({name:NAMES[m.o.n],look:lookArr(m.o.l),pet:m.o.p||0,st:m.o.st,s:m.o.s,h:m.o.h,g:m.o.g,e:(now-m.eAt<6000)?m.o.e:0});}
+  a.push({name:NAMES[save.ni]||NAMES[0],look:P.look,pet:inti(save.pet,0,6,0),st:room.st,s:room.s,me:1,h:room.host?1:0,g:room.g,e:(now-room.eAt<6000)?room.e:0});
+  for(k in room.members)if(has(room.members,k)){m=room.members[k];a.push({name:NAMES[m.o.n],look:lookArr(m.o.l),pet:m.o.p||0,st:m.o.st,s:m.o.s,h:k===room.hostPk?1:0,g:m.o.g,e:(now-m.eAt<6000)?m.o.e:0});}
   a.sort(function(x,y){return y.s-x.s;});return a;
 }
 function roomTeam(){
@@ -801,10 +944,15 @@ function roomTick(){
   if(!room||!net)return;
   if(battle&&battle.mode==='room')room.s=battle.score;
   if(now-room.lastSend>9000||(room.dirty&&now-room.lastSend>2500))roomSend();
-  for(k in room.members)if(room.members.hasOwnProperty(k)&&now-room.members[k].seen>40000)delete room.members[k];
-  if(room.t&&room.st==='done'&&room.paidG!==room.g){
+  for(k in room.members)if(has(room.members,k)&&now-room.members[k].seen>40000){delete room.members[k];room.mcount--;}
+  if(room.t&&room.st==='done'&&room.paidG!==room.g&&room.note!=='roomTwoHosts'){
     tm=roomTeam();
-    if(tm.all){room.paidG=room.g;if(tm.total>=tm.target){save.coins+=10;persist();sfx('win');room.note='teamWin';}else room.note='teamMiss';}
+    if(tm.all){
+      room.paidG=room.g;
+      /* other players' scores are only what they report, so coins need your own share of the goal as well */
+      if(tm.total>=tm.target&&room.s>=Math.round(0.62*maxScore(CHARTS[room.c]))){save.coins+=10;persist();sfx('win');room.note='teamWin';}
+      else room.note=tm.total>=tm.target?'teamWin0':'teamMiss';
+    }
   }
 }
 function roomAct(i){
@@ -954,75 +1102,74 @@ function btOwned(t){var k=save.kit||{};return t===4||(t>=13&&t<=16&&k.col)||(t==
 function btCur(){var t=BT[save.bt||0];return btOwned(t)?t:4;}
 function btCycle(){var i,n=save.bt||0;for(i=0;i<BT.length;i++){n=(n+1)%BT.length;if(btOwned(BT[n]))break;}save.bt=n;persist();sfx('block');}
 function validBuild(o){
-  var i,m=o.m,t;if(!ival(o.d,0,DIST.length-1)||!isArr(m)||m.length<1||m.length>1500)return false;
-  for(i=0;i<m.length;i++){if(!isArr(m[i])||m[i].length!==2||!ival(m[i][0],0,MW*MH-1))return false;t=m[i][1];if(t!==0&&t!==4&&t!==8&&!ival(t,13,18))return false;}
+  var i,m=o.m,t,x,y;if(!ival(o.d,0,DIST.length-1)||!isArr(m)||m.length<1||m.length>600)return false;
+  for(i=0;i<m.length;i++){
+    if(!isArr(m[i])||m[i].length!==2||!ival(m[i][0],0,MW*MH-1))return false;
+    x=m[i][0]%MW;y=Math.floor(m[i][0]/MW);if(x<1||y<1||x>MW-2||y>MH-2)return false;
+    t=m[i][1];if(t!==0&&t!==4&&t!==8&&!ival(t,13,18))return false;
+  }
   if(o.k!==undefined&&!(typeof o.k==='string'&&/^[0-9]{5}$/.test(o.k)))return false;
   if(o.w!==undefined&&!ival(o.w,0,100000))return false;
+  if(o.th!==undefined&&!ival(o.th,0,THEMES-1))return false;
   return true;
+}
+function freeSpot(){
+  var r,a,x,y;
+  if(!boxHits(P.x,P.y,9))return;
+  for(r=1;r<12;r++)for(a=0;a<8;a++){x=P.x+Math.round(Math.cos(a*0.7854))*r*T;y=P.y+Math.round(Math.sin(a*0.7854))*r*T;if(!boxHits(x,y,9)){P.x=x;P.y=y;return;}}
 }
 function visitBuild(o,code){
   if(o.d>0&&!save.done[DIST[o.d-1].bossId]){showInfo({title:tr('needDistrict',tr(DIST[o.d].nameK)),back:'online'});return;}
-  if(net){net.unsub('gal');net.unsub('galx');}
-  visiting={d:o.d,m:o.m,name:NAMES[o.n],code:code||o.k||'',rx:0};worlds=[];loadDistrict(o.d);P.x=D.spawn[0]*T+16;P.y=D.spawn[1]*T+16;P.car=null;P.target=null;
+  tour=false;rxCount=0;
+  visiting={d:o.d,m:o.m,name:NAMES[o.n],code:code||o.k||'',rx:0};worlds=[];loadDistrict(o.d);P.x=D.spawn[0]*T+16;P.y=D.spawn[1]*T+16;P.car=null;P.target=null;freeSpot();
   state='play';toast(tr('visitingT',visiting.name),5);
+  if(net&&visiting.code){
+    var seen={},n=0;
+    net.unsub('rx');
+    net.sub('rx',{kinds:[30078],'#t':[NS+'-x-'+visiting.code],limit:300},function(ev){
+      var q=parseMsg(ev);if(!q||!ival(q.r,1,4)||n>=500||has(seen,q.pk))return;seen[q.pk]=1;n++;rxCount=n;
+    });
+  }
 }
+var rxCount=0;
 function react(i){
   if(!visiting||!visiting.code||!net||!store.online)return;
   visiting.rx=i;pub(NS+':x:'+visiting.code,NS+'-x-'+visiting.code,{r:i});toast(tr('rxSent',tr('rx'+i)),2);
 }
 function fReact(i){return function(){react(i);};}
-function galOpen(){
-  var map={};
-  galRows=[];galSel=0;galBtn=0;galCounts={};galBusy=true;state='gallery';menuT=Date.now();
-  if(!net)return;
-  net.unsub('gal');net.unsub('galx');
-  function loadRx(){
-    var tags=[],i,seen={};
-    galBusy=false;if(state!=='gallery'||!net||!galRows.length)return;
-    for(i=0;i<galRows.length;i++)tags.push(NS+'-x-'+galRows[i].k);
-    net.unsub('galx');
-    net.sub('galx',{kinds:[30078],'#t':tags,limit:500},function(ev){
-      var o=parseMsg(ev),j,code=null;
-      if(!o||!ival(o.r,1,4))return;
-      for(j=0;j<ev.tags.length;j++)if(ev.tags[j][0]==='t'&&typeof ev.tags[j][1]==='string'&&ev.tags[j][1].indexOf(NS+'-x-')===0)code=ev.tags[j][1].substr(NS.length+3);
-      if(!code||seen[code+o.pk])return;seen[code+o.pk]=1;galCounts[code]=(galCounts[code]||0)+1;
-    });
+/* When a code matches more than one player, the player chooses; the game never picks silently. */
+var pickList=[],pickSel=0,pickFn=null;
+function pickAct(i){if(i>=pickList.length){state='online';return;}var f=pickFn,o=pickList[i];pickFn=null;if(f)f(o);}
+function fPick2(j){return function(){pickSel=j;pickAct(j);};}
+function drawPick(){
+  var i,o,y;
+  bgFill();title(tr('pickT'),W/2,56,34);
+  wrapC(tr('pickWarn'),W/2,92,760,14,20,'#ffd43b');
+  card(150,140,660,236,22);
+  for(i=0;i<pickList.length;i++){
+    o=pickList[i];y=152+i*54;
+    if(pickSel===i){ctx.fillStyle='rgba(255,212,59,0.14)';rr(162,y,636,48,12);ctx.fill();ctx.strokeStyle='rgba(255,212,59,0.7)';ctx.lineWidth=1.5;ctx.stroke();}
+    guy(196,y+42,2.6,lookArr(o.l),{},'idle',0);if(o.p)pet(o.p,226,y+40,2,0);
+    text(NAMES[o.n],250,y+30,18,'#fff');
+    text(o.m?tr('galBlocks',o.m.length|0):tr('scoreIs',o.s|0),780,y+30,15,'#cfc6e6','right','normal');
+    hz(162,y,636,48,fPick2(i));
   }
-  net.sub('gal',{kinds:[30078],'#t':[NS+'-gallery'],limit:40},function(ev){
-    var o=parseMsg(ev),k,a=[];
-    if(!o||!o.k||!validBuild(o))return;
-    if(map[o.pk+o.k]&&map[o.pk+o.k].at>=o.at)return;
-    map[o.pk+o.k]=o;for(k in map)if(map.hasOwnProperty(k))a.push(map[k]);
-    a.sort(function(x,y){return y.at-x.at;});galRows=a.slice(0,7);
-  },function(){setTimeout(loadRx,500);});
-  setTimeout(function(){if(galBusy)loadRx();},5000);
-}
-function galAct(i){
-  if(i===0){if(galRows[galSel])visitBuild(galRows[galSel]);}
-  else if(i===1){if(net){net.unsub('gal');net.unsub('galx');}codeOpen('visit');}
-  else{if(net){net.unsub('gal');net.unsub('galx');}state='online';}
-}
-function fGal(j){return function(){galBtn=j;galAct(j);};}
-function fGalRow(j){return function(){galSel=j;};}
-function drawGallery(){
-  var i,r,y,labs=['galVisit','galCode','back'],n;
-  bgFill();title(tr('gallery'),W/2,52,36);
-  text(tr('galTheme',tr('th'+themeNow())),W/2,84,15,'#ffd43b','center');
-  card(130,98,700,280,22);
-  if(!galRows.length)text(tr(galBusy?'lbLoading':'galEmpty'),W/2,240,16,'#cfc6e6','center','normal');
-  for(i=0;i<galRows.length;i++){
-    r=galRows[i];y=108+i*37;
-    if(galSel===i){ctx.fillStyle='rgba(255,212,59,0.14)';rr(142,y,676,34,10);ctx.fill();ctx.strokeStyle='rgba(255,212,59,0.7)';ctx.lineWidth=1.5;ctx.stroke();}
-    hz(142,y,676,34,fGalRow(i));
-    guy(170,y+29,1.9,lookArr(r.l),{},'idle',0);if(r.p)pet(r.p,192,y+28,1.6,0);
-    text(NAMES[r.n],212,y+22,16,'#fff');text(tr(DIST[r.d].nameK),330,y+22,14,'#cfc6e6','left','normal');
-    text(tr('galBlocks',r.m.length|0),500,y+22,14,'#cfc6e6','left','normal');
-    if(r.w===weekNum()&&ival(r.th,0,THEMES-1)){n=tw(tr('th'+r.th),12)+18;ctx.fillStyle='rgba(255,212,59,0.2)';rr(610,y+6,n,22,11);ctx.fill();text(tr('th'+r.th),610+n/2,y+22,12,'#ffd43b','center');}
-    text(tr('galReact',galCounts[r.k]||0),806,y+22,14,(galCounts[r.k]||0)?'#51cf66':'#8f84ad','right');
-  }
-  for(i=0;i<3;i++)menuBtn(130+i*236,394,228,44,tr(labs[i]),galBtn===i,fGal(i),i===0&&!galRows.length);
+  menuBtn(W/2-100,394,200,44,tr('back'),pickSel>=pickList.length,fPick2(99),false);
   text(tr('hintMenu'),W/2,470,13,'#cfc6e6','center','normal');
-  netLine(512);drawToast();
+}
+/* Ask the relays to delete what a player published. Relays are run by others and may not comply. */
+function forget(s){
+  var pk,tags=[],i,d;
+  try{
+    if(!s||!s.sk||!store.online||!netAvail()||!relayOk)return;
+    netStart();if(!net)return;
+    pk=BTGNet.pubKey(s.sk);
+    for(i=0;i<CHARTS.length;i++)tags.push(['a','30078:'+pk+':'+NS+':s:'+CHARTS[i].id]);
+    tags.push(['a','30078:'+pk+':'+NS+':v:d4']);
+    d=isList(s.pubd)?s.pubd:[];
+    for(i=0;i<d.length&&i<200;i++)if(typeof d[i]==='string'&&/^[a-z0-9:]{3,40}$/.test(d[i]))tags.push(['a','30078:'+pk+':'+d[i]]);
+    net.publish(BTGNet.makeEvent(s.sk,5,tags,''));
+  }catch(e){}
 }
 function kitAct(i){
   var k;
@@ -1125,28 +1272,38 @@ function updateRace(dt){
   for(y=0;y<3;y++)for(x=0;x<3;x++)if((isBlock(tget(race.x0+x,race.y0+y))?1:0)!==race.pat[y*3+x])ok=false;
   if(ok)endRace(true);else if(race.t>=60)endRace(false);
 }
+var voteMap={},voteN=0,voteDirty=false,voteAt=0;
 function voteOpen(){
-  var map={};
   if(save.voteFor!=='d4'){save.vote=0;save.voteFor='d4';}
-  voteCounts=[0,0,0,0];vsel=save.vote?save.vote-1:0;state='vote';menuT=Date.now();
+  voteMap={};voteN=0;voteDirty=false;
+  voteCounts=[0,0,0,0];if(save.vote)voteCounts[save.vote]=1;vsel=save.vote?save.vote-1:0;state='vote';menuT=Date.now();
   if(!net)return;
   net.unsub('vote');
+  var mine=BTGNet.pubKey(ident());
   net.sub('vote',{kinds:[30078],'#t':[NS+'-v-d4'],limit:500},function(ev){
-    var o=parseMsg(ev),k,c=[0,0,0,0];
-    if(!o||!ival(o.o,1,3))return;
-    if(map[o.pk]&&map[o.pk].at>=o.at)return;
-    map[o.pk]=o;for(k in map)if(map.hasOwnProperty(k))c[map[k].o]++;voteCounts=c;
+    var o=parseMsg(ev);
+    if(!o||!ival(o.o,1,3)||o.pk===mine)return;
+    if(has(voteMap,o.pk)){if(voteMap[o.pk].at>=o.at)return;}else{if(voteN>=3000)return;voteN++;}
+    voteMap[o.pk]={o:o.o,at:o.at};voteDirty=true;
   });
+}
+function voteCount(){
+  var k,c=[0,0,0,0];
+  if(!voteDirty||now0()-voteAt<500)return;voteAt=now0();voteDirty=false;
+  for(k in voteMap)if(has(voteMap,k))c[voteMap[k].o]++;
+  if(save.vote)c[save.vote]++;
+  voteCounts=c;
 }
 function voteAct(i){
   if(i===3){if(net)net.unsub('vote');state='online';return;}
   if(save.vote===i+1)return;
   if(save.vote)voteCounts[save.vote]=Math.max(0,voteCounts[save.vote]-1);
-  save.vote=i+1;voteCounts[i+1]++;persist();sfx('coin');pub(NS+':v:d4',NS+'-v-d4',{o:i+1});
+  save.vote=i+1;voteDirty=true;voteAt=0;persist();sfx('coin');pub(NS+':v:d4',NS+'-v-d4',{o:i+1});
 }
 function fVote(j){return function(){vsel=j;voteAct(j);};}
 function drawVote(){
   var i,x,sel,tot=voteCounts[1]+voteCounts[2]+voteCounts[3],cols=['#b06cff','#51cf66','#4dabf7'],mine,w;
+  voteCount();
   bgFill();title(tr('voteT'),W/2,52,34);
   text(tr('voteP'),W/2,84,15,'#cfc6e6','center','normal');
   for(i=0;i<3;i++){
@@ -1482,6 +1639,9 @@ function wrap2c(s,cx,y,maxW,size,lh,col){
 var padPrev={},pointerMode=false,lastDown=0,helpT=0;
 var LANE_KEYS={37:0,65:0,40:1,83:1,38:2,87:2,39:3,68:3};
 function press(name){
+  try{pressInner(name);}catch(e){loopErr(e);if(battle&&battle.over){battle=null;state=(save&&D)?'play':'profiles';setGain(0.3);}}
+}
+function pressInner(name){
   var mc;
   if(photo){photo=false;return;}
   if(name==='lang'){if(state==='title'||state==='profiles'||state==='help'||state==='pause')setLang(LANG==='en'?'et':'en');return;}
@@ -1539,10 +1699,10 @@ function press(name){
     else if(name==='action'){if(Date.now()-menuT>250)voteAct(vsel);}else if(name==='break')voteAct(3);
     return;
   }
-  if(state==='gallery'){
-    if(name==='up'){if(galRows.length)galSel=(galSel+galRows.length-1)%galRows.length;}else if(name==='down'){if(galRows.length)galSel=(galSel+1)%galRows.length;}
-    else if(name==='left')galBtn=(galBtn+2)%3;else if(name==='right')galBtn=(galBtn+1)%3;
-    else if(name==='action'){if(Date.now()-menuT>250)galAct(galBtn);}else if(name==='break')galAct(2);
+  if(state==='pick'){
+    mc=pickList.length+1;
+    if(name==='up')pickSel=(Math.min(pickSel,mc-1)+mc-1)%mc;else if(name==='down')pickSel=(Math.min(pickSel,mc-1)+1)%mc;
+    else if(name==='action'){if(Date.now()-menuT>400)pickAct(pickSel);}else if(name==='break')state='online';
     return;
   }
   if(state==='kit'){
@@ -1620,6 +1780,7 @@ function press(name){
   if(state==='win'){if(name==='action'&&Date.now()-menuT>800)state='play';return;}
   if(state==='battle'){
     if(battle.over){if(name==='action'&&clock()-battle.overT>0.8)endBattle();return;}
+    if(name==='pause'&&battle.mode==='room'){battle=null;setGain(0.3);if(room)roomLeave();else state='online';menuT=Date.now();return;} /* a room song can always be left */
     if(name==='left')lanePress(0);else if(name==='down')lanePress(1);else if(name==='up')lanePress(2);else if(name==='right')lanePress(3);
     else if(name==='any')lanePress(-1);
     return;
@@ -1629,6 +1790,7 @@ function press(name){
 }
 document.addEventListener('keydown',function(e){
   var k=e.keyCode||e.which;
+  if(window.BTGNet)BTGNet.addEntropy([k&255,now0()&255,(now0()>>8)&255]);
   if(k>=32&&k<=40||k===13)e.preventDefault();
   if(keys[k])return;keys[k]=1;pointerMode=false;
   if(state==='code'&&((k>=48&&k<=57)||(k>=96&&k<=105))){code[codeI]=k>=96?k-96:k-48;codeI=Math.min(4,codeI+1);return;}
@@ -1671,6 +1833,7 @@ function pointer(e){
   var now=Date.now();if(now-lastDown<250)return;lastDown=now;
   var r=cv.getBoundingClientRect(),src=(e.touches&&e.touches[0])?e.touches[0]:e;
   var x=(src.clientX-r.left)*W/r.width,y=(src.clientY-r.top)*H/r.height,i;
+  if(window.BTGNet)BTGNet.addEntropy([x&255,y&255,now&255,(now>>8)&255]);
   if(e.preventDefault)e.preventDefault();
   pointerMode=true;
   for(i=hot.length-1;i>=0;i--)if(x>=hot[i][0]&&x<=hot[i][0]+hot[i][2]&&y>=hot[i][1]&&y<=hot[i][1]+hot[i][3]){hot[i][4]();return;}
@@ -1735,6 +1898,7 @@ function targetTile(){
 }
 function doBlock(place){
   if(tour){toast(tr('tourOnly'),3);return;}
+  if(visiting){toast(tr('visitOnly'),3);return;}
   if(P.car){toast(tr('hopOutBuild'),2);return;}
   var tt=targetTile(),tx=tt.x,ty=tt.y,t=tget(tx,ty),i,n;
   if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)return;
@@ -1828,7 +1992,8 @@ function moveEnt(e,dx,dy,r){
 function update(dt){
   var pad=pollPad(),mx=pad.x,my=pad.y,l,d,i,b,h;
   music();roomTick();
-  if(state==='play'||state==='battle')playT+=dt;
+  if(saveFail&&state==='play'&&now0()-saveWarnT>30000){saveWarnT=now0();toast(tr('saveFailMsg'),5);}
+  if(save&&state!=='pause'&&state!=='title'&&state!=='profiles'&&state!=='news'&&state!=='creator')playT+=dt;
   if(state==='play'&&save&&save.set&&BRK[save.set.brk]&&playT>=BRK[save.set.brk]*60&&!tag&&!race&&!zone&&!hunt&&!delivery){i=BRK[save.set.brk];playT=0;P.target=null;showInfo({title:tr('brkT'),lines:[tr('brkP1',i),tr('brkP2')],btn:tr('brkBtn'),act:function(){info=null;state='play';},back:'play'});}
   if(state==='play'){if(toastT<=0&&qNotes.length){toast(qNotes.shift(),3);sfx('coin');}if(now0()-qCheck>30000){qCheck=now0();qRoll();}}
   if(toastT>0)toastT-=dt;
@@ -1914,7 +2079,7 @@ function updateBattle(){
     b.grade=gradeOf(b.score,b.n);if(!save.best)save.best={};seaPts(b.grade>=2?15:10);
     if(b.mode==='story'?b.over.win:b.grade>=1)qEv('win',1);
     qEv('combo',b.best);if(b.perf)qEv('perfect',b.perf);if(b.grade>=2)qEv('grade',1);if(b.grade>=3){qEv('s',1);stat('s',1);}
-    if(b.score>(save.best[b.n.id]||0)){save.best[b.n.id]=b.score;b.newBest=true;persist();if(store.online&&net)pub(NS+':s:'+b.n.id,NS+'-s-'+b.n.id,{s:b.score});}
+    if((b.mode==='story'||save.done[b.n.id])&&b.score>(save.best[b.n.id]||0)){save.best[b.n.id]=b.score;b.newBest=true;persist();if(store.online&&net)pub(NS+':s:'+b.n.id,NS+'-s-'+b.n.id,{s:b.score});}
   }
 }
 
@@ -2132,7 +2297,7 @@ function drawPlay(){
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(16+P.x/T*2,H-100+P.y/T*2,3.5,0,6.283,false);ctx.fill();ctx.strokeStyle='#160a2a';ctx.lineWidth=1.5;ctx.stroke();
   hz(820,412,44,44,btCycle);
   if(visiting&&visiting.code&&store.online&&net){
-    card(W/2-240,100,480,40,20);text(tr('react'),W/2-222,126,14,'#ffd43b');
+    card(W/2-240,100,480,40,20);text(tr('react'),W/2-222,126,14,'#ffd43b');if(rxCount)text(''+rxCount,W/2+232,126,13,'#51cf66','right');
     for(i=1;i<=4;i++){sx=W/2-134+(i-1)*92;ctx.fillStyle=visiting.rx===i?'#2fbf8a':'rgba(255,255,255,0.14)';rr(sx,106,84,28,14);ctx.fill();text(tr('rx'+i),sx+42,125,13,'#fff','center');hz(sx,106,84,28,fReact(i));}
   }
   drawToast();
@@ -2251,6 +2416,7 @@ function drawProfiles(){
       hz(x+174,126,40,40,fAsk(i));}
   }
   text(tr('hintMenu'),W/2,440,14,'#cfc6e6','center','normal');text(tr('hintDel'),W/2,460,13,'#a99cc4','center','normal');
+  if(saveNote||saveFail){card(120,484,720,44,14,'rgba(120,20,40,0.9)','rgba(255,143,171,0.7)');wrapC(tr(saveNote||'saveFailMsg'),W/2,503,690,12.5,16,'#fff');}
 }
 function drawCreator(){
   var i,y,l=save.look,k,v,ph=(Date.now()%500)/500;
@@ -2355,12 +2521,12 @@ function netLine(y){
   if(s){ctx.fillStyle=netN?'#51cf66':'#ffd43b';ctx.beginPath();ctx.arc(W/2-tw(s,13)/2-12,y-4,4,0,6.283,false);ctx.fill();text(s,W/2,y,13,'#cfc6e6','center','normal');}
 }
 function drawOnline(){
-  var i,labs=[store.online?'onToggleOn':'onToggleOff','oLb','oRoomNew','oRoomJoin','oChal','oShare',visiting?'oLeave':'oVisit','oVote','back'],y,dim;
+  var i,labs=[(store.online&&relayOk)?'onToggleOn':'onToggleOff','oLb','oRoomNew','oRoomJoin','oChal','oShare',visiting?'oLeave':'oVisit','oVote','back'],y,dim;
   bgFill();title(tr('onTitle'),W/2,52,36);
   card(30,76,330,404,22);text(tr('online'),52,106,12,'#ffd43b');
   y=wrap(tr('onNotice'),52,134,290,14.5,20,'#e6e0f5');
   for(i=0;i<9;i++){
-    dim=(i>0&&i<8&&!store.online&&!(i===6&&visiting));
+    dim=(i>0&&i<8&&!(store.online&&relayOk)&&!(i===6&&visiting));
     menuBtn(390,76+i*46,540,40,tr(labs[i]),osel===i,fOnline(i),dim);
   }
   netLine(512);drawToast();
@@ -2368,6 +2534,7 @@ function drawOnline(){
 function drawLb(){
   var ch=CHARTS[lbI],i,r,y,labs=['lbPlay','lbChal','back'],best=(save.best&&save.best[ch.id])||0;
   var g2;
+  if(!lbOff)lbRebuild();
   bgFill();title(tr(lbOff?'fpTitle':'lbTitle'),W/2,52,36);
   card(30,76,300,404,22);floorShadow(180,300,60);
   guy(180,300,12,ch.look,ch.items||{},dancePose(),(Date.now()%500)/500);
@@ -2462,7 +2629,7 @@ function drawRoom(){
     menuBtn(350,378,284,42,tr('emoteBtn'),rsel===0,fRoom(0),false);menuBtn(646,378,284,42,tr('roomLeave'),rsel===1,fRoom(1),false);
   }
   st=room.note?tr(room.note):(room.host?(n?'':tr('roomAlone')):tr('roomWait'));
-  if(st)text(st,640,room.host?492:450,14,room.note==='teamWin'?'#51cf66':'#cfc6e6','center',room.note?'bold':'normal');
+  if(st)text(st,640,room.host?492:450,room.note==='roomTwoHosts'?12:14,(room.note==='teamWin'||room.note==='teamWin0')?'#51cf66':(room.note==='roomTwoHosts'?'#ff8fab':'#cfc6e6'),'center',room.note?'bold':'normal');
   netLine(516);
 }
 function drawNews(){
@@ -2598,16 +2765,18 @@ function loop(){
   hot.length=0;
   ctx.setTransform(K,0,0,K,0,0);
   try{
-  if(state==='title')drawTitle();else if(state==='profiles')drawProfiles();else if(state==='creator')drawCreator();else if(state==='shop')drawShop();else if(state==='pause')drawPause();else if(state==='online')drawOnline();else if(state==='lb')drawLb();else if(state==='code')drawCode();else if(state==='info')drawInfo();else if(state==='room')drawRoom();else if(state==='news')drawNews();else if(state==='quests')drawQuests();else if(state==='pets')drawPets();else if(state==='gallery')drawGallery();else if(state==='kit')drawKit();else if(state==='vote')drawVote();else if(state==='season')drawSeason();else if(state==='settings')drawSettings();else if(state==='guide')drawGuide();else if(state==='acad')drawAcad();else if(state==='lesson')drawLesson();else if(state==='help')drawHelp();else if(state==='battle')drawBattle();else if(state==='win')drawWin();else drawPlay();
+  if(state==='title')drawTitle();else if(state==='profiles')drawProfiles();else if(state==='creator')drawCreator();else if(state==='shop')drawShop();else if(state==='pause')drawPause();else if(state==='online')drawOnline();else if(state==='lb')drawLb();else if(state==='code')drawCode();else if(state==='info')drawInfo();else if(state==='room')drawRoom();else if(state==='news')drawNews();else if(state==='quests')drawQuests();else if(state==='pets')drawPets();else if(state==='pick')drawPick();else if(state==='kit')drawKit();else if(state==='vote')drawVote();else if(state==='season')drawSeason();else if(state==='settings')drawSettings();else if(state==='guide')drawGuide();else if(state==='acad')drawAcad();else if(state==='lesson')drawLesson();else if(state==='help')drawHelp();else if(state==='battle')drawBattle();else if(state==='win')drawWin();else drawPlay();
   }catch(ed){loopErr(ed);try{ctx.globalAlpha=1;}catch(e3){}}
   perfAcc+=pnow()-pf0;perfN++;
   raf.call(window,loop);
 }
 (function(){try{vig=document.createElement('canvas');vig.width=240;vig.height=135;var g=vig.getContext('2d'),gr=g.createRadialGradient(120,67,55,120,67,142);gr.addColorStop(0,'rgba(10,5,30,0)');gr.addColorStop(1,'rgba(10,5,30,0.42)');g.fillStyle=gr;g.fillRect(0,0,240,135);}catch(e){vig=null;}})();
+migrate();
 resize();
 try{document.addEventListener('visibilitychange',function(){if(document.hidden&&state==='play')press('pause');},false);}catch(e){}
 musicT0=Date.now()/1000;
-window.__bg={get tour(){return tour;},guideAct:function(i){guideAct(i);},get wtab(){return wtab;},perf:function(){var v=perfN?perfAcc/perfN:0;perfAcc=0;perfN=0;return v;},get les(){return les;},ACAD:ACAD,COURSES:COURSES,get errN(){return errN;},get lastErr(){return lastErr;},pauseAct:function(i){pauseAct(i);},sp:seaPts,set playT(v){playT=v;},get tag(){return tag;},get race(){return race;},get votes(){return voteCounts;},get galRows(){return galRows;},get galCounts(){return galCounts;},react:react,btCycle:btCycle,get photo(){return photo;},stat:stat,petCheck:petCheck,roomAct:function(i){roomAct(i);},roomTeam:function(){return roomTeam();},openOnline:openOnline,qEv:qEv,ratingOf:ratingOf,get net(){return net;},get room(){return room;},get info(){return info;},get lbRows(){return lbRows;},CHARTS:CHARTS,get visiting(){return visiting;},P:P,get save(){return save;},store:store,get npcs(){return npcs;},get K(){return K;},get QFX(){return QFX;},get DI(){return DI;},get hunt(){return hunt;},travel:travel,tget:tget,get state(){return state;},get battle(){return battle;},get zone(){return zone;},press:press,clock:clock};
+var DBG={get saveNote(){return saveNote;},get saveFail(){return saveFail;},get saveRO(){return saveRO;},get relayOk(){return relayOk;},get pickList(){return pickList;},get rxCount(){return rxCount;},get tour(){return tour;},guideAct:function(i){guideAct(i);},get wtab(){return wtab;},perf:function(){var v=perfN?perfAcc/perfN:0;perfAcc=0;perfN=0;return v;},get les(){return les;},ACAD:ACAD,COURSES:COURSES,get errN(){return errN;},get lastErr(){return lastErr;},pauseAct:function(i){pauseAct(i);},sp:seaPts,set playT(v){playT=v;},get tag(){return tag;},get race(){return race;},get votes(){return voteCounts;},get galRows(){return galRows;},get galCounts(){return galCounts;},react:react,btCycle:btCycle,get photo(){return photo;},stat:stat,petCheck:petCheck,roomAct:function(i){roomAct(i);},roomTeam:function(){return roomTeam();},openOnline:openOnline,qEv:qEv,ratingOf:ratingOf,get net(){return net;},get room(){return room;},get info(){return info;},get lbRows(){return lbRows;},CHARTS:CHARTS,get visiting(){return visiting;},P:P,get save(){return save;},store:store,get npcs(){return npcs;},get K(){return K;},get QFX(){return QFX;},get DI(){return DI;},get hunt(){return hunt;},travel:travel,tget:tget,get state(){return state;},get battle(){return battle;},get zone(){return zone;},press:press,clock:clock};
+if(LOCAL)window.__bg=DBG;
 loop();
 })();
 </script>

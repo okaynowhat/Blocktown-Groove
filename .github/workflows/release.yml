@@ -9,19 +9,25 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
-  release:
+  check:
+    # Read-only job. It is the only one that installs anything from npm:
+    # one package, pinned with an integrity hash in tests/ci/package-lock.json, with install scripts off.
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.v.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          persist-credentials: false
       - name: Read and check the version
         id: v
         run: |
@@ -32,45 +38,34 @@ jobs:
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Check old-browser syntax
         run: |
-          cd tests
-          npm install --no-audit --no-fund acorn
-          node es5-check.js
-      - name: Tag earlier versions if they are missing
-        # Best effort: GitHub refuses some old commits whose workflow files differ from today's.
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          while read -r tag sha; do
-            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then continue; fi
-            full="$(git rev-parse -q --verify "$sha^{commit}" || true)"
-            if [ -z "$full" ]; then continue; fi
-            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$full" >/dev/null 2>&1 \
-              && echo "created $tag" || echo "could not create $tag, skipping"
-          done <<'TAGS'
-          v0.1.0 cb94947
-          v0.2.0 0e53602
-          v0.3.0 97c063d
-          v0.4.0 ffc82a4
-          v0.5.0 526687b
-          v0.6.0 311f578
-          v0.7.0 1a9c94b
-          v0.8.0 4150e36
-          TAGS
-          git fetch --tags --quiet origin
+          (cd tests/ci && npm ci --ignore-scripts --no-audit --no-fund)
+          NODE_PATH="$PWD/tests/ci/node_modules" node tests/es5-check.js
+
+  release:
+    # The only job that can write to the repository. It installs nothing and runs no project code.
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Tag and release this version
         env:
           GH_TOKEN: ${{ github.token }}
-          V: ${{ steps.v.outputs.version }}
+          V: ${{ needs.check.outputs.version }}
         run: |
+          echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' || { echo "bad version"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           tag="v$V"
           if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
             git tag -a "$tag" -m "Blocktown Groove $tag"
             git push origin "$tag"
           fi
-          awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on && /^\[[0-9]/ {exit} on {print}' CHANGELOG.md > notes.md
+          awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on && /^\[[0-9]/ {exit} on {print}' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           if ! gh release view "$tag" >/dev/null 2>&1; then
             pre=""; case "$V" in *-*) pre="--prerelease";; esac
-            gh release create "$tag" --title "Blocktown Groove $tag" --notes-file notes.md $pre
+            gh release create "$tag" --title "Blocktown Groove $tag" --notes-file "$RUNNER_TEMP/notes.md" $pre
           fi

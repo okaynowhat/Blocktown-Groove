@@ -1,6 +1,6 @@
 # Block Academy: study plan
 
-The Block Academy is a set of seven short lessons inside the game that teach how Bitcoin works and
+The Block Academy is two courses of seven short lessons inside the game that teach how Bitcoin works and
 the habits that go with it. Professor Block runs it in Downtown (available from the start) and in
 Frosty Harbour. Each lesson is three short screens and one question, in English and Estonian. Lesson
 four adds a hands-on mining mini-game.

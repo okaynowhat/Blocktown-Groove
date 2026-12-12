@@ -3,7 +3,54 @@
 All notable changes to Blocktown Groove are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/). While the version is below 1.0.0 the game is still
-untested on a real PS4, and save data or online message formats may change between minor versions.
+untested on a real PS4. Save data and online message formats are frozen from 1.0.0-rc.1, as described
+in [docs/FORMATS.md](docs/FORMATS.md).
+
+## [1.0.0-rc.4] - 2026-12-12
+
+Hardening release. It fixes the findings of an adversarial review (three independent reviewers:
+hostile network and child safety; cryptography, keys and saved data; pipeline, claims and teaching).
+
+### Security
+- The game now checks the id and signature of incoming messages itself instead of trusting the relay, for leaderboard rows, codes, room hosts and new room members.
+- Dance rooms: a guest follows the first host it sees and nobody else. A stranger who learns the room code can no longer start songs, change the song or twist, or raise the round number. A second key claiming to be host produces a warning and stops songs from starting. Rooms list at most twelve other players, and a room song can always be left with the pause button.
+- Team-goal coins can no longer be granted from outside: the player's own score has to reach their share of the goal.
+- A song forced on a player in a room or by a code no longer sets a record for a song they have not unlocked.
+- Build and challenge codes: if more than one key has published under a code, the player is shown each one and chooses, oldest first. Before, the newest silently won, so a stranger could replace a friend's build.
+- The open build gallery is removed. Builds are reached only by friend code, visiting is look-only, a visited build can no longer bury the arrival point (and a visit can always be left from the menu), and builds are limited to 600 blocks inside the map border.
+- Flooding: bounded tables for leaderboards, votes, reactions and rooms, at most 300 processed events a second per connection, and lists that are rebuilt a few times a second instead of on every message.
+- Links: `?relay=` accepts at most four `wss://` addresses and never breaks the page. On the published site a link-supplied relay connects to nothing until the player agrees. `?ns=` and `ws://localhost` work only from a local copy.
+- Only checked values leave the device. Name, look, companion, scores and block lists are rebuilt from validated numbers, so an edited save can no longer publish text.
+- Keys: a damaged stored key is replaced, and browsers without a secure random source now mix timing and input events into new keys.
+- The test hook `window.__bg`, which exposed the signing key to scripts on the page, exists only in a local copy of the game.
+- Release pipeline: the job that can write to the repository no longer installs or runs anything from npm. Checks run in a separate read-only job that installs one package, pinned with an integrity hash, with install scripts off. The site is deployed only after the same checks pass.
+
+### Fixed
+- Saved data that cannot be read is no longer overwritten. It is copied to a backup key first, and the player is told.
+- A save from a newer version is opened read-only and left byte for byte as it was.
+- Two tabs playing different players no longer overwrite each other's progress.
+- The player is warned when the browser refuses to save (storage full or blocked) instead of losing progress silently.
+- Damaged quests, seasons, settings, companions and other fields can no longer make a player impossible to enter or freeze a screen. Any error while entering a player returns to the player list.
+- Leaving a visited build clears the tour flag, and the block counter no longer changes while visiting.
+- The break reminder now counts time in dance rooms, Freeplay and lessons.
+
+### Changed
+- Deleting a player sends a deletion request for what that player published. Relays are run by others and may not honour it.
+- The online notice now lists everything that is sent: name, look, companion, scores, vote, shared builds, reactions and dance-room activity, and says that anyone can read it.
+- The vote screen says the result is a guide for the makers.
+- Academy: the key-safety note now says to practise a restore on your own wallet device and never on a website, and that a two-of-three setup needs a backup of its wallet description as well as the words. Notes now mention that combining chunks reveals common ownership, that a confirmed payment cannot be taken back, that a fee set too low can leave a payment waiting for days, and that a Lightning wallet needs its own backup.
+- Estonian wording corrected in lessons one and four, and in the mining mini-game.
+- "Team goal missed. Try a rematch!" became "Team goal not reached this time. Rematch?".
+
+### Removed
+- The open build gallery and its weekly listing. Sharing and visiting by code, the weekly theme on a shared build, and reactions remain.
+- Automatic tagging of pre-0.8 versions in the release workflow.
+
+### Known limits
+- Short codes travel in the clear. A stranger who learns one can still spoil a room (fill it or trigger the two-hosts warning) or publish a second build under the same code, which the chooser then shows.
+- Leaderboard scores, reactions and votes can still be inflated by someone creating many keys.
+- GitHub Actions are pinned by version tag, not by commit hash.
+- Still not run on a real PS4 or PS4 Pro.
 
 ## [1.0.0-rc.3] - 2026-12-12
 
@@ -221,6 +268,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[1.0.0-rc.4]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.4
 [1.0.0-rc.3]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.3
 [1.0.0-rc.2]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.1
