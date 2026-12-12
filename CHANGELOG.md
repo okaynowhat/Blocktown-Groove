@@ -5,6 +5,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/). While the version is below 1.0.0 the game is still
 untested on a real PS4, and save data or online message formats may change between minor versions.
 
+## [0.14.0] - 2026-12-12
+
+### Added
+- Seasons: three free tracks (Sparkle, Thunder, Bloom) with four rewards each, earned by playing. Each has two new outfit pieces. Seasons rotate every six weeks but never close, and the player can make any of them the active one.
+- Settings screen: sound volume, arrow speed, high contrast arrows and the break reminder.
+- Break reminder: a gentle prompt after 45 minutes of play by default, adjustable to 30 or 60 minutes or off.
+- Parents page on the site, in English and Estonian, covering what the game stores, what online play sends and the care features.
+
+### Changed
+- The pause menu is now two columns with ten entries, adding Season and Settings.
+- Text measuring is cached, which reduces work per frame on slow devices.
+
+### Fixed
+- A naming clash found during testing that would have stopped car tag, the build race and district event wins from finishing. It was never released.
+
 ## [0.13.0] - 2026-12-12
 
 ### Added
@@ -152,6 +167,7 @@ untested on a real PS4, and save data or online message formats may change betwe
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[0.14.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.14.0
 [0.13.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.13.0
 [0.12.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.12.0
 [0.11.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.11.0

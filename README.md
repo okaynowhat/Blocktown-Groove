@@ -1,6 +1,6 @@
 # Blocktown Groove
 
-Version 0.13.0. See [CHANGELOG.md](CHANGELOG.md), [docs/ONLINE.md](docs/ONLINE.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Version 0.14.0. See [CHANGELOG.md](CHANGELOG.md), [docs/ONLINE.md](docs/ONLINE.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 An original browser game: a blocky open city where you build, drive and win dance battles.
 The game is `play.html` plus `net.js` (online play); `index.html` is a landing page with the rules in English and Estonian, plain ES5 and Canvas 2D, no dependencies, so it can
@@ -44,6 +44,8 @@ Or open `play.html` in any browser. Rules are on the landing page and on the in-
 - Build gallery with a weekly theme and preset reactions, a builder kit with colour blocks, glass and lamps, and a photo mode.
 
 - Car tag against bot drivers, a build race, and an online vote on the third district.
+
+- Free seasons that never close, a settings screen, a break reminder and a parents page.
 
 ## Releasing
 
