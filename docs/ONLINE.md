@@ -20,10 +20,11 @@ content that always carries `v` (format version 1), `n` (index into the preset n
 | Best score on a song | `btg1:s:<song>` | `btg1-s-<song>` | `s` score |
 | Challenge code | `btg1:c:<code>` | `btg1-c-<code>` | `s` score, `c` song index |
 | Build code | `btg1:b:<code>` | `btg1-b-<code>` | `d` district, `m` list of `[tile index, tile]` |
-| Dance room state | `btg1:r:<code>` | `btg1-r-<code>` | `h` host flag, `g` game number, `st` lobby, play or done, `c` song, `s` score |
+| Dance room state | `btg1:r:<code>` | `btg1-r-<code>` | `h` host flag, `g` game number, `st` lobby, play or done, `c` song, `s` score, and optionally `m` twist (0 to 3), `t` team goal (0 or 1), `e` emote (0 to 6), `ec` emote counter |
 
-Room members republish their state about every nine seconds and on changes, which stays under common
-relay rate limits. A guest starts the song when the host's state shows a higher game number in `play`.
+Room members republish their state about every nine seconds, and changes are batched to at most one
+message every two and a half seconds, which stays under common relay rate limits. The client pauses
+writing to a relay that answers `rate-limited` and stops writing to one that keeps refusing. A guest starts the song when the host's state shows a higher game number in `play`.
 Everyone plays the same deterministic chart locally, so network delay does not affect the dancing.
 
 ## Trust and safety

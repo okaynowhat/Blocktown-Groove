@@ -5,6 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/). While the version is below 1.0.0 the game is still
 untested on a real PS4, and save data or online message formats may change between minor versions.
 
+## [0.10.0] - 2026-12-12
+
+### Added
+- Room twists chosen by the host: fast arrows, mirror and fading arrows.
+- Team goal: an optional co-op mode where the room's combined score must pass a target. Reaching it pays 10 coins to each player.
+- Six preset emotes that appear next to a player's name in the room.
+- Medals for the top three after a song, and a Rematch button for the host.
+
+### Changed
+- Room state messages carry four optional fields (`m` twist, `t` team goal, `e` emote, `ec` emote counter). Players on 0.8 and 0.9 can still join; they play without the twist.
+- Room changes are batched so a player sends at most one message every two and a half seconds outside song starts.
+
 ## [0.9.0] - 2026-12-12
 
 ### Added
@@ -97,6 +109,7 @@ untested on a real PS4, and save data or online message formats may change betwe
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[0.10.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.10.0
 [0.9.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.9.0
 [0.8.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.8.0
 [0.7.0]: https://github.com/okaynowhat/Blocktown-Groove/commit/1a9c94b

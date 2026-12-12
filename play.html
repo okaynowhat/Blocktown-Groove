@@ -275,6 +275,8 @@ function chunkAt(cx,cy){
 /* ---------- language ---------- */
 var LANG='en';
 var L={en:{
+mod0:'Normal',mod1:'Fast arrows',mod2:'Mirror',mod3:'Fading arrows',modBtn:'Twist: {0}',teamOn:'Team goal: ON',teamOff:'Team goal: OFF',emoteBtn:'Send emote',rematch:'Rematch',
+teamBar:'Team {0} / {1}',teamWin:'Team goal reached! +10 coins',teamMiss:'Team goal missed. Try a rematch!',e1:'Nice!',e2:'Good game!',e3:'Again!',e4:'Wow!',e5:'Ready!',e6:'Ha ha!',
 quests:'Quests',qDaily:'TODAY',qWeekly:'THIS WEEK',qDone:'Quest complete: {0}  +{1} coins',qNote:'New quests arrive every day. Nothing is lost if you miss one.',
 q_win:'Win {0} dance battles',q_del:'Make {0} deliveries',q_blocks:'Place {0} blocks',q_combo:'Reach a combo of {0}',q_grade:'Earn grade A or better',q_drive:'Drive {0} metres',q_perfect:'Hit {0} perfect arrows',q_event:'Win a district event',
 w_win:'Win {0} dance battles this week',w_del:'Make {0} deliveries this week',w_s:'Earn {0} S grades this week',w_blocks:'Place {0} blocks this week',
@@ -291,7 +293,7 @@ stReady:'Ready',stDance:'Dancing',roomSong:'Song: {0}',host:'host',songDone:'Son
 chalMade:'Challenge code',chalMadeP:'Friends who enter this code try to beat your {0} on {1}.',chalFrom:'Challenge from {0}',chalBeat:'Beat {0} points on {1}.',playNow:'Play now',chalWin:'You beat {0}!',chalLose:'{0} keeps the record.',
 searching:'Searching...',notFound:'Nothing found for that code.',buildCode:'Build code',buildP:'Friends who enter this code can visit your {0}.',buildNone:'Place or break some blocks in your own city first.',
 visitingT:"Visiting {0}'s build. Changes here are not saved.",needShore:'Unlock Sunset Shore first to visit this build.',backHome:'Back in your own city.',
-newsT:"What's new",news1:'Daily and weekly quests for coins and blocks',news2:'Grades from C to S after every song',news3:'A groove rating built from your best scores',news4:'Freeplay: replay any song from the pause menu',news5:'Missing a day never costs you anything.',
+newsT:"What's new",news1:'Party rooms: the host picks a twist for the song',news2:'Fast arrows, mirror and fading arrows',news3:'Team goal: beat a shared score together',news4:'Preset emotes, medals and a rematch button',news5:'Also new lately: quests, grades and Freeplay.',
 del:'Delete',delQ:'Delete {0}?',delWarn:'All progress will be lost.',delYes:'Yes, delete',cancel:'Cancel',hintDel:'X key or Circle: delete the selected player',
 btnMenu:'MENU',paused:'Paused',resume:'Resume',langRow:'Language: English',noPause:'',
 dDown:'Downtown',dShore:'Sunset Shore',prFerry:'Take the ferry to {0}',ferryLocked:'Captain Coral: "The ferry sails once you wear the Groove Crown."',
@@ -338,6 +340,8 @@ makeYou:'Create your dancer',c_name:'Name',c_skin:'Skin',c_hair:'Hair',c_hairc:'
 hair0:'None',hair1:'Short',hair2:'Tall',hair3:'Long',wardrobe:'Wardrobe',wearing:'Wearing',wear:'Put on',locked:'Win it in the city',
 notEnough:'Not enough coins. Deliver pizza to earn more.',bought:'Bought: {0}',changeLook:'Change look',switchP:'Switch player',close:'Close'
 },et:{
+mod0:'Tavaline',mod1:'Kiired nooled',mod2:'Peegel',mod3:'Hajuvad nooled',modBtn:'Vimka: {0}',teamOn:'Meeskonnaeesmärk: SEES',teamOff:'Meeskonnaeesmärk: VÄLJAS',emoteBtn:'Saada emotsioon',rematch:'Uus mäng',
+teamBar:'Meeskond {0} / {1}',teamWin:'Meeskonnaeesmärk täidetud! +10 münti',teamMiss:'Meeskonnaeesmärk jäi täitmata. Proovi uuesti!',e1:'Tubli!',e2:'Hea mäng!',e3:'Uuesti!',e4:'Vau!',e5:'Valmis!',e6:'Ha-ha!',
 quests:'Ülesanded',qDaily:'TÄNA',qWeekly:'SEL NÄDALAL',qDone:'Ülesanne täidetud: {0}  +{1} münti',qNote:'Uued ülesanded tulevad iga päev. Kui mõni jääb tegemata, ei kaota sa midagi.',
 q_win:'Võida {0} tantsulahingut',q_del:'Tee {0} kohalevedu',q_blocks:'Pane {0} klotsi',q_combo:'Saavuta kombo {0}',q_grade:'Teeni hinne A või parem',q_drive:'Sõida {0} meetrit',q_perfect:'Taba {0} täiuslikku noolt',q_event:'Võida linnaosa üritus',
 w_win:'Võida sel nädalal {0} tantsulahingut',w_del:'Tee sel nädalal {0} kohalevedu',w_s:'Teeni sel nädalal {0} S-hinnet',w_blocks:'Pane sel nädalal {0} klotsi',
@@ -354,7 +358,7 @@ stReady:'Valmis',stDance:'Tantsib',roomSong:'Lugu: {0}',host:'looja',songDone:'L
 chalMade:'Väljakutse kood',chalMadeP:'Sõbrad, kes selle koodi sisestavad, proovivad ületada sinu tulemust {0} loos {1}.',chalFrom:'Väljakutse mängijalt {0}',chalBeat:'Ületa {0} punkti loos {1}.',playNow:'Mängi kohe',chalWin:'Sa võitsid mängijat {0}!',chalLose:'{0} hoiab rekordit.',
 searching:'Otsin...',notFound:'Selle koodiga ei leitud midagi.',buildCode:'Ehitise kood',buildP:'Sõbrad, kes selle koodi sisestavad, saavad külastada sinu linnaosa: {0}.',buildNone:'Pane või lõhu kõigepealt oma linnas mõni klots.',
 visitingT:'Külastad mängija {0} ehitist. Muudatusi siin ei salvestata.',needShore:'Selle ehitise külastamiseks ava kõigepealt Loojangurand.',backHome:'Oled tagasi oma linnas.',
-newsT:'Mis on uut',news1:'Igapäevased ja iganädalased ülesanded müntide ja klotside eest',news2:'Hinded C-st S-ni pärast iga lugu',news3:'Sinu parimatest tulemustest koosnev Groove\'i reiting',news4:'Vabamäng: mängi mis tahes lugu uuesti pausimenüüst',news5:'Vahelejäänud päev ei maksa sulle kunagi midagi.',
+newsT:'Mis on uut',news1:'Peotoad: toa looja valib loole vimka',news2:'Kiired nooled, peegel ja hajuvad nooled',news3:'Meeskonnaeesmärk: ületage koos ühine tulemus',news4:'Valmis emotsioonid, medalid ja uue mängu nupp',news5:'Hiljuti lisandusid ka ülesanded, hinded ja vabamäng.',
 del:'Kustuta',delQ:'Kustutada {0}?',delWarn:'Kogu edu läheb kaotsi.',delYes:'Jah, kustuta',cancel:'Tühista',hintDel:'X-klahv või Ring: kustuta valitud mängija',
 btnMenu:'MENÜÜ',paused:'Paus',resume:'Jätka',langRow:'Keel: eesti',
 dDown:'Kesklinn',dShore:'Loojangurand',prFerry:'Sõida praamiga: {0}',ferryLocked:'Captain Coral: "Praam väljub siis, kui kannad Groove\'i krooni."',
@@ -480,7 +484,7 @@ function shopAct(r,c){
 }
 
 /* ---------- online (Nostr) ---------- */
-var VERSION='0.9.0',NS='btg1';
+var VERSION='0.10.0',NS='btg1';
 var RELAYS=(function(){var m=/[?&]relay=([^&]+)/.exec(location.search);return m?decodeURIComponent(m[1]).split(','):['wss://relay.primal.net','wss://nos.lol','wss://relay.ditto.pub','wss://relay.coinos.io'];})();
 var net=null,netN=0,CHARTS=[],osel=0,lbI=0,lbRows=[],lbSel=0,lbBusy=false,code=[0,0,0,0,0],codeI=0,codeFor='',room=null,rsel=0,info=null,visiting=null,qTimer=0;
 (function(){var i;function col(type,name,pos,look,o){var n={type:type,name:name,look:look},q;for(q in o)n[q]=o[q];if(type==='rival'||type==='boss')CHARTS.push(n);}
@@ -592,43 +596,63 @@ function onlineAct(i){
   else codeOpen('visit');
 }
 /* dance rooms: every member republishes one small replaceable state message */
-function roomSend(){room.lastSend=Date.now();pub(NS+':r:'+room.code,NS+'-r-'+room.code,{h:room.host?1:0,g:room.g,st:room.st,c:room.c,s:room.s});}
+var EMOTES=6;
+function roomSend(){room.lastSend=Date.now();room.dirty=false;pub(NS+':r:'+room.code,NS+'-r-'+room.code,{h:room.host?1:0,g:room.g,st:room.st,c:room.c,s:room.s,m:room.m,t:room.t,e:room.e,ec:room.ec});}
+function roomDirty(){room.dirty=true;}
+function opt(x,lo,hi){return x===undefined||ival(x,lo,hi);}
 function roomEnter(c,host){
   var mine=BTGNet.pubKey(ident());
-  room={code:c,host:host,g:0,st:'lobby',c:0,s:0,members:{},lastSend:0};rsel=0;state='room';menuT=Date.now();
+  room={code:c,host:host,g:0,st:'lobby',c:0,s:0,m:0,t:0,e:0,ec:0,eAt:0,members:{},lastSend:0,dirty:false,paidG:-1,note:''};rsel=0;state='room';menuT=Date.now();
   net.unsub('room');
   net.sub('room',{kinds:[30078],'#t':[NS+'-r-'+c],since:Math.floor(Date.now()/1000)-45},function(ev){
-    var o=parseMsg(ev),cur;
+    var o=parseMsg(ev),cur,eAt;
     if(!room||!o||o.pk===mine)return;
     if(!ival(o.g,0,100000)||!ival(o.c,0,CHARTS.length-1)||!ival(o.s,0,maxScore(CHARTS[o.c]))||(o.st!=='lobby'&&o.st!=='play'&&o.st!=='done'))return;
+    if(!opt(o.m,0,3)||!opt(o.t,0,1)||!opt(o.e,0,EMOTES)||!opt(o.ec,0,100000))return;
     cur=room.members[o.pk];if(cur&&cur.o.at>o.at)return;
-    room.members[o.pk]={o:o,seen:Date.now()};
+    eAt=cur?cur.eAt:0;if(o.e&&(!cur||cur.o.ec!==o.ec))eAt=Date.now();
+    room.members[o.pk]={o:o,seen:Date.now(),eAt:eAt};
     if(!room.host&&o.h===1){
-      if(room.st!=='play')room.c=o.c;
-      if(o.st==='play'&&o.g>room.g&&state==='room'){room.g=o.g;room.c=o.c;roomPlay();}
+      if(room.st!=='play'){room.c=o.c;room.m=o.m||0;room.t=o.t||0;}
+      if(o.st==='play'&&o.g>room.g&&state==='room'){room.g=o.g;room.c=o.c;room.m=o.m||0;room.t=o.t||0;roomPlay();}
     }
   });
   roomSend();
 }
-function roomPlay(){room.st='play';room.s=0;roomSend();startBattle(CHARTS[room.c],'room');}
+function roomPlay(){room.st='play';room.s=0;room.note='';roomSend();startBattle(CHARTS[room.c],'room');}
 function roomLeave(){if(net)net.unsub('room');room=null;state='online';}
-function roomTick(){
-  var k,now=Date.now();
-  if(!room||!net)return;
-  if(battle&&battle.mode==='room')room.s=battle.score;
-  if(now-room.lastSend>9000)roomSend();
-  for(k in room.members)if(room.members.hasOwnProperty(k)&&now-room.members[k].seen>40000)delete room.members[k];
-}
 function roomList(){
-  var a=[],k,l=save.look;
-  a.push({name:save.name,look:P.look,st:room.st,s:room.s,me:1,h:room.host?1:0});
-  for(k in room.members)if(room.members.hasOwnProperty(k))a.push({name:NAMES[room.members[k].o.n],look:lookArr(room.members[k].o.l),st:room.members[k].o.st,s:room.members[k].o.s,h:room.members[k].o.h});
+  var a=[],k,m,now=Date.now();
+  a.push({name:save.name,look:P.look,st:room.st,s:room.s,me:1,h:room.host?1:0,g:room.g,e:(now-room.eAt<6000)?room.e:0});
+  for(k in room.members)if(room.members.hasOwnProperty(k)){m=room.members[k];a.push({name:NAMES[m.o.n],look:lookArr(m.o.l),st:m.o.st,s:m.o.s,h:m.o.h,g:m.o.g,e:(now-m.eAt<6000)?m.o.e:0});}
   a.sort(function(x,y){return y.s-x.s;});return a;
 }
-function roomAct(i){
-  if(room.host){if(i===0){room.g++;roomPlay();}else roomLeave();}
-  else roomLeave();
+function roomTeam(){
+  var a=roomList(),i,tot=0,n=0,all=true;
+  for(i=0;i<a.length;i++)if(a[i].g===room.g&&a[i].st!=='lobby'){n++;tot+=a[i].s;if(a[i].st!=='done')all=false;}
+  return{total:tot,n:n,target:n*Math.round(0.62*maxScore(CHARTS[room.c])),all:all&&n>0};
 }
+function roomTick(){
+  var k,now=Date.now(),tm;
+  if(!room||!net)return;
+  if(battle&&battle.mode==='room')room.s=battle.score;
+  if(now-room.lastSend>9000||(room.dirty&&now-room.lastSend>2500))roomSend();
+  for(k in room.members)if(room.members.hasOwnProperty(k)&&now-room.members[k].seen>40000)delete room.members[k];
+  if(room.t&&room.st==='done'&&room.paidG!==room.g){
+    tm=roomTeam();
+    if(tm.all){room.paidG=room.g;if(tm.total>=tm.target){save.coins+=10;persist();sfx('win');room.note='teamWin';}else room.note='teamMiss';}
+  }
+}
+function roomAct(i){
+  if(room.host){
+    if(i===0){room.g++;roomPlay();}
+    else if(i===1)roomLeave();
+    else if(i===2){room.m=(room.m+1)%4;roomDirty();}
+    else if(i===3){room.t=room.t?0:1;roomDirty();}
+    else roomEmote();
+  }else{if(i===0)roomEmote();else roomLeave();}
+}
+function roomEmote(){room.e=room.e%EMOTES+1;room.ec++;room.eAt=Date.now();roomDirty();}
 
 /* ---------- quests, grades, rating ---------- */
 var QD=[{id:'win',k:'q_win',n:2},{id:'del',k:'q_del',n:2},{id:'blocks',k:'q_blocks',n:20},{id:'combo',k:'q_combo',n:15,max:1},{id:'grade',k:'q_grade',n:1},{id:'drive',k:'q_drive',n:500},{id:'perfect',k:'q_perfect',n:30},{id:'event',k:'q_event',n:1}];
@@ -730,10 +754,11 @@ function press(name){
     return;
   }
   if(state==='room'){
-    if(name==='left'||name==='right'){if(room.host)rsel=1-rsel;}
-    else if(name==='up'){if(room.host){room.c=(room.c+CHARTS.length-1)%CHARTS.length;roomSend();}}
-    else if(name==='down'){if(room.host){room.c=(room.c+1)%CHARTS.length;roomSend();}}
-    else if(name==='action'){if(Date.now()-menuT>400)roomAct(room.host?rsel:0);}else if(name==='break')roomLeave();
+    mc=room.host?5:2;
+    if(name==='left')rsel=(rsel+mc-1)%mc;else if(name==='right')rsel=(rsel+1)%mc;
+    else if(name==='up'){if(room.host){room.c=(room.c+CHARTS.length-1)%CHARTS.length;roomDirty();}}
+    else if(name==='down'){if(room.host){room.c=(room.c+1)%CHARTS.length;roomDirty();}}
+    else if(name==='action'){if(Date.now()-menuT>400)roomAct(rsel%mc);}else if(name==='break')roomLeave();
     return;
   }
   if(state==='profiles'){
@@ -906,7 +931,9 @@ function info_y(){return 400;}
 function startBattle(n,mode,target){
   var notes=genNotes(n),barLen=4*BEAT,now=clock();
   if(P.car)exitCar();
-  battle={n:n,mode:mode||'story',target:target||null,score:0,notes:notes,t0:musicT0+Math.ceil((now-musicT0)/barLen)*barLen,meter:0.5,combo:0,best:0,pose:'idle',poseT:0,rpose:'idle',rposeT:0,fb:'',fbT:0,over:null,overT:0,end:notes[notes.length-1].t+1.3};
+  var mod=(mode==='room'&&room)?room.m:0,qi;
+  if(mod===2)for(qi=0;qi<notes.length;qi++)notes[qi].lane=3-notes[qi].lane;
+  battle={n:n,mod:mod,mode:mode||'story',target:target||null,score:0,notes:notes,t0:musicT0+Math.ceil((now-musicT0)/barLen)*barLen,meter:0.5,combo:0,best:0,pose:'idle',poseT:0,rpose:'idle',rposeT:0,fb:'',fbT:0,over:null,overT:0,end:notes[notes.length-1].t+1.3};
   P.target=null;state='battle';if(master)master.gain.value=0.7;
 }
 function lanePress(l){
@@ -1363,7 +1390,7 @@ function fSong(j){return function(){lbI=j;};}
 function fShift(d){return function(){lbShift(d);};}
 function fDigit(i,d){return function(){codeI=i;code[i]=(code[i]+d+10)%10;};}
 function fRoom(j){return function(){rsel=j;roomAct(j);};}
-function fRoomSong(d){return function(){if(room&&room.host){room.c=(room.c+d+CHARTS.length)%CHARTS.length;roomSend();}};}
+function fRoomSong(d){return function(){if(room&&room.host){room.c=(room.c+d+CHARTS.length)%CHARTS.length;roomDirty();}};}
 function menuBtn(x,y,w,h,label,sel,fn,dim){
   card(x,y,w,h,h/2,sel?'rgba(90,70,140,0.95)':null);
   if(sel){ctx.strokeStyle='#ffd43b';ctx.lineWidth=2.5;rr(x,y,w,h,h/2);ctx.stroke();}
@@ -1446,31 +1473,41 @@ function drawInfo(){
 }
 function infoBack(){var b=info&&info.back;info=null;if(net)net.unsub('q');if(b==='lb')lbOpen();else state=b||'online';}
 function drawRoom(){
-  var a=roomList(),i,m,y,ch=CHARTS[room.c],n=0,k,st;
+  var a=roomList(),i,m,y,ch=CHARTS[room.c],n=0,k,st,rank=0,tm,w,MED=['#ffd43b','#cfd3dc','#d68b4a'];
   bgFill();title(tr('roomTitle'),W/2,52,36);
-  card(30,76,300,404,22);text(tr('roomCode'),180,110,13,'#ffd43b','center');
-  text(room.code.split('').join(' '),180,160,44,'#fff','center');
-  text(tr('roomShare'),180,188,13,'#cfc6e6','center','normal');
-  floorShadow(180,352,50);guy(180,352,9,ch.look,ch.items||{},dancePose(),(Date.now()%500)/500);
-  text(tr('roomSong',ch.name),180,396,15,'#fff','center');
-  if(room.host){arrowBtn(58,390,-1,fRoomSong(-1));arrowBtn(302,390,1,fRoomSong(1));}
-  card(350,76,580,300,22);
-  for(i=0;i<a.length&&i<8;i++){
-    m=a[i];y=92+i*34;
-    guy(384,y+27,1.9,m.look,{},m.st==='play'?dancePose():'idle',(Date.now()%500)/500);
-    text(m.name+(m.h?'  ('+tr('host')+')':''),410,y+20,16,m.me?'#ffd43b':'#fff');
+  card(30,76,300,404,22);text(tr('roomCode'),180,106,13,'#ffd43b','center');
+  text(room.code.split('').join(' '),180,152,44,'#fff','center');
+  text(tr('roomShare'),180,178,13,'#cfc6e6','center','normal');
+  floorShadow(180,330,50);guy(180,330,9,ch.look,ch.items||{},dancePose(),(Date.now()%500)/500);
+  text(tr('roomSong',ch.name),180,372,15,'#fff','center');
+  if(room.host){arrowBtn(58,366,-1,fRoomSong(-1));arrowBtn(302,366,1,fRoomSong(1));}
+  text(tr('modBtn',tr('mod'+room.m)),180,410,14,room.m?'#ffd43b':'#cfc6e6','center');
+  text(tr(room.t?'teamOn':'teamOff'),180,434,14,room.t?'#51cf66':'#cfc6e6','center');
+  card(350,76,580,290,22);
+  for(i=0;i<a.length&&i<7;i++){
+    m=a[i];y=88+i*34;
+    if(m.st==='done'&&m.g===room.g&&rank<3){ctx.fillStyle=MED[rank];ctx.beginPath();ctx.arc(372,y+15,11,0,6.283,false);ctx.fill();ctx.font='bold 13px '+FONT;ctx.textAlign='center';ctx.fillStyle='#160a2a';ctx.fillText(''+(rank+1),372,y+20);rank++;}
+    guy(402,y+27,1.9,m.look,{},m.st==='play'?dancePose():'idle',(Date.now()%500)/500);
+    st=m.name+(m.h?'  ('+tr('host')+')':'');text(st,426,y+20,16,m.me?'#ffd43b':'#fff');
+    if(m.e){w=tw(tr('e'+m.e),13)+22;k=434+tw(st,16);ctx.fillStyle='#fff';rr(k,y+3,w,24,12);ctx.fill();ctx.font='bold 13px '+FONT;ctx.textAlign='center';ctx.fillStyle='#160a2a';ctx.fillText(tr('e'+m.e),k+w/2,y+20);}
     st=m.st==='lobby'?tr('stReady'):(m.st==='play'?tr('stDance')+'  '+m.s:''+m.s);
-    text(st,900,y+20,16,m.st==='done'?'#51cf66':'#cfc6e6','right');
+    text(st,906,y+20,16,m.st==='done'?'#51cf66':'#cfc6e6','right');
+  }
+  if(room.t){
+    tm=roomTeam();
+    if(tm.n){text(tr('teamBar',tm.total,tm.target),372,350,13,'#fff');ctx.fillStyle='rgba(255,255,255,0.12)';rr(560,340,346,10,5);ctx.fill();
+      ctx.fillStyle=tm.total>=tm.target?'#51cf66':'#ffd43b';rr(560,340,Math.max(10,346*Math.min(1,tm.total/Math.max(1,tm.target))),10,5);ctx.fill();}
   }
   for(k in room.members)if(room.members.hasOwnProperty(k))n++;
   if(room.host){
-    menuBtn(350,392,284,44,tr('roomStart'),rsel===0,fRoom(0),false);menuBtn(646,392,284,44,tr('roomLeave'),rsel===1,fRoom(1),false);
-    if(!n)text(tr('roomAlone'),640,470,14,'#cfc6e6','center','normal');
+    menuBtn(350,378,284,42,tr(room.g?'rematch':'roomStart'),rsel===0,fRoom(0),false);menuBtn(646,378,284,42,tr('roomLeave'),rsel===1,fRoom(1),false);
+    menuBtn(350,428,188,42,tr('modBtn',tr('mod'+room.m)),rsel===2,fRoom(2),false);menuBtn(546,428,188,42,tr(room.t?'teamOn':'teamOff'),rsel===3,fRoom(3),false);menuBtn(742,428,188,42,tr('emoteBtn'),rsel===4,fRoom(4),false);
   }else{
-    menuBtn(498,392,284,44,tr('roomLeave'),true,fRoom(0),false);
-    text(tr('roomWait'),640,470,14,'#cfc6e6','center','normal');
+    menuBtn(350,378,284,42,tr('emoteBtn'),rsel===0,fRoom(0),false);menuBtn(646,378,284,42,tr('roomLeave'),rsel===1,fRoom(1),false);
   }
-  netLine(512);
+  st=room.note?tr(room.note):(room.host?(n?'':tr('roomAlone')):tr('roomWait'));
+  if(st)text(st,640,room.host?492:450,14,room.note==='teamWin'?'#51cf66':'#cfc6e6','center',room.note?'bold':'normal');
+  netLine(516);
 }
 function drawNews(){
   var i;
@@ -1487,8 +1524,8 @@ function drawBattle(){
   for(i=0;i<4;i++){ctx.fillStyle='rgba(255,255,255,0.04)';ctx.fillRect(PADS[i].x-30,56,60,H);}
   for(i=0;i<4;i++){arrowShape(PADS[i].x,430,24+2*(1-bp),i,'rgba(255,255,255,0.08)',LCOL[i]);}
   for(i=0;i<b.notes.length;i++){
-    n=b.notes[i];if(n.hit===1)continue;y=430-(n.t-t)*270;if(y<70)break;if(y>560)continue;
-    ctx.globalAlpha=n.hit===2?0.3:1;arrowShape(PADS[n.lane].x,y,22,n.lane,LCOL[n.lane]);ctx.globalAlpha=1;
+    n=b.notes[i];if(n.hit===1)continue;y=430-(n.t-t)*(b.mod===1?430:270);if(y<70)break;if(y>560)continue;
+    ctx.globalAlpha=(n.hit===2?0.3:1)*(b.mod===3?Math.max(0,Math.min(1,(330-y)/110)):1);if(ctx.globalAlpha<=0.01){ctx.globalAlpha=1;continue;}arrowShape(PADS[n.lane].x,y,22,n.lane,LCOL[n.lane]);ctx.globalAlpha=1;
   }
   var pph=Math.min(1,(t-b.poseT)/0.35),rph=Math.min(1,(t-b.rposeT)/0.35);
   guy(160,400,14,P.look,worn(),pph<1?b.pose:'idle',pph);
@@ -1503,9 +1540,10 @@ function drawBattle(){
   ctx.fillStyle='#fff';rr(478,12,4,30,2);ctx.fill();
   text(tr('YOU'),160,33,13,'#51cf66','right');text(tr('RIVAL'),800,33,13,'#ff4d6d');
   if(t<b.notes[0].t-0.6){card(W/2-150,180,300,b.n.dbl?74:48,24);text(tr('hitBeat'),W/2,210,18,'#ffd43b','center');if(b.n.dbl)text(tr('dblHint'),W/2,238,15,'#fff','center','normal');}
+  if(b.mod&&t<b.notes[0].t-0.6){card(W/2-110,124,220,38,19,'rgba(255,212,59,0.16)','rgba(255,212,59,0.6)');text(tr('mod'+b.mod),W/2,149,16,'#ffd43b','center');}
   age=t-b.fbT;if(age<0.5&&b.fb)text(tr('fb_'+b.fb),W/2,360,26+Math.max(0,(0.2-age)*40),b.fb==='m'?'#ff4d6d':'#51cf66','center');
   text(tr('score'),W-150,74,11,'#a99cc4','right');text(''+b.score,W-150,98,24,'#fff','right');
-  if(b.mode==='room'&&room){var rl=roomList(),ri2;card(20,60,270,26+Math.min(rl.length,5)*24,14);for(ri2=0;ri2<rl.length&&ri2<5;ri2++){text((ri2+1)+'. '+rl[ri2].name,34,84+ri2*24,14,rl[ri2].me?'#ffd43b':'#fff');text(''+rl[ri2].s,276,84+ri2*24,14,'#fff','right');}}
+  if(b.mode==='room'&&room){var rl=roomList(),ri2,tm2;if(room.t){tm2=roomTeam();text(tr('teamBar',tm2.total,tm2.target),34,112+Math.min(rl.length,5)*24,13,tm2.total>=tm2.target?'#51cf66':'#ffd43b');}card(20,60,270,26+Math.min(rl.length,5)*24,14);for(ri2=0;ri2<rl.length&&ri2<5;ri2++){text((ri2+1)+'. '+rl[ri2].name,34,84+ri2*24,14,rl[ri2].me?'#ffd43b':'#fff');text(''+rl[ri2].s,276,84+ri2*24,14,'#fff','right');}}
   if(b.combo>2){d=tw(tr('combo',b.combo),16)+30;card(W/2-d/2,66,d,30,15,'rgba(255,212,59,0.16)','rgba(255,212,59,0.6)');text(tr('combo',b.combo),W/2,87,16,'#ffd43b','center');}
   if(pointerMode){for(i=0;i<4;i++){ctx.strokeStyle=LCOL[i];ctx.lineWidth=2;rr(PADS[i].x-34,476,68,58,12);ctx.stroke();}text(tr('clickBeat'),W/2,H-30,13,'#fff','center');}
   else text(tr('arrowsHint'),W/2,H-14,13,'#a99cc4','center','normal');
@@ -1601,7 +1639,7 @@ function loop(){
 resize();
 try{document.addEventListener('visibilitychange',function(){if(document.hidden&&state==='play')press('pause');},false);}catch(e){}
 musicT0=Date.now()/1000;
-window.__bg={openOnline:openOnline,qEv:qEv,ratingOf:ratingOf,get net(){return net;},get room(){return room;},get info(){return info;},get lbRows(){return lbRows;},CHARTS:CHARTS,get visiting(){return visiting;},P:P,get save(){return save;},store:store,get npcs(){return npcs;},get K(){return K;},get QFX(){return QFX;},get DI(){return DI;},get hunt(){return hunt;},travel:travel,tget:tget,get state(){return state;},get battle(){return battle;},get zone(){return zone;},press:press,clock:clock};
+window.__bg={roomAct:function(i){roomAct(i);},roomTeam:function(){return roomTeam();},openOnline:openOnline,qEv:qEv,ratingOf:ratingOf,get net(){return net;},get room(){return room;},get info(){return info;},get lbRows(){return lbRows;},CHARTS:CHARTS,get visiting(){return visiting;},P:P,get save(){return save;},store:store,get npcs(){return npcs;},get K(){return K;},get QFX(){return QFX;},get DI(){return DI;},get hunt(){return hunt;},travel:travel,tget:tget,get state(){return state;},get battle(){return battle;},get zone(){return zone;},press:press,clock:clock};
 loop();
 })();
 </script>
