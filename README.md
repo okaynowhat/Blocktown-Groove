@@ -25,6 +25,9 @@ Or open `play.html` in any browser. Rules are on the landing page and on the in-
 - Character creator: name, skin, hair, hair colour, shirt and trousers.
 - Wardrobe at Stylist Sky: buy extras with coins, switch items on and off, change your look, switch player.
 
+- Two districts: Downtown and Sunset Shore (reached by ferry after winning the Groove Crown), each with its own rivals, boss, song, event and outfit set.
+- Sharp rendering at the screen's own resolution, with automatic detail reduction on slow devices.
+
 ## Goal
 
 Beat three dance rivals (neon cap, star shades, comet jacket), survive DJ Zone's Shrinking Dance Floor, then challenge
