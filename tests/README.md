@@ -8,3 +8,6 @@ Run `npm install` in this folder first.
   `curl -o bip340-vectors.csv https://raw.githubusercontent.com/bitcoin/bips/master/bip-0340/test-vectors.csv`
 - `npm run relay`: starts a small local Nostr relay on port 7777 that verifies every event. Open
   `play.html?relay=ws://localhost:7777` in two browser windows to try online play locally.
+- `npm run backoff`: checks that the client backs off when a relay answers rate-limited or keeps refusing.
+- `npm run real-relays`: publishes a few test events to the default public relays in a test namespace and
+  reports acceptance, read-back, live delivery, replacement and pacing. Needs an open network connection.

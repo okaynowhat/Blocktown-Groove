@@ -5,7 +5,7 @@ There is no game server. It is off by default.
 
 ## Relays
 
-Defaults: `wss://relay.primal.net`, `wss://nos.lol`, `wss://relay.ditto.pub`, `wss://relay.coinos.io`.
+Defaults: `wss://relay.primal.net`, `wss://relay.ditto.pub`, `wss://relay.coinos.io`.
 Override with `play.html?relay=wss://one.example,wss://two.example` (comma separated), for example to
 use a relay you run yourself.
 
@@ -40,10 +40,30 @@ Everyone plays the same deterministic chart locally, so network delay does not a
   of incoming events itself.
 - Each player profile has its own random key, kept in the browser's local storage.
 
+## Checked against the public relays (12 December 2026)
+
+Each relay was sent game-shaped events from two fresh keys. "Paced" is six messages three seconds
+apart from one key, the rate a dance room produces.
+
+| Relay | Accepts | Returns stored | Delivers live | Replaces older | Paced | Verdict |
+|---|---|---|---|---|---|---|
+| relay.primal.net | yes | yes | yes, about 0.3 s | yes | 6 of 6 | default |
+| relay.ditto.pub | yes | yes | yes, about 0.1 s | yes | 6 of 6 | default |
+| relay.coinos.io | yes | yes | yes, about 0.3 s | yes | 6 of 6 | default |
+| nos.lol | connection reset twice | not reached | not reached | not reached | not reached | removed from the defaults |
+
+None of the three asked for login or payment, and their information documents state no such
+requirement. The game itself was then run with two players in a desktop browser against these relays
+in a separate test namespace: the leaderboard, a challenge code, a dance room (join, start, finish
+and scores) and sharing and visiting a build all worked. The guest started the song a moment after
+the host, as expected with real network delay.
+
+The nos.lol resets happened through this project's test network, so they may not reflect the relay
+itself. `tests/real-relay-check.js` repeats the relay check.
+
 ## Known limits
 
 - NIP-78 says relays should serve kind 30078 only to its author after authentication. The relays above
   were reported to accept and return it openly in December 2026, but that can change.
 - A device clock that is far off can make relays reject messages.
-- This was developed against a local test relay. It has not been run against the public relays or on a
-  real PS4.
+- It has not been run on a real PS4, where support for the connection type is still unconfirmed.

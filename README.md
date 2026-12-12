@@ -1,6 +1,6 @@
 # Blocktown Groove
 
-Version 0.14.0. See [CHANGELOG.md](CHANGELOG.md), [docs/ONLINE.md](docs/ONLINE.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Version 1.0.0-rc.1 (release candidate). See [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ONLINE.md](docs/ONLINE.md), [docs/FORMATS.md](docs/FORMATS.md) and [docs/BITCOIN_ACADEMY.md](docs/BITCOIN_ACADEMY.md).
 
 An original browser game: a blocky open city where you build, drive and win dance battles.
 The game is `play.html` plus `net.js` (online play); `index.html` is a landing page with the rules in English and Estonian, plain ES5 and Canvas 2D, no dependencies, so it can
@@ -47,9 +47,12 @@ Or open `play.html` in any browser. Rules are on the landing page and on the in-
 
 - Free seasons that never close, a settings screen, a break reminder and a parents page.
 
+- Three districts: Downtown, Sunset Shore and Frosty Harbour.
+- Block Academy: seven short lessons on how Bitcoin works.
+
 ## Releasing
 
-1. Update `VERSION`, the `VERSION` constant in `play.html`, and add the entry to `CHANGELOG.md`.
+1. Update `VERSION` (for example `1.0.0` or `1.0.1-rc.1`), the `VERSION` constant in `play.html`, and add the entry to `CHANGELOG.md`.
 2. Push to `main`. The Release workflow checks the three agree, runs the old-browser syntax check, then creates the tag and the GitHub release. It can also be started by hand from the Actions tab.
 
 ## Goal

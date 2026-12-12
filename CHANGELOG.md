@@ -5,6 +5,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/). While the version is below 1.0.0 the game is still
 untested on a real PS4, and save data or online message formats may change between minor versions.
 
+## [1.0.0-rc.1] - 2026-12-12
+
+Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real PS4 Pro.
+
+### Added
+- Third district, Frosty Harbour, reached by ferry after winning the Shell Crown: slippery roads and ice to slide on, three rivals and a boss whose battles have snow gusts that hide the arrows for a moment, a lantern run, hot cocoa deliveries, its own song and five outfit pieces.
+- Block Academy: seven short lessons on how Bitcoin works, each with a question, plus a mining mini-game. Professor Block is in Downtown and Frosty Harbour. Finishing all seven earns the Orange Hoodie. See `docs/BITCOIN_ACADEMY.md`.
+- Wardrobe tabs (Downtown, Sunset Shore, Frosty Harbour, Shop, Special), so every outfit piece, including season items, can be switched on and off in one place.
+- Freeplay and leaderboard practice now unlock a song when its rival has been beaten in the story.
+- Save format version with repair on load: old, incomplete or damaged saves load and play. See `docs/FORMATS.md`.
+- `?ns=` address option that selects a separate online namespace for testing.
+- `tests/real-relay-check.js`, and a results table for the public relays in `docs/ONLINE.md`.
+- A section about the academy on the parents page.
+
+### Changed
+- Online play was run against the real public relays for the first time and works. The default relays are now relay.primal.net, relay.ditto.pub and relay.coinos.io; nos.lol was removed because it could not be confirmed.
+- The ferry now cycles through every unlocked district.
+- The district vote moved on to the next district: Neon Night, Rooftop Gardens or Jungle Falls. Earlier votes are not carried over.
+- The static parts of the in-game display are drawn once and reused, cutting script time per frame by roughly 10 to 15 percent in testing.
+- The title screen uses the same font and weight as the landing page.
+- An error in one frame no longer freezes the game.
+- The release workflow accepts pre-release versions and marks them as pre-releases.
+
+### Fixed
+- Estonian wording in lesson one of the academy.
+
+### Not yet verified
+- Nothing has been run on a real PS4 or PS4 Pro.
+
 ## [0.14.0] - 2026-12-12
 
 ### Added
@@ -167,6 +196,7 @@ untested on a real PS4, and save data or online message formats may change betwe
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[1.0.0-rc.1]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.1
 [0.14.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.14.0
 [0.13.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.13.0
 [0.12.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.12.0

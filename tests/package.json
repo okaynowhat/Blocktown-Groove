@@ -1,16 +1,18 @@
 {
   "name": "blocktown-groove-tests",
   "private": true,
-  "version": "0.14.0",
+  "version": "1.0.0-rc.1",
   "scripts": {
     "es5": "node es5-check.js",
     "crypto": "node crypto-check.js bip340-vectors.csv",
     "relay": "node relay.js 7777",
-    "backoff": "node backoff-check.js"
+    "backoff": "node backoff-check.js",
+    "real-relays": "node real-relay-check.js"
   },
   "devDependencies": {
     "@noble/curves": "^2.5.0",
     "acorn": "^8.0.0",
-    "ws": "^8.0.0"
+    "ws": "^8.0.0",
+    "https-proxy-agent": "^7.0.0"
   }
 }

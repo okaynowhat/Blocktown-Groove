@@ -17,14 +17,15 @@ the end.
 
 | Version | Theme | Main finding it answers | Size |
 |---|---|---|---|
-| 0.8.1 | Hardening | Online play is unproven on real relays and on the PS4 | Small (relay handling shipped in 0.9.0; real relay and PS4 runs still open) |
+| 0.8.1 | Hardening | Online play is unproven on real relays and on the PS4 | Relay handling shipped in 0.9.0, real relays confirmed in 1.0.0-rc.1, PS4 run still open |
 | 0.9.0 | Daily Groove | Daily challenges and skill-based scoring drive return visits | Shipped |
 | 0.10.0 | Party Rooms | Playing with friends is the strongest retention driver | Shipped |
 | 0.11.0 | Companions | Earned pets are the top collection hook for this age | Shipped |
 | 0.12.0 | Builders | Sharing creations keeps sandbox players engaged | Shipped |
 | 0.13.0 | More Modes | Mode variety is the main draw of browser games | Shipped (vote open, winner not yet announced) |
 | 0.14.0 | Seasons and Care | Events keep a game fresh; children's design codes ask for break nudges | Shipped |
-| 1.0.0 | Stable | Proven on a PS4 Pro, formats frozen | Small |
+| 1.0.0-rc.1 | Release candidate | Third district, Block Academy, frozen formats, online play confirmed on real relays | Shipped |
+| 1.0.0 | Stable | Promote the release candidate once it has been played on a PS4 Pro | Open: needs the console |
 
 Sizes are relative: small is about a day of focused work, medium two to three, large four or more.
 
@@ -112,11 +113,23 @@ Sizes are relative: small is about a day of focused work, medium two to three, l
 
 **Done when:** an old season can still be completed, and all settings persist per player.
 
+## 1.0.0-rc.1 Release candidate (shipped)
+
+- Third district, Frosty Harbour, chosen by the project owner instead of waiting for the vote.
+- Block Academy: seven lessons on how Bitcoin works. See [BITCOIN_ACADEMY.md](BITCOIN_ACADEMY.md).
+- Wardrobe tabs, Freeplay unlocks, a display cache for speed, and frozen formats. See [FORMATS.md](FORMATS.md).
+- Online play confirmed on three public relays. See [ONLINE.md](ONLINE.md).
+
 ## 1.0.0 Stable
 
-- Everything above has been played on a PS4 Pro.
-- Save data and the online message format (`btg1`) are frozen; later changes come with migration.
-- Third district, if ready.
+- Play the release candidate on a PS4 Pro: controller, pointer, sound, speed and online play.
+- Fix what that finds, then promote the same build to 1.0.0.
+
+## After 1.0
+
+- A fourth district chosen by the vote (Neon Night, Rooftop Gardens or Jungle Falls), with a stated closing date.
+- A second academy course and a "spot the scam" practice mode.
+- Party room extras and more small modes as players ask for them.
 
 ## Deliberately not planned
 
