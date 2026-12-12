@@ -19,7 +19,8 @@ content that always carries `v` (format version 1), `n` (index into the preset n
 |---|---|---|---|
 | Best score on a song | `btg1:s:<song>` | `btg1-s-<song>` | `s` score |
 | Challenge code | `btg1:c:<code>` | `btg1-c-<code>` | `s` score, `c` song index |
-| Build code | `btg1:b:<code>` | `btg1-b-<code>` | `d` district, `m` list of `[tile index, tile]` |
+| Build code | `btg1:b:<code>` | `btg1-b-<code>` and `btg1-gallery` | `d` district, `m` list of `[tile index, tile]`, and from 0.12.0 `k` code, `w` week number, `th` theme (0 to 7) |
+| Reaction to a build | `btg1:x:<code>` | `btg1-x-<code>` | `r` reaction (1 to 4) |
 | Dance room state | `btg1:r:<code>` | `btg1-r-<code>` | `h` host flag, `g` game number, `st` lobby, play or done, `c` song, `s` score, and optionally `m` twist (0 to 3), `t` team goal (0 or 1), `e` emote (0 to 6), `ec` emote counter |
 
 Room members republish their state about every nine seconds, and changes are batched to at most one
@@ -32,6 +33,8 @@ Everyone plays the same deterministic chart locally, so network delay does not a
 - Scores are reported by clients, so a leaderboard can be faked. Scores above the maximum possible for
   a song are ignored.
 - Incoming data is validated field by field. Only preset names, looks and numbers are displayed.
+- The gallery shows builds from anyone using the same relays. A build is only an arrangement of
+  blocks, and reactions are counted once per sender key, which a determined person could inflate.
 - Event signatures are created in `net.js` and checked by relays. The game does not verify signatures
   of incoming events itself.
 - Each player profile has its own random key, kept in the browser's local storage.

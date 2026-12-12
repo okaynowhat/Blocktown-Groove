@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/). While the version is below 1.0.0 the game is still
 untested on a real PS4, and save data or online message formats may change between minor versions.
 
+## [0.12.0] - 2026-12-12
+
+### Added
+- Build gallery under Online: lists recently shared builds with the builder's preset name, district, block count and reactions, and lets you visit one or enter a code.
+- Weekly building theme chosen from a fixed list of eight. Builds shared during the week carry the theme.
+- Four preset reactions (Cool, Clever, Funny, Huge) that a visitor can leave on a build, one per visitor.
+- Builder kit in the wardrobe: colour blocks, glass and lamps, bought with coins. Change block type with T, Triangle or the chip above BUILD.
+- Photo mode in the pause menu: hides the display until the next button press.
+
+### Changed
+- Shared builds are also tagged for the gallery and carry their code, week and theme. Reactions are a new message type (`btg1:x:<code>`).
+- Builds that use the new block types cannot be opened by versions before 0.12.0.
+- The Online menu's "Visit a build" entry is now "Build gallery". The wardrobe's bottom row is Companions, Builder kit, Change look and Close.
+
 ## [0.11.0] - 2026-12-12
 
 ### Added
@@ -122,6 +136,7 @@ untested on a real PS4, and save data or online message formats may change betwe
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[0.12.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.12.0
 [0.11.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.11.0
 [0.10.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.10.0
 [0.9.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.9.0

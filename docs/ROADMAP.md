@@ -21,7 +21,7 @@ the end.
 | 0.9.0 | Daily Groove | Daily challenges and skill-based scoring drive return visits | Shipped |
 | 0.10.0 | Party Rooms | Playing with friends is the strongest retention driver | Shipped |
 | 0.11.0 | Companions | Earned pets are the top collection hook for this age | Shipped |
-| 0.12.0 | Builders | Sharing creations keeps sandbox players engaged | Medium |
+| 0.12.0 | Builders | Sharing creations keeps sandbox players engaged | Shipped |
 | 0.13.0 | More Modes | Mode variety is the main draw of browser games | Large |
 | 0.14.0 | Seasons and Care | Events keep a game fresh; children's design codes ask for break nudges | Medium |
 | 1.0.0 | Stable | Proven on a PS4 Pro, formats frozen | Small |

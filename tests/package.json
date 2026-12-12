@@ -1,7 +1,7 @@
 {
   "name": "blocktown-groove-tests",
   "private": true,
-  "version": "0.11.0",
+  "version": "0.12.0",
   "scripts": {
     "es5": "node es5-check.js",
     "crypto": "node crypto-check.js bip340-vectors.csv",

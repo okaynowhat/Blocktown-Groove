@@ -99,7 +99,7 @@ function sfx(kind){
 
 /* ---------- world ---------- */
 var tiles=[],cars=[],npcs=[],mini=null,mctx=null,D=null,DI=-1,worlds=[],chunks={},chunkN=0,CS=8;
-var SOLID={2:1,3:1,4:1,7:1,9:1},TALL={2:1,4:1};
+var SOLID={2:1,3:1,4:1,7:1,9:1,13:1,14:1,15:1,16:1,17:1,18:1},TALL={2:1,4:1,13:1,14:1,15:1,16:1,17:1};
 function tget(x,y){return(x<0||y<0||x>=MW||y>=MH)?3:tiles[y*MW+x];}
 function solidAt(px,py){return SOLID[tget(Math.floor(px/T),Math.floor(py/T))]===1;}
 function boxHits(x,y,r){return solidAt(x-r,y-r)||solidAt(x+r,y-r)||solidAt(x-r,y+r)||solidAt(x+r,y+r);}
@@ -178,7 +178,7 @@ var DIST=[
   add('ferry','Captain Coral',{x:7*T,y:34*T+16},{skin:'#c68642',shirt:'#f2f2f2',pants:'#1f5f8b',hair:1,hairc:'#f2f2f2'},{items:{cap:1}});
  }}];
 function bcol(x,y){var bx=Math.floor((x+4)/10),by=Math.floor((y+3)/9);return D.bld[(bx*3+by*5+Math.floor(((x+4)%10)/3))%6];}
-var MINI={0:'#6cbf5a',1:'#4a4a52',2:'#b0b0c0',3:'#3b8fd9',4:'#b07a3a',5:'#ff00ff',6:'#c9c4b8',7:'#2f7d32',8:'#9a8f80',9:'#2f7d32',10:'#b98b57',11:'#f0dca0',12:'#e4572e'};
+var MINI={0:'#6cbf5a',1:'#4a4a52',2:'#b0b0c0',3:'#3b8fd9',4:'#b07a3a',5:'#ff00ff',6:'#c9c4b8',7:'#2f7d32',8:'#9a8f80',9:'#2f7d32',10:'#b98b57',11:'#f0dca0',12:'#e4572e',13:'#e4572e',14:'#4f86c6',15:'#51cf66',16:'#ffd43b',17:'#9fd0f2',18:'#ffe680'};
 function miniTile(x,y){mctx.fillStyle=MINI[tget(x,y)];mctx.fillRect(x*2,y*2,2,2);}
 function npcOf(type){var i;for(i=0;i<npcs.length;i++)if(npcs[i].type===type)return npcs[i];return npcs[0];}
 function loadDistrict(i){
@@ -256,6 +256,10 @@ function drawTile(g,x,y,sx,sy){
     R('#b9813d',0,0,T,T);g.strokeStyle='#8a5a24';g.lineWidth=3;g.beginPath();g.moveTo(sx+3,sy+3);g.lineTo(sx+T-3,sy+T-3);g.moveTo(sx+T-3,sy+3);g.lineTo(sx+3,sy+T-3);g.stroke();
     R('#8a5a24',0,0,T,3);R('#8a5a24',0,T-3,T,3);R('#8a5a24',0,0,3,T);R('#8a5a24',T-3,0,3,T);R('#d6a35f',3,3,T-6,2);
   }
+  else if(t>=13&&t<=16){c=BCOL[t];R(c,0,0,T,T);R(shade(c,1.3),0,0,T,4);R(shade(c,1.18),0,0,4,T);R(shade(c,0.72),0,T-4,T,4);R(shade(c,0.82),T-4,0,4,T);R(shade(c,1.1),9,9,14,14);}
+  else if(t===17){R('#9fd0f2',0,0,T,T);R('#c9e8ff',3,3,T-6,T-6);R('#6fb1dc',0,0,T,2);R('#6fb1dc',0,T-2,T,2);R('#6fb1dc',0,0,2,T);R('#6fb1dc',T-2,0,2,T);
+    g.strokeStyle='rgba(255,255,255,0.85)';g.lineWidth=2;g.beginPath();g.moveTo(sx+7,sy+19);g.lineTo(sx+19,sy+7);g.moveTo(sx+12,sy+25);g.lineTo(sx+25,sy+12);g.stroke();}
+  else if(t===18){R('#34353d',0,0,T,T);R('#2a2b31',0,0,T,2);R('#2a2b31',0,0,2,T);C('rgba(255,230,120,0.35)',16,16,14);C('#ffe680',16,16,8);C('#ffffff',16,16,3.5);}
   else if(t===5){R('#1b1030',0,0,T,T);}
   else if(t===10){R('#b98b57',0,0,T,T);R('#9c7242',0,7,T,1);R('#9c7242',0,15,T,1);R('#9c7242',0,23,T,1);R('#9c7242',0,31,T,1);R('#cfa06a',0,0,T,1);R('#7d5a33',h%24+3,3,2,2);R('#7d5a33',(h>>6)%24+3,19,2,2);
     if(lf===3)R('#7d5a33',0,0,2,T);if(rt===3)R('#7d5a33',T-2,0,2,T);if(dn===3)R('#7d5a33',0,T-2,T,2);}
@@ -275,6 +279,11 @@ function chunkAt(cx,cy){
 /* ---------- language ---------- */
 var LANG='en';
 var L={en:{
+gallery:'Build gallery',galTheme:"This week's theme: {0}",galEmpty:'No builds shared yet. Share yours!',galVisit:'Visit',galCode:'Enter a code',galBlocks:'Blocks: {0}',galReact:'Reactions: {0}',
+react:'React:',rx1:'Cool',rx2:'Clever',rx3:'Funny',rx4:'Huge',rxSent:'Reaction sent: {0}',buildTheme:"Entered in this week's theme: {0}",
+kit:'Builder kit',kitCol:'Colour blocks',kitGlass:'Glass',kitLamp:'Lamps',kitOwned:'Owned',kitNote:'Press T, Triangle or the block chip above BUILD to change block type.',
+photo:'Photo mode',photoHint:'Press any button to bring the display back',
+th0:'Castle',th1:'Bridge',th2:'Maze',th3:'Tower',th4:'Garden',th5:'Rocket',th6:'Stadium',th7:'Robot',
 pets:'Companions',petNew:'New companion: {0}!',petActive:'With you',petChoose:'Take along',petNote:'Companions are earned by playing. They cannot be bought.',
 pe1:'Earn an S grade on any song',pe2:'Make 10 deliveries',pe3:'Place 100 blocks',pe4:'Win the Groove Crown',pe5:'Win the Shell Crown',pe6:'Complete a weekly quest',
 mod0:'Normal',mod1:'Fast arrows',mod2:'Mirror',mod3:'Fading arrows',modBtn:'Twist: {0}',teamOn:'Team goal: ON',teamOff:'Team goal: OFF',emoteBtn:'Send emote',rematch:'Rematch',
@@ -287,7 +296,7 @@ onNone:'No relay reachable right now.',onRefused:'A relay refused the last messa
 online:'Online',onTitle:'Online play',onToggleOn:'Online play: ON',onToggleOff:'Online play: OFF',
 onNotice:"Online play sends your dancer's name, look, scores and shared builds to public Nostr relays so friends can see them. There is no chat and no account. Ask a grown-up before switching it on.",
 onNoWs:'Online play is not available in this browser.',onConn:'Connected to {0} of {1} relays',onConnecting:'Connecting...',onFirst:'Switch online play on first.',
-oLb:'Leaderboards and practice',oRoomNew:'Dance room: create',oRoomJoin:'Dance room: join with a code',oChal:'Enter a challenge code',oShare:'Share my build',oVisit:'Visit a build',oLeave:'Return to my own city',back:'Back',
+oLb:'Leaderboards and practice',oRoomNew:'Dance room: create',oRoomJoin:'Dance room: join with a code',oChal:'Enter a challenge code',oShare:'Share my build',oVisit:'Build gallery',oLeave:'Return to my own city',back:'Back',
 lbTitle:'Leaderboard',lbEmpty:'No scores yet. Be the first!',lbLoading:'Loading...',lbBest:'Your best: {0}',lbPlay:'Play this song',lbChal:'Challenge code',lbNoBest:'Play the song first to set a score.',
 codeJoin:'Enter the room code',codeChal:'Enter the challenge code',codeVisit:'Enter the build code',ok:'OK',
 roomTitle:'Dance room',roomCode:'ROOM CODE',roomShare:'Tell your friends this code.',roomStart:'Start the song',roomLeave:'Leave room',roomWait:'Waiting for the host to start...',roomAlone:'Waiting for friends to join...',
@@ -295,7 +304,7 @@ stReady:'Ready',stDance:'Dancing',roomSong:'Song: {0}',host:'host',songDone:'Son
 chalMade:'Challenge code',chalMadeP:'Friends who enter this code try to beat your {0} on {1}.',chalFrom:'Challenge from {0}',chalBeat:'Beat {0} points on {1}.',playNow:'Play now',chalWin:'You beat {0}!',chalLose:'{0} keeps the record.',
 searching:'Searching...',notFound:'Nothing found for that code.',buildCode:'Build code',buildP:'Friends who enter this code can visit your {0}.',buildNone:'Place or break some blocks in your own city first.',
 visitingT:"Visiting {0}'s build. Changes here are not saved.",needShore:'Unlock Sunset Shore first to visit this build.',backHome:'Back in your own city.',
-newsT:"What's new",news1:'Six companions to earn: Boxel, Pip, Sprout, Disco, Snips and Comet',news2:'Your companion follows you and dances along',news3:'Find them under Companions at Stylist Sky',news4:'They are earned by playing and cannot be bought',news5:'Also new lately: party rooms, quests and grades.',
+newsT:"What's new",news1:'Build gallery: visit builds other players have shared',news2:'A new building theme every week, with reactions',news3:'Builder kit: colour blocks, glass and lamps',news4:'Photo mode in the pause menu',news5:'Also new lately: companions and party rooms.',
 del:'Delete',delQ:'Delete {0}?',delWarn:'All progress will be lost.',delYes:'Yes, delete',cancel:'Cancel',hintDel:'X key or Circle: delete the selected player',
 btnMenu:'MENU',paused:'Paused',resume:'Resume',langRow:'Language: English',noPause:'',
 dDown:'Downtown',dShore:'Sunset Shore',prFerry:'Take the ferry to {0}',ferryLocked:'Captain Coral: "The ferry sails once you wear the Groove Crown."',
@@ -342,6 +351,11 @@ makeYou:'Create your dancer',c_name:'Name',c_skin:'Skin',c_hair:'Hair',c_hairc:'
 hair0:'None',hair1:'Short',hair2:'Tall',hair3:'Long',wardrobe:'Wardrobe',wearing:'Wearing',wear:'Put on',locked:'Win it in the city',
 notEnough:'Not enough coins. Deliver pizza to earn more.',bought:'Bought: {0}',changeLook:'Change look',switchP:'Switch player',close:'Close'
 },et:{
+gallery:'Ehitiste galerii',galTheme:'Selle nädala teema: {0}',galEmpty:'Ühtegi ehitist pole veel jagatud. Jaga enda oma!',galVisit:'Külasta',galCode:'Sisesta kood',galBlocks:'Klotse: {0}',galReact:'Reaktsioone: {0}',
+react:'Reageeri:',rx1:'Lahe',rx2:'Nutikas',rx3:'Naljakas',rx4:'Hiiglaslik',rxSent:'Reaktsioon saadetud: {0}',buildTheme:'Osaleb selle nädala teemas: {0}',
+kit:'Ehitaja komplekt',kitCol:'Värvilised klotsid',kitGlass:'Klaas',kitLamp:'Lambid',kitOwned:'Olemas',kitNote:'Klotsi tüübi vahetamiseks vajuta T, Kolmnurk või EHITA kohal olevat klotsimärki.',
+photo:'Fotorežiim',photoHint:'Näidikute taastamiseks vajuta suvalist nuppu',
+th0:'Loss',th1:'Sild',th2:'Labürint',th3:'Torn',th4:'Aed',th5:'Rakett',th6:'Staadion',th7:'Robot',
 pets:'Kaaslased',petNew:'Uus kaaslane: {0}!',petActive:'Sinuga kaasas',petChoose:'Võta kaasa',petNote:'Kaaslased teenitakse mängides. Neid ei saa osta.',
 pe1:'Teeni mis tahes loos S-hinne',pe2:'Tee 10 kohalevedu',pe3:'Pane 100 klotsi',pe4:"Võida Groove'i kroon",pe5:'Võida merikarbikroon',pe6:'Täida nädalaülesanne',
 mod0:'Tavaline',mod1:'Kiired nooled',mod2:'Peegel',mod3:'Hajuvad nooled',modBtn:'Vimka: {0}',teamOn:'Meeskonnaeesmärk: SEES',teamOff:'Meeskonnaeesmärk: VÄLJAS',emoteBtn:'Saada emotsioon',rematch:'Uus mäng',
@@ -354,7 +368,7 @@ onNone:'Ükski relee pole praegu kättesaadav.',onRefused:'Relee keeldus viimase
 online:'Võrgumäng',onTitle:'Võrgumäng',onToggleOn:'Võrgumäng: SEES',onToggleOff:'Võrgumäng: VÄLJAS',
 onNotice:'Võrgumäng saadab sinu tantsija nime, välimuse, tulemused ja jagatud ehitised avalikesse Nostri releedesse, et sõbrad neid näeksid. Vestlust ega kontot ei ole. Enne sisselülitamist küsi täiskasvanult luba.',
 onNoWs:'Võrgumäng ei ole selles brauseris saadaval.',onConn:'Ühendatud: {0} releed {1}-st',onConnecting:'Ühendan...',onFirst:'Lülita kõigepealt võrgumäng sisse.',
-oLb:'Edetabelid ja harjutamine',oRoomNew:'Tantsutuba: loo uus',oRoomJoin:'Tantsutuba: liitu koodiga',oChal:'Sisesta väljakutse kood',oShare:'Jaga minu ehitist',oVisit:'Külasta ehitist',oLeave:'Tagasi oma linna',back:'Tagasi',
+oLb:'Edetabelid ja harjutamine',oRoomNew:'Tantsutuba: loo uus',oRoomJoin:'Tantsutuba: liitu koodiga',oChal:'Sisesta väljakutse kood',oShare:'Jaga minu ehitist',oVisit:'Ehitiste galerii',oLeave:'Tagasi oma linna',back:'Tagasi',
 lbTitle:'Edetabel',lbEmpty:'Tulemusi veel pole. Ole esimene!',lbLoading:'Laadin...',lbBest:'Sinu parim: {0}',lbPlay:'Mängi seda lugu',lbChal:'Väljakutse kood',lbNoBest:'Tulemuse saamiseks mängi lugu kõigepealt läbi.',
 codeJoin:'Sisesta toa kood',codeChal:'Sisesta väljakutse kood',codeVisit:'Sisesta ehitise kood',ok:'OK',
 roomTitle:'Tantsutuba',roomCode:'TOA KOOD',roomShare:'Ütle see kood oma sõpradele.',roomStart:'Alusta lugu',roomLeave:'Lahku toast',roomWait:'Ootan, kuni toa looja alustab...',roomAlone:'Ootan sõprade liitumist...',
@@ -362,7 +376,7 @@ stReady:'Valmis',stDance:'Tantsib',roomSong:'Lugu: {0}',host:'looja',songDone:'L
 chalMade:'Väljakutse kood',chalMadeP:'Sõbrad, kes selle koodi sisestavad, proovivad ületada sinu tulemust {0} loos {1}.',chalFrom:'Väljakutse mängijalt {0}',chalBeat:'Ületa {0} punkti loos {1}.',playNow:'Mängi kohe',chalWin:'Sa võitsid mängijat {0}!',chalLose:'{0} hoiab rekordit.',
 searching:'Otsin...',notFound:'Selle koodiga ei leitud midagi.',buildCode:'Ehitise kood',buildP:'Sõbrad, kes selle koodi sisestavad, saavad külastada sinu linnaosa: {0}.',buildNone:'Pane või lõhu kõigepealt oma linnas mõni klots.',
 visitingT:'Külastad mängija {0} ehitist. Muudatusi siin ei salvestata.',needShore:'Selle ehitise külastamiseks ava kõigepealt Loojangurand.',backHome:'Oled tagasi oma linnas.',
-newsT:'Mis on uut',news1:'Kuus teenitavat kaaslast: Boxel, Pip, Sprout, Disco, Snips ja Comet',news2:'Kaaslane käib sinuga kaasas ja tantsib kaasa',news3:'Leiad nad Stylist Sky juurest valikust Kaaslased',news4:'Kaaslased teenitakse mängides, neid ei saa osta',news5:'Hiljuti lisandusid ka peotoad, ülesanded ja hinded.',
+newsT:'Mis on uut',news1:'Ehitiste galerii: külasta teiste mängijate jagatud ehitisi',news2:'Iga nädal uus ehitusteema koos reaktsioonidega',news3:'Ehitaja komplekt: värvilised klotsid, klaas ja lambid',news4:'Fotorežiim pausimenüüs',news5:'Hiljuti lisandusid ka kaaslased ja peotoad.',
 del:'Kustuta',delQ:'Kustutada {0}?',delWarn:'Kogu edu läheb kaotsi.',delYes:'Jah, kustuta',cancel:'Tühista',hintDel:'X-klahv või Ring: kustuta valitud mängija',
 btnMenu:'MENÜÜ',paused:'Paus',resume:'Jätka',langRow:'Keel: eesti',
 dDown:'Kesklinn',dShore:'Loojangurand',prFerry:'Sõida praamiga: {0}',ferryLocked:'Captain Coral: "Praam väljub siis, kui kannad Groove\'i krooni."',
@@ -443,7 +457,7 @@ var P={x:30*T+16,y:21*T+16,dx:0,dy:1,car:null,target:null,stuck:0,walk:0,
   look:{skin:'#f1c27d',shirt:'#3b6fd9',pants:'#222a44',hair:1,hairc:'#2b1b12'}};
 var delivery=null,zone=null,hunt=null,battle=null,cam={x:0,y:0,rx:0,ry:0},conf=[],padMove=false;
 function toast(m,s){toastMsg=m;toastT=toastD=s||3;}
-var pdel=-1,pdsel=0,pmsel=0,psel=0,crow=0,cfrom='',ssel={r:0,c:0},menuT=0,helpFirst=0,hot=[],MENU={profiles:1,creator:1,shop:1,pause:1,online:1,lb:1,code:1,room:1,info:1,news:1,quests:1,pets:1};
+var pdel=-1,pdsel=0,pmsel=0,psel=0,crow=0,cfrom='',ssel={r:0,c:0},menuT=0,helpFirst=0,hot=[],MENU={profiles:1,creator:1,shop:1,pause:1,online:1,lb:1,code:1,room:1,info:1,news:1,quests:1,pets:1,gallery:1,kit:1};
 var CROWS=['name','skin','hair','hairc','shirt','pants'];
 function hz(x,y,w,h,fn){hot.push([x,y,w,h,fn]);}
 function enterGame(i){
@@ -463,6 +477,7 @@ function pauseAct(i){
   else if(i===3){setGain(0.3);state='help';helpT=Date.now();}
   else if(i===4)openOnline();
   else if(i===5)setLang(LANG==='en'?'et':'en');
+  else if(i===6){resume();photo=true;photoT=Date.now();}
   else{persist();setGain(0.3);if(room)roomLeave();state='profiles';menuT=Date.now();pdel=-1;}
 }
 function pickProfile(i){
@@ -478,7 +493,7 @@ function cChange(row,d){
 function cDone(){persist();P.look=lookOf(save);menuT=Date.now();if(cfrom==='shop')state='shop';else enterGame(psel);}
 function shopItem(r,c){return c<2?{k:DIST[c].items[r],prize:1}:{k:SHOP[r][0],price:SHOP[r][1]};}
 function shopAct(r,c){
-  if(r===5){if(c===0){ptsel=0;state='pets';menuT=Date.now();}else if(c===1){cfrom='shop';crow=0;state='creator';menuT=Date.now();}else state='play';return;}
+  if(r===5){if(c===0){ptsel=0;state='pets';menuT=Date.now();}else if(c===1){ksel=0;state='kit';menuT=Date.now();}else if(c===2){cfrom='shop';crow=0;state='creator';menuT=Date.now();}else state='play';return;}
   var it=shopItem(r,c),k=it.k,have=it.prize?save.items[k]:save.owned[k];
   if(have){save.wear[k]=save.wear[k]===0?1:0;sfx('block');}
   else if(it.prize)toast(tr(c===0?'locked':'locked2'),2);
@@ -488,7 +503,7 @@ function shopAct(r,c){
 }
 
 /* ---------- online (Nostr) ---------- */
-var VERSION='0.11.0',NS='btg1';
+var VERSION='0.12.0',NS='btg1';
 var RELAYS=(function(){var m=/[?&]relay=([^&]+)/.exec(location.search);return m?decodeURIComponent(m[1]).split(','):['wss://relay.primal.net','wss://nos.lol','wss://relay.ditto.pub','wss://relay.coinos.io'];})();
 var net=null,netN=0,CHARTS=[],osel=0,lbI=0,lbRows=[],lbSel=0,lbBusy=false,code=[0,0,0,0,0],codeI=0,codeFor='',room=null,rsel=0,info=null,visiting=null,qTimer=0;
 (function(){var i;function col(type,name,pos,look,o){var n={type:type,name:name,look:look},q;for(q in o)n[q]=o[q];if(type==='rival'||type==='boss')CHARTS.push(n);}
@@ -497,10 +512,12 @@ function netAvail(){return !!(window.BTGNet&&window.WebSocket);}
 function netStart(){if(net||!netAvail())return;net=new BTGNet.Client(RELAYS);net.onstatus=function(n){netN=n;};net.connect();}
 function netStop(){if(net){net.close();net=null;netN=0;}room=null;}
 function ident(){if(!save.sk){save.sk=BTGNet.randomKeyHex();persist();}return save.sk;}
-function pub(tagD,tagT,obj){
+function pub(tagD,tagT,obj){pubTags(tagD,[tagT],obj);}
+function pubTags(tagD,tagTs,obj){
   var k,l=save.look,o={v:1,n:save.ni,l:[l.skin,l.hair,l.hairc,l.shirt,l.pants],p:save.pet||0};
   for(k in obj)if(obj.hasOwnProperty(k))o[k]=obj[k];
-  try{net.publish(BTGNet.makeEvent(ident(),30078,[['d',tagD],['t',tagT]],JSON.stringify(o)));}catch(e){}
+  var tg=[['d',tagD]],ti;for(ti=0;ti<tagTs.length;ti++)tg.push(['t',tagTs[ti]]);
+  try{net.publish(BTGNet.makeEvent(ident(),30078,tg,JSON.stringify(o)));}catch(e){}
 }
 function ival(x,lo,hi){return typeof x==='number'&&x===Math.floor(x)&&x>=lo&&x<=hi;}
 function parseMsg(ev){
@@ -565,15 +582,7 @@ function codeOk(){
       showInfo({title:tr('chalFrom',NAMES[o.n]),lines:[tr('chalBeat',o.s,CHARTS[o.c].name)],look:lookArr(o.l),btn:tr('playNow'),act:function(){startBattle(CHARTS[o.c],'chal',{s:o.s,name:NAMES[o.n]});},back:'online'});
     });
   }else{
-    query(NS+'-b-'+c,function(o){
-      var i,m=o.m;if(!ival(o.d,0,DIST.length-1)||!m||!m.length||m.length>1500)return false;
-      for(i=0;i<m.length;i++)if(!m[i]||!ival(m[i][0],0,MW*MH-1)||(m[i][1]!==0&&m[i][1]!==4&&m[i][1]!==8))return false;
-      return true;
-    },function(o){
-      if(o.d===1&&!save.done.boss){showInfo({title:tr('needShore'),back:'online'});return;}
-      visiting={d:o.d,m:o.m,name:NAMES[o.n]};worlds=[];loadDistrict(o.d);P.x=D.spawn[0]*T+16;P.y=D.spawn[1]*T+16;P.car=null;P.target=null;
-      state='play';toast(tr('visitingT',visiting.name),5);
-    });
+    query(NS+'-b-'+c,validBuild,function(o){visitBuild(o,c);});
   }
 }
 function leaveVisit(){visiting=null;worlds=[];loadDistrict(save.d===1?1:0);P.x=D.spawn[0]*T+16;P.y=D.spawn[1]*T+16;P.car=null;P.target=null;state='play';toast(tr('backHome'),3);}
@@ -582,8 +591,8 @@ function shareBuild(){
   if(visiting){toast(tr('buildNone'),3);return;}
   if(src)for(k in src)if(src.hasOwnProperty(k)&&m.length<1500)m.push([+k,src[k]]);
   if(!m.length){toast(tr('buildNone'),3);return;}
-  c=genCode();pub(NS+':b:'+c,NS+'-b-'+c,{d:DI,m:m});
-  showInfo({title:tr('buildCode'),code:c,lines:[tr('buildP',tr(D.nameK))],back:'online'});
+  c=genCode();pubTags(NS+':b:'+c,[NS+'-b-'+c,NS+'-gallery'],{d:DI,m:m,k:c,w:weekNum(),th:themeNow()});
+  showInfo({title:tr('buildCode'),code:c,lines:[tr('buildP',tr(D.nameK)),tr('buildTheme',tr('th'+themeNow()))],back:'online'});
 }
 function onlineAct(i){
   if(i===0){
@@ -598,7 +607,7 @@ function onlineAct(i){
   else if(i===3)codeOpen('join');
   else if(i===4)codeOpen('chal');
   else if(i===5)shareBuild();
-  else codeOpen('visit');
+  else galOpen();
 }
 /* dance rooms: every member republishes one small replaceable state message */
 var EMOTES=6;
@@ -784,15 +793,123 @@ function drawPets(){
   text(tr('petNote'),W/2,448,14,'#cfc6e6','center','normal');
   menuBtn(W/2-100,462,200,44,tr('back'),ptsel===6,fPet(6),false);
 }
+/* ---------- builders: block types, gallery, reactions, photo mode ---------- */
+var BT=[4,13,14,15,16,17,18],BCOL={4:'#b9813d',13:'#e4572e',14:'#4f86c6',15:'#51cf66',16:'#ffd43b',17:'#9fd0f2',18:'#ffe680'},THEMES=8;
+var photo=false,photoT=0,galRows=[],galSel=0,galBtn=0,galBusy=false,galCounts={},ksel=0;
+var KIT=[['col',40,'kitCol'],['glass',30,'kitGlass'],['lamp',30,'kitLamp']];
+function weekNum(){return Math.floor((dayNum()+3)/7);}
+function themeNow(){return weekNum()%THEMES;}
+function btOwned(t){var k=save.kit||{};return t===4||(t>=13&&t<=16&&k.col)||(t===17&&k.glass)||(t===18&&k.lamp);}
+function btCur(){var t=BT[save.bt||0];return btOwned(t)?t:4;}
+function btCycle(){var i,n=save.bt||0;for(i=0;i<BT.length;i++){n=(n+1)%BT.length;if(btOwned(BT[n]))break;}save.bt=n;persist();sfx('block');}
+function validBuild(o){
+  var i,m=o.m,t;if(!ival(o.d,0,DIST.length-1)||!m||!m.length||m.length>1500)return false;
+  for(i=0;i<m.length;i++){if(!m[i]||!ival(m[i][0],0,MW*MH-1))return false;t=m[i][1];if(t!==0&&t!==4&&t!==8&&!ival(t,13,18))return false;}
+  if(o.k!==undefined&&!(typeof o.k==='string'&&/^[0-9]{5}$/.test(o.k)))return false;
+  if(o.w!==undefined&&!ival(o.w,0,100000))return false;
+  return true;
+}
+function visitBuild(o,code){
+  if(o.d===1&&!save.done.boss){showInfo({title:tr('needShore'),back:'online'});return;}
+  if(net){net.unsub('gal');net.unsub('galx');}
+  visiting={d:o.d,m:o.m,name:NAMES[o.n],code:code||o.k||'',rx:0};worlds=[];loadDistrict(o.d);P.x=D.spawn[0]*T+16;P.y=D.spawn[1]*T+16;P.car=null;P.target=null;
+  state='play';toast(tr('visitingT',visiting.name),5);
+}
+function react(i){
+  if(!visiting||!visiting.code||!net||!store.online)return;
+  visiting.rx=i;pub(NS+':x:'+visiting.code,NS+'-x-'+visiting.code,{r:i});toast(tr('rxSent',tr('rx'+i)),2);
+}
+function fReact(i){return function(){react(i);};}
+function galOpen(){
+  var map={};
+  galRows=[];galSel=0;galBtn=0;galCounts={};galBusy=true;state='gallery';menuT=Date.now();
+  if(!net)return;
+  net.unsub('gal');net.unsub('galx');
+  function loadRx(){
+    var tags=[],i,seen={};
+    galBusy=false;if(state!=='gallery'||!net||!galRows.length)return;
+    for(i=0;i<galRows.length;i++)tags.push(NS+'-x-'+galRows[i].k);
+    net.unsub('galx');
+    net.sub('galx',{kinds:[30078],'#t':tags,limit:500},function(ev){
+      var o=parseMsg(ev),j,code=null;
+      if(!o||!ival(o.r,1,4))return;
+      for(j=0;j<ev.tags.length;j++)if(ev.tags[j][0]==='t'&&typeof ev.tags[j][1]==='string'&&ev.tags[j][1].indexOf(NS+'-x-')===0)code=ev.tags[j][1].substr(NS.length+3);
+      if(!code||seen[code+o.pk])return;seen[code+o.pk]=1;galCounts[code]=(galCounts[code]||0)+1;
+    });
+  }
+  net.sub('gal',{kinds:[30078],'#t':[NS+'-gallery'],limit:40},function(ev){
+    var o=parseMsg(ev),k,a=[];
+    if(!o||!o.k||!validBuild(o))return;
+    if(map[o.pk+o.k]&&map[o.pk+o.k].at>=o.at)return;
+    map[o.pk+o.k]=o;for(k in map)if(map.hasOwnProperty(k))a.push(map[k]);
+    a.sort(function(x,y){return y.at-x.at;});galRows=a.slice(0,7);
+  },function(){setTimeout(loadRx,500);});
+  setTimeout(function(){if(galBusy)loadRx();},5000);
+}
+function galAct(i){
+  if(i===0){if(galRows[galSel])visitBuild(galRows[galSel]);}
+  else if(i===1){if(net){net.unsub('gal');net.unsub('galx');}codeOpen('visit');}
+  else{if(net){net.unsub('gal');net.unsub('galx');}state='online';}
+}
+function fGal(j){return function(){galBtn=j;galAct(j);};}
+function fGalRow(j){return function(){galSel=j;};}
+function drawGallery(){
+  var i,r,y,labs=['galVisit','galCode','back'],n;
+  bgFill();title(tr('gallery'),W/2,52,36);
+  text(tr('galTheme',tr('th'+themeNow())),W/2,84,15,'#ffd43b','center');
+  card(130,98,700,280,22);
+  if(!galRows.length)text(tr(galBusy?'lbLoading':'galEmpty'),W/2,240,16,'#cfc6e6','center','normal');
+  for(i=0;i<galRows.length;i++){
+    r=galRows[i];y=108+i*37;
+    if(galSel===i){ctx.fillStyle='rgba(255,212,59,0.14)';rr(142,y,676,34,10);ctx.fill();ctx.strokeStyle='rgba(255,212,59,0.7)';ctx.lineWidth=1.5;ctx.stroke();}
+    hz(142,y,676,34,fGalRow(i));
+    guy(170,y+29,1.9,lookArr(r.l),{},'idle',0);if(r.p)pet(r.p,192,y+28,1.6,0);
+    text(NAMES[r.n],212,y+22,16,'#fff');text(tr(DIST[r.d].nameK),330,y+22,14,'#cfc6e6','left','normal');
+    text(tr('galBlocks',r.m.length),500,y+22,14,'#cfc6e6','left','normal');
+    if(r.w===weekNum()&&ival(r.th,0,THEMES-1)){n=tw(tr('th'+r.th),12)+18;ctx.fillStyle='rgba(255,212,59,0.2)';rr(610,y+6,n,22,11);ctx.fill();text(tr('th'+r.th),610+n/2,y+22,12,'#ffd43b','center');}
+    text(tr('galReact',galCounts[r.k]||0),806,y+22,14,(galCounts[r.k]||0)?'#51cf66':'#8f84ad','right');
+  }
+  for(i=0;i<3;i++)menuBtn(130+i*236,394,228,44,tr(labs[i]),galBtn===i,fGal(i),i===0&&!galRows.length);
+  text(tr('hintMenu'),W/2,470,13,'#cfc6e6','center','normal');
+  netLine(512);drawToast();
+}
+function kitAct(i){
+  var k;
+  if(i===3){state='shop';menuT=Date.now();return;}
+  k=KIT[i];if(!save.kit)save.kit={};
+  if(save.kit[k[0]])return;
+  if(save.coins>=k[1]){save.coins-=k[1];save.kit[k[0]]=1;sfx('coin');toast(tr('bought',tr(k[2])),2);persist();}
+  else{toast(tr('notEnough'),3);sfx('miss');}
+}
+function fKit(j){return function(){ksel=j;kitAct(j);};}
+function drawKit(){
+  var i,x,k,own,sel,j,cols;
+  bgFill();title(tr('kit'),W/2,52,36);
+  card(W-150,20,130,36,18);ctx.fillStyle='#ffd43b';ctx.beginPath();ctx.arc(W-128,38,9,0,6.283,false);ctx.fill();text(''+save.coins,W-110,44,17,'#fff');
+  for(i=0;i<3;i++){
+    k=KIT[i];x=96+i*262;own=save.kit&&save.kit[k[0]];sel=ksel===i;
+    card(x,100,246,250,20,sel?'rgba(60,36,110,0.92)':null);
+    if(sel){ctx.strokeStyle='#ffd43b';ctx.lineWidth=2.5;rr(x,100,246,250,20);ctx.stroke();}
+    cols=i===0?[13,14,15,16]:[i===1?17:18];
+    for(j=0;j<cols.length;j++){ctx.fillStyle=BCOL[cols[j]];rr(x+123-(cols.length*44)/2+j*44+4,150,36,36,8);ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.6)';ctx.lineWidth=1.5;ctx.stroke();}
+    text(tr(k[2]),x+123,240,18,'#fff','center');
+    if(own)text(tr('kitOwned'),x+123,274,15,'#51cf66','center');else text(tr('coinsN',k[1]),x+123,274,15,'#ffd43b','center');
+    hz(x,100,246,250,fKit(i));
+  }
+  text(tr('kitNote'),W/2,392,14,'#cfc6e6','center','normal');
+  menuBtn(W/2-100,420,200,44,tr('back'),ksel===3,fKit(3),false);
+  drawToast();
+}
 /* ---------- input ---------- */
 var padPrev={},pointerMode=false,lastDown=0,helpT=0;
 var LANE_KEYS={37:0,65:0,40:1,83:1,38:2,87:2,39:3,68:3};
 function press(name){
   var mc;
+  if(photo){photo=false;return;}
   if(name==='lang'){if(state==='title'||state==='profiles'||state==='help'||state==='pause')setLang(LANG==='en'?'et':'en');return;}
   if(name==='pause'&&(state==='play'||state==='pause')){if(state==='play'){state='pause';pmsel=0;menuT=Date.now();P.target=null;setGain(0.12);}else if(state==='pause')resume();return;}
   if(state==='pause'){
-    if(name==='up')pmsel=(pmsel+6)%7;else if(name==='down')pmsel=(pmsel+1)%7;
+    if(name==='up')pmsel=(pmsel+7)%8;else if(name==='down')pmsel=(pmsel+1)%8;
     else if(name==='action'){if(Date.now()-menuT>250)pauseAct(pmsel);}else if(name==='break')resume();
     return;
   }
@@ -802,6 +919,18 @@ function press(name){
     if(name==='left')ptsel=ptsel===6?6:(ptsel%3===0?ptsel+2:ptsel-1);else if(name==='right')ptsel=ptsel===6?6:(ptsel%3===2?ptsel-2:ptsel+1);
     else if(name==='up')ptsel=ptsel===6?4:(ptsel>=3?ptsel-3:6);else if(name==='down')ptsel=ptsel===6?1:(ptsel<3?ptsel+3:6);
     else if(name==='action'){if(Date.now()-menuT>250)petAct(ptsel);}else if(name==='break')petAct(6);
+    return;
+  }
+  if(state==='gallery'){
+    if(name==='up'){if(galRows.length)galSel=(galSel+galRows.length-1)%galRows.length;}else if(name==='down'){if(galRows.length)galSel=(galSel+1)%galRows.length;}
+    else if(name==='left')galBtn=(galBtn+2)%3;else if(name==='right')galBtn=(galBtn+1)%3;
+    else if(name==='action'){if(Date.now()-menuT>250)galAct(galBtn);}else if(name==='break')galAct(2);
+    return;
+  }
+  if(state==='kit'){
+    if(name==='left')ksel=ksel===3?3:(ksel+2)%3;else if(name==='right')ksel=ksel===3?3:(ksel+1)%3;
+    else if(name==='up'||name==='down')ksel=ksel===3?1:3;
+    else if(name==='action'){if(Date.now()-menuT>250)kitAct(ksel);}else if(name==='break')kitAct(3);
     return;
   }
   if(state==='quests'){if((name==='action'||name==='break')&&Date.now()-menuT>250){state='pause';menuT=Date.now();}return;}
@@ -853,8 +982,8 @@ function press(name){
     return;
   }
   if(state==='shop'){
-    mc=3;
-    if(name==='up')ssel.r=(ssel.r+5)%6;else if(name==='down')ssel.r=(ssel.r+1)%6;
+    mc=ssel.r===5?4:3;
+    if(name==='up'){ssel.r=(ssel.r+5)%6;if(ssel.r<5&&ssel.c>2)ssel.c=2;}else if(name==='down'){ssel.r=(ssel.r+1)%6;if(ssel.r<5&&ssel.c>2)ssel.c=2;}
     else if(name==='left')ssel.c=(ssel.c+mc-1)%mc;else if(name==='right')ssel.c=(ssel.c+1)%mc;
     else if(name==='action')shopAct(ssel.r,Math.min(ssel.c,mc-1));else if(name==='break')state='play';
     return;
@@ -867,6 +996,7 @@ function press(name){
     else if(name==='any')lanePress(-1);
     return;
   }
+  if(name==='type'){btCycle();return;}
   if(name==='action')doAction();else if(name==='place')doBlock(true);else if(name==='break')doBlock(false);else if(name==='help'){state='help';helpT=Date.now();}
 }
 document.addEventListener('keydown',function(e){
@@ -880,6 +1010,8 @@ document.addEventListener('keydown',function(e){
   else if(k===88||k===67)press('break');
   else if(k===72||k===191)press('help');
   else if(k===76)press('lang');
+  else if(k===84)press('type');
+  else if(state==='play'&&visiting&&k>=49&&k<=52)react(k-48);
   else if(k===80||k===27)press('pause');
   else if(state==='title'||state==='help')press('action');
 },false);
@@ -902,7 +1034,7 @@ function pollPad(){
   if(state==='battle'&&!battle.over){
     if(e2||el)press('left');if(e0||ed)press('down');if(e3||eu)press('up');if(e1||er)press('right');
   }else if(MENU[state]){if(al)press('left');if(ar)press('right');if(au)press('up');if(ad)press('down');if(e0)press('action');if(e1)press('break');if(e3)press('lang');}
-  else{if(e0)press('action');if(e2)press('place');if(e1)press('break');if(e3)press('lang');}
+  else{if(e0)press('action');if(e2)press('place');if(e1)press('break');if(e3)press(state==='play'?'type':'lang');}
   return out;
 }
 var BTN=[{x:698,y:478,l:'btnMenu',n:'pause',c:'#5c5f8a'},{x:770,y:478,l:'btnGo',n:'action',c:'#2fbf8a'},{x:842,y:478,l:'btnBuild',n:'place',c:'#c98a3d'},{x:914,y:478,l:'btnBreak',n:'break',c:'#f0506e'}];
@@ -914,6 +1046,7 @@ function pointer(e){
   if(e.preventDefault)e.preventDefault();
   pointerMode=true;
   for(i=hot.length-1;i>=0;i--)if(x>=hot[i][0]&&x<=hot[i][0]+hot[i][2]&&y>=hot[i][1]&&y<=hot[i][1]+hot[i][3]){hot[i][4]();return;}
+  if(photo){photo=false;return;}
   if(state==='news'||(state==='info'&&info&&!info.wait&&y<info_y())){press('action');return;}
   if(MENU[state])return;
   if(state==='title'||state==='win'||state==='help'){press('action');return;}
@@ -975,9 +1108,9 @@ function doBlock(place){
     if(SOLID[t]){return;}
     for(i=0;i<npcs.length;i++){n=npcs[i];if(Math.floor(n.x/T)===tx&&Math.floor(n.y/T)===ty)return;}
     for(i=0;i<cars.length;i++){n=cars[i];if(Math.abs(n.x-(tx*T+16))<30&&Math.abs(n.y-(ty*T+16))<30)return;}
-    tiles[ty*MW+tx]=4;save.blocks--;qEv('blocks',1);stat('blocks',1);
+    tiles[ty*MW+tx]=btCur();save.blocks--;qEv('blocks',1);stat('blocks',1);
   }else{
-    if(t===2||t===4)tiles[ty*MW+tx]=8;else if(t===7)tiles[ty*MW+tx]=0;else return;
+    if(t===2||t===4||(t>=13&&t<=18))tiles[ty*MW+tx]=8;else if(t===7)tiles[ty*MW+tx]=0;else return;
     save.blocks++;
   }
   if(!visiting){if(!save.mods)save.mods={};if(!save.mods[DI])save.mods[DI]={};save.mods[DI][ty*MW+tx]=tiles[ty*MW+tx];}
@@ -1280,6 +1413,7 @@ function drawPlay(){
     if(zone.outT>0)text(tr('backIn'),W/2,H/2-80,30,'#ff4d6d','center');
   }
   if(QFX>=2){if(DI===1){ctx.fillStyle='rgba(255,150,80,0.07)';ctx.fillRect(0,0,W,H);}if(vig)ctx.drawImage(vig,0,0,W,H);}
+  if(photo){if(Date.now()-photoT<2500){d=tw(tr('photoHint'),14)+40;card(W/2-d/2,H-56,d,34,17);text(tr('photoHint'),W/2,H-34,14,'#fff','center');}return;}
   /* HUD */
   o=objective();
   card(12,10,188,36,18);
@@ -1329,6 +1463,11 @@ function drawPlay(){
     ctx.lineCap='butt';
     text(tr(BTN[i].l),sx,sy+44,11,'#fff','center');
   }
+  ctx.fillStyle='rgba(0,0,0,0.3)';rr(826,420,32,32,8);ctx.fill();ctx.fillStyle=BCOL[btCur()];rr(826,417,32,32,8);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();hz(820,412,44,44,btCycle);
+  if(visiting&&visiting.code&&store.online&&net){
+    card(W/2-240,100,480,40,20);text(tr('react'),W/2-222,126,14,'#ffd43b');
+    for(i=1;i<=4;i++){sx=W/2-134+(i-1)*92;ctx.fillStyle=visiting.rx===i?'#2fbf8a':'rgba(255,255,255,0.14)';rr(sx,106,84,28,14);ctx.fill();text(tr('rx'+i),sx+42,125,13,'#fff','center');hz(sx,106,84,28,fReact(i));}
+  }
   drawToast();
 }
 function drawToast(){
@@ -1353,17 +1492,17 @@ function fDel(j){return function(){delProfile(j);pdel=-1;};}
 function fAsk(j){return function(){askDel(j);};}
 function fPause(j){return function(){pmsel=j;pauseAct(j);};}
 function drawPause(){
-  var i,labs=['resume','quests','freeplay','howTo','online','langRow','switchP'],y,sel,s;
+  var i,labs=['resume','quests','freeplay','howTo','online','langRow','photo','switchP'],y,sel,s;
   drawPlay();ctx.fillStyle='rgba(5,2,12,0.7)';ctx.fillRect(0,0,W,H);
-  card(W/2-190,18,380,504,28,'rgba(30,16,58,0.96)');
-  title(tr('paused'),W/2,66,36);
-  text(tr('rating',ratingOf(save)),W/2,92,14,'#ffd43b','center');
-  for(i=0;i<7;i++){
-    y=106+i*58;sel=pmsel===i;s=tr(labs[i]);if(i===1)s+='  '+qDoneToday()+'/3';
-    card(W/2-150,y,300,48,24,sel?'rgba(90,70,140,0.95)':null);
-    if(sel){ctx.strokeStyle='#ffd43b';ctx.lineWidth=2.5;rr(W/2-150,y,300,48,24);ctx.stroke();}
-    text(s,W/2,y+30,16,'#fff','center');
-    hz(W/2-150,y,300,48,fPause(i));
+  card(W/2-190,10,380,522,28,'rgba(30,16,58,0.96)');
+  title(tr('paused'),W/2,54,34);
+  text(tr('rating',ratingOf(save)),W/2,78,14,'#ffd43b','center');
+  for(i=0;i<8;i++){
+    y=90+i*54;sel=pmsel===i;s=tr(labs[i]);if(i===1)s+='  '+qDoneToday()+'/3';
+    card(W/2-150,y,300,46,23,sel?'rgba(90,70,140,0.95)':null);
+    if(sel){ctx.strokeStyle='#ffd43b';ctx.lineWidth=2.5;rr(W/2-150,y,300,46,23);ctx.stroke();}
+    text(s,W/2,y+29,16,'#fff','center');
+    hz(W/2-150,y,300,46,fPause(i));
   }
 }
 function fChange(i,d){return function(){crow=i;cChange(i,d);};}
@@ -1433,7 +1572,7 @@ function drawCreator(){
   text(tr('hintMenu'),645,514,13,'#cfc6e6','center','normal');
 }
 function drawShop(){
-  var r,c,it,k,have,on,x,y,sel,ph=(Date.now()%500)/500,labs=['pets','changeLook','close'];
+  var r,c,it,k,have,on,x,y,sel,ph=(Date.now()%500)/500,labs=['pets','kit','changeLook','close'];
   bgFill();title(tr('wardrobe'),W/2,54,36);
   card(W-150,20,130,36,18);ctx.fillStyle='#ffd43b';ctx.beginPath();ctx.arc(W-128,38,9,0,6.283,false);ctx.fill();ctx.fillStyle='#e8a800';ctx.beginPath();ctx.arc(W-128,38,5,0,6.283,false);ctx.fill();
   text(''+save.coins,W-110,44,17,'#fff');
@@ -1451,12 +1590,12 @@ function drawShop(){
     else text(tr('coinsN',it.price),x+50,y+45,12,'#ffd43b');
     hz(x,y,212,58,fShop(r,c));
   }
-  for(c=0;c<3;c++){
-    x=276+c*222;sel=ssel.r===5&&ssel.c===c;
-    card(x,428,212,46,23,sel?'rgba(60,36,110,0.92)':null);
-    if(sel){ctx.strokeStyle='#ffd43b';ctx.lineWidth=2.5;rr(x,428,212,46,23);ctx.stroke();}
-    text(tr(labs[c]),x+106,457,16,'#fff','center');
-    hz(x,428,212,46,fShop(5,c));
+  for(c=0;c<4;c++){
+    x=276+c*166;sel=ssel.r===5&&ssel.c===c;
+    card(x,428,158,46,23,sel?'rgba(60,36,110,0.92)':null);
+    if(sel){ctx.strokeStyle='#ffd43b';ctx.lineWidth=2.5;rr(x,428,158,46,23);ctx.stroke();}
+    text(tr(labs[c]),x+79,457,14,'#fff','center');
+    hz(x,428,158,46,fShop(5,c));
   }
   text(tr('hintMenu'),W/2,514,13,'#cfc6e6','center','normal');
   drawToast();
@@ -1713,14 +1852,14 @@ function loop(){
   }
   update(dt);hot.length=0;
   ctx.setTransform(K,0,0,K,0,0);
-  if(state==='title')drawTitle();else if(state==='profiles')drawProfiles();else if(state==='creator')drawCreator();else if(state==='shop')drawShop();else if(state==='pause')drawPause();else if(state==='online')drawOnline();else if(state==='lb')drawLb();else if(state==='code')drawCode();else if(state==='info')drawInfo();else if(state==='room')drawRoom();else if(state==='news')drawNews();else if(state==='quests')drawQuests();else if(state==='pets')drawPets();else if(state==='help')drawHelp();else if(state==='battle')drawBattle();else if(state==='win')drawWin();else drawPlay();
+  if(state==='title')drawTitle();else if(state==='profiles')drawProfiles();else if(state==='creator')drawCreator();else if(state==='shop')drawShop();else if(state==='pause')drawPause();else if(state==='online')drawOnline();else if(state==='lb')drawLb();else if(state==='code')drawCode();else if(state==='info')drawInfo();else if(state==='room')drawRoom();else if(state==='news')drawNews();else if(state==='quests')drawQuests();else if(state==='pets')drawPets();else if(state==='gallery')drawGallery();else if(state==='kit')drawKit();else if(state==='help')drawHelp();else if(state==='battle')drawBattle();else if(state==='win')drawWin();else drawPlay();
   raf.call(window,loop);
 }
 (function(){try{vig=document.createElement('canvas');vig.width=240;vig.height=135;var g=vig.getContext('2d'),gr=g.createRadialGradient(120,67,55,120,67,142);gr.addColorStop(0,'rgba(10,5,30,0)');gr.addColorStop(1,'rgba(10,5,30,0.42)');g.fillStyle=gr;g.fillRect(0,0,240,135);}catch(e){vig=null;}})();
 resize();
 try{document.addEventListener('visibilitychange',function(){if(document.hidden&&state==='play')press('pause');},false);}catch(e){}
 musicT0=Date.now()/1000;
-window.__bg={stat:stat,petCheck:petCheck,roomAct:function(i){roomAct(i);},roomTeam:function(){return roomTeam();},openOnline:openOnline,qEv:qEv,ratingOf:ratingOf,get net(){return net;},get room(){return room;},get info(){return info;},get lbRows(){return lbRows;},CHARTS:CHARTS,get visiting(){return visiting;},P:P,get save(){return save;},store:store,get npcs(){return npcs;},get K(){return K;},get QFX(){return QFX;},get DI(){return DI;},get hunt(){return hunt;},travel:travel,tget:tget,get state(){return state;},get battle(){return battle;},get zone(){return zone;},press:press,clock:clock};
+window.__bg={get galRows(){return galRows;},get galCounts(){return galCounts;},react:react,btCycle:btCycle,get photo(){return photo;},stat:stat,petCheck:petCheck,roomAct:function(i){roomAct(i);},roomTeam:function(){return roomTeam();},openOnline:openOnline,qEv:qEv,ratingOf:ratingOf,get net(){return net;},get room(){return room;},get info(){return info;},get lbRows(){return lbRows;},CHARTS:CHARTS,get visiting(){return visiting;},P:P,get save(){return save;},store:store,get npcs(){return npcs;},get K(){return K;},get QFX(){return QFX;},get DI(){return DI;},get hunt(){return hunt;},travel:travel,tget:tget,get state(){return state;},get battle(){return battle;},get zone(){return zone;},press:press,clock:clock};
 loop();
 })();
 </script>
