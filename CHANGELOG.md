@@ -9,6 +9,7 @@ untested on a real PS4, and save data or online message formats may change betwe
 
 ### Added
 - Release workflow: tags and publishes a GitHub release for the version in the `VERSION` file.
+- Git tags exist for 0.1.0, 0.2.0 and 0.8.0. GitHub refused tags for 0.3.0 to 0.7.0, so those entries link to their commits.
 - Phased roadmap in `docs/ROADMAP.md`.
 
 ## [0.8.0] - 2026-12-12
@@ -84,11 +85,11 @@ untested on a real PS4, and save data or online message formats may change betwe
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
-[0.8.0]: https://github.com/okaynowhat/Blocktown-Groove/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/okaynowhat/Blocktown-Groove/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/okaynowhat/Blocktown-Groove/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/okaynowhat/Blocktown-Groove/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/okaynowhat/Blocktown-Groove/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/okaynowhat/Blocktown-Groove/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/okaynowhat/Blocktown-Groove/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.1.0
+[0.8.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.8.0
+[0.7.0]: https://github.com/okaynowhat/Blocktown-Groove/commit/1a9c94b
+[0.6.0]: https://github.com/okaynowhat/Blocktown-Groove/commit/311f578
+[0.5.0]: https://github.com/okaynowhat/Blocktown-Groove/commit/526687b
+[0.4.0]: https://github.com/okaynowhat/Blocktown-Groove/commit/ffc82a4
+[0.3.0]: https://github.com/okaynowhat/Blocktown-Groove/commit/97c063d
+[0.2.0]: https://github.com/okaynowhat/Blocktown-Groove/tree/v0.2.0
+[0.1.0]: https://github.com/okaynowhat/Blocktown-Groove/tree/v0.1.0
