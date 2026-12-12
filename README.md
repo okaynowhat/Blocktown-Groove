@@ -18,8 +18,15 @@ Or open `play.html` in any browser. Rules are on the landing page and on the in-
 | Break block | X or C | Circle | BREAK button |
 | Dance moves | Arrows or WASD | D-pad or face buttons | Click anywhere on the beat |
 
+## Features
+
+- English and Estonian, switchable on the title screen (EN / ET pill, L key or Triangle) and shared with the landing page.
+- Up to three player profiles per device, each with its own dancer, coins and progress.
+- Character creator: name, skin, hair, hair colour, shirt and trousers.
+- Wardrobe at Stylist Sky: buy extras with coins, switch items on and off, change your look, switch player.
+
 ## Goal
 
-Beat three dance rivals, survive DJ Zone's Shrinking Dance Floor, then challenge
+Beat three dance rivals (neon cap, star shades, comet jacket), survive DJ Zone's Shrinking Dance Floor, then challenge
 The Groovemaster to collect all five outfit pieces. Pizza deliveries earn coins and blocks.
 Progress is saved in the browser.
