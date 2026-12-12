@@ -180,7 +180,7 @@ function validShape(ev){
     typeof ev.content==='string'&&ev.content.length<200000&&typeof ev.created_at==='number'&&typeof ev.kind==='number';
 }
 function Client(urls,WS){
-  this.urls=urls;this.WS=WS||root.WebSocket;this.socks=[];this.subs={};this.queue=[];this.closed=false;this.onstatus=null;this.sent=0;this.recv=0;
+  this.urls=urls;this.WS=WS||root.WebSocket;this.socks=[];this.subs={};this.queue=[];this.closed=false;this.onstatus=null;this.sent=0;this.recv=0;this.accepted=0;this.refusedAt=0;this.slowAt=0;this.startedAt=new Date().getTime();
 }
 Client.prototype.connect=function(){var i;this.closed=false;for(i=0;i<this.urls.length;i++)this._open(i,0);};
 Client.prototype._open=function(i,tries){
@@ -189,6 +189,7 @@ Client.prototype._open=function(i,tries){
   if(this.closed)return;
   function retry(){
     if(self.closed||s.dead)return;s.dead=true;s.ok=false;self._status();
+    if(tries>=6){s.gone=true;return;} /* give up on a relay that keeps failing */
     setTimeout(function(){if(!self.closed)self._open(i,tries+1);},Math.min(30000,1500*(tries+1)));
   }
   try{ws=new this.WS(s.url);}catch(e){retry();return;}
@@ -206,6 +207,12 @@ Client.prototype._open=function(i,tries){
     if(d[0]==='EVENT'){
       sub=self.subs[d[1]];
       if(sub&&validShape(d[2])&&!sub.seen[d[2].id]){sub.seen[d[2].id]=1;self.recv++;try{sub.on(d[2]);}catch(e2){}}
+    }else if(d[0]==='OK'){
+      if(d[2]===false){
+        s.rej=(s.rej||0)+1;self.refusedAt=new Date().getTime();
+        if(typeof d[3]==='string'&&d[3].indexOf('rate-limited')===0){s.mute=new Date().getTime()+30000;self.slowAt=new Date().getTime();}
+        if(s.rej>=5)s.off=true; /* stop writing to a relay that refuses everything */
+      }else{s.rej=0;self.accepted++;}
     }else if(d[0]==='EOSE'){
       sub=self.subs[d[1]];if(sub&&sub.eose&&!sub.eosed){sub.eosed=true;try{sub.eose();}catch(e3){}}
     }
@@ -224,7 +231,8 @@ Client.prototype.unsub=function(id){
   for(i=0;i<this.socks.length;i++)this._send(this.socks[i],['CLOSE',id]);
 };
 Client.prototype.publish=function(ev){
-  var i,n=0;for(i=0;i<this.socks.length;i++)if(this._send(this.socks[i],['EVENT',ev]))n++;
+  var i,n=0,s,now=new Date().getTime();
+  for(i=0;i<this.socks.length;i++){s=this.socks[i];if(s&&!s.off&&!(s.mute&&now<s.mute)&&this._send(s,['EVENT',ev]))n++;}
   if(!n){this.queue.push(ev);if(this.queue.length>20)this.queue.shift();}
   this.sent++;return n;
 };

@@ -17,8 +17,8 @@ the end.
 
 | Version | Theme | Main finding it answers | Size |
 |---|---|---|---|
-| 0.8.1 | Hardening | Online play is unproven on real relays and on the PS4 | Small |
-| 0.9.0 | Daily Groove | Daily challenges and skill-based scoring drive return visits | Medium |
+| 0.8.1 | Hardening | Online play is unproven on real relays and on the PS4 | Small (relay handling shipped in 0.9.0; real relay and PS4 runs still open) |
+| 0.9.0 | Daily Groove | Daily challenges and skill-based scoring drive return visits | Shipped |
 | 0.10.0 | Party Rooms | Playing with friends is the strongest retention driver | Medium |
 | 0.11.0 | Companions | Earned pets are the top collection hook for this age | Medium |
 | 0.12.0 | Builders | Sharing creations keeps sandbox players engaged | Medium |

@@ -1,6 +1,6 @@
 # Blocktown Groove
 
-Version 0.8.0. See [CHANGELOG.md](CHANGELOG.md), [docs/ONLINE.md](docs/ONLINE.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Version 0.9.0. See [CHANGELOG.md](CHANGELOG.md), [docs/ONLINE.md](docs/ONLINE.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 An original browser game: a blocky open city where you build, drive and win dance battles.
 The game is `play.html` plus `net.js` (online play); `index.html` is a landing page with the rules in English and Estonian, plain ES5 and Canvas 2D, no dependencies, so it can
@@ -34,6 +34,8 @@ Or open `play.html` in any browser. Rules are on the landing page and on the in-
 - Placed and broken blocks are saved per player. Players can be deleted on the player screen.
 
 - Optional online play over Nostr with no game server: leaderboards, dance rooms by code, challenge codes and build codes. Off by default.
+
+- Daily and weekly quests, grades from C to S, a groove rating and offline Freeplay.
 
 ## Releasing
 

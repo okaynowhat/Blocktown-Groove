@@ -5,12 +5,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/). While the version is below 1.0.0 the game is still
 untested on a real PS4, and save data or online message formats may change between minor versions.
 
-## [Unreleased]
+## [0.9.0] - 2026-12-12
 
 ### Added
-- Release workflow: tags and publishes a GitHub release for the version in the `VERSION` file.
-- Git tags exist for 0.1.0, 0.2.0 and 0.8.0. GitHub refused tags for 0.3.0 to 0.7.0, so those entries link to their commits.
+- Daily and weekly quests drawn from a fixed pool, paying coins and blocks. Quests rotate by the local date and nothing is lost when one is missed.
+- Grades from C to S after every song, kept per song.
+- Groove rating built from the best score on each song, shown in the pause menu, Freeplay and on player cards.
+- Freeplay: replay any song from the pause menu without going online.
+- Quest counter on the in-game display and a Quests screen in the pause menu.
+- Release workflow that tags and publishes a GitHub release for the version in the `VERSION` file.
 - Phased roadmap in `docs/ROADMAP.md`.
+
+### Changed
+- The online client now reads relay replies: it pauses writing to a relay that answers rate-limited, stops writing to one that keeps refusing, gives up on one that cannot be reached, and tells the player when no relay is reachable.
+- The maximum score per song is now exact, which tightens leaderboard validation.
+- The pause menu lists Resume, Quests, Freeplay, How to play, Online, Language and Switch player.
+
+### Notes
+- Git tags exist for 0.1.0, 0.2.0 and from 0.8.0 on. GitHub refused tags for 0.3.0 to 0.7.0, so those entries link to their commits.
 
 ## [0.8.0] - 2026-12-12
 
@@ -85,6 +97,7 @@ untested on a real PS4, and save data or online message formats may change betwe
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[0.9.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.9.0
 [0.8.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v0.8.0
 [0.7.0]: https://github.com/okaynowhat/Blocktown-Groove/commit/1a9c94b
 [0.6.0]: https://github.com/okaynowhat/Blocktown-Groove/commit/311f578
