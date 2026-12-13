@@ -127,6 +127,22 @@ child can enjoy them without knowing they are about Bitcoin.
 | The coin limit | The node screen states that only 21 million coins can ever exist in Blocktown, and the game enforces it | A fixed supply |
 | Coins and sats | The game keeps the word "coins". The node screen mentions once that grown-ups call the smallest piece of a bitcoin a sat, and that a coin, like a sat, cannot be split | The smallest unit |
 
+From 1.0.0-rc.13 Downtown also has six places to walk up to. Each is a small game.
+
+| Place | What the player does | The idea behind it |
+|---|---|---|
+| Buried treasure (Digger Dee) | Bury 20 coins and get four secret words, shown once. Only the right words in the right order dig the chest up. Any player on the device who knows the words can do it. Giving up loses the chest for good | A backup: whoever has the words has the coins, and nobody can reset them |
+| Copycat Cody | A trickster who turns up once a day in most districts with one of three offers: double your coins, tell me your treasure words, or hurry for a prize. Saying no earns praise and, after three, the title Scam Spotter. Saying yes costs a few coins, or the buried chest | The three classic scams, met safely |
+| Miner's hut | Roll a number at or under the target to find a block. Twelve rolls a day. Finding blocks quickly makes the target harder; slowly, easier. A found block pays coins and goes to the player's node | Mining and the difficulty adjustment |
+| Halving festival | Every 20 blocks the player's node has checked, up to 60, the hut's pay per block halves (8, 4, 2, 1) and the player gets building blocks to celebrate | The halving |
+| Two-key vault | Opens once a day if two of three keys are present: the player, a companion, and the player's node standing in Downtown | Two-of-three shared keys |
+| Lightning kiosk (Snack Stan) | Buy building blocks the normal way (a fee and a three-second wait) or open a lane once and then buy instantly with no fee, closing it to get the rest back | A payment channel |
+| Notice board | Three notes, one with a forged stamp. Compare with the real stamp and pick the fake | Signatures: only the real key makes the real stamp |
+| Node neighbours | A build shared by code carries its maker's node, shown to the visitor with its chain height | Everyone runs the same rules |
+
+Real words and real numbers are kept out of these on purpose. The treasure uses four words from a
+list of eight, not twelve from 2048; the academy gives the real figures.
+
 The district events (payment rush, block relay, six confirmations, backup dive, block fill) work the
 same way: the rule of the game is the idea.
 

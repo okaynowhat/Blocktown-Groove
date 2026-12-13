@@ -22,7 +22,7 @@ content that always carries `v` (format version 1), `n` (index into the preset n
 |---|---|---|---|
 | Best score on a song | `btg1:s:<song>` | `btg1-s-<song>` | `s` score |
 | Challenge code | `btg1:c:<code>` | `btg1-c-<code>` | `s` score, `c` song index |
-| Build code | `btg1:b:<code>` | `btg1-b-<code>` | `d` district, `m` list of at most 600 `[tile index, tile]` pairs, and from 0.12.0 `k` code, `w` week number, `th` theme (0 to 7). Until 1.0.0-rc.3 builds also carried a `btg1-gallery` tag; it is no longer sent or read |
+| Build code | `btg1:b:<code>` | `btg1-b-<code>` | `d` district, `m` list of at most 600 `[tile index, tile]` pairs, and from 0.12.0 `k` code, `w` week number, `th` theme (0 to 7). From 1.0.0-rc.13 optionally `nd`, the maker's node as `[tile index, chain height]`. Until 1.0.0-rc.3 builds also carried a `btg1-gallery` tag; it is no longer sent or read |
 | Reaction to a build | `btg1:x:<code>` | `btg1-x-<code>` | `r` reaction (1 to 4) |
 | Vote for the next district | `btg1:v:d10` | `btg1-v-d10` | `o` option (1 to 3). Earlier votes used `d3` to `d9` |
 | Deletion request | kind 5 | none | `a` tags naming the player's scores, vote and codes. Sent when a player is deleted. Relays may ignore it |

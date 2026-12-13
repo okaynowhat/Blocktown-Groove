@@ -8,14 +8,14 @@ must keep reading everything described here.
 Stored in the browser's local storage under the key `blocktown-groove-v2`, with `fmt` set to 1.
 
 ```
-{ fmt: 1, cur: 0..2, online: bool, seenVer: string,
+{ fmt: 1, cur: 0..2, online: bool, seenVer: string, chest: { w: [4 word indices], c: coins } | null,
   slots: [ slot | null, slot | null, slot | null ] }
 ```
 
 A slot holds: `name` and `ni` (index into the preset names), `look` (five indices), `coins`, `blocks`,
 `items`, `done`, `owned`, `wear`, `best` (score per song), `d` (district), `mods` (block changes per
 district), `q` (quests), `stat` (lifetime counters), `pets` and `pet`, `kit` and `bt` (block types),
-`sea` (seasons), `set` (settings), `acad` and `acad2` to `acad6` (lessons done), `node` (the player's node: district, position, chain height, blocks waiting, whether it is being carried, blocks rejected), `vote` and `voteFor`.
+`sea` (seasons), `set` (settings), `acad` and `acad2` to `acad6` (lessons done), `fun` (state of the Downtown places: dice rolls and target, notes solved today, vault and Cody days, tricks refused, lane balance), `node` (the player's node: district, position, chain height, blocks waiting, whether it is being carried, blocks rejected), `vote` and `voteFor`.
 
 `sk` (signing key), `pubd` (the codes this player has published, used for the deletion request) and
 `seenHelp` complete the list.

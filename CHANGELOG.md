@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 untested on a real PS4. Save data and online message formats are frozen from 1.0.0-rc.1, as described
 in [docs/FORMATS.md](docs/FORMATS.md).
 
+## [1.0.0-rc.13] - 2026-12-13
+
+Six places to visit in Downtown, each a small game with a Bitcoin idea inside it and no lesson attached.
+
+### Added
+- Buried treasure. Digger Dee buries 20 coins and shows four secret words once. Only the right words in the right order dig the chest up again, and any player on the device who knows them can do it. Giving up loses the chest for good.
+- Copycat Cody, a trickster who turns up once a day in most districts with one of three offers. Saying no is praised, and three refusals earn the title Scam Spotter. Saying yes costs up to ten coins, or the buried chest if you tell him the words.
+- Miner's hut. Roll a number at or under the target to find a block, twelve rolls a day. The target gets harder when blocks come quickly and easier when they come slowly. A found block pays coins and goes to your node.
+- Halving festival. Every 20 blocks your node has checked, up to 60, the hut's pay per block halves (8, 4, 2, 1) and you get ten building blocks.
+- Two-key vault. Opens once a day for five coins if two of three keys are present: you, a companion, and your node standing in Downtown.
+- Lightning kiosk. Snack Stan sells five building blocks for three coins. The normal way adds a one-coin fee and a three-second wait. Open a lane with twelve coins and every buy is instant and free until you close it and get the rest back.
+- Notice board. Three notes, one with a forged stamp. The first three found each day pay two coins.
+- Node neighbours. A build shared by code now carries its maker's node, and the visitor sees it with its chain height.
+
+### Changed
+- The build message has a new optional field, `nd`. Older versions ignore it.
+- The buried chest is stored for the device, not for one player, so that the words are what unlocks it.
+
 ## [1.0.0-rc.12] - 2026-12-13
 
 A pass that ties the two halves of the game together: ideas from the academy now show up in ordinary
@@ -389,6 +407,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[1.0.0-rc.13]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.13
 [1.0.0-rc.12]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.12
 [1.0.0-rc.11]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.11
 [1.0.0-rc.10]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.10
