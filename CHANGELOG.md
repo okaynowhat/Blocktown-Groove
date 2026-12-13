@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 untested on a real PS4. Save data and online message formats are frozen from 1.0.0-rc.1, as described
 in [docs/FORMATS.md](docs/FORMATS.md).
 
+## [1.0.0-rc.5] - 2026-12-13
+
+### Added
+- "Exit to home page" in the pause menu. It saves progress, leaves any dance room, closes the online connection and opens the landing page.
+- A "Home page" button on the title screen, also on the X key and the Circle button.
+- "What's new" in the pause menu, so the release notes can be read again at any time.
+
+### Changed
+- The pause menu has twelve entries in two columns of six.
+
 ## [1.0.0-rc.4] - 2026-12-12
 
 Hardening release. It fixes the findings of an adversarial review (three independent reviewers:
@@ -268,6 +278,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[1.0.0-rc.5]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.5
 [1.0.0-rc.4]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.4
 [1.0.0-rc.3]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.3
 [1.0.0-rc.2]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.2

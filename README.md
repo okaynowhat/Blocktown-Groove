@@ -30,7 +30,7 @@ Or open `play.html` in any browser. Rules are on the landing page and on the in-
 - Two districts: Downtown and Sunset Shore (reached by ferry after winning the Groove Crown), each with its own rivals, boss, song, event and outfit set.
 - Sharp rendering at the screen's own resolution, with automatic detail reduction on slow devices.
 
-- Pause menu (P, Esc, Options or the MENU button) with resume, rules, language and switch player.
+- Pause menu (P, Esc, Options or the MENU button) with resume, rules, language and switch player. It includes Exit to home page.
 - Placed and broken blocks are saved per player. Players can be deleted on the player screen.
 
 - Optional online play over Nostr with no game server: leaderboards, dance rooms by code, challenge codes and build codes. Off by default.
