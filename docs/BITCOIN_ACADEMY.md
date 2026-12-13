@@ -1,6 +1,6 @@
 # Block Academy: study plan
 
-The Block Academy is five courses of seven short lessons inside the game that teach how Bitcoin works and
+The Block Academy is six courses of seven short lessons inside the game that teach how Bitcoin works and
 the habits that go with it. Professor Block runs it in Downtown (available from the start) and in
 Frosty Harbour. Each lesson is three short screens and one question, in English and Estonian. Lesson
 four adds a hands-on mining mini-game.
@@ -113,6 +113,32 @@ Guardian" label.
 | 6 | Rules of the land | Every country has rules about money | The rules cover bitcoin and differ by country | Gains are often taxable; keep records; check your own authority |
 | 7 | Think for yourself | Loud voices on both sides want something | Ask how they know and what they gain; nobody knows the future price | The same test for any investment claim |
 
+## Course 6: The bigger picture
+
+Opens when Course 5 is finished. Every lesson ends with a note for grown-ups. Finishing it earns the
+Star Cape and the "Block Grandmaster" label.
+
+| Step | Lesson | The simple picture | What is learned | Note for grown-ups |
+|---|---|---|---|---|
+| 1 | Counting in blocks | Every block has a number; Bitcoin's calendar is the block count | Block height; the reward halves every 210,000 blocks. Includes a mini-game: jump 210,000 blocks at a time and watch the reward halve | Halving dates are estimates; the height is exact |
+| 2 | Why blocks stay small | Bigger blocks would shut ordinary people out | The trade between payments per block and how many people can check the rules | The long argument over block size; small payments belong on layers |
+| 3 | A node at home | A small quiet computer and a big disk | What a node needs and what it gives: certainty, not coins | Several hundred gigabytes; pruned nodes need far less |
+| 4 | Code anyone can read | Many eyes on every change; nobody is forced to update | Why open code can be trusted without trusting its authors | Review is only as good as the reviewers; download from the official source |
+| 5 | Spot the scam | Scammers want coins or the secret words | The one rule that stops most scams. Includes a mini-game: four messages, scam or fine | Adults are caught too; money sent is almost never recovered |
+| 6 | What Bitcoin is not good at | Slow on the main chain, mistakes are final, price jumps, energy is argued over | Knowing the weak points is part of understanding | Be wary of anyone who cannot name a drawback |
+| 7 | Good money habits | Spend less than you get; save first; never borrow to buy | Habits matter more than which money you choose | Living costs, reserve, debts, and only then anything that can fall in price |
+
+Lessons six and seven are there on purpose: a course about Bitcoin that never names its drawbacks, or
+that skips ordinary money sense, would not be honest teaching.
+
+## Star Station, the tenth district
+
+The fifth Bitcoin district, in orbit. Its event is a block fill: ten payments are waiting, each
+showing its fee, and the block fits six. The player has to pick the six that add up to at least 38,
+which only works by choosing high fees, the way miners do. Filling the block with low fees ends the
+round with an explanation and no prize. The rivals are Orbit Opal, Satellite Sid, Halley Height and
+the boss Commander Cosmos. Professor Block is in the district.
+
 ## Coral Deep, the ninth district
 
 The fourth Bitcoin district, under the sea. Its event is a backup dive: the player collects the twelve
@@ -162,6 +188,9 @@ The district turns the same ideas into play. It is reached by ferry after the Fr
 | Difficulty period | every 2016 blocks, about two weeks | No |
 | Confirmations for a large payment | six, about an hour | Common practice, not a rule |
 | Hash function | SHA-256 | No |
+| Halving interval | 210,000 blocks, about four years | No |
+| First block number | 0 | No |
+| Disk space for a full node | "several hundred gigabytes" | Grows every year; recheck the wording from time to time |
 | Six dice rolls | 46,656 outcomes | No |
 | Number of possible keys | far more than grains of sand on Earth (about 10^77 keys against roughly 10^19 grains) | No |
 | Block time | about ten minutes | No |

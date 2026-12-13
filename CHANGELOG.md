@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 untested on a real PS4. Save data and online message formats are frozen from 1.0.0-rc.1, as described
 in [docs/FORMATS.md](docs/FORMATS.md).
 
+## [1.0.0-rc.11] - 2026-12-13
+
+### Added
+- Tenth district, Star Station, reached by ferry after the Pearl Crown. It is the fifth district built around Bitcoin: a station in orbit with dishes, stars, shooting stars, floaty low-gravity driving and its own song.
+- Block fill event with Tally Tess: ten payments are waiting, each showing its fee, and the block fits six. Pick six that add up to at least 38 sats in 70 seconds to win the Moon Boots. Filling the block with low fees ends the round with an explanation and no prize.
+- Space mail deliveries with Rocket Rita.
+- Four new rivals, Orbit Opal, Satellite Sid, Halley Height and the boss Commander Cosmos, with a new twist: the arrows spin as they fly, so the column matters more than the shape.
+- A new outfit: Space Helmet, Star Visor, Space Suit, Moon Boots and the Star Crown, with its own wardrobe tab.
+- Block Academy Course 6, "The bigger picture": counting in blocks, why blocks stay small, a node at home, code anyone can read, spotting scams, what Bitcoin is not good at, and good money habits. Each lesson ends with a note for grown-ups. Finishing it earns the Star Cape and the "Block Grandmaster" label.
+- Two new mini-games in Course 6: jump ahead 210,000 blocks at a time and watch the reward halve, and decide whether each of four messages is a scam.
+- Freeplay lists forty songs.
+
+### Changed
+- The academy's course tabs now show short labels ("Course 1" to "Course 6"). The full course name is on the line under the lesson list.
+
 ## [1.0.0-rc.10] - 2026-12-13
 
 ### Added
@@ -358,6 +373,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[1.0.0-rc.11]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.11
 [1.0.0-rc.10]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.10
 [1.0.0-rc.9]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.9
 [1.0.0-rc.8]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.8

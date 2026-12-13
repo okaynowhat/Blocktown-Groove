@@ -32,6 +32,7 @@ the end.
 | 1.0.0-rc.8 | Release candidate 8 | Seventh district, Desert Circuit, and paged menus | Shipped |
 | 1.0.0-rc.9 | Release candidate 9 | Eighth district, Volcano Valley, and academy Course 4 | Shipped |
 | 1.0.0-rc.10 | Release candidate 10 | Ninth district, Coral Deep, and academy Course 5 | Shipped |
+| 1.0.0-rc.11 | Release candidate 11 | Tenth district, Star Station, and academy Course 6 | Shipped |
 | 1.0.0 | Stable | Promote the release candidate once it has been played on a PS4 Pro | Open: needs the console |
 
 Sizes are relative: small is about a day of focused work, medium two to three, large four or more.
@@ -134,7 +135,7 @@ Sizes are relative: small is about a day of focused work, medium two to three, l
 
 ## After 1.0
 
-- A tenth district guided by the vote (Star Station, Rooftop Gardens or Jungle Falls). Districts five to nine (1.0.0-rc.6 to rc.10) were vote options picked by the makers, because the vote has never run with real players.
+- An eleventh district guided by the vote (Clockwork Town, Rooftop Gardens or Jungle Falls). Districts five to ten (1.0.0-rc.6 to rc.11) were vote options picked by the makers, because the vote has never run with real players.
 - A third academy course for older players and a "spot the scam" practice mode.
 - Party room extras and more small modes as players ask for them.
 

@@ -15,7 +15,7 @@ Stored in the browser's local storage under the key `blocktown-groove-v2`, with 
 A slot holds: `name` and `ni` (index into the preset names), `look` (five indices), `coins`, `blocks`,
 `items`, `done`, `owned`, `wear`, `best` (score per song), `d` (district), `mods` (block changes per
 district), `q` (quests), `stat` (lifetime counters), `pets` and `pet`, `kit` and `bt` (block types),
-`sea` (seasons), `set` (settings), `acad` and `acad2` to `acad5` (lessons done), `vote` and `voteFor`.
+`sea` (seasons), `set` (settings), `acad` and `acad2` to `acad6` (lessons done), `vote` and `voteFor`.
 
 `sk` (signing key), `pubd` (the codes this player has published, used for the deletion request) and
 `seenHelp` complete the list.
