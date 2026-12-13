@@ -6,7 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 untested on a real PS4. Save data and online message formats are frozen from 1.0.0-rc.1, as described
 in [docs/FORMATS.md](docs/FORMATS.md).
 
-## [Unreleased]
+## [1.0.0-rc.6] - 2026-12-13
+
+### Added
+- Fifth district, Neon Night, reached by ferry after the Block Crown: a city after dark with neon signs, its own song and a soft pool of light around the player.
+- Sign rush event with Sparky Sue: switch on nine dark signs in 65 seconds to win the Glow Kicks.
+- Noodle deliveries with Noodle Nia.
+- Four new rivals, Flicker Finn, Glow Gwen, Laser Leo and the boss Empress Aurora, with a new twist: the arrows flash with the beat.
+- A new outfit: Glow Cap, Light Specs, Light-Up Jacket, Glow Kicks and the Neon Crown, with its own wardrobe tab.
+- Freeplay lists twenty songs.
+
+### Changed
+- The district guide shows five cards and the wardrobe has seven tabs.
+- The district vote now asks about a sixth district: Cloud Harbour, Rooftop Gardens or Jungle Falls. It uses a new tag (`btg1:v:d5`), so earlier votes are not carried over.
 
 ### Fixed
 - The landing page footer showed version 1.0.0-rc.3 after two later releases. The page now takes the version from the VERSION file, and the release and deploy checks fail if the page shows a different one.
@@ -283,6 +295,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[1.0.0-rc.6]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.6
 [1.0.0-rc.5]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.5
 [1.0.0-rc.4]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.4
 [1.0.0-rc.3]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.3

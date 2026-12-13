@@ -26,6 +26,8 @@ the end.
 | 0.14.0 | Seasons and Care | Events keep a game fresh; children's design codes ask for break nudges | Shipped |
 | 1.0.0-rc.1 | Release candidate | Third district, Block Academy, frozen formats, online play confirmed on real relays | Shipped |
 | 1.0.0-rc.2 | Release candidate 2 | Fourth district, Lightning Hills, and academy Course 2 | Shipped |
+| 1.0.0-rc.4 | Release candidate 4 | Hardening after an adversarial review | Shipped |
+| 1.0.0-rc.6 | Release candidate 6 | Fifth district, Neon Night, and exit to the home page | Shipped |
 | 1.0.0 | Stable | Promote the release candidate once it has been played on a PS4 Pro | Open: needs the console |
 
 Sizes are relative: small is about a day of focused work, medium two to three, large four or more.
@@ -128,7 +130,7 @@ Sizes are relative: small is about a day of focused work, medium two to three, l
 
 ## After 1.0
 
-- A fifth district chosen by the vote (Neon Night, Rooftop Gardens or Jungle Falls), with a stated closing date. The fourth, Lightning Hills, was chosen by the project owner.
+- A sixth district guided by the vote (Cloud Harbour, Rooftop Gardens or Jungle Falls). The fifth, Neon Night, shipped in 1.0.0-rc.6; it was one of the vote options and was picked by the makers, because the vote had never run with real players.
 - A third academy course for older players and a "spot the scam" practice mode.
 - Party room extras and more small modes as players ask for them.
 
