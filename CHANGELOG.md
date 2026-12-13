@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 untested on a real PS4. Save data and online message formats are frozen from 1.0.0-rc.1, as described
 in [docs/FORMATS.md](docs/FORMATS.md).
 
+## [1.0.0-rc.7] - 2026-12-13
+
+### Added
+- Sixth district, Cloud Harbour, reached by ferry after the Neon Crown. It is the second district built around Bitcoin, with a sky theme, drifting cloud shadows and its own song.
+- Block relay event with Relay Rae: carry a newly found block to eight nodes in 75 seconds to win the Wind Boots.
+- Airmail deliveries with Airmail Abe.
+- Four new rivals, Genesis Gia, Halving Hank, Hodl Holly and the boss Captain Consensus, with a new twist: the wind makes the arrows sway.
+- A new outfit: Aviator Cap, Sky Goggles, Flight Jacket, Wind Boots and the Sky Crown, with its own wardrobe tab.
+- Block Academy Course 3, "In the real world": where Bitcoin came from, the ten-minute clock, sats, your keys or someone else's, a fresh address each time, energy and mining, and rules that are hard to change. Each lesson ends with a note for grown-ups. Finishing it earns the Block Medal and the "Block Captain" label.
+- A new mini-game in Course 3: blocks are arriving too fast or too slow, and the player chooses whether the puzzle should get harder or easier.
+- Freeplay lists twenty-four songs.
+
+### Changed
+- The academy screen has three course tabs, the district guide shows six cards and the wardrobe has eight tabs.
+- The district vote now asks about a seventh district: Desert Circuit, Rooftop Gardens or Jungle Falls. It uses a new tag (`btg1:v:d6`), so earlier votes are not carried over.
+
 ## [1.0.0-rc.6] - 2026-12-13
 
 ### Added
@@ -295,6 +311,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[1.0.0-rc.7]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.7
 [1.0.0-rc.6]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.6
 [1.0.0-rc.5]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.5
 [1.0.0-rc.4]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.4

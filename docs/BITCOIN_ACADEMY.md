@@ -1,6 +1,6 @@
 # Block Academy: study plan
 
-The Block Academy is two courses of seven short lessons inside the game that teach how Bitcoin works and
+The Block Academy is three courses of seven short lessons inside the game that teach how Bitcoin works and
 the habits that go with it. Professor Block runs it in Downtown (available from the start) and in
 Frosty Harbour. Each lesson is three short screens and one question, in English and Estonian. Lesson
 four adds a hands-on mining mini-game.
@@ -59,6 +59,34 @@ lesson works for a child and for an adult reading along. Finishing it earns the 
 6. Lightning is for quick everyday payments; the main chain is for settling.
 7. Stay quiet about what you hold, use fresh addresses, and treat urgency as a warning.
 
+## Course 3: In the real world
+
+Opens when Course 2 is finished. It revisits a few ideas from the earlier courses (sats, the
+difficulty adjustment, key custody, fresh addresses) and takes each one further, then adds history,
+energy and how rules change. Every lesson ends with a note for grown-ups. Finishing it earns the
+Block Medal and the "Block Captain" label.
+
+| Step | Lesson | The simple picture | What is learned | Note for grown-ups |
+|---|---|---|---|---|
+| 1 | Where Bitcoin came from | A short plan in 2008, the first block on 3 January 2009, an inventor who left | Bitcoin has no boss and kept running without its inventor | The white paper is nine pages and worth reading |
+| 2 | The ten-minute clock | The puzzle gets harder or easier every 2016 blocks | The difficulty adjustment keeps blocks about ten minutes apart. Includes a mini-game: blocks too fast or too slow, choose harder or easier | More mining power means more security, not faster coins |
+| 3 | Tiny pieces called sats | One bitcoin is 100 million sats | Nobody needs a whole coin | "One coin costs too much" is a unit mix-up |
+| 4 | Your keys or someone else's | A locker someone else holds the key to | Custody is a trade-off between convenience and responsibility | Buy from a regulated company, withdraw, verify on the device, test with a small amount |
+| 5 | A fresh address each time | One set of secret words makes many addresses | Address reuse links payments; a wrong address cannot be undone | Clipboard malware; compare first and last characters |
+| 6 | Energy and mining | Electricity is what makes cheating expensive | Why proof of work uses energy, where miners look for it, and that people disagree | Figures vary by source and year; check the method |
+| 7 | Rules that are hard to change | Almost everyone has to agree | Why the 21 million limit is believable | Upgrades are opt-in; changing rules without agreement makes a different coin |
+
+Lesson six is written to be even-handed: it states that people disagree about mining's energy use
+and that asking the question is fair.
+
+## Cloud Harbour, the sixth district
+
+The second Bitcoin district. Its event is a block relay: a new block has been found and the player
+carries it to eight nodes before the clock runs out, which is the game's picture of blocks spreading
+across the network to be checked. The rivals are Genesis Gia, Halving Hank, Hodl Holly and the boss
+Captain Consensus, named after ideas from the lessons. Professor Block is in the district, so Course 3
+can be taken there.
+
 ## Lightning Hills, the fourth district
 
 The district turns the same ideas into play. It is reached by ferry after the Frost Crown.
@@ -81,7 +109,9 @@ The district turns the same ideas into play. It is reached by ferry after the Fr
 |---|---|---|
 | Supply limit | 21 million | No |
 | Smallest unit | 100 million sats per bitcoin | No |
-| Start | 2009, by someone using the name Satoshi Nakamoto | No |
+| Start | 2009, by someone using the name Satoshi Nakamoto. Plan shared in 2008; first block on 3 January 2009 (Course 3, lesson 1) | No |
+| Length of the white paper | nine pages | No |
+| Difficulty period | every 2016 blocks, about two weeks | No |
 | Block time | about ten minutes | No |
 | Reward halving | about every four years | The lessons give no current reward figure, so nothing needs updating |
 | Difficulty adjustment | about every two weeks | No |

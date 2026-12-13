@@ -47,7 +47,8 @@ Or open `play.html` in any browser. Rules are on the landing page and on the in-
 
 - Free seasons that never close, a settings screen, a break reminder and a parents page.
 
-- Five districts: Downtown, Sunset Shore, Frosty Harbour, Lightning Hills and Neon Night.
+- Six districts: Downtown, Sunset Shore, Frosty Harbour, Lightning Hills, Neon Night and Cloud Harbour.
+- Block Academy: three optional courses of seven short lessons on how Bitcoin works, with mini-games and notes for grown-ups.
 - District guide at the ferry, with look-only tours of locked districts.
 - Block Academy: two courses of seven short lessons on how Bitcoin works, the second with notes for grown-ups.
 

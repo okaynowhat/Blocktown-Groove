@@ -99,7 +99,7 @@ function sfx(kind){
 
 /* ---------- world ---------- */
 var tiles=[],cars=[],npcs=[],mini=null,mctx=null,D=null,DI=-1,worlds=[],chunks={},chunkN=0,CS=8;
-var SOLID={2:1,3:1,4:1,7:1,9:1,21:1,23:1,24:1,25:1,13:1,14:1,15:1,16:1,17:1,18:1},TALL={2:1,4:1,13:1,14:1,15:1,16:1,17:1};
+var SOLID={2:1,3:1,4:1,7:1,9:1,21:1,23:1,24:1,25:1,26:1,13:1,14:1,15:1,16:1,17:1,18:1},TALL={2:1,4:1,13:1,14:1,15:1,16:1,17:1};
 function tget(x,y){return(x<0||y<0||x>=MW||y>=MH)?3:tiles[y*MW+x];}
 function solidAt(px,py){return SOLID[tget(Math.floor(px/T),Math.floor(py/T))]===1;}
 function boxHits(x,y,r){return solidAt(x-r,y-r)||solidAt(x+r,y-r)||solidAt(x-r,y+r)||solidAt(x+r,y+r);}
@@ -179,6 +179,19 @@ function genNeon(){
     else if(lx===6||lx===3||ly===6||ly===3)t=6;
     else if(bx===3&&by===2)t=5;
     else{h=(bx*13+by*7+bx*by*5)%10;if(h<3)t=rnd()<0.13?25:(rnd()<0.07?7:0);else t=2;}
+    tl[y*MW+x]=t;
+  }
+  return tl;
+}
+function genCloud(){
+  var rnd=RNG(6021),x,y,lx,ly,bx,by,t,h,tl=[];
+  for(y=0;y<MH;y++)for(x=0;x<MW;x++){
+    lx=x%10;ly=y%9;bx=Math.floor((x+4)/10);by=Math.floor((y+3)/9);
+    if(x===0||y===0||x===MW-1||y===MH-1)t=3;
+    else if(lx===4||lx===5||ly===4||ly===5)t=1;
+    else if(lx===6||lx===3||ly===6||ly===3)t=6;
+    else if(bx===3&&by===2)t=((x+y)%2)?10:5;
+    else{h=(bx*3+by*11+bx*by*9)%10;if(h<4)t=rnd()<0.14?26:(rnd()<0.05?7:0);else t=2;}
     tl[y*MW+x]=t;
   }
   return tl;
@@ -272,11 +285,29 @@ var DIST=[
   add('job','Noodle Nia',corner(4,3),{skin:'#e0ac69',shirt:'#e4572e',pants:'#22252e',hair:3,hairc:'#2b1b12'},{items:{specs:1}});
   add('shop','Stylist Sky',corner(4,1),{skin:'#e0ac69',shirt:'#b06cff',pants:'#222222',hair:3,hairc:'#ff6fb5'},{items:{party:1}});
   add('ferry','Captain Coral',corner(5,3),{skin:'#c68642',shirt:'#f2f2f2',pants:'#1f5f8b',hair:1,hairc:'#f2f2f2'},{items:{cap:1}});
+ }},
+{id:'cloud',nameK:'dCloud',gen:genCloud,spawn:[47,24],ferrySpawn:[47,24],sfx:'6',sky:1,
+ bld:['#f2f6fb','#8cc8f5','#f7931a','#b9d4ee','#5fa8e0','#ffd9a3'],grass:'#cfe3f5',
+ items:['aviator','goggles','flightj','windboots','skycrown'],rids:['k1','k2','k3'],bossId:'kboss',eventItem:'windboots',
+ objEvent:'objRae',prEvent:'prRae',objBoss:'objBoss6',bossNeed:'bossNeed6',winT:'king6',winP:'kingP6',byMax:4,
+ cars:[[28,22],[35,18],[14,30],[44,13],[20,40]],
+ song:{bass:[0,-1,7,-1,12,-1,7,-1,0,-1,7,-1,14,-1,12,-1],roots:[110,110,130.8,146.8,110,110,98,146.8],kick:[1,0,0,0,0,0,1,0,1,0,0,1,0,0,1,0],
+  mel:[16,-1,19,-1,21,-1,24,-1,21,-1,19,-1,16,-1,14,-1]},
+ npcs:function(add){
+  add('rival','Genesis Gia',corner(1,1),{skin:'#ffdbac',shirt:'#f7931a',pants:'#1f5f8b',hair:3,hairc:'#f2f2f2'},{id:'k1',item:'aviator',diff:3,dens:0.9,len:44,dbl:0.3,sway:1});
+  add('rival','Halving Hank',corner(5,1),{skin:'#8d5524',shirt:'#4dabf7',pants:'#22252e',hair:1,hairc:'#2b1b12'},{id:'k2',item:'goggles',diff:3.05,dens:0.91,len:44,dbl:0.32,sway:1});
+  add('rival','Hodl Holly',corner(2,4),{skin:'#e0ac69',shirt:'#f2f2f2',pants:'#f7931a',hair:2,hairc:'#c0392b'},{id:'k3',item:'flightj',diff:3.1,dens:0.92,len:48,dbl:0.34,sway:1});
+  add('boss','Captain Consensus',{x:30*T,y:18*T+16},{skin:'#c68642',shirt:'#1f3a6e',pants:'#111111',hair:1,hairc:'#f2f2f2'},{id:'kboss',item:'skycrown',diff:3.2,dens:0.94,len:60,dbl:0.36,sway:1,items:{flightj:1,goggles:1}});
+  add('event','Relay Rae',corner(1,3),{skin:'#ffdbac',shirt:'#5fa8e0',pants:'#3a3d4d',hair:3,hairc:'#6b3e1e'},{items:{goggles:1}});
+  add('job','Airmail Abe',corner(4,3),{skin:'#8d5524',shirt:'#f2f2f2',pants:'#1f5f8b',hair:1,hairc:'#2b1b12'},{items:{aviator:1}});
+  add('shop','Stylist Sky',corner(4,1),{skin:'#e0ac69',shirt:'#b06cff',pants:'#222222',hair:3,hairc:'#ff6fb5'},{items:{party:1}});
+  add('ferry','Captain Coral',corner(5,3),{skin:'#c68642',shirt:'#f2f2f2',pants:'#1f5f8b',hair:1,hairc:'#f2f2f2'},{items:{cap:1}});
+  add('acad','Professor Block',corner(2,2),{skin:'#e0ac69',shirt:'#f7931a',pants:'#22252e',hair:1,hairc:'#f2f2f2'},{items:{shades:1}});
  }}];
 
 
 function bcol(x,y){var bx=Math.floor((x+4)/10),by=Math.floor((y+3)/9);return D.bld[(bx*3+by*5+Math.floor(((x+4)%10)/3))%6];}
-var MINI={0:'#6cbf5a',1:'#4a4a52',2:'#b0b0c0',3:'#3b8fd9',4:'#b07a3a',5:'#ff00ff',6:'#c9c4b8',7:'#2f7d32',8:'#9a8f80',9:'#2f7d32',10:'#b98b57',11:'#f0dca0',12:'#e4572e',13:'#e4572e',14:'#4f86c6',15:'#51cf66',16:'#ffd43b',17:'#9fd0f2',18:'#ffe680',19:'#eef3f8',20:'#bfe3ff',21:'#2f6d4a',23:'#8a8f9c',24:'#ffd43b',25:'#ff4dd2'};
+var MINI={0:'#6cbf5a',1:'#4a4a52',2:'#b0b0c0',3:'#3b8fd9',4:'#b07a3a',5:'#ff00ff',6:'#c9c4b8',7:'#2f7d32',8:'#9a8f80',9:'#2f7d32',10:'#b98b57',11:'#f0dca0',12:'#e4572e',13:'#e4572e',14:'#4f86c6',15:'#51cf66',16:'#ffd43b',17:'#9fd0f2',18:'#ffe680',19:'#eef3f8',20:'#bfe3ff',21:'#2f6d4a',23:'#8a8f9c',24:'#ffd43b',25:'#ff4dd2',26:'#ffffff'};
 function miniTile(x,y){mctx.fillStyle=MINI[tget(x,y)];mctx.fillRect(x*2,y*2,2,2);miniVer++;}
 function npcOf(type){var i;for(i=0;i<npcs.length;i++)if(npcs[i].type===type)return npcs[i];return npcs[0];}
 function loadDistrict(i){
@@ -308,6 +339,7 @@ function drawTile(g,x,y,sx,sy){
   if(t===23){grass();C('rgba(0,0,0,0.22)',18,21,12);C('#8a8f9c',16,17,12);C('#a4a9b6',13,13,7);C('#6f7481',21,21,4);}
   else if(t===24){grass();C('rgba(0,0,0,0.22)',19,22,10);R('#3a3d4d',11,5,10,22);R('#5c6078',11,5,10,3);g.fillStyle='#ffd43b';g.beginPath();g.moveTo(sx+18,sy+8);g.lineTo(sx+12,sy+17);g.lineTo(sx+16,sy+17);g.lineTo(sx+14,sy+25);g.lineTo(sx+20,sy+15);g.lineTo(sx+16,sy+15);g.closePath();g.fill();}
   else if(t===25){grass();c=['#ff4dd2','#39ff88','#00e5ff','#ffd43b'][h%4];C('rgba(0,0,0,0.3)',18,26,8);R('#5c6078',15,12,3,16);g.fillStyle=c;g.globalAlpha=0.22;g.fillRect(sx+2,sy+1,28,16);g.globalAlpha=1;R('#15131c',5,3,22,12);R(c,7,5,18,8);R('#ffffff',9,7,(h>>4)%8+5,1.5);R('#15131c',9,10,(h>>8)%9+4,1.5);}
+  else if(t===26){grass();C('rgba(60,90,130,0.18)',18,23,11);C('#ffffff',11,18,8);C('#ffffff',20,17,9);C('#ffffff',16,12,8);C('#eaf3fb',14,20,6);C('#eaf3fb',22,20,5);}
   else if(t===19)snow();
   else if(t===21){snow();C('rgba(0,0,0,0.2)',19,21,12);for(i=0;i<3;i++){g.fillStyle=i===1?'#2f6d4a':'#3a8259';g.beginPath();g.moveTo(sx+16,sy+2+i*6);g.lineTo(sx+16+9+i*2,sy+13+i*7);g.lineTo(sx+16-9-i*2,sy+13+i*7);g.closePath();g.fill();}R('#ffffff',13,4,6,3);R('#ffffff',9,14,5,2);R('#ffffff',18,20,5,2);}
   else if(t===20){R('#bfe3ff',0,0,T,T);R('#d8efff',h%18+2,(h>>4)%22+3,12,2);R('#a9d4f5',(h>>8)%20+2,(h>>12)%24+3,9,2);g.strokeStyle='rgba(255,255,255,0.7)';g.lineWidth=1;g.beginPath();g.moveTo(sx+(h>>3)%20+4,sy+6);g.lineTo(sx+(h>>7)%20+6,sy+26);g.stroke();}
@@ -386,7 +418,7 @@ function chunkAt(cx,cy){
 
 /* ---------- language ---------- */
 var LANG='en';
-var L={en:{dNeon:"Neon Night",objSue:"Win Sparky Sue's sign rush",prSue:"Start the sign rush",neonStart:"Sign rush! Switch on 9 dark signs in 65 seconds.",objNeon:"Switch on signs {0}/9  {1}s",neonWin:"The street is glowing! You won the Glow Kicks!",neonWin2:"The street is glowing again! +15 coins",neonFail:"Time is up! Talk to Sparky Sue to retry.",objBoss5:"Challenge Empress Aurora on the light stage",bossNeed5:"\"Come back with the cap, specs, jacket and kicks.\"",king5:"Night Champion!",kingP5:"You beat Empress Aurora and won the Neon Crown.",pizzaHurry5:"Noodle Nia: \"Hurry, the noodles are getting cold!\"",delStart5:"Night delivery! Take the noodles before they go cold.",tooSlow5:"Too slow, the noodles went cold. Try again at Noodle Nia.",objDeliver5:"Deliver the noodles!  {0}s",pizzaHere5:"NOODLES HERE",prPizza5:"Noodle delivery job",i_glowcap:"Glow Cap",i_specs:"Light Specs",i_lightj:"Light-Up Jacket",i_glowkicks:"Glow Kicks",i_neoncrown:"Neon Crown",locked5:"Win it in the night city",g4:"A city at night: dark signs to switch on, noodle runs and arrows that flash with the beat",strobeHint:"New here: the arrows flash with the beat!",
+var L={en:{dCloud:"Cloud Harbour",objRae:"Win Relay Rae's block relay",prRae:"Start the block relay",nodeStart:"Block relay! Carry the new block to all 8 nodes in 75 seconds so they can check it.",objNode:"Nodes reached {0}/8  {1}s",nodeWin:"Every node checked the block! You won the Wind Boots!",nodeWin2:"Every node checked the block again! +15 coins",nodeFail:"Time is up! Talk to Relay Rae to retry.",objBoss6:"Challenge Captain Consensus on the sky deck",bossNeed6:"\"Come back with the cap, goggles, jacket and boots.\"",king6:"Sky Champion!",kingP6:"You beat Captain Consensus and won the Sky Crown.",pizzaHurry6:"Airmail Abe: \"Hurry, the airship leaves soon!\"",delStart6:"Airmail! Get this parcel to the airship in time.",tooSlow6:"Too slow, the airship left. Try again at Airmail Abe.",objDeliver6:"Airmail delivery!  {0}s",pizzaHere6:"AIRMAIL HERE",prPizza6:"Airmail delivery job",i_aviator:"Aviator Cap",i_goggles:"Sky Goggles",i_flightj:"Flight Jacket",i_windboots:"Wind Boots",i_skycrown:"Sky Crown",i_medal:"Block Medal",locked6:"Win it at the cloud harbour",g5:"The second Bitcoin district: a block relay between nodes, airmail runs, swaying arrows and Academy Course 3",swayHint:"New here: the wind makes the arrows sway!",course3:"Course 3: In the real world",course3Locked:"Finish Course 2 first.",acadP3:"Seven lessons on history, sats, custody and energy, with notes for grown-ups.",captain:"Block Captain",acad3Done:"You finished Course 3 and earned the Block Medal!",lockAcad3:"Finish Course 3 of the academy",diffT:"Blocks are arriving every {0} minutes. The goal is 10. What should the puzzle become? Pick, then press GO.",diffGoal:"GOAL: 10 MIN",diffNow:"now: {0} min",diffB0:"Harder",diffB1:"Easier",diffOk0:"Right! Blocks were too fast, so the puzzle gets harder. Now try the next one.",diffOk1:"Right! Blocks were too slow, so the puzzle gets easier. The clock is steady again.",diffNo:"Not quite. That would push the blocks even further from ten minutes.",tryAgainD:"Try again",c1t:"Where Bitcoin came from",c1s1:"In 2008 someone using the name Satoshi Nakamoto shared a short plan for money that works without a bank.",c1s2:"The first block was made on 3 January 2009. It is called the genesis block.",c1s3:"Later Satoshi stopped writing, and nobody knows who it was. Bitcoin kept running anyway, because no single person runs it.",c1q:"Who runs Bitcoin today?",c1o1:"Satoshi Nakamoto",c1o2:"A big bank",c1o3:"Nobody alone: everyone who runs the rules",c1x:"Right. Bitcoin has no boss. It keeps going because thousands of people run the same rules.",c1g:"The plan is the Bitcoin white paper from 2008. It is nine pages long, and it is still the best short description of the system.",c2t:"The ten-minute clock",c2s1:"A new block arrives about every ten minutes. That rhythm is Bitcoin's clock.",c2s2:"If more miners join, blocks would come too fast. So every 2016 blocks, about two weeks, the puzzle gets harder or easier.",c2s3:"This is called the difficulty adjustment. It keeps the clock steady, and nobody has to be in charge of it.",c2q:"Blocks are arriving every 6 minutes. What happens at the next adjustment?",c2o1:"The puzzle gets harder",c2o2:"The puzzle gets easier",c2o3:"Nothing changes",c2x:"Right. More miners do not make new coins arrive faster. The puzzle simply gets harder.",c2g:"More mining power makes the network harder to attack, not faster. Nobody can speed up the supply schedule by adding machines.",c3t:"Tiny pieces called sats",c3s1:"One bitcoin can be split into 100 million tiny pieces. They are called satoshis, or sats.",c3s2:"So nobody needs a whole bitcoin. People own, send and save a few thousand sats at a time.",c3s3:"It works like cents and euros, only with many more pieces.",c3q:"How many sats are in one bitcoin?",c3o1:"100",c3o2:"1 million",c3o3:"100 million",c3x:"Right. 100 million sats make one bitcoin, so even a small amount can be counted exactly.",c3g:"\"One coin costs too much\" is a unit mix-up. What matters is the share of the 21 million, not the number of whole coins.",c4t:"Your keys or someone else's",c4s1:"Some companies keep bitcoin for people. It is like a locker that someone else holds the key to.",c4s2:"That is easy, but you have to trust the company. Some have been hacked or have closed, and people lost their coins.",c4s3:"With your own keys, nobody can lose or freeze your coins for you. But then keeping them safe is your job.",c4q:"What is the trade-off of holding your own keys?",c4o1:"Payments cost more",c4o2:"You are in charge, and you are responsible",c4o3:"Your coins slowly disappear",c4x:"Right. Your own keys mean more freedom and more responsibility at the same time.",c4g:"A common path: buy from a regulated company, then withdraw to a wallet you control. Check the address on the wallet's own screen and send a small test amount first.",c5t:"A fresh address each time",c5s1:"A wallet can make as many addresses as you like, all from the same secret words.",c5s2:"Using a new address for every payment makes it harder for others to add up what you have.",c5s3:"Always check an address before sending, or scan its code. A payment to the wrong address cannot be undone.",c5q:"Why use a new address for each payment?",c5o1:"It protects your privacy",c5o2:"It makes payments faster",c5o3:"Old addresses wear out",c5x:"Right. Fresh addresses keep your payments from being linked together so easily.",c5g:"Some malware swaps a copied address for a thief's. Compare the first and last characters on both screens before you send.",c6t:"Energy and mining",c6s1:"Mining uses a lot of electricity. That is on purpose: it is what makes cheating so expensive.",c6s2:"Miners look for the cheapest power. Often that is power nobody else is using, like spare wind, water or sun far from cities.",c6s3:"People disagree about whether this is a good use of energy. It is fair to ask, and to look at the numbers.",c6q:"Why does mining use energy?",c6o1:"To make cheating costly",c6o2:"To print coins faster",c6o3:"For no reason at all",c6x:"Right. The work that goes into each block is what makes the record so hard to rewrite.",c6g:"Figures for mining's energy use and energy sources vary a lot by source and year. Check the method behind any number, whichever side quotes it.",c7t:"Rules that are hard to change",c7s1:"Bitcoin's rules live in software that anyone can read and run.",c7s2:"To change a rule, almost everyone who runs the software has to agree. So changes are rare and slow.",c7s3:"That is why people trust the 21 million limit. No small group can change it.",c7q:"Who can change the 21 million limit?",c7o1:"The miners on their own",c7o2:"No small group: nearly everyone would have to agree",c7o3:"The biggest company",c7x:"Right. Rules that are hard to change are what make a promise believable.",c7g:"Upgrades are reviewed in public and each node chooses whether to run them. A group that changes the rules without agreement ends up with a different coin, not a changed Bitcoin.",dNeon:"Neon Night",objSue:"Win Sparky Sue's sign rush",prSue:"Start the sign rush",neonStart:"Sign rush! Switch on 9 dark signs in 65 seconds.",objNeon:"Switch on signs {0}/9  {1}s",neonWin:"The street is glowing! You won the Glow Kicks!",neonWin2:"The street is glowing again! +15 coins",neonFail:"Time is up! Talk to Sparky Sue to retry.",objBoss5:"Challenge Empress Aurora on the light stage",bossNeed5:"\"Come back with the cap, specs, jacket and kicks.\"",king5:"Night Champion!",kingP5:"You beat Empress Aurora and won the Neon Crown.",pizzaHurry5:"Noodle Nia: \"Hurry, the noodles are getting cold!\"",delStart5:"Night delivery! Take the noodles before they go cold.",tooSlow5:"Too slow, the noodles went cold. Try again at Noodle Nia.",objDeliver5:"Deliver the noodles!  {0}s",pizzaHere5:"NOODLES HERE",prPizza5:"Noodle delivery job",i_glowcap:"Glow Cap",i_specs:"Light Specs",i_lightj:"Light-Up Jacket",i_glowkicks:"Glow Kicks",i_neoncrown:"Neon Crown",locked5:"Win it in the night city",g4:"A city at night: dark signs to switch on, noodle runs and arrows that flash with the beat",strobeHint:"New here: the arrows flash with the beat!",
 saveBackup:'Your saved game could not be read. A backup copy was kept and a fresh game was started.',saveUnreadable:'Your saved game could not be read. Nothing will be saved in this session, so the old data stays untouched.',saveNewer:'This saved game comes from a newer version of the game. Reload the page to update. Nothing will be saved until then.',saveFailMsg:'Saving failed: the browser storage is full or blocked.',profileBroken:'That player could not be opened.',
 guideT:'Districts',gHere:'You are here',gGo:'Travel here',gTour:'Take a tour',gLock:'Unlock: win the {0}',gOutfit:'Outfit {0}/5',
 g0:'Rhythm battles, the Shrinking Dance Floor, car tag and the build race',g1:'Double arrows, a shell hunt on the beach and ice cream runs',
@@ -414,7 +446,7 @@ tagYouIt:'You are IT! Tag someone  {0}s',tagRun:'{0} is IT. Keep away  {1}s',tag
 tagEnd:'Car tag over: place {0} of 4. +{1} coins',tagStay:'Stay in the car until the round ends.',
 raceStart:'Build race! Copy the pattern onto the marked plot.',objRace:'Copy the pattern  {0}s',raceEnd:'Pattern done: place {0} of 3. +{1} coins',raceFail:'Time is up. Try the build race again!',pattern:'PATTERN',
 oVote:'Vote for the next district',voteT:'Vote: the next district',voteP:'Which district would you like next? The makers use the votes as a guide. You can change your vote any time.',
-v1:'Cloud Harbour',v1d:'Floating islands, airships and bridges in the sky',v2:'Rooftop Gardens',v2d:'Bridges and gardens high above the streets',v3:'Jungle Falls',v3d:'A river, rope bridges and a hidden waterfall',votes:'Votes: {0}',yourVote:'Your vote',
+v1:'Desert Circuit',v1d:'A racing oasis with dunes and a night market',v2:'Rooftop Gardens',v2d:'Bridges and gardens high above the streets',v3:'Jungle Falls',v3d:'A river, rope bridges and a hidden waterfall',votes:'Votes: {0}',yourVote:'Your vote',
 gallery:'Build gallery',galTheme:"This week's theme: {0}",galEmpty:'No builds shared yet. Share yours!',galVisit:'Visit',galCode:'Enter a code',galBlocks:'Blocks: {0}',galReact:'Reactions: {0}',
 react:'React:',rx1:'Cool',rx2:'Clever',rx3:'Funny',rx4:'Huge',rxSent:'Reaction sent: {0}',buildTheme:"Entered in this week's theme: {0}",
 kit:'Builder kit',kitCol:'Colour blocks',kitGlass:'Glass',kitLamp:'Lamps',kitOwned:'Owned',kitNote:'Press T, Triangle or the block chip above BUILD to change block type.',
@@ -440,7 +472,7 @@ stReady:'Ready',stDance:'Dancing',roomSong:'Song: {0}',host:'host',songDone:'Son
 chalMade:'Challenge code',chalMadeP:'Friends who enter this code try to beat your {0} on {1}.',chalFrom:'Challenge from {0}',chalBeat:'Beat {0} points on {1}.',playNow:'Play now',chalWin:'You beat {0}!',chalLose:'{0} keeps the record.',
 searching:'Searching...',notFound:'Nothing found for that code.',buildCode:'Build code',buildP:'Friends who enter this code can visit your {0}.',buildNone:'Place or break some blocks in your own city first.',
 visitingT:"Visiting {0}'s build. Changes here are not saved.",needShore:'Unlock Sunset Shore first to visit this build.',backHome:'Back in your own city.',
-newsT:"What's new",news1:'Neon Night: a fifth district, a city after dark',news2:'Sign rush, noodle deliveries and four new rivals',news3:'New twist: the arrows flash with the beat',news4:'A new outfit to win, ending with the Neon Crown',news5:'Also: Exit to home page in the pause menu, and safer online play.',
+newsT:"What's new",news1:'Cloud Harbour: a sixth district, and the second about Bitcoin',news2:'Block relay: carry a new block to every node',news3:'Academy Course 3: history, sats, custody, energy, rules',news4:'New mini-game: keep the ten-minute clock steady',news5:'Also new lately: Neon Night, the fifth district.',
 del:'Delete',delQ:'Delete {0}?',delWarn:'All progress will be lost.',delYes:'Yes, delete',cancel:'Cancel',hintDel:'X key or Circle: delete the selected player',
 btnMenu:'MENU',paused:'Paused',resume:'Resume',langRow:'Language: English',noPause:'',
 dDown:'Downtown',dShore:'Sunset Shore',prFerry:'Take the ferry to {0}',ferryLocked:'Captain Coral: "The ferry sails once you wear the Groove Crown."',
@@ -486,7 +518,7 @@ whoPlays:'Who is playing?',newPlayer:'New player',pieces:'{0}/20 outfit pieces',
 makeYou:'Create your dancer',c_name:'Name',c_skin:'Skin',c_hair:'Hair',c_hairc:'Hair colour',c_shirt:'Shirt',c_pants:'Trousers',done:'Done',
 hair0:'None',hair1:'Short',hair2:'Tall',hair3:'Long',wardrobe:'Wardrobe',wearing:'Wearing',wear:'Put on',locked:'Win it in the city',
 notEnough:'Not enough coins. Deliver pizza to earn more.',bought:'Bought: {0}',changeLook:'Change look',switchP:'Switch player',exitHome:'Exit to home page',homePage:'Home page',close:'Close'
-},et:{dNeon:"Neoonöö",objSue:"Võida Sparky Sue sildijooks",prSue:"Alusta sildijooksu",neonStart:"Sildijooks! Lülita 65 sekundiga sisse 9 pimedat silti.",objNeon:"Lülita sildid sisse {0}/9  {1} s",neonWin:"Tänav särab! Võitsid helktossud!",neonWin2:"Tänav särab jälle! +15 münti",neonFail:"Aeg sai otsa! Räägi Sparky Suega, et uuesti proovida.",objBoss5:"Kutsu Empress Aurora valguslaval välja",bossNeed5:"\"Tule tagasi nokamütsi, prillide, jope ja tossudega.\"",king5:"Öö meister!",kingP5:"Võitsid Empress Aurora ja said neoonkrooni.",pizzaHurry5:"Noodle Nia: \"Kiirusta, nuudlid jahtuvad!\"",delStart5:"Öövedu! Vii nuudlid kohale enne, kui need jahtuvad.",tooSlow5:"Liiga aeglane, nuudlid jahtusid ära. Proovi uuesti Noodle Nia juures.",objDeliver5:"Vii nuudlid kohale!  {0} s",pizzaHere5:"NUUDLID SIIA",prPizza5:"Nuudliveo töö",i_glowcap:"Helkmüts",i_specs:"Valgusprillid",i_lightj:"Valgusjope",i_glowkicks:"Helktossud",i_neoncrown:"Neoonkroon",locked5:"Võida öölinnas",g4:"Öine linn: pimedad sildid, mida sisse lülitada, nuudliveod ja rütmis vilkuvad nooled",strobeHint:"Uus: nooled vilguvad rütmis!",
+},et:{dCloud:"Pilvesadam",objRae:"Võida Relay Rae plokiteatejooks",prRae:"Alusta plokiteatejooksu",nodeStart:"Plokiteatejooks! Vii uus plokk 75 sekundiga kõigi 8 sõlmeni, et need saaksid seda kontrollida.",objNode:"Sõlmi läbitud {0}/8  {1} s",nodeWin:"Kõik sõlmed kontrollisid ploki üle! Võitsid tuulesaapad!",nodeWin2:"Kõik sõlmed kontrollisid ploki jälle üle! +15 münti",nodeFail:"Aeg sai otsa! Räägi Relay Raega, et uuesti proovida.",objBoss6:"Kutsu Captain Consensus taevatekil välja",bossNeed6:"\"Tule tagasi lendurimütsi, prillide, jope ja saabastega.\"",king6:"Taeva meister!",kingP6:"Võitsid Captain Consensuse ja said taevakrooni.",pizzaHurry6:"Airmail Abe: \"Kiirusta, õhulaev lahkub kohe!\"",delStart6:"Õhupost! Vii see pakk õigeks ajaks õhulaevale.",tooSlow6:"Liiga aeglane, õhulaev lahkus. Proovi uuesti Airmail Abe juures.",objDeliver6:"Õhupost!  {0} s",pizzaHere6:"ÕHUPOST SIIA",prPizza6:"Õhuposti töö",i_aviator:"Lendurimüts",i_goggles:"Taevaprillid",i_flightj:"Lennujope",i_windboots:"Tuulesaapad",i_skycrown:"Taevakroon",i_medal:"Plokimedal",locked6:"Võida pilvesadamas",g5:"Teine Bitcoini linnaosa: plokiteatejooks sõlmede vahel, õhupost, õõtsuvad nooled ja akadeemia 3. kursus",swayHint:"Uus: tuul paneb nooled õõtsuma!",course3:"3. kursus: päris maailmas",course3Locked:"Lõpeta kõigepealt 2. kursus.",acadP3:"Seitse õppetundi ajaloost, satidest, hoiustamisest ja energiast koos märkustega täiskasvanule.",captain:"Plokikapten",acad3Done:"Lõpetasid 3. kursuse ja teenisid plokimedali!",lockAcad3:"Lõpeta akadeemia 3. kursus",diffT:"Plokid saabuvad iga {0} minuti järel. Eesmärk on 10. Milliseks peaks mõistatus muutuma? Vali ja vajuta GO.",diffGoal:"EESMÄRK: 10 MIN",diffNow:"praegu: {0} min",diffB0:"Raskemaks",diffB1:"Kergemaks",diffOk0:"Õige! Plokid tulid liiga kiiresti, seega muutub mõistatus raskemaks. Proovi nüüd järgmist.",diffOk1:"Õige! Plokid tulid liiga aeglaselt, seega muutub mõistatus kergemaks. Kell käib jälle ühtlaselt.",diffNo:"Mitte päris. Nii liiguksid plokid kümnest minutist veel kaugemale.",tryAgainD:"Proovi uuesti",c1t:"Kust Bitcoin pärit on",c1s1:"2008. aastal jagas keegi, kes kasutas nime Satoshi Nakamoto, lühikest plaani rahast, mis toimib ilma pangata.",c1s2:"Esimene plokk tehti 3. jaanuaril 2009. Seda nimetatakse algplokiks.",c1s3:"Hiljem lõpetas Satoshi kirjutamise ja keegi ei tea, kes ta oli. Bitcoin töötas sellegipoolest edasi, sest seda ei juhi ükski üksik inimene.",c1q:"Kes juhib Bitcoini täna?",c1o1:"Satoshi Nakamoto",c1o2:"Suur pank",c1o3:"Mitte keegi üksi: kõik, kes reegleid käitavad",c1x:"Õige. Bitcoinil ei ole ülemust. See töötab edasi, sest tuhanded inimesed käitavad samu reegleid.",c1g:"See plaan on 2008. aasta Bitcoini valge raamat. See on üheksa lehekülge pikk ja siiani parim lühike kirjeldus süsteemist.",c2t:"Kümne minuti kell",c2s1:"Uus plokk saabub umbes iga kümne minuti järel. See rütm on Bitcoini kell.",c2s2:"Kui kaevandajaid lisandub, tuleksid plokid liiga kiiresti. Seepärast muutub mõistatus iga 2016 ploki ehk umbes kahe nädala järel raskemaks või kergemaks.",c2s3:"Seda nimetatakse raskusastme kohandamiseks. See hoiab kella ühtlasena ja keegi ei pea seda juhtima.",c2q:"Plokid saabuvad iga 6 minuti järel. Mis juhtub järgmisel kohandamisel?",c2o1:"Mõistatus muutub raskemaks",c2o2:"Mõistatus muutub kergemaks",c2o3:"Midagi ei muutu",c2x:"Õige. Rohkem kaevandajaid ei too uusi münte kiiremini. Mõistatus muutub lihtsalt raskemaks.",c2g:"Suurem kaevandamisvõimsus teeb võrgu ründamise raskemaks, mitte võrgu kiiremaks. Masinaid lisades ei saa keegi müntide väljastamise graafikut kiirendada.",c3t:"Pisikesed tükid ehk satid",c3s1:"Ühe bitcoini saab jagada 100 miljoniks pisikeseks tükiks. Neid nimetatakse satoshideks ehk satideks.",c3s2:"Seega ei vaja keegi tervet bitcoini. Inimesed omavad, saadavad ja säästavad korraga mõnda tuhandet satti.",c3s3:"See toimib nagu sendid ja eurod, ainult et tükke on palju rohkem.",c3q:"Mitu satti on ühes bitcoinis?",c3o1:"100",c3o2:"1 miljon",c3o3:"100 miljonit",c3x:"Õige. 100 miljonit satti teeb kokku ühe bitcoini, seega saab ka väikest summat täpselt arvestada.",c3g:"\"Üks münt maksab liiga palju\" on ühikute segiajamine. Loeb osa 21 miljonist, mitte tervete müntide arv.",c4t:"Sinu võtmed või kellegi teise omad",c4s1:"Mõned ettevõtted hoiavad bitcoine inimeste eest. See on nagu kapp, mille võti on kellegi teise käes.",c4s2:"See on mugav, aga ettevõtet tuleb usaldada. Mõnda on häkitud või mõni on suletud ja inimesed on oma mündid kaotanud.",c4s3:"Oma võtmetega ei saa keegi sinu münte sinu eest kaotada ega külmutada. Aga siis on nende turvaline hoidmine sinu ülesanne.",c4q:"Mis on oma võtmete hoidmise hind?",c4o1:"Maksed lähevad kallimaks",c4o2:"Sina otsustad ja sina vastutad",c4o3:"Sinu mündid kaovad tasapisi",c4x:"Õige. Oma võtmed tähendavad korraga rohkem vabadust ja rohkem vastutust.",c4g:"Levinud tee: osta reguleeritud ettevõttelt ja kanna seejärel raha rahakotti, mida kontrollid ise. Kontrolli aadressi rahakoti enda ekraanilt ja saada esmalt väike proovisumma.",c5t:"Iga kord uus aadress",c5s1:"Rahakott saab teha nii palju aadresse, kui soovid, ja kõik need tulevad samadest salasõnadest.",c5s2:"Kui kasutad iga makse jaoks uut aadressi, on teistel raskem kokku lugeda, kui palju sul on.",c5s3:"Kontrolli aadressi alati enne saatmist või skaneeri selle kood. Valele aadressile saadetud makset ei saa tagasi võtta.",c5q:"Miks kasutada iga makse jaoks uut aadressi?",c5o1:"See kaitseb sinu privaatsust",c5o2:"See teeb maksed kiiremaks",c5o3:"Vanad aadressid kuluvad ära",c5x:"Õige. Uute aadressidega ei ole sinu makseid nii lihtne omavahel siduda.",c5g:"Mõni pahavara vahetab kopeeritud aadressi varga omaga. Võrdle enne saatmist mõlemal ekraanil aadressi esimesi ja viimaseid märke.",c6t:"Energia ja kaevandamine",c6s1:"Kaevandamine kasutab palju elektrit. See on meelega nii: just see teeb petmise nii kalliks.",c6s2:"Kaevandajad otsivad kõige odavamat elektrit. Sageli on see elekter, mida keegi teine ei kasuta, näiteks ülejääv tuule-, vee- või päikeseenergia linnadest kaugel.",c6s3:"Inimesed vaidlevad, kas see on hea energiakasutus. Seda on aus küsida ja numbreid uurida.",c6q:"Miks kaevandamine energiat kasutab?",c6o1:"Et petmine oleks kallis",c6o2:"Et münte kiiremini trükkida",c6o3:"Ilma igasuguse põhjuseta",c6x:"Õige. Igasse plokki pandud töö teebki arvestuse ümberkirjutamise nii raskeks.",c6g:"Andmed kaevandamise energiakulu ja energiaallikate kohta erinevad allikati ja aastati palju. Kontrolli iga numbri taga olevat meetodit, ükskõik kumb pool seda esitab.",c7t:"Reeglid, mida on raske muuta",c7s1:"Bitcoini reeglid on tarkvaras, mida igaüks saab lugeda ja käitada.",c7s2:"Reegli muutmiseks peavad nõustuma peaaegu kõik, kes seda tarkvara käitavad. Seepärast on muudatused haruldased ja aeglased.",c7s3:"Just sellepärast usaldatakse 21 miljoni piiri. Ükski väike rühm ei saa seda muuta.",c7q:"Kes saab 21 miljoni piiri muuta?",c7o1:"Kaevandajad omapäi",c7o2:"Mitte ükski väike rühm: nõustuma peaksid peaaegu kõik",c7o3:"Kõige suurem ettevõte",c7x:"Õige. Lubadus on usutav just siis, kui reegleid on raske muuta.",c7g:"Uuendused vaadatakse avalikult läbi ja iga sõlm otsustab ise, kas neid käitada. Rühm, kes muudab reegleid ilma kokkuleppeta, saab teise mündi, mitte muudetud Bitcoini.",dNeon:"Neoonöö",objSue:"Võida Sparky Sue sildijooks",prSue:"Alusta sildijooksu",neonStart:"Sildijooks! Lülita 65 sekundiga sisse 9 pimedat silti.",objNeon:"Lülita sildid sisse {0}/9  {1} s",neonWin:"Tänav särab! Võitsid helktossud!",neonWin2:"Tänav särab jälle! +15 münti",neonFail:"Aeg sai otsa! Räägi Sparky Suega, et uuesti proovida.",objBoss5:"Kutsu Empress Aurora valguslaval välja",bossNeed5:"\"Tule tagasi nokamütsi, prillide, jope ja tossudega.\"",king5:"Öö meister!",kingP5:"Võitsid Empress Aurora ja said neoonkrooni.",pizzaHurry5:"Noodle Nia: \"Kiirusta, nuudlid jahtuvad!\"",delStart5:"Öövedu! Vii nuudlid kohale enne, kui need jahtuvad.",tooSlow5:"Liiga aeglane, nuudlid jahtusid ära. Proovi uuesti Noodle Nia juures.",objDeliver5:"Vii nuudlid kohale!  {0} s",pizzaHere5:"NUUDLID SIIA",prPizza5:"Nuudliveo töö",i_glowcap:"Helkmüts",i_specs:"Valgusprillid",i_lightj:"Valgusjope",i_glowkicks:"Helktossud",i_neoncrown:"Neoonkroon",locked5:"Võida öölinnas",g4:"Öine linn: pimedad sildid, mida sisse lülitada, nuudliveod ja rütmis vilkuvad nooled",strobeHint:"Uus: nooled vilguvad rütmis!",
 saveBackup:'Sinu salvestatud mängu ei õnnestunud lugeda. Sellest hoiti alles varukoopia ja alustati uut mängu.',saveUnreadable:'Sinu salvestatud mängu ei õnnestunud lugeda. Sel korral ei salvestata midagi, et vanad andmed jääksid puutumata.',saveNewer:'See salvestatud mäng pärineb mängu uuemast versioonist. Uuendamiseks laadi leht uuesti. Seni ei salvestata midagi.',saveFailMsg:'Salvestamine ebaõnnestus: brauseri salvestusruum on täis või blokeeritud.',profileBroken:'Seda mängijat ei õnnestunud avada.',
 guideT:'Linnaosad',gHere:'Sa oled siin',gGo:'Sõida siia',gTour:'Tee ringkäik',gLock:'Avamiseks võida {0}',gOutfit:'Kostüüm {0}/5',
 g0:'Rütmilahingud, kahanev tantsupõrand, autokull ja ehitusvõistlus',g1:'Topeltnooled, merikarbijaht rannas ja jäätiseveod',
@@ -514,7 +546,7 @@ tagYouIt:'Sina oled kull! Püüa keegi kinni  {0} s',tagRun:'{0} on kull. Hoia e
 tagEnd:'Autokull läbi: {0}. koht 4-st. +{1} münti',tagStay:'Püsi autos, kuni voor lõpeb.',
 raceStart:'Ehitusvõistlus! Ehita muster märgitud platsile.',objRace:'Ehita muster  {0} s',raceEnd:'Muster valmis: {0}. koht 3-st. +{1} münti',raceFail:'Aeg sai otsa. Proovi ehitusvõistlust uuesti!',pattern:'MUSTER',
 oVote:'Hääleta järgmise linnaosa poolt',voteT:'Hääletus: järgmine linnaosa',voteP:'Millist linnaosa sooviksid järgmisena? Tegijad kasutavad hääli suunanäitajana. Oma häält saad igal ajal muuta.',
-v1:'Pilvesadam',v1d:'Hõljuvad saared, õhulaevad ja sillad taevas',v2:'Katuseaiad',v2d:'Sillad ja aiad kõrgel tänavate kohal',v3:'Džunglikosk',v3d:'Jõgi, köissillad ja peidetud kosk',votes:'Hääli: {0}',yourVote:'Sinu hääl',
+v1:'Kõrberingrada',v1d:'Võidusõiduoaas luidete ja ööturuga',v2:'Katuseaiad',v2d:'Sillad ja aiad kõrgel tänavate kohal',v3:'Džunglikosk',v3d:'Jõgi, köissillad ja peidetud kosk',votes:'Hääli: {0}',yourVote:'Sinu hääl',
 gallery:'Ehitiste galerii',galTheme:'Selle nädala teema: {0}',galEmpty:'Ühtegi ehitist pole veel jagatud. Jaga enda oma!',galVisit:'Külasta',galCode:'Sisesta kood',galBlocks:'Klotse: {0}',galReact:'Reaktsioone: {0}',
 react:'Reageeri:',rx1:'Lahe',rx2:'Nutikas',rx3:'Naljakas',rx4:'Hiiglaslik',rxSent:'Reaktsioon saadetud: {0}',buildTheme:'Osaleb selle nädala teemas: {0}',
 kit:'Ehitaja komplekt',kitCol:'Värvilised klotsid',kitGlass:'Klaas',kitLamp:'Lambid',kitOwned:'Olemas',kitNote:'Klotsi tüübi vahetamiseks vajuta T, Kolmnurk või EHITA kohal olevat klotsimärki.',
@@ -540,7 +572,7 @@ stReady:'Valmis',stDance:'Tantsib',roomSong:'Lugu: {0}',host:'looja',songDone:'L
 chalMade:'Väljakutse kood',chalMadeP:'Sõbrad, kes selle koodi sisestavad, proovivad ületada sinu tulemust {0} loos {1}.',chalFrom:'Väljakutse mängijalt {0}',chalBeat:'Ületa {0} punkti loos {1}.',playNow:'Mängi kohe',chalWin:'Sa võitsid mängijat {0}!',chalLose:'{0} hoiab rekordit.',
 searching:'Otsin...',notFound:'Selle koodiga ei leitud midagi.',buildCode:'Ehitise kood',buildP:'Sõbrad, kes selle koodi sisestavad, saavad külastada sinu linnaosa: {0}.',buildNone:'Pane või lõhu kõigepealt oma linnas mõni klots.',
 visitingT:'Külastad mängija {0} ehitist. Muudatusi siin ei salvestata.',needShore:'Selle ehitise külastamiseks ava kõigepealt Loojangurand.',backHome:'Oled tagasi oma linnas.',
-newsT:'Mis on uut',news1:'Neoonöö: viies linnaosa, linn pärast pimeduse saabumist',news2:'Sildijooks, nuudliveod ja neli uut rivaali',news3:'Uus nipp: nooled vilguvad rütmis',news4:'Uus riietus, mille viimane osa on neoonkroon',news5:'Lisaks: pausimenüüs Välju avalehele ja turvalisem võrgumäng.',
+newsT:'Mis on uut',news1:'Pilvesadam: kuues linnaosa ja teine, mis räägib Bitcoinist',news2:'Plokiteatejooks: vii uus plokk iga sõlmeni',news3:'Akadeemia 3. kursus: ajalugu, satid, hoiustamine, energia, reeglid',news4:'Uus minimäng: hoia kümne minuti kell ühtlasena',news5:'Hiljuti lisandus ka Neoonöö, viies linnaosa.',
 del:'Kustuta',delQ:'Kustutada {0}?',delWarn:'Kogu edu läheb kaotsi.',delYes:'Jah, kustuta',cancel:'Tühista',hintDel:'X-klahv või Ring: kustuta valitud mängija',
 btnMenu:'MENÜÜ',paused:'Paus',resume:'Jätka',langRow:'Keel: eesti',
 dDown:'Kesklinn',dShore:'Loojangurand',prFerry:'Sõida praamiga: {0}',ferryLocked:'Captain Coral: "Praam väljub siis, kui kannad Groove\'i krooni."',
@@ -601,7 +633,7 @@ var SHIRTS=['#3b6fd9','#e4572e','#2fbf8a','#ffd43b','#b06cff','#ff6fb5','#f2f2f2
 var PANTS=['#222a44','#3a3a3a','#5b4636','#1f5f8b','#6a2c70','#c9c4b8'];
 var NAMES=['Dash','Pixel','Nova','Ziggy','Blaze','Luna','Rocket','Echo','Miko','Jazz','Turbo','Kiki','Bolt','Sunny','Rio','Koda'];
 var SHOP=[['phones',30],['cape',50],['pack',40],['party',25],['visor',60]];
-var ICOL={cap:'#19d3da',shades:'#15131c',jacket:'#12a39a',shoes:'#ffcf33',crown:'#ffb300',phones:'#ff4d6d',cape:'#7c3aed',pack:'#ff8a3d',party:'#ff6fb5',visor:'#00e5ff',straw:'#e8c36a',lei:'#ff6fb5',palm:'#2f9e44',sandals:'#4dabf7',shell:'#ff8fab',miner:'#ffd43b',keyneck:'#cfd3dc',vest:'#3a3d4d',boots:'#f7931a',blockcrown:'#f7931a',gown:'#22252e',beanie:'#e4572e',scarf:'#d62828',parka:'#4dabf7',skates:'#cfd3dc',icecrown:'#9fd0f2',hoodie:'#f7931a',sband:'#ffd43b',glowj:'#ff6fb5',boltcap:'#22252e',stormcape:'#1f3a6e',bloom:'#2f9e44',leaf:'#51cf66',glowcap:'#ff4dd2',specs:'#00e5ff',lightj:'#1b1d3a',glowkicks:'#39ff88',neoncrown:'#ff4dd2'};
+var ICOL={cap:'#19d3da',shades:'#15131c',jacket:'#12a39a',shoes:'#ffcf33',crown:'#ffb300',phones:'#ff4d6d',cape:'#7c3aed',pack:'#ff8a3d',party:'#ff6fb5',visor:'#00e5ff',straw:'#e8c36a',lei:'#ff6fb5',palm:'#2f9e44',sandals:'#4dabf7',shell:'#ff8fab',miner:'#ffd43b',keyneck:'#cfd3dc',vest:'#3a3d4d',boots:'#f7931a',blockcrown:'#f7931a',gown:'#22252e',beanie:'#e4572e',scarf:'#d62828',parka:'#4dabf7',skates:'#cfd3dc',icecrown:'#9fd0f2',hoodie:'#f7931a',sband:'#ffd43b',glowj:'#ff6fb5',boltcap:'#22252e',stormcape:'#1f3a6e',bloom:'#2f9e44',leaf:'#51cf66',glowcap:'#ff4dd2',specs:'#00e5ff',lightj:'#1b1d3a',glowkicks:'#39ff88',neoncrown:'#ff4dd2',aviator:'#8b5a2b',goggles:'#4dabf7',flightj:'#8b5a2b',windboots:'#4dabf7',skycrown:'#ffffff',medal:'#ffd43b'};
 var STORE_KEY='blocktown-groove-v2',store={cur:0,slots:[null,null,null]},save=null,SAVE_FMT=1;
 /* saveRO: never write (the stored data is newer or could not be backed up). saveNote: message key shown on the player screen. */
 var saveRO=false,saveNote='',saveFail=0,saveWarnT=0,dirty=[false,false,false];
@@ -679,7 +711,7 @@ function migrateSlot(s){
   if(s.stat!==undefined){if(!isObj(s.stat))s.stat={};cleanMap(s.stat,function(k2,v){return typeof v==='number'&&isFinite(v)&&v>=0;});}
   if(s.kit!==undefined&&!isObj(s.kit))s.kit={};
   if(s.bt!==undefined&&inti(s.bt,0,6,-1)<0)s.bt=0;
-  for(i=0;i<2;i++){k=i?'acad2':'acad';if(s[k]!==undefined&&!(isList(s[k])&&s[k].length===7))delete s[k];}
+  for(i=0;i<3;i++){k=['acad','acad2','acad3'][i];if(s[k]!==undefined&&!(isList(s[k])&&s[k].length===7))delete s[k];}
   if(s.mods!==undefined){
     if(!isObj(s.mods))delete s.mods;
     else for(k in s.mods)if(s.mods.hasOwnProperty(k)){
@@ -768,7 +800,7 @@ function cChange(row,d){
 }
 function cDone(){persist();P.look=lookOf(save);menuT=Date.now();if(cfrom==='shop')state='shop';else enterGame(psel);}
 /* ---------- online (Nostr) ---------- */
-var VERSION='1.0.0-rc.6';
+var VERSION='1.0.0-rc.7';
 /* ?ns= and plain ws:// relays are for testing and only work from a local copy of the game. */
 var LOCAL=(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
 var NS=(function(){var m=/[?&]ns=([a-z0-9]{3,12})(&|$)/.exec(location.search);return(m&&LOCAL)?m[1]:'btg1';})();
@@ -1201,7 +1233,7 @@ function forget(s){
     netStart();if(!net)return;
     pk=BTGNet.pubKey(s.sk);
     for(i=0;i<CHARTS.length;i++)tags.push(['a','30078:'+pk+':'+NS+':s:'+CHARTS[i].id]);
-    tags.push(['a','30078:'+pk+':'+NS+':v:d4']);tags.push(['a','30078:'+pk+':'+NS+':v:d5']);
+    tags.push(['a','30078:'+pk+':'+NS+':v:d4']);tags.push(['a','30078:'+pk+':'+NS+':v:d5']);tags.push(['a','30078:'+pk+':'+NS+':v:d6']);
     d=isList(s.pubd)?s.pubd:[];
     for(i=0;i<d.length&&i<200;i++)if(typeof d[i]==='string'&&/^[a-z0-9:]{3,40}$/.test(d[i]))tags.push(['a','30078:'+pk+':'+d[i]]);
     net.publish(BTGNet.makeEvent(s.sk,5,tags,''));
@@ -1310,13 +1342,13 @@ function updateRace(dt){
 }
 var voteMap={},voteN=0,voteDirty=false,voteAt=0;
 function voteOpen(){
-  if(save.voteFor!=='d5'){save.vote=0;save.voteFor='d5';}
+  if(save.voteFor!=='d6'){save.vote=0;save.voteFor='d6';}
   voteMap={};voteN=0;voteDirty=false;
   voteCounts=[0,0,0,0];if(save.vote)voteCounts[save.vote]=1;vsel=save.vote?save.vote-1:0;state='vote';menuT=Date.now();
   if(!net)return;
   net.unsub('vote');
   var mine=BTGNet.pubKey(ident());
-  net.sub('vote',{kinds:[30078],'#t':[NS+'-v-d5'],limit:500},function(ev){
+  net.sub('vote',{kinds:[30078],'#t':[NS+'-v-d6'],limit:500},function(ev){
     var o=parseMsg(ev);
     if(!o||!ival(o.o,1,3)||o.pk===mine)return;
     if(has(voteMap,o.pk)){if(voteMap[o.pk].at>=o.at)return;}else{if(voteN>=3000)return;voteN++;}
@@ -1334,7 +1366,7 @@ function voteAct(i){
   if(i===3){if(net)net.unsub('vote');state='online';return;}
   if(save.vote===i+1)return;
   if(save.vote)voteCounts[save.vote]=Math.max(0,voteCounts[save.vote]-1);
-  save.vote=i+1;voteDirty=true;voteAt=0;persist();sfx('coin');pub(NS+':v:d5',NS+'-v-d5',{o:i+1});
+  save.vote=i+1;voteDirty=true;voteAt=0;persist();sfx('coin');pub(NS+':v:d6',NS+'-v-d6',{o:i+1});
 }
 function fVote(j){return function(){vsel=j;voteAct(j);};}
 function drawVote(){
@@ -1481,18 +1513,20 @@ function drawSettings(){
 }
 /* ---------- Block Academy: two courses of seven short lessons about how Bitcoin works ---------- */
 var COURSES=[{p:'a',key:'acad',L:[{r:0},{r:1},{r:2},{r:0,mini:'mine'},{r:1},{r:1},{r:2}]},
-             {p:'b',key:'acad2',L:[{r:1},{r:0,mini:'fee'},{r:1},{r:2},{r:2},{r:0,mini:'ln'},{r:1}]}];
+             {p:'b',key:'acad2',L:[{r:1},{r:0,mini:'fee'},{r:1},{r:2},{r:2},{r:0,mini:'ln'},{r:1}]},
+             {p:'c',key:'acad3',L:[{r:2},{r:0,mini:'diff'},{r:2},{r:1},{r:0},{r:0},{r:1}]}];
 var ACAD=COURSES[0].L,asel=0,acourse=0,les=null;
-function acadInit(){if(!save.acad)save.acad=[0,0,0,0,0,0,0];if(!save.acad2)save.acad2=[0,0,0,0,0,0,0];}
+function acadInit(){if(!save.acad)save.acad=[0,0,0,0,0,0,0];if(!save.acad2)save.acad2=[0,0,0,0,0,0,0];if(!save.acad3)save.acad3=[0,0,0,0,0,0,0];}
+function courseLocked(c){return c>0&&acadCountOf(save,COURSES[c-1].key)<7;}
 function acadCountOf(s,key){var i,n=0;if(!s||!s[key])return 0;for(i=0;i<7;i++)if(s[key][i])n++;return n;}
 function acadCount(s){return acadCountOf(s,'acad');}
-function openAcad(){acadInit();acourse=acadCount(save)===7?1:0;asel=Math.min(6,acadCountOf(save,COURSES[acourse].key));state='acad';menuT=Date.now();P.target=null;}
+function openAcad(){acadInit();acourse=acadCount(save)===7?(acadCountOf(save,'acad2')===7?2:1):0;asel=Math.min(6,acadCountOf(save,COURSES[acourse].key));state='acad';menuT=Date.now();P.target=null;}
 function acadAct(i){
   var arr=save[COURSES[acourse].key];
   if(i===7){state='play';return;}
-  if(acourse===1&&acadCount(save)<7){toast(tr('course2Locked'),2);return;}
+  if(courseLocked(acourse)){toast(tr('course'+(acourse+1)+'Locked'),2);return;}
   if(i>0&&!arr[i-1]){toast(tr('acadLocked'),2);return;}
-  les={c:acourse,i:i,step:0,sel:0,wrong:false,doneNow:false,mine:{round:0,target:22,guess:-1,count:0,found:false},fee:{pick:1,shown:false},ln:{open:false,n:0,closed:false}};state='lesson';menuT=Date.now();
+  les={c:acourse,i:i,step:0,sel:0,wrong:false,doneNow:false,mine:{round:0,target:22,guess:-1,count:0,found:false},fee:{pick:1,shown:false},ln:{open:false,n:0,closed:false},diff:{round:0,pick:0,shown:false}};state='lesson';menuT=Date.now();
 }
 function fAcad(j){return function(){asel=j;acadAct(j);};}
 function fCourse(j){return function(){acourse=j;asel=Math.min(6,acadCountOf(save,COURSES[j].key));};}
@@ -1506,6 +1540,11 @@ function lesNext(){
       m.guess=Math.floor(Math.random()*100);m.count++;if(m.guess<m.target){m.found=true;sfx('win');}else sfx('block');
     }else if(L2.mini==='fee'){
       if(les.fee.shown&&les.fee.pick>=1)les.step=4;else if(les.fee.shown){les.fee.shown=false;}else{les.fee.shown=true;sfx(les.fee.pick===0?'miss':'win');}
+    }else if(L2.mini==='diff'){
+      if(!les.diff.shown){les.diff.shown=true;sfx(les.diff.pick===les.diff.round?'win':'miss');}
+      else if(les.diff.pick!==les.diff.round)les.diff.shown=false;
+      else if(les.diff.round===0){les.diff.round=1;les.diff.shown=false;les.diff.pick=0;}
+      else les.step=4;
     }else{
       if(!les.ln.open){les.ln.open=true;sfx('block');}
       else if(les.ln.n<5){les.ln.n++;sfx('hit');}
@@ -1518,7 +1557,7 @@ function lesNext(){
     if(les.sel===L2.r){
       les.step=5;les.wrong=false;sfx('win');first=!arr[les.i];
       if(first){arr[les.i]=1;save.coins+=15;seaPts(10);
-        if(acadCountOf(save,C.key)===7){first=les.c===0?'hoodie':'gown';save.owned[first]=1;save.wear[first]=1;les.doneNow=true;confetti();}
+        if(acadCountOf(save,C.key)===7){first=['hoodie','gown','medal'][les.c];save.owned[first]=1;save.wear[first]=1;les.doneNow=true;confetti();}
         persist();}
     }else{les.wrong=true;sfx('miss');}
     return;
@@ -1527,11 +1566,12 @@ function lesNext(){
 }
 function fOpt(j){return function(){if(les&&les.step===4){les.sel=j;les.wrong=false;lesNext();}};}
 function fFee(j){return function(){if(les&&les.step===3&&!les.fee.shown){les.fee.pick=j;}};}
+function fDiff(j){return function(){if(les&&les.step===3&&!les.diff.shown){les.diff.pick=j;}};}
 function drawAcad(){
-  var i,y,done,open,sel,C=COURSES[acourse],arr=save[C.key],n=acadCountOf(save,C.key),lock2=acourse===1&&acadCount(save)<7,x;
+  var i,y,done,open,sel,C=COURSES[acourse],arr=save[C.key],n=acadCountOf(save,C.key),lock2=courseLocked(acourse),x;
   bgFill();title(tr('acadT'),W/2,44,32);
-  for(i=0;i<2;i++){
-    x=W/2-244+i*248;sel=acourse===i;
+  for(i=0;i<3;i++){
+    x=W/2-368+i*248;sel=acourse===i;
     ctx.fillStyle=sel?'#ffffff':'rgba(255,255,255,0.08)';rr(x,58,240,32,16);ctx.fill();
     ctx.font='bold 13px '+FONT;ctx.textAlign='center';ctx.fillStyle=sel?'#160a2a':'#cfc6e6';ctx.fillText(tr('course'+(i+1)),x+120,79);
     hz(x,58,240,32,fCourse(i));
@@ -1546,9 +1586,9 @@ function drawAcad(){
     text(tr(C.p+(i+1)+'t'),218,y+26,17,open||done?'#fff':'#8f84ad');
     hz(162,y,636,40,fAcad(i));
   }
-  text(lock2?tr('course2Locked'):(n+' / 7'+(n===7?'   '+tr(acourse?'master':'scholar'):'')),W/2,446,14,n===7?'#51cf66':'#ffd43b','center');
+  text(lock2?tr('course'+(acourse+1)+'Locked'):(n+' / 7'+(n===7?'   '+tr(['scholar','master','captain'][acourse]):'')),W/2,446,14,n===7?'#51cf66':'#ffd43b','center');
   menuBtn(W/2-100,458,200,40,tr('back'),asel===7,fAcad(7),false);
-  text(tr(acourse?'acadP2':'acadP')+'  '+tr('acadNote'),W/2,522,12,'#a99cc4','center','normal');
+  text(tr(['acadP','acadP2','acadP3'][acourse])+'  '+tr('acadNote'),W/2,522,12,'#a99cc4','center','normal');
   drawToast();
 }
 function wrapC(s,cx,y,maxW,size,lh,col,weight){
@@ -1558,7 +1598,17 @@ function wrapC(s,cx,y,maxW,size,lh,col,weight){
   return y;
 }
 function drawMini(kind){
-  var m=les.mine,f=les.fee,ln=les.ln,i,y,q,ok,k,fees=[9,7,6,4,3,2,1],mine=[2,5,10][f.pick],list,pos;
+  var m=les.mine,f=les.fee,ln=les.ln,df=les.diff,i,y,q,ok,k,fees=[9,7,6,4,3,2,1],mine=[2,5,10][f.pick],list,pos;
+  if(kind==='diff'){
+    q=[7,14][df.round];ok=df.pick===df.round;
+    wrapC(df.shown?tr(ok?('diffOk'+df.round):'diffNo'):tr('diffT',q),W/2,134,700,16,22,df.shown?(ok?'#51cf66':'#ff8fab'):'#cfc6e6',df.shown?'bold':'normal');
+    ctx.fillStyle='rgba(255,255,255,0.1)';rr(230,196,500,22,11);ctx.fill();ctx.fillStyle=q<10?'#ff8fab':'#4dabf7';rr(230,196,500*q/20,22,11);ctx.fill();ctx.fillStyle='#ffd43b';ctx.fillRect(479,188,3,38);
+    text(tr('diffGoal'),480,182,12,'#ffd43b','center');text(tr('diffNow',q),230+500*q/20,240,13,'#fff','center');
+    if(!df.shown){for(i=0;i<2;i++){k=W/2-212+i*216;card(k,262,204,52,26,df.pick===i?'rgba(90,70,140,0.95)':null);if(df.pick===i){ctx.strokeStyle='#ffd43b';ctx.lineWidth=2.5;rr(k,262,204,52,26);ctx.stroke();}text(tr('diffB'+i),k+102,293,16,'#fff','center');hz(k,262,204,52,fDiff(i));}
+      cta('GO',W/2,372,true);hz(390,366,180,52,lesNext);}
+    else{cta(ok?tr('next'):tr('tryAgainD'),W/2,372,true);hz(90,250,780,180,lesNext);}
+    return;
+  }
   if(kind==='mine'){
     wrapC(m.found?tr('mineFound',m.count):tr(m.round?'mineHarder':'mineT'),W/2,140,680,16,24,m.found?'#51cf66':'#cfc6e6',m.found?'bold':'normal');
     ctx.fillStyle='rgba(255,255,255,0.1)';rr(180,214,600,26,13);ctx.fill();ctx.fillStyle='rgba(81,207,102,0.5)';rr(180,214,Math.max(26,600*m.target/100),26,13);ctx.fill();
@@ -1613,12 +1663,12 @@ function drawLesson(){
   }else{
     ctx.fillStyle='#2fbf8a';ctx.beginPath();ctx.arc(W/2,134,18,0,6.283,false);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(W/2-8,134);ctx.lineTo(W/2-2,140);ctx.lineTo(W/2+9,128);ctx.stroke();ctx.lineCap='butt';
     y=wrapC(tr(p+n+'x'),W/2,182,680,17,25,'#fff');
-    text(tr(les.doneNow?(les.c?'acad2Done':'acadDone'):'acadReward'),W/2,y+4,14,'#ffd43b','center');
-    if(les.c===1){
+    text(tr(les.doneNow?['acadDone','acad2Done','acad3Done'][les.c]:'acadReward'),W/2,y+4,14,'#ffd43b','center');
+    if(les.c>=1){
       ctx.fillStyle='rgba(247,147,26,0.12)';rr(130,y+20,700,96,14);ctx.fill();ctx.strokeStyle='rgba(247,147,26,0.5)';ctx.lineWidth=1;ctx.stroke();
       text(tr('grown'),150,y+40,11,'#f7931a');wrap(tr(p+n+'g'),150,y+60,660,13.5,19,'#e6e0f5');
     }
-    if(les.doneNow){drawConfetti();guy(W/2-340,418,6,P.look,les.c?{gown:1}:{hoodie:1},dancePose(),(Date.now()%500)/500);}
+    if(les.doneNow){drawConfetti();guy(W/2-340,418,6,P.look,[{hoodie:1},{gown:1},{medal:1}][les.c],dancePose(),(Date.now()%500)/500);}
     cta(tr('next'),W/2,380,true);hz(90,100,780,330,lesNext);
   }
   text(tr('acadNote'),W/2,470,12,'#a99cc4','center','normal');
@@ -1647,19 +1697,19 @@ function drawGuide(){
   var i,x,sel,open,n,k,here,d,y;
   bgFill();title(tr('guideT'),W/2,52,36);
   for(i=0;i<DIST.length;i++){
-    d=DIST[i];x=12+i*188;sel=gsel===i;open=distOpen(i);here=i===DI&&!tour;
-    card(x,74,182,360,20,sel?'rgba(60,36,110,0.92)':null);
-    if(sel){ctx.strokeStyle='#ffd43b';ctx.lineWidth=2.5;rr(x,74,182,360,20);ctx.stroke();}
-    ctx.imageSmoothingEnabled=false;ctx.webkitImageSmoothingEnabled=false;ctx.globalAlpha=open?1:0.75;ctx.drawImage(guideMiniOf(i),x+13,88,156,115);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.webkitImageSmoothingEnabled=true;
-    ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1;ctx.strokeRect(x+13,88,156,115);
-    text(tr(d.nameK),x+91,228,16,'#fff','center');
-    y=wrap2c(tr('g'+i),x+91,248,160,11.5,15,'#cfc6e6');
+    d=DIST[i];x=7+i*158;sel=gsel===i;open=distOpen(i);here=i===DI&&!tour;
+    card(x,74,154,360,18,sel?'rgba(60,36,110,0.92)':null);
+    if(sel){ctx.strokeStyle='#ffd43b';ctx.lineWidth=2.5;rr(x,74,154,360,18);ctx.stroke();}
+    ctx.imageSmoothingEnabled=false;ctx.webkitImageSmoothingEnabled=false;ctx.globalAlpha=open?1:0.75;ctx.drawImage(guideMiniOf(i),x+11,86,132,97);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.webkitImageSmoothingEnabled=true;
+    ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1;ctx.strokeRect(x+11,86,132,97);
+    text(tr(d.nameK),x+77,206,14.5,'#fff','center');
+    y=wrap2c(tr('g'+i),x+77,224,138,10.5,13.5,'#cfc6e6');
     n=0;for(k=0;k<5;k++)if(save.items[d.items[k]])n++;
-    text(tr('gOutfit',n),x+91,356,12.5,n===5?'#51cf66':'#ffd43b','center');
-    if(here)pillC(x+91,378,tr('gHere'),'#2fbf8a','#fff');
-    else if(open)pillC(x+91,378,tr('gGo'),'#ffd43b','#1a0b00');
-    else{text(tr('gLock',tr('i_'+DIST[i-1].items[4])),x+91,376,10.5,'#ff8fab','center','normal');pillC(x+91,392,tr('gTour'),'rgba(255,255,255,0.16)','#fff');}
-    hz(x,74,182,360,fGuide(i));
+    text(tr('gOutfit',n),x+77,350,12,n===5?'#51cf66':'#ffd43b','center');
+    if(here)pillC(x+77,378,tr('gHere'),'#2fbf8a','#fff');
+    else if(open)pillC(x+77,378,tr('gGo'),'#ffd43b','#1a0b00');
+    else{wrap2c(tr('gLock',tr('i_'+DIST[i-1].items[4])),x+77,367,140,9.5,11.5,'#ff8fab');pillC(x+77,396,tr('gTour'),'rgba(255,255,255,0.16)','#fff');}
+    hz(x,74,154,360,fGuide(i));
   }
   menuBtn(W/2-100,448,200,42,tr('back'),gsel===DIST.length,fGuide(DIST.length),false);
   text(tr('hintMenu'),W/2,516,13,'#cfc6e6','center','normal');
@@ -1704,13 +1754,14 @@ function pressInner(name){
     return;
   }
   if(state==='acad'){
-    if(name==='left'||name==='right'){acourse=1-acourse;asel=Math.min(6,acadCountOf(save,COURSES[acourse].key));}
+    if(name==='left'||name==='right'){acourse=(acourse+(name==='left'?2:1))%3;asel=Math.min(6,acadCountOf(save,COURSES[acourse].key));}
     else if(name==='up')asel=(asel+7)%8;else if(name==='down')asel=(asel+1)%8;
     else if(name==='action'){if(Date.now()-menuT>250)acadAct(asel);}else if(name==='break')acadAct(7);
     return;
   }
   if(state==='lesson'){
     if(les.step===4&&(name==='up'||name==='down')){les.sel=(les.sel+(name==='up'?2:1))%3;les.wrong=false;}
+    else if(les.step===3&&COURSES[les.c].L[les.i].mini==='diff'&&!les.diff.shown&&(name==='left'||name==='right')){les.diff.pick=1-les.diff.pick;}
     else if(les.step===3&&COURSES[les.c].L[les.i].mini==='fee'&&!les.fee.shown&&(name==='left'||name==='right')){les.fee.pick=(les.fee.pick+(name==='left'?2:1))%3;}
     else if(name==='action')lesNext();else if(name==='break'){state='acad';les=null;}
     return;
@@ -1916,7 +1967,7 @@ function doAction(){
       else if(!has4())toast(tr(D.bossNeed),4);
       else startBattle(n);
     }
-    else if(n.type==='event'){if(DI===0){if(!zone)startZone();}else if(!hunt){if(DI===1)startHunt();else if(DI===2)startLanterns();else if(DI===3)startTx();else startSigns();}}
+    else if(n.type==='event'){if(DI===0){if(!zone)startZone();}else if(!hunt){if(DI===1)startHunt();else if(DI===2)startLanterns();else if(DI===3)startTx();else if(DI===4)startSigns();else startNodes();}}
     else if(n.type==='shop'){wtab=DI;wz=1;wi=0;P.target=null;state='shop';}
     else if(n.type==='job'){if(delivery)toast(tr('pizzaHurry'+D.sfx));else startDelivery();}
     else if(n.type==='acad'){if(!tag&&!race&&!zone&&!hunt&&!delivery)openAcad();}
@@ -1972,6 +2023,11 @@ function startSigns(){
   var sh=[],x,y,g=0;
   while(sh.length<9&&g<2000){g++;x=2+Math.floor(Math.random()*56);y=2+Math.floor(Math.random()*40);if(tget(x,y)===6)sh.push({x:x*T+16,y:y*T+16});}
   hunt={t:65,t0:65,total:9,neon:1,shells:sh,item:'glowkicks',obj:'objNeon',win:'neonWin',win2:'neonWin2',fail:'neonFail'};toast(tr('neonStart'),5);
+}
+function startNodes(){
+  var spots=[[1,2],[2,1],[3,1],[5,2],[1,4],[3,4],[4,2],[5,4]],sh=[],i,c;
+  for(i=0;i<spots.length;i++){c=corner(spots[i][0],spots[i][1]);sh.push({x:c.x+T,y:c.y});}
+  hunt={t:75,t0:75,total:8,node:1,shells:sh,item:'windboots',obj:'objNode',win:'nodeWin',win2:'nodeWin2',fail:'nodeFail'};toast(tr('nodeStart'),6);
 }
 function startHunt(){
   var sh=[],x,y,g=0;
@@ -2134,7 +2190,7 @@ function guy(x,y,u,look,items,pose,ph){
   else if(pose==='walk'){oy=-Math.abs(Math.sin(ph))*u;}
   ctx.save();ctx.translate(x+ox,y+oy);ctx.scale(sx,1);
   function r(c,a,b,w,h){ctx.fillStyle=c;ctx.fillRect(a*u,b*u,w*u,h*u);}
-  var body=items.gown?'#22252e':items.hoodie?'#f7931a':items.lightj?'#1b1d3a':items.parka?'#4dabf7':items.glowj?'#ff6fb5':(items.palm?'#2f9e44':(items.jacket?'#12a39a':look.shirt)),shoe=items.glowkicks?'#39ff88':items.boots?'#f7931a':items.skates?'#cfd3dc':items.sandals?'#4dabf7':(items.shoes?'#ffcf33':'#1a1a1a'),la=spread?-2:-1.6,ra=spread?0.5:0.1,top=-12,hs=look.hair||0,hc=look.hairc||'#2b1b12';
+  var body=items.gown?'#22252e':items.hoodie?'#f7931a':items.flightj?'#8b5a2b':items.lightj?'#1b1d3a':items.parka?'#4dabf7':items.glowj?'#ff6fb5':(items.palm?'#2f9e44':(items.jacket?'#12a39a':look.shirt)),shoe=items.windboots?'#4dabf7':items.glowkicks?'#39ff88':items.boots?'#f7931a':items.skates?'#cfd3dc':items.sandals?'#4dabf7':(items.shoes?'#ffcf33':'#1a1a1a'),la=spread?-2:-1.6,ra=spread?0.5:0.1,top=-12,hs=look.hair||0,hc=look.hairc||'#2b1b12';
   if(items.cape)r('#7c3aed',-3.7,-8,7.4,6.6);
   if(items.stormcape){r('#1f3a6e',-3.7,-8,7.4,6.6);r('#ffd43b',-3.7,-1.9,7.4,0.5);}
   if(items.pack){r('#ff8a3d',-5.4,-7.6,1.5,3.4);r('#ffd43b',-5.2,-4.1,1.1,0.9);}
@@ -2143,11 +2199,13 @@ function guy(x,y,u,look,items,pose,ph){
   r(body,-3,-8,6,4.2);r(body,-4,-8,1,3.5);
   if(items.gown){r('#22252e',-3,-4,6,2.6);r('#f7931a',-3,-8,0.8,6.6);r('#f7931a',2.2,-8,0.8,6.6);r('#f7931a',-3,-1.9,6,0.5);}
   else if(items.hoodie){r('#ffffff',-0.9,-7.2,1.8,0.5);r('#ffffff',-0.3,-7.2,0.6,2.6);r('#ffffff',-0.9,-6.2,1.8,0.5);r('#ffffff',-0.9,-5.1,1.8,0.5);r('#d97d0f',-3,-8.6,6,0.8);}
+  else if(items.flightj){r('#f2e6c8',-3,-8.5,6,0.9);r('#f7931a',-2.3,-6.7,1.1,1.1);r('#6b4420',-0.2,-7.6,0.4,3.8);}
   else if(items.lightj){r('#00e5ff',-3,-7.3,6,0.45);r('#ff4dd2',-3,-6.2,6,0.45);r('#39ff88',-3,-5.1,6,0.45);}
   else if(items.parka){r('#ffffff',-3,-8.5,6,1);r('#3a8fd9',-3,-6.3,6,0.4);r('#3a8fd9',-3,-5,6,0.4);}
   else if(items.glowj){r('#ffffff',-2.1,-7.1,0.7,0.7);r('#ffffff',1.2,-6.6,0.7,0.7);r('#ffffff',-0.5,-5.2,0.7,0.7);}
   else if(items.palm){r('#8ce99a',-2.2,-7.2,0.9,0.9);r('#8ce99a',0.9,-6.4,0.9,0.9);r('#8ce99a',-0.8,-5.2,0.9,0.9);}
   else if(items.jacket){r('#ffd43b',-3,-6.5,6,0.8);}
+  if(items.medal){r('#4dabf7',0.9,-8,0.9,1.5);r('#ffd43b',0.6,-6.6,1.5,1.5);r('#f7931a',1,-6.2,0.7,0.7);}
   if(items.lei){r('#ff6fb5',-2.6,-7.9,1,0.9);r('#ffd43b',-1.5,-7.6,1,0.9);r('#ffffff',-0.5,-7.4,1,0.9);r('#ff6fb5',0.5,-7.6,1,0.9);r('#ffd43b',1.6,-7.9,1,0.9);}
   if(armUp){r(body,3,-11,1,3.5);r(look.skin,2.9,-12.1,1.2,1.2);}
   else{r(body,3,-8,1,3.5);r(look.skin,2.9,-4.6,1.2,1.2);}
@@ -2165,9 +2223,11 @@ function guy(x,y,u,look,items,pose,ph){
   if(items.bloom){r('#2f9e44',-2.3,-12.6,4.6,0.7);r('#ff6fb5',-2,-13.3,0.9,0.9);r('#ffd43b',-0.45,-13.5,0.9,0.9);r('#ffffff',1.1,-13.3,0.9,0.9);if(top>-13.5)top=-13.5;}
   if(items.shades){r('#15131c',-2.2,-10.9,4.4,1.2);r('#ffd43b',-1.7,-10.7,0.5,0.5);}
   if(items.visor)r('#00e5ff',-2.2,-11,4.4,1.3);
+  if(items.goggles){r('#cfd3dc',-2.4,-11.2,4.8,1.5);r('#4dabf7',-1.9,-10.9,1.6,0.9);r('#4dabf7',0.3,-10.9,1.6,0.9);}
   if(items.specs){r('#ff4dd2',-2.3,-11,2,1.3);r('#00e5ff',0.3,-11,2,1.3);r('#ffffff',-0.3,-10.6,0.6,0.35);}
   if(items.phones){r('#444',-2.4,top-0.5,4.8,0.6);r('#ff4d6d',-2.9,-11.3,0.9,1.9);r('#ff4d6d',2,-11.3,0.9,1.9);top-=0.5;}
   if(items.cap){r('#19d3da',-2.2,-13.4,4.4,1.7);r('#0fa3a9',1,-12.3,2.8,0.6);if(top>-13.4)top=-13.4;}
+  if(items.aviator){r('#8b5a2b',-2.3,-13.3,4.6,1.9);r('#8b5a2b',-2.8,-12,0.8,3.2);r('#8b5a2b',2,-12,0.8,3.2);r('#f2e6c8',-2.3,-11.9,4.6,0.5);if(top>-13.3)top=-13.3;}
   if(items.glowcap){r('#ff4dd2',-2.2,-13.4,4.4,1.7);r('#00e5ff',1,-12.3,2.8,0.6);r('#39ff88',-2.2,-12.5,4.4,0.4);if(top>-13.4)top=-13.4;}
   if(items.boltcap){r('#22252e',-2.2,-13.4,4.4,1.7);r('#111318',1,-12.3,2.8,0.6);r('#ffd43b',-0.7,-13.2,0.7,0.7);r('#ffd43b',-0.2,-12.6,0.7,0.6);if(top>-13.4)top=-13.4;}
   if(items.miner){r('#ffd43b',-2.4,-13.2,4.8,1.6);r('#e8a800',-2.8,-11.9,5.6,0.6);r('#ffffff',-0.6,-13.6,1.2,1);if(top>-13.6)top=-13.6;}
@@ -2176,6 +2236,7 @@ function guy(x,y,u,look,items,pose,ph){
   if(items.party){r('#ff6fb5',-1.3,top-1.1,2.6,1.2);r('#ffd43b',-0.9,top-2.1,1.8,1.1);r('#4dabf7',-0.45,top-3.1,0.9,1.1);top-=3.1;}
   if(items.crown){var cy=top-1.9;r('#ffcf33',-2,cy+0.8,4,1);r('#ffcf33',-2,cy,0.9,1);r('#ffcf33',-0.45,cy,0.9,1);r('#ffcf33',1.1,cy,0.9,1);top=cy;}
   if(items.blockcrown){var by2=top-2.2;r('#f7931a',-1.6,by2,3.2,2.2);r('#ffb454',-1.6,by2,3.2,0.5);r('#d97d0f',-0.2,by2+0.5,0.4,1.7);r('#d97d0f',-1.6,by2+1.2,3.2,0.35);top=by2;}
+  if(items.skycrown){var ky=top-1.9;r('#ffffff',-2,ky+0.8,4,1);r('#4dabf7',-2,ky,0.9,1);r('#f7931a',-0.45,ky-0.5,0.9,1.5);r('#4dabf7',1.1,ky,0.9,1);top=ky;}
   if(items.neoncrown){var ny=top-1.9;r('#ff4dd2',-2,ny+0.8,4,1);r('#00e5ff',-2,ny,0.9,1);r('#39ff88',-0.45,ny-0.5,0.9,1.5);r('#ffd43b',1.1,ny,0.9,1);top=ny;}
   if(items.icecrown){var iy=top-1.9;r('#9fd0f2',-2,iy+0.8,4,1);r('#9fd0f2',-2,iy-0.2,0.9,1.2);r('#ffffff',-0.45,iy-0.7,0.9,1.7);r('#9fd0f2',1.1,iy-0.2,0.9,1.2);top=iy;}
   if(items.shell){var sy2=top-1.9;r('#ff8fab',-2,sy2+0.8,4,1);r('#ff8fab',-2,sy2,0.9,1);r('#ffffff',-0.45,sy2-0.3,0.9,1.3);r('#ff8fab',1.1,sy2,0.9,1);}
@@ -2292,6 +2353,9 @@ function drawPlay(){
   if(delivery){sx=delivery.x-cam.rx;sy=delivery.y-cam.ry;ctx.fillStyle='rgba(255,220,0,'+(0.4+0.3*Math.sin(frame/6))+')';ctx.beginPath();ctx.arc(sx,sy,26,0,6.283,false);ctx.fill();text(tr('pizzaHere'+D.sfx),sx,sy-32,13,'#ffd43b','center');}
   if(hunt&&hunt.tx){for(i=0;i<hunt.shells.length;i++){n=hunt.shells[i];sx=n.x-cam.rx;sy=n.y-cam.ry-3*Math.abs(Math.sin(frame/8+i));if(sx<-30||sy<-30||sx>W+30||sy>H+30)continue;
     ctx.fillStyle='rgba(0,0,0,0.2)';ctx.beginPath();ctx.arc(sx+1,n.y-cam.ry+8,7,0,6.283,false);ctx.fill();ctx.fillStyle='#f7931a';rr(sx-10,sy-8,20,15,3);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx-9,sy-7);ctx.lineTo(sx,sy+1);ctx.lineTo(sx+9,sy-7);ctx.stroke();}}
+  else if(hunt&&hunt.node){for(i=0;i<hunt.shells.length;i++){n=hunt.shells[i];sx=n.x-cam.rx;sy=n.y-cam.ry;if(sx<-40||sy<-40||sx>W+40||sy>H+40)continue;
+    ctx.strokeStyle='rgba(247,147,26,'+(0.55+0.35*Math.sin(frame/6+i))+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(sx,sy-22,7+4*Math.abs(Math.sin(frame/9+i)),0,6.283,false);ctx.stroke();
+    ctx.fillStyle='rgba(0,0,0,0.2)';ctx.beginPath();ctx.arc(sx+1,sy+10,8,0,6.283,false);ctx.fill();ctx.fillStyle='#3a3d4d';rr(sx-8,sy-10,16,20,3);ctx.fill();ctx.fillStyle='#51cf66';ctx.fillRect(sx-5,sy-6,3,2);ctx.fillRect(sx-5,sy-1,3,2);ctx.fillStyle='#ffd43b';ctx.fillRect(sx+1,sy-6,4,2);ctx.fillStyle='#8a8fa8';ctx.fillRect(sx-1,sy-22,2,12);}}
   else if(hunt&&hunt.neon){for(i=0;i<hunt.shells.length;i++){n=hunt.shells[i];sx=n.x-cam.rx;sy=n.y-cam.ry;if(sx<-40||sy<-40||sx>W+40||sy>H+40)continue;
     ctx.strokeStyle='rgba(57,255,136,'+(0.5+0.4*Math.sin(frame/6+i))+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(sx,sy-4,18+3*Math.sin(frame/6+i),0,6.283,false);ctx.stroke();
     ctx.fillStyle='#5c6078';ctx.fillRect(sx-1.5,sy-2,3,14);ctx.fillStyle='#15131c';rr(sx-11,sy-18,22,14,3);ctx.fill();ctx.fillStyle='#3a3d4d';rr(sx-8,sy-15,16,8,2);ctx.fill();}}
@@ -2321,6 +2385,7 @@ function drawPlay(){
     if(zone.outT>0)text(tr('backIn'),W/2,H/2-80,30,'#ff4d6d','center');
   }
   if(D.slip&&QFX>0){ctx.fillStyle='rgba(255,255,255,0.85)';for(i=0;i<36;i++){sx=(i*97+frame*(0.6+(i%5)*0.25)+Math.sin((frame+i*40)/50)*20)%W;sy=(i*53+frame*(1.2+(i%4)*0.5))%H;ctx.fillRect(sx,sy,i%3?2:3,i%3?2:3);}}
+  if(D.sky&&QFX>0){ctx.fillStyle='rgba(255,255,255,0.13)';for(i=0;i<5;i++){sx=((i*263+frame*(0.25+(i%3)*0.12))%(W+320))-160;sy=(i*127+40)%H;ctx.beginPath();ctx.arc(sx,sy,58,0,6.283,false);ctx.arc(sx+62,sy+10,44,0,6.283,false);ctx.arc(sx-56,sy+12,40,0,6.283,false);ctx.fill();}}
   if(D.night){ctx.fillStyle='rgba(16,8,52,0.44)';ctx.fillRect(0,0,W,H);if(QFX>0){sx=(P.car?P.car.x:P.x)-cam.rx;sy=(P.car?P.car.y:P.y)-cam.ry;ctx.drawImage(glowOf(),sx-150,sy-150,300,300);}}
   if(QFX>=2){if(DI===1){ctx.fillStyle='rgba(255,150,80,0.07)';ctx.fillRect(0,0,W,H);}else if(DI===2){ctx.fillStyle='rgba(120,170,255,0.07)';ctx.fillRect(0,0,W,H);}if(vig)ctx.drawImage(vig,0,0,W,H);}
   if(photo){if(Date.now()-photoT<2500){d=tw(tr('photoHint'),14)+40;card(W/2-d/2,H-56,d,34,17);text(tr('photoHint'),W/2,H-34,14,'#fff','center');}return;}
@@ -2458,7 +2523,7 @@ function drawProfiles(){
     if(s){
       floorShadow(x+110,300,46);guy(x+110,300,9,lookOf(s),wornOf(s),sel?dancePose():'idle',ph);
       if(s.pet)pet(s.pet,x+176,300,3.4,sel?ph:0);
-      if(acadCount(s)===7){k=tr(acadCountOf(s,'acad2')===7?'master':'scholar');ctx.fillStyle='#f7931a';rr(x+14,134,tw(k,11)+16,20,10);ctx.fill();text(k,x+22,148,11,'#1a0b00');}
+      if(acadCount(s)===7){k=tr(acadCountOf(s,'acad3')===7?'captain':(acadCountOf(s,'acad2')===7?'master':'scholar'));ctx.fillStyle='#f7931a';rr(x+14,134,tw(k,11)+16,20,10);ctx.fill();text(k,x+22,148,11,'#1a0b00');}
       text(s.name,x+110,342,24,'#fff','center');
       n=0;for(k=0;k<DIST.length*5;k++)if(s.items[DIST[Math.floor(k/5)].items[k%5]])n++;
       text(tr('pieces',n),x+110,368,14,'#cfc6e6','center','normal');
@@ -2498,12 +2563,12 @@ function drawCreator(){
   hz(525,436,240,52,function(){crow=6;cDone();});
   text(tr('hintMenu'),645,514,13,'#cfc6e6','center','normal');
 }
-var wtab=0,wz=1,wi=0,wb=0,WTABS=7;
+var wtab=0,wz=1,wi=0,wb=0,WTABS=8;
 function wItems(tab){
   var a=[],i,k,sk=['sband','glowj','boltcap','stormcape','bloom','leaf'];
-  if(tab<5){for(i=0;i<5;i++){k=DIST[tab].items[i];a.push({k:k,have:!!save.items[k],lock:['locked','locked2','locked3','locked4','locked5'][tab]});}}
-  else if(tab===5){for(i=0;i<SHOP.length;i++){k=SHOP[i][0];a.push({k:k,have:!!save.owned[k],price:SHOP[i][1]});}}
-  else{for(i=0;i<6;i++)a.push({k:sk[i],have:!!save.owned[sk[i]],lock:'lockSeason'});a.push({k:'hoodie',have:!!save.owned.hoodie,lock:'lockAcad'});a.push({k:'gown',have:!!save.owned.gown,lock:'lockAcad2'});}
+  if(tab<6){for(i=0;i<5;i++){k=DIST[tab].items[i];a.push({k:k,have:!!save.items[k],lock:['locked','locked2','locked3','locked4','locked5','locked6'][tab]});}}
+  else if(tab===6){for(i=0;i<SHOP.length;i++){k=SHOP[i][0];a.push({k:k,have:!!save.owned[k],price:SHOP[i][1]});}}
+  else{for(i=0;i<6;i++)a.push({k:sk[i],have:!!save.owned[sk[i]],lock:'lockSeason'});a.push({k:'hoodie',have:!!save.owned.hoodie,lock:'lockAcad'});a.push({k:'gown',have:!!save.owned.gown,lock:'lockAcad2'});a.push({k:'medal',have:!!save.owned.medal,lock:'lockAcad3'});}
   return a;
 }
 function shopAct(i){
@@ -2525,29 +2590,30 @@ function fTab(j){return function(){wtab=j;wz=0;wi=0;};}
 function fShop(j){return function(){wz=1;wi=j;shopAct(j);};}
 function fShopB(j){return function(){wz=2;wb=j;shopBottom(j);};}
 function drawShop(){
-  var a=wItems(wtab),i,it,k,on,x,y,sel,ph=(Date.now()%500)/500,tabs=['dDown','dShore','dFrost','dHills','dNeon','tabShop','tabSpecial'],labs=['pets','kit','changeLook','close'];
+  var a=wItems(wtab),i,it,k,on,x,y,sel,ph=(Date.now()%500)/500,tabs=['dDown','dShore','dFrost','dHills','dNeon','dCloud','tabShop','tabSpecial'],rh,ch,labs=['pets','kit','changeLook','close'];
   bgFill();title(tr('wardrobe'),W/2,50,34);
   card(W-150,16,130,36,18);ctx.fillStyle='#ffd43b';ctx.beginPath();ctx.arc(W-128,34,9,0,6.283,false);ctx.fill();ctx.fillStyle='#e8a800';ctx.beginPath();ctx.arc(W-128,34,5,0,6.283,false);ctx.fill();
   text(''+save.coins,W-110,40,17,'#fff');
   card(30,72,230,346,24);floorShadow(145,330,56);guy(145,330,12,P.look,worn(),dancePose(),ph);if(save.pet)pet(save.pet,222,330,4,ph);text(save.name,145,392,22,'#fff','center');
   for(i=0;i<WTABS;i++){
-    x=276+i*94.5;sel=wtab===i;
-    ctx.fillStyle=sel?'#ffffff':'rgba(255,255,255,0.08)';rr(x,72,91,36,18);ctx.fill();
-    if(wz===0&&sel){ctx.strokeStyle='#ffd43b';ctx.lineWidth=3;rr(x-2,70,95,40,20);ctx.stroke();}
-    ctx.font='bold 10.5px '+FONT;ctx.textAlign='center';ctx.fillStyle=sel?'#160a2a':'#cfc6e6';ctx.fillText(tr(tabs[i]),x+45.5,94);
-    hz(x,72,91,36,fTab(i));
+    x=276+i*82.6;sel=wtab===i;
+    ctx.fillStyle=sel?'#ffffff':'rgba(255,255,255,0.08)';rr(x,72,79.5,36,18);ctx.fill();
+    if(wz===0&&sel){ctx.strokeStyle='#ffd43b';ctx.lineWidth=3;rr(x-2,70,83.5,40,20);ctx.stroke();}
+    ctx.font='bold 9.5px '+FONT;ctx.textAlign='center';ctx.fillStyle=sel?'#160a2a':'#cfc6e6';ctx.fillText(tr(tabs[i]),x+39.7,94);
+    hz(x,72,79.5,36,fTab(i));
   }
   for(i=0;i<a.length;i++){
-    it=a[i];k=it.k;on=it.have&&save.wear[k]!==0;x=276+(i%2)*332;y=120+Math.floor(i/2)*74;sel=wz===1&&wi===i;
-    card(x,y,324,64,16,sel?'rgba(60,36,110,0.92)':null);
-    if(sel){ctx.strokeStyle='#ffd43b';ctx.lineWidth=2.5;rr(x,y,324,64,16);ctx.stroke();}
-    ctx.fillStyle=ICOL[k];rr(x+12,y+15,34,34,9);ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.5)';ctx.lineWidth=1;ctx.stroke();
-    text(tr('i_'+k),x+58,y+29,15,it.have?'#fff':'#cfc6e6');
-    if(on)text(tr('wearing'),x+58,y+49,12,'#51cf66');
-    else if(it.have)text(tr('wear'),x+58,y+49,12,'#cfc6e6','left','normal');
-    else if(it.price===undefined)text(tr(it.lock),x+58,y+49,12,'#a99cc4','left','normal');
-    else text(tr('coinsN',it.price),x+58,y+49,12,'#ffd43b');
-    hz(x,y,324,64,fShop(i));
+    rh=a.length>8?61:74;ch=a.length>8?55:64;
+    it=a[i];k=it.k;on=it.have&&save.wear[k]!==0;x=276+(i%2)*332;y=120+Math.floor(i/2)*rh;sel=wz===1&&wi===i;
+    card(x,y,324,ch,16,sel?'rgba(60,36,110,0.92)':null);
+    if(sel){ctx.strokeStyle='#ffd43b';ctx.lineWidth=2.5;rr(x,y,324,ch,16);ctx.stroke();}
+    ctx.fillStyle=ICOL[k];rr(x+12,y+ch/2-17,34,34,9);ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.5)';ctx.lineWidth=1;ctx.stroke();
+    text(tr('i_'+k),x+58,y+ch/2-3,15,it.have?'#fff':'#cfc6e6');
+    if(on)text(tr('wearing'),x+58,y+ch/2+17,12,'#51cf66');
+    else if(it.have)text(tr('wear'),x+58,y+ch/2+17,12,'#cfc6e6','left','normal');
+    else if(it.price===undefined)text(tr(it.lock),x+58,y+ch/2+17,12,'#a99cc4','left','normal');
+    else text(tr('coinsN',it.price),x+58,y+ch/2+17,12,'#ffd43b');
+    hz(x,y,324,ch,fShop(i));
   }
   for(i=0;i<4;i++){
     x=276+i*166;sel=wz===2&&wb===i;
@@ -2602,13 +2668,13 @@ function drawLb(){
   card(350,76,580,300,22);
   if(lbOff){
     for(i=0;i<CHARTS.length;i++){
-      r=CHARTS[i];y=81+i*14.5;best=(save.best&&save.best[r.id])||0;
-      if(i===lbI){ctx.fillStyle='rgba(255,212,59,0.14)';rr(362,y,556,14,5);ctx.fill();}
-      hz(362,y,556,14,fSong(i));
+      r=CHARTS[i];y=80+i*12.1;best=(save.best&&save.best[r.id])||0;
+      if(i===lbI){ctx.fillStyle='rgba(255,212,59,0.14)';rr(362,y,556,12,5);ctx.fill();}
+      hz(362,y,556,12,fSong(i));
       ctx.globalAlpha=save.done[r.id]?1:0.45;
-      text(r.name,376,y+11,11,'#fff');
-      if(best){g2=gradeOf(best,r);ctx.fillStyle=GCOL[g2];ctx.beginPath();ctx.arc(760,y+7,6,0,6.283,false);ctx.fill();ctx.font='bold 8px '+FONT;ctx.textAlign='center';ctx.fillStyle='#160a2a';ctx.fillText(GRADES[g2],760,y+10);}
-      text(save.done[r.id]?(best?''+best:'-'):tr('lockedSong'),900,y+11,11,best?'#fff':'#8f84ad','right',best?'bold':'normal');
+      text(r.name,376,y+9.5,10,'#fff');
+      if(best){g2=gradeOf(best,r);ctx.fillStyle=GCOL[g2];ctx.beginPath();ctx.arc(760,y+6,5.5,0,6.283,false);ctx.fill();ctx.font='bold 7.5px '+FONT;ctx.textAlign='center';ctx.fillStyle='#160a2a';ctx.fillText(GRADES[g2],760,y+8.7);}
+      text(save.done[r.id]?(best?''+best:'-'):tr('lockedSong'),900,y+9.5,10,best?'#fff':'#8f84ad','right',best?'bold':'normal');
       ctx.globalAlpha=1;
     }
     menuBtn(350,392,284,44,tr('lbPlay'),lbSel===0,fLb(0),false);menuBtn(646,392,284,44,tr('back'),lbSel!==0,fLb(2),false);
@@ -2706,7 +2772,7 @@ function drawBattle(){
   for(i=0;i<4;i++){arrowShape(PADS[i].x,430,24+2*(1-bp),i,'rgba(255,255,255,0.08)',LCOL[i]);}
   for(i=0;i<b.notes.length;i++){
     n=b.notes[i];if(n.hit===1)continue;y=430-(n.t-t)*(b.mod===1?430:270)*(save.set?[0.75,1,1.3][save.set.spd]:1)*(b.n.adj?1+Math.min(b.combo,30)/50:1);if(y<70)break;if(y>560)continue;
-    ctx.globalAlpha=(b.n.strobe&&bp>0.5?0.2:1)*(n.hit===2?0.3:1)*(b.mod===3?Math.max(0,Math.min(1,(330-y)/110)):1);if(ctx.globalAlpha<=0.01){ctx.globalAlpha=1;continue;}if(save.set&&save.set.hc)arrowShape(PADS[n.lane].x,y,22,n.lane,'#ffffff','#000000');else arrowShape(PADS[n.lane].x,y,22,n.lane,LCOL[n.lane]);ctx.globalAlpha=1;
+    ctx.globalAlpha=(b.n.strobe&&bp>0.5?0.2:1)*(n.hit===2?0.3:1)*(b.mod===3?Math.max(0,Math.min(1,(330-y)/110)):1);if(ctx.globalAlpha<=0.01){ctx.globalAlpha=1;continue;}d=b.n.sway?Math.sin(t*2.6+n.t*1.7)*16*Math.max(0,Math.min(1,(400-y)/160)):0;if(save.set&&save.set.hc)arrowShape(PADS[n.lane].x+d,y,22,n.lane,'#ffffff','#000000');else arrowShape(PADS[n.lane].x+d,y,22,n.lane,LCOL[n.lane]);ctx.globalAlpha=1;
   }
   var pph=Math.min(1,(t-b.poseT)/0.35),rph=Math.min(1,(t-b.rposeT)/0.35);
   guy(160,400,14,P.look,worn(),pph<1?b.pose:'idle',pph);
@@ -2726,6 +2792,7 @@ function drawBattle(){
     if(t<b.notes[0].t-0.6)text(tr('gustHint'),W/2,266,14,'#fff','center','normal');}
   if(b.n.adj&&t<b.notes[0].t-0.6)text(tr('adjHint'),W/2,266,14,'#fff','center','normal');
   if(b.n.strobe&&t<b.notes[0].t-0.6)text(tr('strobeHint'),W/2,266,14,'#fff','center','normal');
+  if(b.n.sway&&t<b.notes[0].t-0.6)text(tr('swayHint'),W/2,266,14,'#fff','center','normal');
   if(b.mod&&t<b.notes[0].t-0.6){card(W/2-110,124,220,38,19,'rgba(255,212,59,0.16)','rgba(255,212,59,0.6)');text(tr('mod'+b.mod),W/2,149,16,'#ffd43b','center');}
   age=t-b.fbT;if(age<0.5&&b.fb)text(tr('fb_'+b.fb),W/2,360,26+Math.max(0,(0.2-age)*40),b.fb==='m'?'#ff4d6d':'#51cf66','center');
   text(tr('score'),W-150,74,11,'#a99cc4','right');text(''+b.score,W-150,98,24,'#fff','right');

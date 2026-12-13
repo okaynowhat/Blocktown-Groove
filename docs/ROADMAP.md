@@ -28,6 +28,7 @@ the end.
 | 1.0.0-rc.2 | Release candidate 2 | Fourth district, Lightning Hills, and academy Course 2 | Shipped |
 | 1.0.0-rc.4 | Release candidate 4 | Hardening after an adversarial review | Shipped |
 | 1.0.0-rc.6 | Release candidate 6 | Fifth district, Neon Night, and exit to the home page | Shipped |
+| 1.0.0-rc.7 | Release candidate 7 | Sixth district, Cloud Harbour, and academy Course 3 | Shipped |
 | 1.0.0 | Stable | Promote the release candidate once it has been played on a PS4 Pro | Open: needs the console |
 
 Sizes are relative: small is about a day of focused work, medium two to three, large four or more.
@@ -130,7 +131,7 @@ Sizes are relative: small is about a day of focused work, medium two to three, l
 
 ## After 1.0
 
-- A sixth district guided by the vote (Cloud Harbour, Rooftop Gardens or Jungle Falls). The fifth, Neon Night, shipped in 1.0.0-rc.6; it was one of the vote options and was picked by the makers, because the vote had never run with real players.
+- A seventh district guided by the vote (Desert Circuit, Rooftop Gardens or Jungle Falls). The fifth, Neon Night (1.0.0-rc.6), and the sixth, Cloud Harbour (1.0.0-rc.7), were vote options picked by the makers, because the vote has never run with real players.
 - A third academy course for older players and a "spot the scam" practice mode.
 - Party room extras and more small modes as players ask for them.
 

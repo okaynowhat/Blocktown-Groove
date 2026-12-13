@@ -15,7 +15,7 @@ Stored in the browser's local storage under the key `blocktown-groove-v2`, with 
 A slot holds: `name` and `ni` (index into the preset names), `look` (five indices), `coins`, `blocks`,
 `items`, `done`, `owned`, `wear`, `best` (score per song), `d` (district), `mods` (block changes per
 district), `q` (quests), `stat` (lifetime counters), `pets` and `pet`, `kit` and `bt` (block types),
-`sea` (seasons), `set` (settings), `acad` and `acad2` (lessons done), `vote` and `voteFor`.
+`sea` (seasons), `set` (settings), `acad`, `acad2` and `acad3` (lessons done), `vote` and `voteFor`.
 
 `sk` (signing key), `pubd` (the codes this player has published, used for the deletion request) and
 `seenHelp` complete the list.
@@ -48,7 +48,7 @@ All messages are Nostr addressable events of kind 30078 in the `btg1` namespace,
 
 - New optional content fields may be added. Receivers ignore fields they do not know.
 - The meaning and range of an existing field does not change.
-- A change that older versions could not read uses a new `d` and `t` prefix, as the district vote did when it moved from `btg1:v:d3` to `btg1:v:d4` and then `btg1:v:d5`.
+- A change that older versions could not read uses a new `d` and `t` prefix, as the district vote did when it moved from `btg1:v:d3` to `btg1:v:d4`, `btg1:v:d5` and `btg1:v:d6`.
 - `play.html?ns=<name>` selects another namespace. It exists for testing, keeps test data out of the real one, and works only from a local copy of the game.
 
 ## What is not frozen
