@@ -48,6 +48,8 @@ Or open `play.html` in any browser. Rules are on the landing page and on the in-
 - Free seasons that never close, a settings screen, a break reminder and a parents page.
 
 - Ten districts: Downtown, Sunset Shore, Frosty Harbour, Lightning Hills, Neon Night, Cloud Harbour, Desert Circuit, Volcano Valley, Coral Deep and Star Station.
+- A node of your own: every win sends it a block to accept or reject, and you can carry it to wherever you build.
+- Deliveries with a fee choice: pay a few coins for more time.
 - Block Academy: six optional courses of seven short lessons on how Bitcoin works, with mini-games and notes for grown-ups.
 - District guide at the ferry, with look-only tours of locked districts.
 - Block Academy: two courses of seven short lessons on how Bitcoin works, the second with notes for grown-ups.

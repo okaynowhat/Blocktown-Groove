@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 untested on a real PS4. Save data and online message formats are frozen from 1.0.0-rc.1, as described
 in [docs/FORMATS.md](docs/FORMATS.md).
 
+## [1.0.0-rc.12] - 2026-12-13
+
+A pass that ties the two halves of the game together: ideas from the academy now show up in ordinary
+play, without a lesson attached.
+
+### Added
+- My node. A small machine stands near the start in Downtown. Every battle, event or delivery won sends it a block, up to twelve waiting. Open the node to accept or reject each block: about one in three breaks a rule (a reward of 500 instead of 50, a link to the wrong block, or an unsigned payment). A wrong call explains what to look at and lets you try again.
+- The node can be carried and put down anywhere, in any district. It is saved with the player.
+- Checking blocks pays no coins, on purpose. The chain height grows, with a message at 10, 25, 50 and 100 blocks.
+- Delivery fees. Before each delivery, pick no fee, 2 coins or 5 coins. A bigger fee gives 30 or 60 percent more time.
+- A coin limit: no player can hold more than 21 million coins, and the node screen says so.
+
+### Changed
+- Starting a delivery now opens the fee choice first.
+- The word "coins" stays. The node screen mentions once that grown-ups call the smallest piece of a bitcoin a sat.
+
 ## [1.0.0-rc.11] - 2026-12-13
 
 ### Added
@@ -373,6 +389,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[1.0.0-rc.12]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.12
 [1.0.0-rc.11]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.11
 [1.0.0-rc.10]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.10
 [1.0.0-rc.9]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.9

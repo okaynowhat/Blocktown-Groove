@@ -113,6 +113,23 @@ Guardian" label.
 | 6 | Rules of the land | Every country has rules about money | The rules cover bitcoin and differ by country | Gains are often taxable; keep records; check your own authority |
 | 7 | Think for yourself | Loud voices on both sides want something | Ask how they know and what they gain; nobody knows the future price | The same test for any investment claim |
 
+## Bitcoin in the play itself
+
+From 1.0.0-rc.12 some ideas from the lessons are part of ordinary play, with no lesson attached. A
+child can enjoy them without knowing they are about Bitcoin.
+
+| In the game | What the player does | The idea behind it |
+|---|---|---|
+| My node | A small machine stands in Downtown. Every battle, event or delivery won sends it a block. The player opens the node and accepts or rejects each block. About one in three breaks a rule: a reward of 500 instead of 50, a link to the wrong block, or a payment that is not signed | A node checks every block against the rules and throws away the ones that break them, whoever made them |
+| Carrying the node | The node can be picked up and put down anywhere, in any district, for example inside something the player built | Anyone can run a node, wherever they like |
+| No reward for checking | Checking blocks pays no coins. The chain height grows, with a cheer at 10, 25, 50 and 100 | A node earns nothing. What it gives is certainty |
+| Delivery fees | Before each delivery the player picks no fee, 2 coins or 5 coins. A bigger fee gives 30 or 60 percent more time | A higher fee gets a payment into a block sooner |
+| The coin limit | The node screen states that only 21 million coins can ever exist in Blocktown, and the game enforces it | A fixed supply |
+| Coins and sats | The game keeps the word "coins". The node screen mentions once that grown-ups call the smallest piece of a bitcoin a sat, and that a coin, like a sat, cannot be split | The smallest unit |
+
+The district events (payment rush, block relay, six confirmations, backup dive, block fill) work the
+same way: the rule of the game is the idea.
+
 ## Course 6: The bigger picture
 
 Opens when Course 5 is finished. Every lesson ends with a note for grown-ups. Finishing it earns the
