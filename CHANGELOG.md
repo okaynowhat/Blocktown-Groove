@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 untested on a real PS4. Save data and online message formats are frozen from 1.0.0-rc.1, as described
 in [docs/FORMATS.md](docs/FORMATS.md).
 
+## [1.0.0-rc.8] - 2026-12-13
+
+### Added
+- Seventh district, Desert Circuit, reached by ferry after the Sky Crown: a racing oasis with sand, cactuses, palms, more parked cars and its own song. Deliveries run on the short clock, as in Lightning Hills.
+- Flag rally event with Rally Rosa: grab ten flags on the roads in 60 seconds, best by car, to win the Driving Shoes.
+- Cold juice deliveries with Melon Mel.
+- Four new rivals, Drift Dina, Turbo Tariq, Mirage Mira and the boss Duke Dune, with a new twist: a band of sandstorm drifts up and down across the arrows.
+- A new outfit: Racing Helmet, Desert Scarf, Racing Suit, Driving Shoes and the Sun Crown, with its own wardrobe tab.
+- Freeplay lists twenty-eight songs.
+
+### Changed
+- Menus that had run out of room now page. The district guide shows six cards at a time with arrow buttons, the wardrobe shows eight tabs in a row that slides, and the Freeplay list shows twenty numbered songs and scrolls with the selection.
+- The district vote now asks about an eighth district: Volcano Valley, Rooftop Gardens or Jungle Falls. It uses a new tag (`btg1:v:d7`), so earlier votes are not carried over.
+
 ## [1.0.0-rc.7] - 2026-12-13
 
 ### Added
@@ -311,6 +325,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[1.0.0-rc.8]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.8
 [1.0.0-rc.7]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.7
 [1.0.0-rc.6]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.6
 [1.0.0-rc.5]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.5

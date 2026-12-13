@@ -48,7 +48,7 @@ All messages are Nostr addressable events of kind 30078 in the `btg1` namespace,
 
 - New optional content fields may be added. Receivers ignore fields they do not know.
 - The meaning and range of an existing field does not change.
-- A change that older versions could not read uses a new `d` and `t` prefix, as the district vote did when it moved from `btg1:v:d3` to `btg1:v:d4`, `btg1:v:d5` and `btg1:v:d6`.
+- A change that older versions could not read uses a new `d` and `t` prefix, as the district vote did when it moved from `btg1:v:d3` to `btg1:v:d4` and onwards, one new tag for each vote.
 - `play.html?ns=<name>` selects another namespace. It exists for testing, keeps test data out of the real one, and works only from a local copy of the game.
 
 ## What is not frozen
