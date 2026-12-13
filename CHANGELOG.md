@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 untested on a real PS4. Save data and online message formats are frozen from 1.0.0-rc.1, as described
 in [docs/FORMATS.md](docs/FORMATS.md).
 
+## [Unreleased]
+
+### Fixed
+- The landing page footer showed version 1.0.0-rc.3 after two later releases. The page now takes the version from the VERSION file, and the release and deploy checks fail if the page shows a different one.
+
 ## [1.0.0-rc.5] - 2026-12-13
 
 ### Added
