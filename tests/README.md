@@ -11,3 +11,9 @@ Run `npm install` in this folder first.
 - `npm run backoff`: checks that the client backs off when a relay answers rate-limited or keeps refusing.
 - `npm run real-relays`: publishes a few test events to the default public relays in a test namespace and
   reports acceptance, read-back, live delivery, replacement and pacing. Needs an open network connection.
+
+## If the site deploy fails with "Deployment failed, try again later"
+
+The Pages deployment is identified by the commit hash. When the first attempt for a commit fails on
+GitHub's side, re-running the same commit can keep failing. Push any new commit and let the deploy
+run again.
