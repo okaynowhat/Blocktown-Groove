@@ -1,6 +1,6 @@
 # Block Academy: study plan
 
-The Block Academy is four courses of seven short lessons inside the game that teach how Bitcoin works and
+The Block Academy is five courses of seven short lessons inside the game that teach how Bitcoin works and
 the habits that go with it. Professor Block runs it in Downtown (available from the start) and in
 Frosty Harbour. Each lesson is three short screens and one question, in English and Estonian. Lesson
 four adds a hands-on mining mini-game.
@@ -97,6 +97,29 @@ Graduate Sash and the "Block Legend" label.
 Lesson seven does not name or rate any other coin. It teaches one question to ask and says plainly
 that the academy only covers Bitcoin.
 
+## Course 5: Using it wisely
+
+Opens when Course 4 is finished. It is the capstone: less about mechanics, more about judgement.
+Every lesson ends with a note for grown-ups. Finishing it earns the Laurel Wreath and the "Block
+Guardian" label.
+
+| Step | Lesson | The simple picture | What is learned | Note for grown-ups |
+|---|---|---|---|---|
+| 1 | Miners work in teams | A raffle with one ticket; teams share tickets and rewards | What a mining pool is; why miners being free to switch matters | What a dominant pool could and could not do |
+| 2 | Where secrets come from | A key is a very big random number | Why randomness matters; words are a way to write the number down. Includes a mini-game: roll dice six times | Never invent your own words; let the wallet generate them |
+| 3 | Paying with a code | A shop shows a square code that says how much | What a Lightning invoice is; check the amount; invoices expire | Final in seconds, no chargeback; check the unit |
+| 4 | Earning it | You can be paid in it for work or for what you sell | Earning as the oldest way to get money; prize links are scams | Income at the day's value; children and accounts |
+| 5 | Bitcoin around the world | Sending money abroad, fast-rising prices, no bank nearby | It solves real problems for some people and not for others; some countries limit it | Evidence is mixed; prefer independent surveys |
+| 6 | Rules of the land | Every country has rules about money | The rules cover bitcoin and differ by country | Gains are often taxable; keep records; check your own authority |
+| 7 | Think for yourself | Loud voices on both sides want something | Ask how they know and what they gain; nobody knows the future price | The same test for any investment claim |
+
+## Coral Deep, the ninth district
+
+The fourth Bitcoin district, under the sea. Its event is a backup dive: the player collects the twelve
+words of a backup in order, one to twelve, before the clock runs out, because the order of the words
+matters. The rivals are Seed Sasha, Pool Pablo, Invoice Ivy and the boss Admiral Entropy. Professor
+Block is in the district.
+
 ## Volcano Valley, the eighth district
 
 The third Bitcoin district. Its event is "six confirmations": the player reaches six numbered beacons
@@ -139,6 +162,8 @@ The district turns the same ideas into play. It is reached by ferry after the Fr
 | Difficulty period | every 2016 blocks, about two weeks | No |
 | Confirmations for a large payment | six, about an hour | Common practice, not a rule |
 | Hash function | SHA-256 | No |
+| Six dice rolls | 46,656 outcomes | No |
+| Number of possible keys | far more than grains of sand on Earth (about 10^77 keys against roughly 10^19 grains) | No |
 | Block time | about ten minutes | No |
 | Reward halving | about every four years | The lessons give no current reward figure, so nothing needs updating |
 | Difficulty adjustment | about every two weeks | No |

@@ -6,6 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 untested on a real PS4. Save data and online message formats are frozen from 1.0.0-rc.1, as described
 in [docs/FORMATS.md](docs/FORMATS.md).
 
+## [1.0.0-rc.10] - 2026-12-13
+
+### Added
+- Ninth district, Coral Deep, reached by ferry after the Fire Crown. It is the fourth district built around Bitcoin: an underwater city with glass buildings, coral, rising bubbles and its own song.
+- Backup dive event with Diver Dara: collect the twelve words of a backup in order, one to twelve, in 80 seconds to win the Fins. Words reached out of order do not count.
+- Snack deliveries with Kelp Kim.
+- Four new rivals, Seed Sasha, Pool Pablo, Invoice Ivy and the boss Admiral Entropy, with a new twist: bubbles float up across the arrows.
+- A new outfit: Diver Cap, Dive Mask, Wetsuit, Fins and the Pearl Crown, with its own wardrobe tab.
+- Block Academy Course 5, "Using it wisely": mining pools, where secrets come from, paying with a code, earning it, Bitcoin around the world, rules of the land, and thinking for yourself. Each lesson ends with a note for grown-ups. Finishing it earns the Laurel Wreath and the "Block Guardian" label.
+- A new mini-game in Course 5: roll dice six times to see why a secret has to be random.
+- Freeplay lists thirty-six songs.
+
+### Changed
+- The academy screen has five course tabs, and its description and disclaimer are on separate lines.
+- The Special wardrobe tab holds eleven items in a tighter grid.
+- The district vote now asks about a tenth district: Star Station, Rooftop Gardens or Jungle Falls. It uses a new tag (`btg1:v:d9`), so earlier votes are not carried over.
+
 ## [1.0.0-rc.9] - 2026-12-13
 
 ### Added
@@ -341,6 +358,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[1.0.0-rc.10]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.10
 [1.0.0-rc.9]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.9
 [1.0.0-rc.8]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.8
 [1.0.0-rc.7]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.7
