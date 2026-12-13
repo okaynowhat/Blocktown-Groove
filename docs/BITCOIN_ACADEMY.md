@@ -1,6 +1,6 @@
 # Block Academy: study plan
 
-The Block Academy is three courses of seven short lessons inside the game that teach how Bitcoin works and
+The Block Academy is four courses of seven short lessons inside the game that teach how Bitcoin works and
 the habits that go with it. Professor Block runs it in Downtown (available from the start) and in
 Frosty Harbour. Each lesson is three short screens and one question, in English and Estonian. Lesson
 four adds a hands-on mining mini-game.
@@ -79,6 +79,31 @@ Block Medal and the "Block Captain" label.
 Lesson six is written to be even-handed: it states that people disagree about mining's energy use
 and that asking the question is fair.
 
+## Course 4: Looking closer
+
+Opens when Course 3 is finished. Every lesson ends with a note for grown-ups. Finishing it earns the
+Graduate Sash and the "Block Legend" label.
+
+| Step | Lesson | The simple picture | What is learned | Note for grown-ups |
+|---|---|---|---|---|
+| 1 | Fingerprints for data | Any data has a short fingerprint; one changed letter changes all of it | What a hash is and why blocks are chained by them. Includes a mini-game: change a word slightly and watch the fingerprint | Bitcoin uses SHA-256; the fingerprints shown are real ones, computed on the device |
+| 2 | Waiting for confirmations | Each block on top makes a payment harder to undo | One confirmation for small amounts, six for large ones | An unconfirmed payment can still be replaced or dropped |
+| 3 | Look it up yourself | The record is public: amounts and addresses, not names | What a block explorer is; checking instead of trusting | Looking up your own address on a website reveals your interest in it |
+| 4 | Two keys are better than one | More than one key has to agree | Two-of-three setups and why families and companies use them | Back up the wallet description too; practise a recovery |
+| 5 | No reset button | Lost words mean lost coins | Why a backup and a plan matter; a trusted person should know where it is | Inheritance planning: a letter saying what exists and where, apart from the words |
+| 6 | Why prices rise | Ice cream costs more than it used to | What inflation is; fixed supply does not mean a stable price | Bitcoin has been far more changeable than major currencies over short periods |
+| 7 | Thousands of other coins | Many coins, many rule sets, many gone | The question to ask of any coin: who can change the rules or make more | How new coins are promoted, and what to ask |
+
+Lesson seven does not name or rate any other coin. It teaches one question to ask and says plainly
+that the academy only covers Bitcoin.
+
+## Volcano Valley, the eighth district
+
+The third Bitcoin district. Its event is "six confirmations": the player reaches six numbered beacons
+in order before the clock runs out, the game's picture of a payment being buried under more blocks.
+Reaching them out of order does not count. The rivals are Hash Harriet, Confirm Connor, Multisig Milo
+and the boss Baroness Blockheight. Professor Block is in the district.
+
 ## Cloud Harbour, the sixth district
 
 The second Bitcoin district. Its event is a block relay: a new block has been found and the player
@@ -112,6 +137,8 @@ The district turns the same ideas into play. It is reached by ferry after the Fr
 | Start | 2009, by someone using the name Satoshi Nakamoto. Plan shared in 2008; first block on 3 January 2009 (Course 3, lesson 1) | No |
 | Length of the white paper | nine pages | No |
 | Difficulty period | every 2016 blocks, about two weeks | No |
+| Confirmations for a large payment | six, about an hour | Common practice, not a rule |
+| Hash function | SHA-256 | No |
 | Block time | about ten minutes | No |
 | Reward halving | about every four years | The lessons give no current reward figure, so nothing needs updating |
 | Difficulty adjustment | about every two weeks | No |

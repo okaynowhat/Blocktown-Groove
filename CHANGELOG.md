@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 untested on a real PS4. Save data and online message formats are frozen from 1.0.0-rc.1, as described
 in [docs/FORMATS.md](docs/FORMATS.md).
 
+## [1.0.0-rc.9] - 2026-12-13
+
+### Added
+- Eighth district, Volcano Valley, reached by ferry after the Sun Crown. It is the third district built around Bitcoin, with dark rock, glowing lava stones, rising embers and its own song.
+- "Six confirmations" event with Confirm Cora: reach six numbered beacons in order in 85 seconds to win the Lava Boots. Beacons reached out of order do not count.
+- Ice deliveries with Geyser Gus.
+- Four new rivals, Hash Harriet, Confirm Connor, Multisig Milo and the boss Baroness Blockheight, with a new twist: the arrows shake when the ground rumbles.
+- A new outfit: Lava Hat, Heat Goggles, Ash Coat, Lava Boots and the Fire Crown, with its own wardrobe tab.
+- Block Academy Course 4, "Looking closer": fingerprints for data, waiting for confirmations, looking a payment up yourself, two keys out of three, no reset button, why prices rise, and thousands of other coins. Each lesson ends with a note for grown-ups. Finishing it earns the Graduate Sash and the "Block Legend" label.
+- A new mini-game in Course 4: change a word by one character and watch its fingerprint change completely. The fingerprints are real SHA-256 values computed on the device.
+- Freeplay lists thirty-two songs.
+
+### Changed
+- The academy screen has four course tabs.
+- The district vote now asks about a ninth district: Coral Deep, Rooftop Gardens or Jungle Falls. It uses a new tag (`btg1:v:d8`), so earlier votes are not carried over.
+
 ## [1.0.0-rc.8] - 2026-12-13
 
 ### Added
@@ -325,6 +341,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[1.0.0-rc.9]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.9
 [1.0.0-rc.8]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.8
 [1.0.0-rc.7]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.7
 [1.0.0-rc.6]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.6
