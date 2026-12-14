@@ -1,0 +1,277 @@
+# Design
+
+The player-facing design of Blocktown Groove VR 0.1.0 (alpha), with the numbers the code uses. Source files are cited by repository-relative path. See [ARCHITECTURE.md](ARCHITECTURE.md) for how it is built.
+
+Testing status, stated once and meant everywhere in this document: the app has been run only in headless desktop Chromium and in the IWER WebXR emulator (an emulated Quest 3). It has never run on a real Meta Quest headset. Every number below about reach, distance, size and comfort is a design decision made from the code, not something confirmed on a device. The first headset session is described in [TESTING.md](TESTING.md).
+
+## 1. Who it is for
+
+- The player: a child who plays the 2D game, using a Meta Quest 2 or newer in the Meta Quest Browser with Touch controllers. The start screen states that Meta Quest is for ages 10 and up and that players aged 10 to 12 need an account set up by a parent (text in `vr/src/i18n/strings.ts`, key `safety5`). The app does not check age.
+- The grown-up: sets up the play space, chooses comfort settings with the child, and can follow the device checklist in TESTING.md.
+- The developer: needs a version that runs on a desktop screen too, so there is a keyboard and mouse fallback.
+
+The app inherits the 2D game's principles: no free text, no typed names, no adverts, no trackers, no purchases, no pressure mechanics, both languages for every string. It goes further on one point: it makes no network requests at all, and its content security policy forbids them (`vr/src/index.html`).
+
+## 2. Comfort rules (binding)
+
+These are requirements. A change that breaks one is a bug, even if it makes the game feel better. "Where enforced" names the code that implements the rule. "Checked by" says what would catch a regression today; where it says "review and device checklist", no automatic test exists.
+
+| # | Rule | Where enforced | Checked by |
+|---|---|---|---|
+| C1 | The view moves only because the player asked. No camera animation, shake, bob or automatic movement. The rig changes only through walking, turning and teleport input, and once when the session starts (placing the player at the spawn). | `vr/src/app/player.ts` (`walk`, `turnAroundHead`, `placeHeadAt`), called only from `xrMove`, `snapTurn`, `updateTeleport` and `placeXrAtSpawn` in `vr/src/app/game.ts` | Review; e2e moves the player only by input |
+| C2 | Teleport is the default way to move. | `defaultSettings` in `vr/src/save/schema.ts` (`move: 'teleport'`) | `vr/test/unit/save.test.ts` (defaults) |
+| C3 | A teleport never shows the player sliding. The screen fades to black, the position changes only when it is fully dark, then it fades back in. Leaving VR, opening a menu or starting a battle clears any fade and pending teleport, so the view is never left dark. | `Comfort.fadeOut`, `fadeIn`, `dark`, `reset` in `vr/src/xr/comfort.ts`; `updateTeleport`, `stopTeleport` in `game.ts` | e2e: teleport moves the player; leaving VR during a fade clears it and no teleport fires later. The fade itself by review and device checklist |
+| C4 | Smooth walking is opt-in. It is relative to where the head faces, has no acceleration and no bob, and never exceeds 2 m per second (`SMOOTH_SPEED`). Speed follows the stick position at once, with a dead zone of 0.15. | `xrMove` in `game.ts` | e2e asserts the speed is at most 2 m/s |
+| C5 | While walking smoothly, the edges of the view darken (a vignette). It is on by default and can be switched off. It is not used for teleporting. | `Comfort.update` with `smoothAmount` and `settings.vignette` | e2e asserts the vignette is present during smooth walking; how it feels is for the device checklist |
+| C6 | Turning is in steps (30 degrees by default, 45 optional). There is no smooth turning. A step happens once per flick: the stick must pass 0.7 and return below 0.3 before it can turn again. With smooth walking only the main-hand stick turns. | `snapTurn` and `xrMove` in `game.ts`; `STICK_ON`, `STICK_OFF` | e2e asserts one step of 30 degrees |
+| C7 | The horizon never tilts. The rig is only ever rotated about the vertical axis, and no roll is applied anywhere. | `turnAroundHead` in `player.ts` | Review |
+| C8 | No flashing or strobing. Fades and the vignette are eased; arrows grow in over their first half metre; a pad glow fades out over a quarter of a second; feedback words stay for 0.6 s. No effect fills the view with light. | `Comfort.update`; `BattleView.update` (`dt * 4` glow decay, `grow`); `Battle.updateHud` | Review and device checklist |
+| C9 | The game pauses when the headset is taken off, a system menu opens or the page is hidden. Game time and the battle clock freeze, the music goes quiet, and the world does not advance. A battle resumes from the same moment and nothing is missed while paused. | `startVr` (`visibilitychange` on the session) in `vr/src/xr/session.ts`; `pauseForInterruption`, `openOverlay`, `AudioEngine.pause` and `PausableClock` in `vr/src/audio/` | e2e: headset off in the middle of a battle freezes battle time with no misses and it resumes. A real headset's behaviour is unverified and is in the device checklist |
+| C10 | After 20 minutes of play the game suggests a break. Time with a menu open does not count. | `BREAK_MINUTES` and `updatePlay` in `game.ts` | `vr/test/unit/dialogs.test.ts` checks the dialog text, not the timer |
+| C11 | Panels live in the world. They are never attached to the head. Menus and toasts are placed once in front of the player and then stay put. Panels beside characters and the node follow where the player stands, not where they look, at a reading distance, a little below eye level and tilted to face the eye. The only exceptions: the wrist panel is attached to a hand, and the comfort vignette and fade are head-attached overlays that only darken. | `placeInFront` in `game.ts`; `nearPose` and `nodePose` in `vr/src/app/placement.ts`; `attachWrist` | `vr/test/unit/review.test.ts` (placement over many eye heights, distances and angles); the rest by review |
+| C12 | The dance pads must be reachable without stretching, whether the player stands or sits. They are placed from the head position at the moment the battle starts, about 33 to 35 degrees below eye level, and seated play raises the player by 0.45 m so heights match standing play. Reach is computed for a body of about 140 cm. | `VR_PADS`, `CHILD`, `gripReach` in `vr/src/game/padLayout.ts`; `SEATED_OFFSET` in `player.ts` | Unit tests of the angle, the reach and the spacing; e2e reaches the pads with an emulated controller. The body sizes are assumed, not measured, so real reach is unverified |
+| C13 | Nothing moves the player during a battle. There is no teleport, turn or walking while a battle runs, and sitting or standing cannot be switched. The rival is moved to the player, not the other way round. | `updateBattle`; `Battle.start`; `Game.action` (posture guard) | `vr/test/unit/dialogs.test.ts` (the posture row is hidden in a battle); otherwise review |
+| C14 | Colour is never the only cue. Arrows differ in direction as well as colour; the node panel states its facts in words; feedback is written ("PERFECT", "GOOD", "MISS"); an invalid teleport target shows a red arc and no landing ring. | `LANE_ROT`, `LANE_COLORS` in `battleView.ts`; `paintNode`; `TeleportView.show` | Review |
+| C15 | A safety notice is on the same screen as the Enter VR button, before play, in both languages. | `StartScreen.render` in `vr/src/ui/startScreen.ts` | e2e checks the Estonian heading; wording by review |
+| C16 | If the player walks into a wall, a tree, the node or a block in their room, the view dims almost to black (92 percent) within about a quarter of a second, and they can always step out: a move that does not go deeper is allowed. A block at foot or head height stops walking, so nobody walks under an overhang with their head in it. | `Comfort.update` (`inside`), `headInside` in `game.ts`; `moveWithCollision`, `penetration` in `vr/src/world/walk.ts`; `BlockGrid.blocksWalkAt` in `vr/src/world/blocks.ts` | Unit tests of collision and of walking under blocks; e2e asserts the dimming and that it clears. How it feels is for the device checklist |
+| C17 | Text is large enough to read: capital letters at least 0.9 degrees tall at the distance each panel is read from (`MIN_TEXT_DEG`; the usual guidance is about 1 degree, so this is slightly under it). | `vr/src/ui/panelSizes.ts` | Unit and e2e layout checks of every panel in both languages (smallest measured: 0.94 degrees with real fonts) |
+| C18 | Without a controller the player is told what to do. If only the other controller is tracked it points and confirms; with none, a panel asks the player to pick them up (hand tracking is not supported). | `Controllers.pointerHand`, `updateControllerHint` | e2e: one controller off, then none |
+
+Target that is not yet a rule: hold the headset's refresh rate (72 fps on Quest 2). Dropped frames are a comfort problem in VR. The code does not request a refresh rate, so the browser's default applies. Unverified on a device; see the 0.1.1 phase in [ROADMAP.md](ROADMAP.md).
+
+## 3. Locomotion and settings
+
+Defaults and the reason for each (`defaultSettings` in `vr/src/save/schema.ts`):
+
+| Setting | Options | Default | Reason |
+|---|---|---|---|
+| How do you play? (`posture`) | Standing, Sitting | Standing | Standing is the baseline all heights are designed for. Sitting adds a 0.45 m lift so the world is seen from about standing height (eye height 1.6 m, `EYE_HEIGHT` in `player.ts`). The choice cannot be changed during a battle, because it would move the player against the pads. |
+| Moving (`move`) | Teleport, Smooth walking | Teleport | Teleport with a fade is the most comfortable way to move for most people; smooth walking is available for those who prefer it. |
+| Turning (`turn`) | 30 degrees, 45 degrees | 30 | Small steps are easier to follow. |
+| Darken the edges while moving (`vignette`) | On, Off | On | Narrowing the view during smooth walking is a common comfort aid. |
+| Main hand (`hand`) | Right, Left | Right | Left-handed players can swap everything that depends on a main hand. |
+
+On desktop the first four settings do nothing. All of them can be changed on the flat start screen before entering VR, and in the pause menu inside VR. Teleport mode also keeps snap turning on both thumbsticks. Smooth mode gives the off-hand stick to walking, and keeps teleport aiming and snap turning on the main-hand stick.
+
+VR settings page: the settings page in VR carries short option labels ("Teleport", "Smooth", "30°", "45°") with the explanation on its own line, and the dialog panel is 1.5 m by 1.2 m so the text can be larger.
+
+Teleport details (`vr/src/xr/arc.ts`, `game.ts`):
+
+- Aim: push a thumbstick forward past 0.7 (the sideways part must stay under 0.7). A parabola leaves the controller at 8 m/s under gravity 9.8, sampled every 0.04 s for at most 48 points.
+- Landing: the arc ends where it reaches the floor. A green arc with a ring means you can stand there; a red arc with no ring means you cannot.
+- You cannot land outside the map (nor within 2 m of its edge), on water, inside buildings, trees or props, or in placed blocks (the body is a square of half-size 0.25 m, `BODY_RADIUS`). The arc stops at walls and at placed block columns.
+- Go: let the stick return above 0.3. If the arc is valid the screen fades (to black in about 0.08 s), the player moves, and it fades back in (about 0.14 s). These times come from the fade speeds in `vr/src/xr/comfort.ts`.
+- Opening a menu or starting a battle cancels aiming.
+
+## 4. Input mapping
+
+### Touch controllers
+
+Main hand is the `hand` setting (right by default). A is on the right controller and X on the left; B is on the right and Y on the left (`vr/src/xr/controllers.ts`). The pointing hand is the main hand, or the other controller if the main hand's controller is not tracked; everything that says "main hand" below then happens on that controller.
+
+Main hand:
+
+| Control | Action |
+|---|---|
+| Trigger | Press the panel button the ray points at. Otherwise place a block where the ray points (ground or the face of a block). |
+| Grip | Break the placed block the ray points at. |
+| A (right) or X (left) | Interact: start the battle when Sam's panel is showing; continue from a battle result. Does nothing while a menu is open. |
+| Thumbstick forward | Aim teleport (release to go). |
+| Thumbstick left or right | Snap turn. |
+| B or Y | Open the menu; if a menu is open, close it. |
+| Thumbstick press | Not used. |
+
+Off hand:
+
+| Control | Teleport mode | Smooth mode |
+|---|---|---|
+| Thumbstick forward | Aim teleport | Walk forward |
+| Thumbstick left or right | Snap turn | Walk sideways (it does not turn) |
+| Thumbstick back | Nothing | Walk back |
+| B or Y | Open or close the menu | Open or close the menu |
+| Trigger, grip, A or X, thumbstick press | Not used | Not used |
+
+The off hand also carries the wrist panel. Its Menu button is pressed with the pointing hand's ray and trigger.
+
+During a battle both hands are dancing hands: touching a pad with either controller tip counts. The pointer ray is hidden unless it is over a panel.
+
+Only the pointing hand shows a ray. Haptics: a short pulse on the pointing hand when a block is placed or broken (intensity 0.3, 30 ms), and on the hand that hit a pad (0.6 for perfect, 0.35 for good, 40 ms). A miss has no haptic. If the browser does not offer haptics, nothing happens.
+
+With no controller tracked for 1.5 s (for example only hands are tracked) a panel in front of the player says to pick up the controllers and that hand tracking is not supported yet.
+
+### Desktop (keyboard and mouse)
+
+| Control | Action |
+|---|---|
+| W A S D or arrow keys | Move (3 m per second); in a battle, the four lanes (left, down, up, right) |
+| Mouse | Look. The mouse is captured when play starts and when you press Resume. If it is not captured, the first click captures it and builds nothing. If the browser refuses capture, hold the left button and drag (more than 6 pixels) to look, and a click works at once. |
+| Left click | Place a block, or press a button the crosshair or mouse points at |
+| Right click | Break a placed block |
+| E, Enter or Space | Interact: talk to Sam and start the battle; continue from a result |
+| 1 and 2 (also the numeric keypad) | Accept or reject the block at your node, while its panel is showing |
+| Esc or P | Open the menu; again to close it |
+| Backquote (`) | Show or hide the frame readout (during play; desktop only, in VR use `?debug=1`) |
+| Menu button (top right) | Open the menu |
+
+Losing the mouse capture (for example by pressing Esc) opens the menu. Resume captures the mouse again.
+
+## 5. Scale and reach
+
+All values are in `vr/src` as constants; the file is named where each lives.
+
+| Decision | Value | Source |
+|---|---|---|
+| Tile size | 2 m | `TILE`, `world/map.ts` |
+| Map | 60 by 44 tiles (120 m by 88 m) | `MAP_W`, `MAP_H` |
+| Placed block | 1 m cube, so 2 by 2 per tile; grid 120 by 8 by 88 cells; at most 2000 | `CELL`, `GRID_*`, `MAX_PLACED`, `world/blocks.ts` |
+| Starting blocks | 20 | `START_BLOCKS`, `save/schema.ts` |
+| Building height | 2 to 5 floors of 3 m (6 to 15 m) | `FLOOR_HEIGHT`, `world/layout.ts` |
+| Tree, speaker stack, node | 4 m, 2.6 m, 1.4 m (lamp about 1.7 m) | `world/layout.ts`, `world/nodeMachine.ts` |
+| Characters | About 1.5 m tall, up to 1.8 m with tall hair | `world/figure.ts` |
+| Desktop eye height and field of view | 1.6 m, 70 degrees | `app/player.ts` |
+| Camera near plane | 0.1 m | `NEAR_PLANE`, `app/player.ts` |
+| Seated offset | 0.45 m (the player is lifted) | `SEATED_OFFSET` |
+| Body for collision | Square, half-size 0.25 m | `BODY_RADIUS` |
+| What stops walking | Water, buildings, trees, props, and a placed block at foot level or at head level (cell height 0 or 1) | `staticBlocked`, `BlockGrid.blocksWalkAt` |
+| Walking speed | 3 m/s desktop, 2 m/s smooth VR maximum | `game.ts` |
+| Building reach | 6 m | `BUILD_REACH` |
+| Pointer ray at panels | up to 8 m | `UI_RAY` |
+| Sam's and other characters' panels appear | within 4.5 m | `TALK_RANGE` |
+| The node's panel appears | within 3.2 m | `NODE_RANGE` |
+| Name labels | hidden beyond 30 m | `LABEL_RANGE` |
+| Spawn to Sam | about 30 m (tile 30,21 to tile 16,15) | `world/layout.ts` |
+| Spawn to the node | 4 m (two tiles east) | `world/layout.ts` |
+
+The spawn tile is reserved (no block can be placed on it), and if something still blocks it the player starts at the nearest free spot (`nearestFree`).
+
+Dance pads, in metres relative to the player's eye at the moment the battle starts; the player faces negative Z, and `y` is up (`vr/src/game/padLayout.ts`):
+
+| | VR | Desktop |
+|---|---|---|
+| Pad height | 0.33 below the eye | 0.42 below the eye |
+| Pad positions across (left, down, up, right) | -0.40, -0.15, 0.15, 0.40 | -0.51, -0.17, 0.17, 0.51 |
+| Pad distance ahead | 0.30 for the outer two, 0.45 for the inner two | 1.6 |
+| Pad size | 0.17 m square | 0.24 m square |
+| Angle below eye level | 33.4 degrees (outer), 34.8 degrees (inner) | not a comfort question on a screen |
+| Touch zone | A controller tip within 0.12 m of a pad's centre | not used |
+
+In VR the pads are 0.58 m (inner) and 0.60 m (outer) from the eye in a straight line. Neighbouring pads are 0.29 to 0.30 m apart and their 0.12 m touch zones do not overlap (a unit test checks the gap). The controller tip is a point 0.06 m in front of the grip.
+
+Reach was designed for a small player, and it is computed, not measured: the unit test (`vr/test/unit/review.test.ts`) assumes a child of about 140 cm with the eye 1.30 m high, the shoulder 0.15 m below the eye and 0.15 m to each side of it, and an arm of 0.5 m. The grip then has to travel 0.37 m (outer pads) to 0.43 m (inner pads) from the same-side shoulder, within the test's limit of 0.44 m. Whether this suits real children and adults, standing or seated, is the main thing the first headset session must check.
+
+Arrows fly along lanes towards the pads. The lane length (`track`) is chosen by `findBattleSpot` (`vr/src/game/battleSpot.ts`) from the free space in the chosen direction: 2 to 4 m, the free distance minus the pad depth, the 0.7 m gap to the rival and a 0.3 m body. Arrows are visible for 1.6 s before they arrive (`LEAD`), so they travel at 1.25 to 2.5 m/s. The rival is placed 0.7 m beyond the far end of the lanes.
+
+The direction is where the head faces if there is room (lanes of at least 3 m). Otherwise the game turns the battle in steps of 30 degrees either way, up to 180, and takes the direction with the longest lanes, as long as they are at least 2 m. If there is no room anywhere it shows "There is no room to dance here. Find a more open spot and try again." and does not start. On desktop the view turns to the chosen direction. In VR the player's head is not turned, so the pads and lanes may be somewhere other than where they are looking, and nothing yet tells them to turn round. This is an open item in [ROADMAP.md](ROADMAP.md).
+
+Panels (`vr/src/ui/panelSizes.ts`, `vr/src/app/placement.ts`, `vr/src/app/game.ts`). Text size is judged in degrees: the capital letters must be at least 0.9 degrees tall at the distance the panel is read from. The layout check measured 0.94 degrees as the smallest with real fonts; the usual guidance is about 1 degree, so this is slightly under it.
+
+| Panel | Size (m) | Pixels per m | Read from (m) | Where it is |
+|---|---|---|---|---|
+| Sam's invitation | 1.1 by 0.62 | 700 | 1.9 | 0.9 to 1.8 m from the player (0.8 m in front of Sam when that fits), 0.6 m to the side, 0.2 m below eye level, turned and tilted to face the eye |
+| "Coming soon" lines (DJ Zone, Stylist Sky) | 1.1 by 0.42 | 700 | 1.9 | Same rule, 0.5 m to the side |
+| Name labels | 0.9 by 0.18 | 500 | 4 | 2.0 m above each character, turned towards the player, mipmapped, hidden beyond 30 m |
+| Node | 1.3 by 1.25 | 800 | 1.6 | 1.2 to 1.6 m from the player, 0.1 m below eye level, tilted to face the eye; when the player stands close to the machine it swings to the player's right so the machine does not block it |
+| Menu and settings (VR) | 1.5 by 1.2 | 800 | 1.6 | 1.6 m ahead, 0.15 m below the eyes, placed when opened |
+| Toast and "pick up your controllers" | 1.4 by 0.42 | 700 | 1.7 | 1.7 m ahead and 0.45 m below the eyes (the controllers panel 1.6 m ahead and 0.1 m below) |
+| Battle score board and result | 1.5 by 0.8 | 700 | 2.0 | 2 m ahead of the player, 0.3 m above eye height, tilted back 0.15 rad |
+| Wrist | 0.24 by 0.2 | 2600 | 0.45 | On the off-hand grip, offset (0, 0.06, 0.1) in grip space (towards the wrist, since the controller tip is at negative Z), tilted 1.0 rad towards the eyes |
+
+Whether the wrist panel's text is readable at the distance people hold their wrist is an open question and the likeliest readability problem. The VR settings page has short option labels, a larger panel and a layout that was checked with real fonts in both languages in the browser, but it has not been seen in a headset. All distances and angles above are design decisions, not device measurements.
+
+## 6. The dance battle
+
+### In VR
+
+1. Walk up to Sideways Sam. Within 4.5 m his panel appears with a Start button.
+2. Press the button with the ray and trigger, or press A or X. If there is no room anywhere around you, a message says so and nothing starts. Otherwise the battle starts where you stand, in the direction the game chose (see section 5): four pads appear in an arc in front of your chest, a little below eye level, Sam appears at the end of the lanes, a score board hangs in front. The music rises to full volume.
+3. The battle starts on the next bar line of the music, at least 1.2 s after you press the button. A line tells you what to do until just before the first note.
+4. Arrows fly along four lanes (pink left, blue down, green up, yellow right; each arrow also points the way). Touch the matching pad with either controller as the arrow reaches it. Sam dances a move on every note (slide, squat, jump or spin), as in the 2D game.
+5. When the song ends (1.3 s after the last note) you see the result: win or lose, score, grade, rewards, and a Continue button.
+
+### Rules (same as the 2D game's story mode)
+
+I compared these with the 2D game's code in `play.html` by reading it; only the chart generator is covered by an automatic parity test.
+
+| Rule | Value | Source |
+|---|---|---|
+| Tempo | 112 BPM; notes sit on half beats | `vr/src/game/chart.ts` |
+| Sam's chart | Seeded by the length of his name; 19 notes between 3.5 s and 15.3 s; the same every time | `vr/src/game/rivals.ts`, `chart.ts` |
+| Perfect | Within 0.08 s of the note (strictly less) | `PERFECT_WINDOW`, `vr/src/game/judge.ts` |
+| Good | Within 0.18 s | `HIT_WINDOW` |
+| Miss | A note not hit by 0.25 s after its time | `MISS_AFTER` |
+| Score | 100 for perfect, 60 for good, plus 2 per combo step, combo capped at 20 | `pressLane`, `comboBonus` |
+| Groove meter | Starts at half. Perfect adds 0.045, good 0.032, a miss takes 0.03 (times Sam's difficulty, 1), a touch with no note to hit takes 0.008. Stays between 0 and 1. | `judge.ts` |
+| Win | The meter is at least half when the song ends | `isWin` |
+| Grade | Share of the best possible score: S at 92 percent, A at 78, B at 60, otherwise C | `gradeOf` |
+| Reward for a win | 20 coins, 5 building blocks, one block sent to the node, and the Neon Cap the first time. The 5 blocks match what the 2D game pays for a delivery; deliveries are not in VR yet. | `vr/src/game/progress.ts` |
+| Loss | No reward. The best score is still kept. | `applyBattleResult` |
+
+Touching a pad when no note is near costs a little meter, so swinging arms at the pads is discouraged but not punished hard. Opening the menu, taking the headset off or a system menu freezes the battle where it is, and it continues from the same moment.
+
+### VR compared with 2D
+
+| | 2D game | VR |
+|---|---|---|
+| Input | Keys, pad buttons or a click on the beat | A controller touching a physical pad. Either hand. |
+| Layout | Arrows travel along a flat screen | Arrows fly in 3D lanes towards pads at chest height. Lane length adapts to free space. |
+| Rival | A drawn figure on screen | A blocky figure placed at the end of the lanes who dances a move on every note |
+| Timing | Judged when the key is pressed | Judged once per frame when a tip enters a pad's touch zone, against the time the player hears (audio latency removed) |
+| Feedback | On screen | Words on the score board (small separate textures, so a hit does not redraw the whole board), a soft pad glow, a sound, and a haptic pulse for perfect and good |
+| Comfort | n/a | No motion for the player; nothing flashes; pads follow the player's head position, not their gaze; sitting or standing cannot be changed mid-battle |
+
+On desktop the same battle is played with the arrow keys or W A S D: pads sit 1.6 m ahead and the arrows fly towards them. The result panel can be pressed with the crosshair or mouse, or continued with E, Enter or Space.
+
+## 7. The node
+
+The node is a small machine two tiles east of the start. It is the VR version of the 2D game's "my node" idea: a block arrives, and you check it against three rules before it joins your chain (`vr/src/game/node.ts`).
+
+- Every win against Sam sends the node one block. Up to 12 can wait.
+- When you come within 3.2 m, its panel opens. It shows the chain height, the blocks waiting, and the block's three facts: the reward, which block it links to, and whether every payment is signed. The rules are on the panel: the reward is 50, the block links to the one before, and every payment is signed.
+- About one block in three (a roll under 0.34) breaks one rule, chosen evenly: a reward of 500, a link to the wrong block (3 back, or 5 ahead when the chain is shorter than 3), or an unsigned payment.
+- Accept a good block, or reject a bad one, and the block is settled. Accept a bad block or reject a good one and the panel explains what to look at again and nothing changes, so there is no way to lose.
+- Checking pays no coins, on purpose: the panel says it keeps everyone honest. The chain height only grows for accepted blocks. Rejected blocks are counted but not shown yet.
+- Chain milestones from the 2D game: a message appears when the chain reaches 10, 25, 50 and 100 blocks, and at 20, 40 and 60 the player also gets 10 building blocks ("Your chain grew by 20 blocks! Here are 10 building blocks to celebrate."). Both are toasts (`chainReward` in `vr/src/game/node.ts`).
+- A lamp on top of the machine lights while a block waits. The goal on the wrist panel or desktop HUD says "Check the block at your node".
+
+Which flaw a waiting block has is not saved; it is rolled again when you come to the node.
+
+## 8. Building
+
+Point at the ground or a block and press the trigger to place a 1 m block; point at a block and press the grip to break it. A white outline shows where a block would go, a red outline shows the block that would break.
+
+- You start with 20 blocks. Breaking a block gives it back. Each battle won pays 5 blocks, and the node pays 10 at chain heights 20, 40 and 60. Nothing else gives you blocks yet.
+- Blocks go on open ground (grass, road, pavement) and stack up to 8 high. A block above the ground must touch another block.
+- Refused: outside the grid, the 2000-block limit, an occupied cell, water, the stage, buildings, trees, props, tiles reserved for characters, the node and the spawn, inside the player's footprint (at the two lowest levels), and in mid-air. The refusal is shown as "You cannot build there." or "Out of blocks! Break one to get it back."
+- Only blocks you placed can be broken. The city is fixed.
+- A block at foot level or at head level (cell height 0 or 1) stops walking; blocks from 2 m up do not, so you can walk under a high bridge but not under a low overhang. Teleport arcs stop at block columns.
+- Saved blocks are checked against these rules when the game loads. Any that would now be refused are removed and handed back to your supply, and the start screen says some saved values were reset.
+
+## 9. Start screen and safety notice
+
+Before play, a flat page (not in VR) shows: title, language buttons, the safety notice, the comfort settings, and the "Enter VR" and "Play on this screen" buttons. "Enter VR" appears only when the browser says VR is available. A warning line appears above the notice if the save had a problem. The page lists the version.
+
+Safety notice wording (English; `safety1` to `safety5` in `vr/src/i18n/strings.ts`; Estonian equivalents exist):
+
+1. "Clear a safe play space: no furniture, pets or people within reach."
+2. "Take a break at least every 20 minutes."
+3. "If you feel dizzy, sick or tired, or your eyes hurt, stop and take the headset off."
+4. "Ask a grown-up to help you set up."
+5. "Meta Quest is for ages 10 and up. Players aged 10 to 12 need an account set up by a parent." (shown in bold)
+
+Why these: the first protects the player and others from hitting things while their view is covered, which is the most likely physical harm in VR. The second matches the break reminder the game gives after 20 minutes (C10). The third tells the player they may stop, in plain words, without a threshold. The fourth puts a grown-up in the loop for set-up and comfort choices. The fifth states the age guidance for the hardware, including that players aged 10 to 12 need an account set up by a parent, so the family can decide; the app does not check or enforce it, and the owner should confirm the wording is current (see the open questions in ROADMAP.md). The notice is on the same screen as the Enter VR button so it cannot be missed, but it is not a gate that needs a click.
+
+In-VR extras: the pause menu (Resume, Settings, Language, Exit VR), the break dialog ("Time for a break?" with the number of minutes; on a screen it says to look away from the screen) and the paused dialog. The start screen also warns when a save was reset, backed up, written by a newer version (nothing will be saved) or when saving failed; in play, a toast says when another tab has taken over saving.
+
+## 10. What was left out of 0.1.0, and why
+
+| Left out | Why |
+|---|---|
+| Driving and cars | Driving is the classic cause of VR sickness: the view moves and turns without matching body motion. It needs its own comfort design (a fixed cockpit frame, seated only, speed and turning limits, opt-in) and a device test before any code. See 0.6.0 in [ROADMAP.md](ROADMAP.md). It ships only if device testing shows it is comfortable. |
+| Districts two to ten, 39 more songs | Scope. One district and one rival are enough to prove movement, comfort, reach, the battle and saving on a real headset first. |
+| Block Academy, deliveries, wardrobe and shop, companions, quests, seasons, profiles, district events, the Downtown places | Scope. Each needs a hands-on VR design (for example lessons as rooms, selecting words without typing) rather than a port of the flat screens. |
+| Online play (Nostr leaderboards, challenge codes, rooms, friend codes) | The app currently makes no network requests and its content security policy forbids them. Adding network access is a privacy and child-safety decision and needs the same parent gate as the 2D game. |
+| Hand tracking | The battle needs reliable timing within 0.08 s; hand tracking adds latency and jitter that have to be measured first. The app does not request the hand-tracking feature, so Touch controllers are required. |
+| Breaking the city's buildings | Not in the 2D game either; the city is the fixed background. |
+| Spending coins | There is no shop yet. Coins are earned and shown. The shop and quests of the 2D game are the intended places to spend and earn more. |
+| A volume setting | Not needed to test the first slice; audio levels are fixed. Listed for the accessibility phase. |
+| Sharing a save with the 2D game | The two saves are separate by design in 0.1.0 (different key, different format). |

@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 untested on a real PS4. Save data and online message formats are frozen from 1.0.0-rc.1, as described
 in [docs/FORMATS.md](docs/FORMATS.md).
 
+## [Unreleased]
+
+### Added
+
+- The landing page and README link to the new VR version (alpha), which lives in `vr/` with its own
+  version and changelog ([vr/CHANGELOG.md](vr/CHANGELOG.md)).
+
 ## [1.0.0-rc.13] - 2026-12-13
 
 Six places to visit in Downtown, each a small game with a Bitcoin idea inside it and no lesson attached.

@@ -1,0 +1,251 @@
+import { Group, Vector3 } from 'three';
+import type { AudioEngine } from '../audio/audio';
+import type { Figure } from '../world/figure';
+import { LANE_NAMES, generateChart, type Lane } from './chart';
+import {
+  battleEndTime, gradeOf, isWin, newBattleScore, pressLane, sweepMisses, type BattleScore, type Grade, type Judgement,
+} from './judge';
+import type { RivalSpec } from './rivals';
+import { BattleHud } from './battleHud';
+import { paintResult } from '../app/worldPanels';
+import { BattleView, padLayout, type PadLayout } from './battleView';
+import { TOUCH_RADIUS, TOUCH_RELEASE } from './padLayout';
+import type { StringKey } from '../i18n/strings';
+
+/** Seconds an arrow is visible before it reaches its pad. */
+const LEAD = 1.6;
+
+export interface BattleResult {
+  won: boolean;
+  score: number;
+  grade: Grade;
+  bestCombo: number;
+  perfects: number;
+  hits: number;
+  misses: number;
+}
+
+export interface BattleText {
+  t(key: StringKey, ...args: (string | number)[]): string;
+}
+
+type Phase = 'off' | 'playing' | 'result';
+
+const local = new Vector3();
+
+/**
+ * One dance battle against a rival: owns the chart, the judge state, the 3D track
+ * and the score panel, and reports the result when the song ends.
+ */
+export class Battle {
+  readonly group = new Group();
+  readonly view = new BattleView();
+  private readonly hud = new BattleHud();
+  /** The score board; it shows the result and its Continue button at the end. */
+  readonly panel = this.hud.board;
+  private phase: Phase = 'off';
+  private score: BattleScore | null = null;
+  private layout: PadLayout | null = null;
+  private t0 = 0;
+  private end = 0;
+  private speed = 1;
+  private feedback: Judgement | null = null;
+  private feedbackAt = -10;
+  private rivalNext = 0;
+  private result: BattleResult | null = null;
+  private resultLines: string[] = [];
+  private mode: 'xr' | 'desktop' = 'desktop';
+  /** For each hand, which pads it is currently touching (so a touch counts once). */
+  private readonly inside = [[false, false, false, false], [false, false, false, false]];
+
+  constructor(private readonly audio: AudioEngine, private readonly text: BattleText) {
+    this.group.add(this.view.group, this.hud.group);
+    this.group.visible = false;
+  }
+
+  get active(): boolean {
+    return this.phase !== 'off';
+  }
+
+  get showingResult(): boolean {
+    return this.phase === 'result';
+  }
+
+  /** Battle time the player is hearing now. */
+  time(): number {
+    return this.audio.heardTime() - this.t0;
+  }
+
+  /** Upcoming notes for the test hook. */
+  notes(): readonly { t: number; lane: number; state: number }[] {
+    return this.score?.notes ?? [];
+  }
+
+  /**
+   * Starts a battle in front of the player: (x, z) is where they stand, yaw where they face,
+   * headY their eye height. trackLength is the free distance ahead for the rival and arrows.
+   */
+  start(rival: RivalSpec, figure: Figure, x: number, z: number, yaw: number, headY: number, trackLength: number, mode: 'xr' | 'desktop'): void {
+    const chart = generateChart(rival);
+    this.mode = mode;
+    this.score = newBattleScore(chart, rival.diff);
+    this.layout = padLayout(mode, headY, trackLength);
+    this.speed = trackLength / LEAD;
+    this.end = battleEndTime(chart);
+    this.view.build(this.layout, chart.length);
+    this.view.colorArrows(this.score.notes);
+    this.group.position.set(x, 0, z);
+    this.group.rotation.set(0, yaw, 0);
+    this.group.visible = true;
+    this.view.group.visible = true;
+    const far = (this.layout.pads[1]?.z ?? -0.4) - trackLength;
+    // About 2 m away and just above the line of sight, clear of the arrows below it.
+    this.hud.group.position.set(0, headY + 0.3, -2);
+    this.hud.group.rotation.set(-0.15, 0, 0);
+    figure.group.position.set(0, 0, far - 0.7);
+    figure.group.rotation.set(0, 0, 0);
+    this.group.add(figure.group);
+    this.audio.lockClock(true);
+    // Times are in heard time, so a note lands when its beat is heard.
+    this.t0 = this.audio.nextBarStart(1.2);
+    this.phase = 'playing';
+    this.rivalNext = 0;
+    this.feedback = null;
+    this.result = null;
+    this.audio.setMusic('battle');
+    for (const h of this.inside) h.fill(false);
+    this.hud.prepare((k, ...a) => this.text.t(k, ...a), mode === 'xr');
+  }
+
+  /** Pad centres in world space (for the test hook). */
+  padsWorld(): Vector3[] {
+    this.group.updateMatrixWorld();
+    return (this.layout?.pads ?? []).map((p) => this.group.localToWorld(p.clone()));
+  }
+
+  /** A pad was hit (key, or controller touch). Returns the judgement for haptics. */
+  press(lane: Lane): Judgement {
+    if (this.phase !== 'playing' || !this.score) return 'empty';
+    const j = pressLane(this.score, lane, this.time());
+    if (j === 'perfect' || j === 'good') {
+      this.view.glow(lane);
+      this.audio.sfx('hit');
+      this.setFeedback(j);
+    }
+    return j;
+  }
+
+  /**
+   * Checks controller tips against the pads. hands[i] is a world position or null.
+   * Calls onHit(handIndex, judgement) for every new touch.
+   */
+  touch(hands: readonly (Vector3 | null)[], onHit: (hand: number, j: Judgement) => void): void {
+    if (this.phase !== 'playing' || !this.layout) return;
+    const pads = this.layout.pads;
+    for (let hi = 0; hi < hands.length; hi++) {
+      const p = hands[hi];
+      const flags = this.inside[hi];
+      if (!flags) continue;
+      if (!p) {
+        flags.fill(false);
+        continue;
+      }
+      local.copy(p);
+      this.group.worldToLocal(local);
+      for (let lane = 0; lane < pads.length; lane++) {
+        const d = local.distanceTo(pads[lane]!);
+        if (!flags[lane] && d < TOUCH_RADIUS) {
+          flags[lane] = true;
+          onHit(hi, this.press(lane as Lane));
+        } else if (flags[lane] && d > TOUCH_RELEASE) {
+          flags[lane] = false;
+        }
+      }
+    }
+  }
+
+  /** Advances the battle. Returns the result once, on the frame the song ends. */
+  update(dt: number, figure: Figure): BattleResult | null {
+    if (this.phase !== 'playing' || !this.score) return null;
+    const t = this.time();
+    if (sweepMisses(this.score, t) > 0) {
+      this.audio.sfx('miss');
+      this.setFeedback('miss');
+    }
+    this.danceRival(t, figure);
+    this.view.update(this.score.notes, t, this.speed, dt);
+    this.updateHud(t);
+    if (t <= this.end) return null;
+    return this.finish();
+  }
+
+  private danceRival(t: number, figure: Figure): void {
+    const notes = this.score?.notes ?? [];
+    while (this.rivalNext < notes.length && notes[this.rivalNext]!.t <= t) {
+      const lane = (notes[this.rivalNext]!.lane + 1) % 4;
+      figure.setPose(LANE_NAMES[lane] ?? 'up', t + this.t0);
+      this.rivalNext++;
+    }
+    figure.update(t + this.t0);
+  }
+
+  private setFeedback(j: Judgement): void {
+    this.feedback = j;
+    this.feedbackAt = this.time();
+  }
+
+  private finish(): BattleResult {
+    const s = this.score!;
+    this.result = {
+      won: isWin(s), score: s.score, grade: gradeOf(s.score, s.notes.length),
+      bestCombo: s.bestCombo, perfects: s.perfects, hits: s.hits, misses: s.misses,
+    };
+    this.phase = 'result';
+    this.view.group.visible = false;
+    this.audio.lockClock(false);
+    this.audio.setMusic('city');
+    this.audio.sfx(this.result.won ? 'win' : 'miss');
+    return this.result;
+  }
+
+  /** Shows the result panel. Lines are the rewards, worded by the caller. */
+  showResult(lines: string[]): void {
+    this.resultLines = lines;
+    this.drawResult();
+  }
+
+  /** Redraws whatever the panel shows (after a language change). */
+  refresh(): void {
+    if (this.phase === 'result') this.drawResult();
+    else if (this.phase === 'playing') this.hud.prepare((k, ...a) => this.text.t(k, ...a), this.mode === 'xr');
+  }
+
+  /** Ends the battle and hands the rival figure back to the caller. */
+  close(): void {
+    this.phase = 'off';
+    this.group.visible = false;
+    this.audio.lockClock(false);
+    this.audio.setMusic('city');
+  }
+
+  private updateHud(t: number): void {
+    const s = this.score;
+    if (!s) return;
+    const word = this.feedback && t - this.feedbackAt < 0.6 ? this.feedback : '';
+    const hint = t < (s.notes[0]?.t ?? 0) - 0.4;
+    this.hud.update((k, ...a) => this.text.t(k, ...a), s.score, s.combo, s.meter, word === 'empty' ? '' : word, hint);
+  }
+
+  /** Texture uploads made by the score board so far (for the upload-budget test). */
+  get hudUploads(): number {
+    return this.hud.uploads;
+  }
+
+  private drawResult(): void {
+    const r = this.result;
+    if (!r) return;
+    this.hud.setPlaying(false);
+    this.panel.draw((p) => paintResult(p, (k, ...a) => this.text.t(k, ...a), { won: r.won, score: r.score, grade: r.grade, lines: this.resultLines }));
+  }
+
+}

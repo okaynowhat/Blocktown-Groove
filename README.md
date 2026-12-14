@@ -20,6 +20,15 @@ Or open `play.html` in any browser. Rules are on the landing page and on the in-
 | Break block | X or C | Circle | BREAK button |
 | Dance moves | Arrows or WASD | D-pad or face buttons | Click anywhere on the beat |
 
+## VR version (alpha)
+
+A separate WebXR version for Meta Quest headsets lives in [`vr/`](vr/) and is served at
+https://okaynowhat.github.io/Blocktown-Groove/vr/ (open it in the Meta Quest Browser and press
+"Enter VR"; it also runs on a desktop browser with keyboard and mouse). It has its own version,
+changelog and releases (tags `vr-v<version>`, each with a zip of the static build that can be hosted
+anywhere). It covers only the first slice of the game so far and has not been tested on a real
+headset. See [vr/README.md](vr/README.md) and [vr/docs/](vr/docs/).
+
 ## Features
 
 - English and Estonian, switchable on the title screen (EN / ET pill, L key or Triangle) and shared with the landing page.

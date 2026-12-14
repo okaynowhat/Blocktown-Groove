@@ -1,0 +1,85 @@
+/** Desktop overlay: corner stats, control hints, crosshair, toasts and the debug readout. */
+export interface HudStats {
+  coins: string;
+  blocks: string;
+  chain: string;
+  goal: string;
+  cap: string;
+  capOwned: boolean;
+}
+
+export class DesktopHud {
+  private readonly stats: HTMLElement;
+  private readonly hints: HTMLElement;
+  private readonly toastEl: HTMLElement;
+  private readonly debugEl: HTMLElement;
+  private readonly menuBtn: HTMLButtonElement;
+  private toastUntil = 0;
+  private last = '';
+
+  constructor(private readonly root: HTMLElement, onMenu: () => void) {
+    root.innerHTML = `
+      <div class="hud-stats" aria-live="polite"></div>
+      <button type="button" class="hud-menu"></button>
+      <div class="crosshair" aria-hidden="true"></div>
+      <div class="hud-toast" role="status" hidden></div>
+      <ul class="hud-hints"></ul>
+      <pre class="hud-debug" hidden></pre>`;
+    this.stats = root.querySelector('.hud-stats')!;
+    this.hints = root.querySelector('.hud-hints')!;
+    this.toastEl = root.querySelector('.hud-toast')!;
+    this.debugEl = root.querySelector('.hud-debug')!;
+    this.menuBtn = root.querySelector('.hud-menu')!;
+    this.menuBtn.addEventListener('click', onMenu);
+  }
+
+  set visible(v: boolean) {
+    this.root.hidden = !v;
+  }
+
+  setStats(s: HudStats): void {
+    const key = `${s.coins}|${s.blocks}|${s.chain}|${s.goal}|${s.cap}`;
+    if (key === this.last) return;
+    this.last = key;
+    this.stats.replaceChildren(
+      line(s.coins), line(s.blocks), line(s.chain), line(s.goal, 'goal'), line(s.cap, s.capOwned ? 'cap owned' : 'cap'),
+    );
+  }
+
+  setHints(hints: string[], menuLabel: string): void {
+    this.hints.replaceChildren(...hints.map((h) => line(h, '', 'li')));
+    this.menuBtn.textContent = menuLabel;
+  }
+
+  /** The control hints step aside while a panel in the world (Sam, the node) or a battle needs the space. */
+  setHintsVisible(on: boolean): void {
+    if (this.hints.hidden === !on) return;
+    this.hints.hidden = !on;
+  }
+
+  setCrosshair(on: boolean): void {
+    this.root.classList.toggle('no-crosshair', !on);
+  }
+
+  toast(text: string, seconds: number): void {
+    this.toastEl.textContent = text;
+    this.toastEl.hidden = false;
+    this.toastUntil = performance.now() + seconds * 1000;
+  }
+
+  update(): void {
+    if (!this.toastEl.hidden && performance.now() > this.toastUntil) this.toastEl.hidden = true;
+  }
+
+  setDebug(text: string | null): void {
+    this.debugEl.hidden = text === null;
+    if (text !== null) this.debugEl.textContent = text;
+  }
+}
+
+function line(text: string, cls = '', tag = 'div'): HTMLElement {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}

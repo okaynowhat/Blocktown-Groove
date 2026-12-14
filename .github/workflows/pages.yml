@@ -39,9 +39,34 @@ jobs:
           (cd tests/ci && npm ci --ignore-scripts --no-audit --no-fund)
           NODE_PATH="$PWD/tests/ci/node_modules" node tests/es5-check.js
 
+  vr-build:
+    # Builds the VR app. Read-only: dependencies come from vr/package-lock.json with integrity hashes
+    # and install scripts off. The result is handed to the deploy job as an artifact.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install, check and build
+        working-directory: vr
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vr-dist
+          path: vr/dist
+          if-no-files-found: error
+          retention-days: 7
+
   deploy:
-    # Publishes only after the checks pass. It installs nothing from npm.
-    needs: check
+    # Publishes only after the checks pass. It installs nothing from npm and builds nothing.
+    needs: [check, vr-build]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -57,6 +82,11 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Collect site files
         run: mkdir _site && cp -r index.html play.html parents.html net.js assets _site/
+      - name: Add the VR app under /vr/
+        uses: actions/download-artifact@v4
+        with:
+          name: vr-dist
+          path: _site/vr
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

@@ -1,0 +1,91 @@
+name: VR release
+
+# Tags and releases the VR app for the version in vr/VERSION, as "vr-v<version>".
+# The release carries the built app as a zip, so it can be hosted anywhere.
+# Safe to run repeatedly: it does nothing when the tag already exists.
+on:
+  push:
+    branches: [main]
+    paths: [vr/VERSION]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vr-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Read-only job: the only one that installs or runs project code.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read and check the version
+        id: v
+        run: |
+          v="$(tr -d ' \n\r' < vr/VERSION)"
+          echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' || { echo "vr/VERSION is not a semantic version: $v"; exit 1; }
+          grep -q "\"version\": \"$v\"" vr/package.json || { echo "vr/package.json does not carry version $v"; exit 1; }
+          grep -q "^## \[$v\]" vr/CHANGELOG.md || { echo "vr/CHANGELOG.md has no entry for $v"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install, check and build
+        working-directory: vr
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check
+      - name: Package
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          grep -rq "$V" vr/dist || { echo "the built app does not show version $V"; exit 1; }
+          (cd vr/dist && zip -qr "$RUNNER_TEMP/blocktown-groove-vr-$V.zip" .)
+          awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on && /^\[[0-9]/ {exit} on {print}' vr/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vr-release
+          path: |
+            ${{ runner.temp }}/blocktown-groove-vr-*.zip
+            ${{ runner.temp }}/notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    # The only job that can write to the repository. It installs nothing and runs no project code.
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: vr-release
+          path: out
+      - name: Tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.build.outputs.version }}
+        run: |
+          echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' || { echo "bad version"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tag="vr-v$V"
+          if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            git tag -a "$tag" -m "Blocktown Groove VR $tag"
+            git push origin "$tag"
+          fi
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            pre=""; case "$V" in 0.*|*-*) pre="--prerelease";; esac
+            gh release create "$tag" "out/blocktown-groove-vr-$V.zip" --title "Blocktown Groove VR $V" --notes-file out/notes.md $pre
+          fi

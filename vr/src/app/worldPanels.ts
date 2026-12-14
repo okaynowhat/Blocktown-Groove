@@ -1,0 +1,102 @@
+import type { StringKey } from '../i18n/strings';
+import { blockFacts, type Flaw, type NodeState } from '../game/node';
+import type { Painter } from '../ui/panel';
+import { UI } from '../ui/theme';
+
+type T = (key: StringKey, ...args: (string | number)[]) => string;
+
+/** Sam's invitation, shown beside him when the player comes close. */
+export function paintSam(p: Painter, t: T): void {
+  p.background();
+  p.text(t('samTalk'), p.w / 2, 30, 44, UI.text, 'center', p.w - 60);
+  p.button('sam:start', t('startBattle'), 60, p.h - 150, p.w - 120, 110, 'primary');
+}
+
+/** A "coming soon" speech line for scenery characters. */
+export function paintSpeech(p: Painter, text: string): void {
+  p.background();
+  p.text(text, p.w / 2, 28, 42, UI.text, 'center', p.w - 50);
+}
+
+export function paintLabel(p: Painter, name: string): void {
+  p.background('#1d1830cc', '#00000000');
+  p.text(name, p.w / 2, p.h * 0.22, Math.round(p.h * 0.5), UI.text, 'center');
+}
+
+export interface NodeView {
+  node: NodeState;
+  flaw: Flaw | null;
+  message: StringKey | null;
+  messageOk: boolean;
+}
+
+/** The node panel: chain height, the waiting block's three facts, and Accept / Reject. */
+export function paintNode(p: Painter, t: T, v: NodeView): void {
+  p.background();
+  const pad = 50;
+  const w = p.w - pad * 2;
+  p.text(t('myNode'), p.w / 2, 28, 60, UI.bitcoin, 'center');
+  let y = p.text(`${t('nodeHeight', v.node.height)}    ${t('nodeWaiting', v.node.pending)}`, p.w / 2, 104, 36, UI.soft, 'center', w) + 12;
+  if (v.message) y = p.text(t(v.message), p.w / 2, y, 36, v.messageOk ? UI.good : UI.bad, 'center', w) + 6;
+  if (v.flaw === null || v.node.pending <= 0) {
+    y = p.text(t('nodeIdle'), p.w / 2, y + 20, 40, UI.text, 'center', w) + 10;
+    p.text(t('nodePays'), p.w / 2, y, 32, UI.soft, 'center', w);
+    return;
+  }
+  const f = blockFacts(v.node, v.flaw);
+  const boxY = y + 6;
+  p.ctx.fillStyle = 'rgba(247,147,26,0.16)';
+  p.ctx.fillRect(pad, boxY, w, 250);
+  p.text(t('nodeBlock', f.number), p.w / 2, boxY + 14, 46, UI.bitcoin, 'center');
+  p.text(t('nodeReward', f.reward), p.w / 2, boxY + 80, 40, UI.text, 'center');
+  p.text(t('nodeLink', f.linksTo), p.w / 2, boxY + 135, 40, UI.text, 'center');
+  p.text(t(f.signed ? 'nodeSigned' : 'nodeUnsigned'), p.w / 2, boxY + 190, 40, UI.text, 'center');
+  p.text(t('nodeRule'), p.w / 2, boxY + 268, 30, UI.soft, 'center', w);
+  const bw = (w - 30) / 2;
+  p.button('node:accept', t('accept'), pad, p.h - 150, bw, 110, 'primary');
+  p.button('node:reject', t('reject'), pad + bw + 30, p.h - 150, bw, 110);
+}
+
+export interface WristView {
+  lines: string[];
+  goal: string;
+  cap: string;
+  capOwned: boolean;
+  debug: string | null;
+}
+
+/** The wrist panel on the non-dominant hand. */
+export function paintWrist(p: Painter, t: T, v: WristView): void {
+  p.background();
+  let y = 20;
+  for (const l of v.lines) y = p.text(l, 30, y, 40);
+  y = p.text(v.goal, 30, y + 6, 32, UI.accent, 'left', p.w - 60);
+  p.ctx.fillStyle = v.capOwned ? '#19d3da' : '#555a6a';
+  p.ctx.fillRect(30, y + 10, 34, 22);
+  p.ctx.fillRect(46, y + 26, 30, 8);
+  y = p.text(v.cap, 90, y + 6, 30, v.capOwned ? UI.good : UI.soft, 'left', p.w - 120);
+  if (v.debug) p.text(v.debug, 30, y, 22, UI.soft);
+  p.button('wrist:menu', t('menu'), 30, p.h - 96, p.w - 60, 76);
+}
+
+/** A short message (toasts, "pick up your controllers"). */
+export function paintMessage(p: Painter, text: string): void {
+  p.background();
+  p.text(text, p.w / 2, 26, 42, UI.text, 'center', p.w - 60);
+}
+
+export interface ResultView {
+  won: boolean;
+  score: number;
+  grade: string;
+  lines: string[];
+}
+
+/** The battle result on the score board, with the Continue button. */
+export function paintResult(p: Painter, t: T, r: ResultView): void {
+  p.background();
+  const titleEnd = p.text(r.won ? t('youWin') : t('rivalWins'), p.w / 2, 26, r.won ? 76 : 50, r.won ? UI.accent : UI.text, 'center', p.w - 80);
+  let y = p.text(`${t('score', r.score)}   ${t('grade', r.grade)}`, p.w / 2, titleEnd + 14, 52, UI.text, 'center') + 10;
+  for (const line of r.lines) y = p.text(line, p.w / 2, y, 42, UI.good, 'center', p.w - 80);
+  p.button('battle:continue', t('continue'), p.w / 2 - 220, p.h - 120, 440, 96, 'primary');
+}
