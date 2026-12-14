@@ -34,9 +34,18 @@
   .row, .lang { display: flex; gap: 12px; align-items: center; margin: 8px 0; }
   .row-label { flex: 0 0 210px; color: var(--soft); }
   .opts { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+  .opts .option:disabled { min-width: 120px; }
+  .opts .option.off { opacity: 0.45; cursor: not-allowed; }
   @media (max-width: 560px) { .row, .lang { flex-direction: column; align-items: stretch; } .row-label { flex-basis: auto; } }
   .safety ul { margin: 0; padding-left: 22px; }
   .safety li { margin: 4px 0; }
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .slot { display: flex; flex-direction: column; gap: 6px; background: #2a2245; border: 2px solid var(--edge); border-radius: 14px; padding: 10px; }
+  .slot.current { border-color: var(--accent); }
+  .slot span { color: var(--soft); font-size: 15px; }
+  .slot strong { font-size: 20px; }
+  button.danger { background: #a3283f; }
+  @media (max-width: 560px) { .slots { grid-template-columns: 1fr; } }
   .warn { background: #5c2333; border-radius: 12px; padding: 10px 14px; }
   .go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
   .note { color: var(--soft); min-height: 1.4em; }
@@ -48,6 +57,10 @@
   .hud-stats .cap { color: var(--soft); font-weight: 400; }
   .hud-stats .cap.owned { color: #51cf66; font-weight: 700; }
   .hud-menu { position: absolute; right: 12px; top: 12px; pointer-events: auto; }
+  .hud-carry { position: absolute; left: 12px; top: 190px; background: #f2e6c8; color: #3a2a1a; border: 3px solid #c9a36a;
+    border-radius: 12px; padding: 8px 12px; font-weight: 700; }
+  .hud-carry::before { content: ""; display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px;
+    background: #f7931a; border: 2px solid #5b4636; border-radius: 3px; }
   .crosshair { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
     border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #000; }
   #hud.no-crosshair .crosshair { display: none; }

@@ -1,8 +1,8 @@
 # Roadmap
 
-A phased plan from Blocktown Groove VR 0.1.0 to parity with the 2D game. It is a plan, not a promise: no dates, and the sizes are rough guesses. Phases can change after the first real headset test, which has not happened yet.
+A phased plan from Blocktown Groove VR 0.2.0 to parity with the 2D game. It is a plan, not a promise: no dates, and the sizes are rough guesses. Phases can change after the first real headset test, which has not happened yet. The order of the numbers is not the order of the work: 0.2.0 was built and released before 0.1.1, so 0.1.1 (device hardening) is still open and now has more to test.
 
-Where things stand: 0.1.0 (2026-12-14, alpha) has Downtown, walking, block building, one dance battle (Sideways Sam), the player's node, saving, English and Estonian. It has been tested only in headless desktop Chromium and in the IWER emulator (an emulated Quest 3). It has never run on a real Meta Quest. The 2D game has ten districts, 40 songs, a six-course Block Academy (42 lessons with mini-games), deliveries with a fee choice, cars, district events, a wardrobe and shop, companions, quests, seasons, player profiles, six Downtown places and optional online play over Nostr. See [DESIGN.md](DESIGN.md) section 10 for what 0.1.0 leaves out and why.
+Where things stand: 0.2.0 "Downtown complete" (2026-12-14, alpha) is built and released. It has the whole Downtown story: the three rivals and the boss, DJ Zone's Shrinking Dance Floor, pizza deliveries on foot with the fee choice, Stylist Sky's wardrobe and shop with a look creator, Freeplay, three players per browser, the crown moment, block building, the player's node, saving (format 2, with conversion of 0.1.0 saves), English and Estonian. It has been tested only in headless desktop Chromium and in the IWER emulator (an emulated Quest 3). It has never run on a real Meta Quest, and 0.1.1 (the device test) is still open. The 2D game has ten districts, 40 songs, a six-course Block Academy (42 lessons with mini-games), cars, companions, quests, seasons, six Downtown places and optional online play over Nostr; none of those are in VR yet. See [DESIGN.md](DESIGN.md) section 11 for what 0.2.0 leaves out and why.
 
 ## Principles for every release
 
@@ -20,7 +20,7 @@ These carry over from the 2D game's roadmap and from the VR comfort rules.
 | Version | Goal | Scope | Done when | Main risk | Size |
 |---|---|---|---|---|---|
 | 0.1.1 | Device hardening | The first real Quest session and what it finds: pad height and reach, panel readability, haptics, audio delay, the wrist panel, the headset coming off. Replace the generous test budgets with ones set from device readings. Fix the open items below. | The device checklist passes on a Quest 2 and, if available, a newer headset; 72 fps holds at the start, in a street and in a battle; the numbers are written into the docs | Nobody has a headset to test on; results differ between headsets and between children and adults | Small |
-| 0.2.0 | Downtown complete | Twirl Tina, Tiptoe Tony and the boss The Groovemaster; the DJ Zone event; deliveries on foot with Pizza Pat and the fee choice; the wardrobe and shop with Stylist Sky; player profiles; more than one song | A new player can play Downtown's whole story in VR; the save round trips and the chart of every Downtown rival matches the 2D game's in a parity test | Scope, and the `Game` class growing too large | Large |
+| 0.2.0 (built and released 2026-12-14, not tested on a headset) | Downtown complete | Twirl Tina, Tiptoe Tony and the boss The Groovemaster; DJ Zone's event; deliveries on foot with Pizza Pat and the fee choice; the wardrobe and shop with Stylist Sky; three players; Freeplay; the crown moment | A new player can play Downtown's whole story in VR and on a screen; the save round trips and converts 0.1.0 saves; the Downtown data matches the 2D game in parity tests. Met in the emulator and by the automatic tests (582 unit tests, 133 e2e checks) | Scope, and the `Game` class growing too large (it is now a coordinator of about 640 lines with one module per feature) | Large (done) |
 | 0.3.0 | Downtown places | Miner's hut, buried chest with four secret words, two-key vault, Lightning kiosk, notice board, Copycat Cody, each as a hands-on toy | Each place can be finished with controllers only, with its rules unit tested against the 2D rules | Giving the four secret words without typing; rules copied rather than shared | Medium |
 | 0.4.0 | Block Academy in VR | Six courses, 42 lessons as rooms, mini-games by hand | Every lesson and mini-game can be completed, seated or standing, in both languages | A lot of content to read in a headset; reading fatigue | Large |
 | 0.5.0 | Districts two to four with travel | Sunset Shore, Frosty Harbour, Lightning Hills, travel between districts, their rivals, events and songs | A player can travel to and play each of the three districts and the save remembers progress in each | One new generator, palette and song per district; weather and slippery movement conflict with comfort | Large |
@@ -34,11 +34,12 @@ These carry over from the 2D game's roadmap and from the VR comfort rules.
 
 ### 0.1.1: device hardening
 
-The first headset session answers the questions this app cannot answer from a desktop. Expect to change numbers, not features. What still needs a real headset, all named in the code or docs as unverified:
+The first headset session answers the questions this app cannot answer from a desktop. Expect to change numbers, not features. What still needs a real headset, all named in the code or docs as unverified (the device checklist in [TESTING.md](TESTING.md) has 22 steps for them):
 
 - Pad height and reach (`VR_PADS` in `vr/src/game/padLayout.ts`). Reach is computed from assumed body sizes for a 140 cm child (eye 1.30 m, shoulder 0.15 m below it, arm 0.5 m), not measured. Check children and adults, standing and seated.
-- Panel readability. Panel text is sized to at least 0.9 degrees of letter height at its reading distance, slightly under the usual guidance of about 1 degree. Check the wrist panel above all (2600 pixels per metre, read from 0.45 m), then the settings page, the node panel and Sam's panel, and the angle at which the node panel is tilted.
-- The wrist panel's position on the grip (`attachWrist` in `vr/src/app/game.ts`).
+- Panel readability. Panel text is sized to at least 0.9 degrees of letter height at its reading distance, slightly under the usual guidance of about 1 degree; the smallest measured is 0.90 degrees (the name labels). Check the wrist panel above all (2600 pixels per metre, read from 0.45 m), then the menu pages, the node panel, the talk panels, the wardrobe, the event board and the pizza lid.
+- The wrist panel's position on the grip (`attachWrist` in `vr/src/app/huds.ts`), and whether the pizza box held in the same off hand (0.12 m in front of the grip, the wrist panel 0.1 m behind it) gets in its way.
+- The 0.2.0 comfort choices, which are numbers picked from reading the code and the 2D game: the event's 1 m margin and 3 s grace, how far the dancers keep away (1.2 m), how the countdown board jumps (70 degrees, 1.5 m and 4 m), the delivery time (twice the 2D time), the node panel's and wardrobe panel's tilt, and the mirror.
 - Haptics: the code uses `gamepad.hapticActuators[0].pulse`. If a Quest does not offer it, try the newer `vibrationActuator`.
 - Audio delay: the code subtracts the browser's reported output latency. If hits feel early or late, add a measured offset or a setting.
 - Foveated rendering is set to its maximum (`vr/src/xr/session.ts`); check the edges look acceptable, or lower it.
@@ -46,26 +47,26 @@ The first headset session answers the questions this app cannot answer from a de
 - The real Quest Browser's behaviour when the headset comes off, the Meta button is pressed, controllers are put down or one is off, and when the head goes into a wall (the logic is tested in the emulator only).
 - Replace the generous budgets in `BUDGET` (`vr/test/e2e/run.mjs`) with limits set from real device readings.
 
-Open items the developer reported, true today:
+Open items, true today (the first four were reported by the developer; the rest were found while writing the 0.2.0 documents):
 
 - Nothing tells a VR player to turn round if the battle has to face away from where they look (`findBattleSpot` may pick another direction; in VR the head is not turned).
 - The two-tab conflict warning is only a toast. Consider a clearer, lasting notice.
 - Panel text minimum is 0.9 degrees of letter height, slightly under the usual 1 degree guidance. Raise it if the device test finds text hard to read.
 - Pad reach is computed from assumed body sizes for a 140 cm child, not measured on real people.
+- Foreman Flo's straw hat (a Sunset Shore piece) is not modelled, so she wears nothing.
+- The mirror stands 1.4 m east and 0.7 m south of Stylist Sky and may stand partly in front of her.
+- On a very narrow desktop window the mirror beside the look creator may fall off the screen (it is placed 3.2 m ahead and 3.4 m to the right of the head).
+- The Estonian word "edu" (progress) in the delete-player warning is still to be reviewed with a native speaker.
+- The name labels are exactly at the 0.9 degree limit.
+- Every Downtown rival dances to Downtown's song (as in 2D); the other nine 2D songs are in the music code and tested step for step but no battle uses them yet.
 
 Process items for the same release that remain open: run the unit tests and build on pull requests, and add an e2e job to CI (the e2e budgets are enforced only when someone runs `npm run e2e`).
 
-### 0.2.0: Downtown complete
+### 0.2.0: Downtown complete (built, released 2026-12-14)
 
-The code is built around one rival and one district, so this phase starts with generalising: `RivalSpec` has a single id (`r1`), the save has `wins.r1` and `best.r1`, the song is a single pattern without a melody line, and `genDowntown` is the only generator. Plan for a save change: adding fields with defaults needs no new `fmt`; changing meanings does (`fmt: 2` with a migration). Before adding much more, split `Game` into smaller classes. Scope follows the 2D Downtown:
+Built as planned, and not tested on a headset. What it added: Twirl Tina, Tiptoe Tony and The Groovemaster with the 2D game's settings and rewards; the crown moment; Freeplay with best scores and grades; DJ Zone's event with VR comfort changes (the ring moves, never the player; 1 m margin; 3 s grace; dancers keep 1.2 m away; a board that jumps rather than animates); deliveries on foot with the fee choice and twice the 2D time; the wardrobe, shop, mirror and look creator; three players per browser; save format 2 with conversion of 0.1.0 saves; the game's code split into a coordinator, a state machine and one module per feature. The 2D game's music step function, including melodies, is ported and checked, though no extra song is used yet. The full list is in [CHANGELOG.md](../CHANGELOG.md).
 
-- Rivals Twirl Tina, Tiptoe Tony and the boss The Groovemaster, with the 2D game's difficulty, density and length for each, and their rewards.
-- The DJ Zone event and the Stylist Sky shop and wardrobe, so coins finally have a use. Blocks already come from battle wins (5 each) and node milestones (10 at chain heights 20, 40 and 60).
-- Deliveries on foot with Pizza Pat and the fee choice. Timers must be generous (no pressure mechanics) and must not move the player.
-- Player profiles.
-- More than one song: the 2D songs have a melody line that `stepVoices` does not play yet.
-
-Done when: a fresh player can finish Downtown's story in VR, and parity tests cover every Downtown rival's chart.
+What was learnt for later phases: the game now has an activity concept (`vr/src/app/modes.ts`) that places and deliveries can reuse; characters are data (`vr/src/game/rivals.ts`) so new districts add data rather than code; the parity snapshot (`vr/test/fixtures/downtown-parity.json`) and `scripts/make-parity-fixture.mjs` are the way to copy more 2D rules and test them.
 
 ### 0.3.0: Downtown places
 

@@ -41,6 +41,16 @@ export class HtmlDialog {
       for (const o of row.options) {
         const b = button(o.id, o.label, 'option');
         b.setAttribute('aria-pressed', String(o.selected));
+        if (o.swatch) {
+          b.style.background = o.swatch;
+          b.style.minWidth = '120px';
+        }
+        if (o.disabled) {
+          b.disabled = true;
+          // Shown as greyed out, unless it only displays a value (the creator's name and colours).
+          if (!o.id.endsWith(':show')) b.classList.add('off');
+        }
+        if (!o.label) b.setAttribute('aria-label', row.label);
         opts.appendChild(b);
       }
       group.appendChild(opts);

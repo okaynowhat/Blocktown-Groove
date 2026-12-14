@@ -5,10 +5,18 @@
  * a real canvas (real fonts) in the browser end-to-end test.
  */
 import { overlayDialog, type Overlay } from '../../src/app/dialogs';
-import { paintMessage, paintNode, paintResult, paintSam, paintSpeech, paintWrist } from '../../src/app/worldPanels';
+import { confirmDeletePage, creatorPage, crownPage, feePage, freeplayPage, goalsPage, newsPage, profilesPage, type T } from '../../src/app/pages';
+import {
+  paintLabel, paintMessage, paintNode, paintPizzaLid, paintResult, paintShop, paintTalk, paintWrist, paintZoneBoard, type ShopView,
+} from '../../src/app/worldPanels';
+import { DISTRICT_ITEMS, SHOP_ITEMS, priceOf, type ItemId } from '../../src/game/items';
+import { NAMES } from '../../src/game/looks';
+import { RIVALS } from '../../src/game/rivals';
+import { ITEM_NAME } from '../../src/i18n/itemNames';
 import { translate } from '../../src/i18n/i18n';
 import type { StringKey } from '../../src/i18n/strings';
-import { defaultSettings, type Lang } from '../../src/save/schema';
+import { defaultSettings, newProfile, type Lang, type Profile } from '../../src/save/schema';
+import type { DialogModel } from '../../src/ui/dialog';
 import { paintDialog } from '../../src/ui/dialog';
 import { Painter } from '../../src/ui/panel';
 import { MIN_TEXT_DEG, PANEL_SIZES, capDegrees, type PanelSize } from '../../src/ui/panelSizes';
@@ -88,6 +96,61 @@ function check(name: string, size: PanelSize, makeCtx: (w: number, h: number) =>
   return { name, minFontPx, minDeg, problems };
 }
 
+/** The longest names that can appear in a panel. */
+const LONG_NAME = RIVALS.reduce((a, r) => (r.name.length > a.length ? r.name : a), '');
+const LONG_PLAYER: (typeof NAMES)[number] = NAMES.reduce((a, n) => (n.length > a.length ? n : a));
+
+/** A profile that has done and owns everything, so every page shows its longest lines. */
+function fullProfile(): Profile {
+  const p = newProfile(NAMES.indexOf(LONG_PLAYER), 0);
+  p.coins = 21000000;
+  for (const k of DISTRICT_ITEMS) p.items[k] = true;
+  for (const s of SHOP_ITEMS) p.owned[s.id] = true;
+  for (const r of RIVALS) {
+    p.done[r.id] = true;
+    p.best[r.id] = 99999;
+  }
+  return p;
+}
+
+function shopView(t: T, tab: 'outfit' | 'shop', owned: boolean): ShopView {
+  const ids: readonly ItemId[] = tab === 'outfit' ? DISTRICT_ITEMS : SHOP_ITEMS.map((s) => s.id);
+  return {
+    title: t('wardrobe'), coins: t('coins', 21000000), tab,
+    rows: ids.map((k) => {
+      const price = priceOf(k);
+      return {
+        id: `shop:item:${k}`, name: t(ITEM_NAME[k]), status: owned ? t('wearing') : '',
+        label: owned ? t('takeOff') : price === null ? t('locked') : t('buyFor', price), enabled: owned || price !== null,
+      };
+    }),
+  };
+}
+
+/** Every 0.2.0 menu page, filled to its longest. */
+function pages(t: T): [string, DialogModel][] {
+  const fresh = newProfile(0, 0);
+  const full = fullProfile();
+  const slots = [
+    { slot: 0, name: LONG_PLAYER, pieces: 10, coins: 21000000, current: true },
+    { slot: 1, name: LONG_PLAYER, pieces: 10, coins: 21000000, current: false },
+    { slot: 2, name: null, pieces: 0, coins: 0, current: false },
+  ];
+  return [
+    ['goals fresh', goalsPage(t, fresh, t('objRivals', 0))],
+    ['goals done', goalsPage(t, full, t('objDone'))],
+    ['freeplay fresh', freeplayPage(t, fresh, false)],
+    ['freeplay done', freeplayPage(t, full, false)],
+    ['freeplay busy', freeplayPage(t, full, true)],
+    ['news', newsPage(t, '0.2.0')],
+    ['crown', crownPage(t)],
+    ['fee', feePage(t)],
+    ['profiles', profilesPage(t, slots)],
+    ['confirm delete', confirmDeletePage(t, LONG_PLAYER)],
+    ['creator', creatorPage(t, full)],
+  ];
+}
+
 /** Every panel, in both languages, in the states that hold the most text. */
 export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingContext): PanelReport[] {
   const out: PanelReport[] = [];
@@ -103,9 +166,19 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
         }
       }
     }
-    out.push(check(`${lang} sam`, S.sam, makeCtx, (p) => paintSam(p, t)));
-    out.push(check(`${lang} speech dj`, S.speech, makeCtx, (p) => paintSpeech(p, t('djSoon'))));
-    out.push(check(`${lang} speech stylist`, S.speech, makeCtx, (p) => paintSpeech(p, t('stylistSoon'))));
+    const talks: readonly (readonly [StringKey, StringKey | null])[] = [
+      ['samTalk', 'startBattle'], ['tinaTalk', 'startBattle'], ['tonyTalk', 'startBattle'], ['bossTalk', 'startBattle'],
+      ['djTalk', 'prDj'], ['patTalk', 'prPizza'], ['skyTalk', 'prShop'], ['pizzaHurry', null], ['bossNeed', null],
+      ['coralSoon', null], ['maxSoon', null], ['blockSoon', null], ['floSoon', null],
+    ];
+    for (const [k, b] of talks) {
+      out.push(check(`${lang} talk ${k}`, S.sam, makeCtx, (p) => paintTalk(p, t(k, LONG_NAME), b ? { id: 'x', label: t(b) } : null)));
+    }
+    for (const k of ['already', 'bossDone'] as const) {
+      out.push(check(`${lang} talk ${k}`, S.sam, makeCtx, (p) => paintTalk(p, t(k, LONG_NAME), null)));
+    }
+    out.push(check(`${lang} talk zone running`, S.sam, makeCtx, (p) => paintTalk(p, t('objZone', 45), null)));
+    out.push(check(`${lang} label`, S.label, makeCtx, (p) => paintLabel(p, `${LONG_PLAYER} (${t('you')})`)));
     for (const flaw of [null, 0, 1, 2, 3] as const) {
       for (const message of [null, 'nodeOopsGood', 'nodeRej2'] as const) {
         out.push(check(`${lang} node flaw ${flaw} ${message}`, S.node, makeCtx, (p) => paintNode(p, t, {
@@ -113,16 +186,35 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
         })));
       }
     }
-    out.push(check(`${lang} wrist`, S.wrist, makeCtx, (p) => paintWrist(p, t, {
-      lines: [t('coins', 12345), t('blocks', 999), t('chain', 123)], goal: t('goal', t('goalFree')), cap: t('capMissing'), capOwned: false, debug: null,
-    })));
-    for (const won of [true, false]) {
-      out.push(check(`${lang} result ${won}`, S.battle, makeCtx, (p) => paintResult(p, t, {
-        won, score: 12345, grade: 'S', lines: won ? [t('gotCap'), `${t('coinsWon', 20)}   ${t('blocksWon', 5)}`, t('blockSent')] : [],
+    for (const g of ['objZoneVr', 'objDeliveryVr', 'objBoss', 'objDj', 'objDone'] as const) {
+      out.push(check(`${lang} wrist ${g}`, S.wrist, makeCtx, (p) => paintWrist(p, t, {
+        lines: [t('coins', 21000000), t('blocks', 999), t('chain', 123)], goal: t('goal', t(g)), cap: t('piecesN', 5), capOwned: true, debug: null,
       })));
     }
-    for (const k of ['needControllers', 'saveWarnOtherTab', 'saveWarnNewer', 'nodeFestival', 'noRoomToDance', 'noBlocks', 'saveWarnFail'] as const) {
-      out.push(check(`${lang} message ${k}`, S.toast, makeCtx, (p) => paintMessage(p, t(k))));
+    for (const won of [true, false]) {
+      out.push(check(`${lang} result ${won}`, S.battle, makeCtx, (p) => paintResult(p, t, {
+        won, rival: LONG_NAME, score: 12345, grade: 'S',
+        lines: won ? [t('gotItem', t('i_crown')), t('coinsWon', 20), t('blockSent')] : [],
+      })));
+    }
+    out.push(check(`${lang} result freeplay`, S.battle, makeCtx, (p) => paintResult(p, t, {
+      won: true, rival: LONG_NAME, score: 12345, grade: 'A', lines: [t('newBest'), t('blockSent')],
+    })));
+    for (const outside of [false, true]) {
+      out.push(check(`${lang} zone board ${outside}`, S.zone, makeCtx, (p) => paintZoneBoard(p, t('zoneTime', 45), outside ? t('zoneBackIn') : t('objZoneVr'), outside)));
+    }
+    out.push(check(`${lang} pizza lid`, S.lid, makeCtx, (p) => paintPizzaLid(p, '188')));
+    for (const k of ['notEnough', 'bought', 'locked'] as const) {
+      out.push(check(`${lang} shop note ${k}`, S.shop, makeCtx, (p) => paintShop(p, t, { ...shopView(t, 'shop', false), coins: t(k, t('i_phones')) })));
+    }
+    for (const tab of ['outfit', 'shop'] as const) {
+      for (const owned of [false, true]) {
+        out.push(check(`${lang} shop ${tab} ${owned ? 'owned' : 'new'}`, S.shop, makeCtx, (p) => paintShop(p, t, shopView(t, tab, owned))));
+      }
+    }
+    for (const [name, page] of pages(t)) out.push(check(`${lang} page ${name}`, S.dialog, makeCtx, (p) => paintDialog(p, page)));
+    for (const k of ['needControllers', 'saveWarnOtherTab', 'saveWarnNewer', 'nodeFestival', 'noRoomToDance', 'noBlocks', 'saveWarnFail', 'zoneStart', 'zoneWin', 'zoneWin2', 'leftFloor', 'delivered', 'tooSlow', 'delStartVr', 'notEnough', 'king', 'kingP', 'districtDone', 'bought', 'welcomeBack'] as const) {
+      out.push(check(`${lang} message ${k}`, S.toast, makeCtx, (p) => paintMessage(p, t(k, LONG_PLAYER, 188, 60))));
     }
   }
   return out;

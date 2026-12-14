@@ -55,11 +55,20 @@ export class Painter {
     return y + wrap(this.ctx, str, maxWidth).length * Math.round(size * 1.25);
   }
 
-  button(id: string, label: string, x: number, y: number, w: number, h: number, kind: 'normal' | 'primary' | 'selected' = 'normal'): void {
+  /**
+   * A button. With a swatch it shows that colour; a disabled button is drawn dimmed and cannot be
+   * pressed (it is not registered).
+   */
+  button(id: string, label: string, x: number, y: number, w: number, h: number, kind: 'normal' | 'primary' | 'selected' = 'normal', opts: { swatch?: string; disabled?: boolean } = {}): void {
     const c = this.ctx;
     roundRect(c, x, y, w, h, Math.min(24, h / 3));
-    c.fillStyle = kind === 'primary' ? UI.buttonPrimary : UI.button;
+    c.fillStyle = opts.disabled ? UI.bg : kind === 'primary' ? UI.buttonPrimary : UI.button;
     c.fill();
+    if (opts.swatch) {
+      roundRect(c, x + 10, y + 10, w - 20, h - 20, Math.min(16, h / 4));
+      c.fillStyle = opts.swatch;
+      c.fill();
+    }
     c.lineWidth = kind === 'selected' ? 6 : 3;
     c.strokeStyle = kind === 'selected' ? UI.selected : UI.bgEdge;
     c.stroke();
@@ -70,11 +79,11 @@ export class Painter {
       size -= 2;
       c.font = `bold ${size}px ${UI.font}`;
     }
-    c.fillStyle = UI.text;
+    c.fillStyle = opts.disabled ? UI.soft : UI.text;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(label, x + w / 2, y + h / 2 + 1);
-    this.buttons.push({ id, x, y, w, h });
+    if (label) c.fillText(label, x + w / 2, y + h / 2 + 1);
+    if (!opts.disabled) this.buttons.push({ id, x, y, w, h });
   }
 
   bar(x: number, y: number, w: number, h: number, frac: number, color: string, mark = -1): void {

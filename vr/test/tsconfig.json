@@ -9,6 +9,7 @@
   "include": [
     "../src",
     "unit",
-    "e2e/*.ts"
+    "e2e/*.ts",
+    "parity2d.d.mts"
   ]
 }

@@ -25,7 +25,7 @@ For development, `npm run dev` rebuilds on every change and serves `dist/` at ht
 | File | What it is |
 |---|---|
 | `index.html` | The page: all CSS inline, a content security policy, the version in `<meta name="version">`, and one script tag. |
-| `app-<10 hex digits>.js` | The whole app and three.js as one minified script (about 655 KiB at 0.1.0). The name is a hash of the contents, so it changes whenever the code changes. The licence texts of bundled code are at the end of the file. |
+| `app-<10 hex digits>.js` | The whole app and three.js as one minified script (about 707 KiB at 0.2.0). The name is a hash of the contents, so it changes whenever the code changes. The licence texts of bundled code are at the end of the file. |
 
 There is nothing else: no images, fonts, audio files, workers, service worker or manifest.
 
@@ -57,15 +57,15 @@ Consequences worth knowing:
 
 ## 3. Releases
 
-The VR app has its own version (semantic versioning, starting at 0.1.0), independent of the 2D game's. Tags are `vr-v<version>`.
+The VR app has its own version (semantic versioning; 0.1.0 was the first release and 0.2.0 "Downtown complete" the second), independent of the 2D game's. Tags are `vr-v<version>`.
 
 To make a release:
 
-1. Choose the new version, for example `0.1.1`.
+1. Choose the new version, for example `0.2.1`.
 2. Change it in all of these, in one commit:
    - `vr/VERSION`
-   - `vr/package.json` (`"version"`); `npm version 0.1.1 --no-git-tag-version` in `vr/` also updates `vr/package-lock.json`, which carries the version in two places. The release workflow does not check the lock file, so keep it in step.
-   - `vr/CHANGELOG.md`: move the entries from `## [Unreleased]` under a new heading `## [0.1.1] - <date>`, in exactly that form.
+   - `vr/package.json` (`"version"`); `npm version 0.2.1 --no-git-tag-version` in `vr/` also updates `vr/package-lock.json`, which carries the version in two places. The release workflow does not check the lock file, so keep it in step.
+   - `vr/CHANGELOG.md`: move the entries from `## [Unreleased]` under a new heading `## [0.2.1] - <date>`, in exactly that form.
 3. Merge to `main`.
 
 The workflow `.github/workflows/vr-release.yml` then runs, because `vr/VERSION` changed. It can also be started by hand. Job `build` (read-only):
@@ -178,7 +178,7 @@ The names `vr-release`, `vr-release.yml`, the tag prefix `vr-v` and the zip name
 
 Other things that break when the folder moves:
 
-- `vr/test/unit/parity.ts` line 5 finds `play.html` three folders up. In the new repository that path leaves the repository, `play.html` is not found, and the two live parity tests are skipped (a notice is printed). The tests against the committed snapshot `vr/test/fixtures/downtown-parity.json` still run, so parity is not lost, but the snapshot is then only as current as its last update. For the live comparison, point `parity.ts` at a copy of `play.html` (a pinned checkout of the 2D repository in CI, or a committed copy) and keep it up to date.
+- `vr/test/parity2d.mjs` line 7 finds `play.html` two folders up from `vr/test/`, which is the repository root today. In the new repository that path leaves the repository, `play.html` is not found, and the live comparisons with the 2D game (the map, the charts, the music step by step, the shared strings and the check that the snapshot is current) are skipped with a printed notice. The tests against the committed snapshot `vr/test/fixtures/downtown-parity.json` still run, so parity is not lost, but the snapshot is then only as current as its last update (`node scripts/make-parity-fixture.mjs` regenerates it from `play.html`). For the live comparison, point `parity2d.mjs` at a copy of `play.html` (a pinned checkout of the 2D repository in CI, or a committed copy) and keep it up to date.
 - `vr/README.md` links to `../README.md` and mentions `../play.html`; links in other files that go up a folder need new targets. The `test/fixtures` folder moves with the app.
 - The root `index.html` and `README.md` of this repository link to `vr/`; the live address changes with the new repository's Pages address.
 - Saves live in `localStorage`, which belongs to an origin. On a new address, players start with an empty save (see section 6).
@@ -187,10 +187,10 @@ Other things that break when the folder moves:
 
 Pick the case that fits.
 
-**You host it yourself.** Download the zip of the previous release (Releases page, tag `vr-v<older version>`), unzip it over the same folder, and upload it. Because the script's file name is a hash, the old and new scripts can sit side by side; the page decides which one is used, so switching `index.html` back is what matters. Delete the newer `app-*.js` afterwards.
+**You host it yourself.** Download the zip of the previous release (Releases page, tag `vr-v<older version>`; for example `vr-v0.1.0` if 0.2.0 must be withdrawn), unzip it over the same folder, and upload it. Because the script's file name is a hash, the old and new scripts can sit side by side; the page decides which one is used, so switching `index.html` back is what matters. Delete the newer `app-*.js` afterwards.
 
 **GitHub Pages.** Either revert the bad commit on `main` (`git revert <commit>`, push) and let `pages.yml` redeploy, or open Actions, choose an earlier successful "Deploy to GitHub Pages" run and re-run all of its jobs, which rebuilds that commit. The second route has not been tried here. The site can take a few minutes to show the change, and browsers that kept `index.html` may need a reload.
 
 **A bad release.** A tag, once made, stays, and the release workflow skips versions whose tag exists. Do not try to re-release the same number. Fix forward: revert or repair the code, then release the next version (for example 0.1.2) with a new changelog entry. If you must withdraw a release, edit it on the GitHub Releases page; deleting a tag is a manual step done by the repository owner.
 
-**Saves and rollback.** A save is `fmt: 1` today. If a future version writes a newer format and you roll back to an older app, the older app cannot read it: it leaves that save exactly as it is, starts a new game that is not saved, and tells the player (see [ARCHITECTURE.md](ARCHITECTURE.md) section 9). The newer save is safe, but progress is not kept until the newer version is back. Do not change the save format without a migration, and mention format changes in the changelog.
+**Saves and rollback.** A save is `fmt: 2` since 0.2.0 (0.1.0 wrote `fmt: 1`). If you roll back from 0.2.0 to 0.1.0, the 0.1.0 app cannot read a `fmt: 2` save: it leaves that save exactly as it is, starts a new game that is not saved, and tells the player (see [ARCHITECTURE.md](ARCHITECTURE.md) section 9). The 0.2.0 save is safe and comes back when 0.2.0 or a newer version is served again, but progress made in 0.1.0 meanwhile is not kept. The other way round is safe: 0.2.0 converts a 0.1.0 save into player 1 after copying the original to a backup key. Do not change the save format without a migration, and mention format changes in the changelog.

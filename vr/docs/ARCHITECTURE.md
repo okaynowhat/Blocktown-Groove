@@ -1,12 +1,12 @@
 # Architecture
 
-How Blocktown Groove VR 0.1.0 is built, and why. Everything here describes the code as it is now; file paths are relative to the repository root. For the player-facing design see [DESIGN.md](DESIGN.md), for tests [TESTING.md](TESTING.md), for building and hosting [DEPLOY.md](DEPLOY.md).
+How Blocktown Groove VR 0.2.0 is built, and why. Everything here describes the code as it is now; file paths are relative to the repository root. For the player-facing design see [DESIGN.md](DESIGN.md), for tests [TESTING.md](TESTING.md), for building and hosting [DEPLOY.md](DEPLOY.md).
 
 Status in one line: the app has been run only in headless desktop Chromium and in the IWER WebXR emulator (an emulated Quest 3). It has never run on a real Meta Quest headset, so nothing below about performance on a device is verified.
 
 ## 1. Purpose and constraints
 
-Purpose: a WebXR version of the 2D game `play.html`, for Meta Quest 2 and newer in the Meta Quest Browser with Touch controllers, with a keyboard and mouse fallback on desktop. Version 0.1.0 is a first slice: Downtown, walking, block building, one dance battle (Sideways Sam), the player's node, saving, English and Estonian.
+Purpose: a WebXR version of the 2D game `play.html`, for Meta Quest 2 and newer in the Meta Quest Browser with Touch controllers, with a keyboard and mouse fallback on desktop. Version 0.2.0 ("Downtown complete") is the whole Downtown story: walking, block building, four dance battles (three rivals and the boss) and Freeplay, DJ Zone's event, pizza deliveries on foot, the wardrobe and shop, three players per browser, the player's node, saving, English and Estonian. The other nine districts, Block Academy, the Downtown places, cars and online play are not in it.
 
 Constraints that shaped every decision:
 
@@ -16,7 +16,7 @@ Constraints that shaped every decision:
 | The 2D game is a static site on GitHub Pages | The VR app is static files too, deployed to `/vr/` of the same site and also as a zip that any static host can serve. |
 | Standalone headset, weak GPU (target: 72 fps on Quest 2, unverified) | Unlit materials, merged and instanced geometry, few draw calls, panels drawn only when they change. |
 | Must match the 2D game's world | The city and the battle charts are generated with the 2D game's own rules and seeds, and tested against `play.html`. |
-| Small team, long-lived code | Strict TypeScript, pure logic separated from rendering, one place for every string, one place for every panel size. |
+| Small team, long-lived code | Strict TypeScript, pure logic separated from rendering, one module per feature with the game class only wiring them together, one place for every string, one place for every panel size. |
 
 ## 2. Technology choices
 
@@ -35,24 +35,47 @@ Pinned versions are in `vr/package.json` (`three` 0.187.0, `esbuild` 0.28.2, `ty
 
 ## 3. Module map
 
-All source is under `vr/src/`. Modules that do not import three.js (`xr/arc.ts`, `game/judge.ts`, `game/chart.ts`, `game/node.ts`, `game/progress.ts`, `game/song.ts`, `game/padLayout.ts`, `game/battleSpot.ts`, `app/placement.ts`, `audio/clock.ts`, `ui/panelSizes.ts`, `world/map.ts`, `world/layout.ts`, `world/walk.ts`, `world/blocks.ts`, `world/raycast.ts`, `save/*`, `i18n/*`, `core/rng.ts`) are plain logic and are unit tested.
+All source is under `vr/src/`. Modules that do not import three.js are plain logic and are unit tested: `xr/arc.ts`, everything in `game/` except `battle.ts`, `battleView.ts` and `battleHud.ts`, `app/modes.ts`, `app/placement.ts`, `app/pages.ts` (it builds dialog models only), `audio/clock.ts`, `ui/panelSizes.ts`, `world/map.ts`, `world/layout.ts`, `world/walk.ts`, `world/blocks.ts`, `world/raycast.ts`, `save/*`, `i18n/*` and `core/rng.ts`.
 
 | Folder | Responsibility | Key files |
 |---|---|---|
 | `src/` | Page boot: opens the save, creates the game, exposes the test hook only in debug mode. HTML shell with the content security policy and all CSS. | `main.ts`, `index.html` |
-| `app/` | The coordinator. Owns the scene and the frame loop, mode and overlay state, input routing, battle and node flow, saving. Also the player rig, pause-menu models, world panel drawings, where panels are placed in the world, and the debug readout. | `game.ts` (about 1,200 lines), `player.ts`, `dialogs.ts`, `worldPanels.ts`, `placement.ts`, `debug.ts` |
-| `world/` | Everything about the city: map generation, layout into building boxes, obstacles and reserved tiles, walking collision (including getting out of a wall and finding a free spot), the placed-block grid and its ray, meshing, sky, figures, the node machine. | `map.ts`, `layout.ts`, `walk.ts`, `blocks.ts`, `raycast.ts`, `cityMesh.ts`, `blockMeshes.ts`, `sky.ts`, `figure.ts`, `nodeMachine.ts`, `palette.ts` |
-| `game/` | Rules that do not depend on the 3D scene: chart generator, judging and grades, the song pattern, node rules and chain rewards, battle rewards, rival data, where the dance pads go and where a battle fits. Plus the 3D battle (state, track view, score board). | `chart.ts`, `judge.ts`, `song.ts`, `node.ts`, `progress.ts`, `rivals.ts`, `padLayout.ts`, `battleSpot.ts`, `battle.ts`, `battleView.ts`, `battleHud.ts` |
+| `app/` | The game and its features. `game.ts` (about 640 lines) is a coordinator: it builds the features, wires their callbacks, runs the frame loop and routes every button action. `core.ts` holds what every feature shares (renderer, scene, player, input, audio, the save, the mode machine). `modes.ts` is the state machine. Each feature is a class in its own file. | see the next table |
+| `world/` | Everything about the city: map generation, layout into building boxes, obstacles and reserved tiles, walking collision (including getting out of a wall and finding a free spot), the placed-block grid and its ray, meshing, sky, figures with outfits, the node machine, confetti. | `map.ts`, `layout.ts`, `walk.ts`, `blocks.ts`, `raycast.ts`, `cityMesh.ts`, `blockMeshes.ts`, `sky.ts`, `figure.ts`, `nodeMachine.ts`, `confetti.ts`, `palette.ts` |
+| `game/` | Rules and data that do not depend on the 3D scene: rivals and characters, items and the shop, looks, the story, the event, dancers, deliveries, node and chain rules, battle rewards, the chart generator, judging, songs, where the dance pads go and where a battle fits. Plus the 3D battle (state, track view, score board). | `rivals.ts`, `items.ts`, `looks.ts`, `story.ts`, `zone.ts`, `zoneDancers.ts`, `delivery.ts`, `shop.ts`, `node.ts`, `progress.ts`, `chart.ts`, `judge.ts`, `song.ts`, `padLayout.ts`, `battleSpot.ts`, `battle.ts`, `battleView.ts`, `battleHud.ts` |
 | `audio/` | Web Audio synth, music scheduling, and the pausable game clock. | `audio.ts`, `clock.ts` |
 | `xr/` | VR session start, Touch controllers, teleport arc maths and its visuals, comfort vignette and fade. | `session.ts`, `controllers.ts`, `arc.ts`, `teleportView.ts`, `comfort.ts` |
 | `desktop/` | Keyboard, mouse look (pointer lock with a drag fallback), mouse aiming. | `controls.ts` |
-| `ui/` | Canvas-texture panels with hit-testable buttons, the size and reading distance of every panel, the dialog model drawn either as a panel or as HTML, the flat start screen, the desktop HUD, colours. | `panel.ts`, `panelSizes.ts`, `dialog.ts`, `htmlDialog.ts`, `startScreen.ts`, `hud.ts`, `theme.ts` |
-| `i18n/` | Every visible string in English and Estonian, formatting, language detection. | `strings.ts`, `i18n.ts` |
-| `save/` | Save format, validation, safe storage, and the two-tab check. | `schema.ts`, `store.ts` |
+| `ui/` | Canvas-texture panels with hit-testable buttons, the size and reading distance of every panel, the dialog model drawn either as a panel or as HTML, the flat start screen (with the player slots), the desktop HUD, colours. | `panel.ts`, `panelSizes.ts`, `dialog.ts`, `htmlDialog.ts`, `startScreen.ts`, `hud.ts`, `theme.ts` |
+| `i18n/` | Every visible string in English and Estonian, outfit piece names, formatting, language detection. | `strings.ts`, `itemNames.ts`, `i18n.ts` |
+| `save/` | Save format 2, validation, migration of 0.1.0 saves, player slots, safe storage, the two-tab check, backups. | `schema.ts`, `profiles.ts`, `store.ts` |
 | `render/` | A geometry builder that merges boxes and quads into one vertex-coloured geometry, and the shared unlit materials. | `geometry.ts`, `materials.ts` |
 | `core/` | The 2D game's seeded random number generator. | `rng.ts` |
 
-Build and test files: `vr/scripts/build.mjs`, `vr/test/unit/*.test.ts`, `vr/test/unit/parity.ts`, `vr/test/unit/panelCheck.ts`, `vr/test/fixtures/downtown-parity.json`, `vr/test/e2e/run.mjs`, `vr/test/e2e/iwer-entry.ts`, `vr/test/e2e/panels-entry.ts`.
+The features in `vr/src/app/` (a feature may answer button actions, offer panels to the pointer, redraw texts in a new language, and reset when play ends or the player changes: the `Feature` interface in `core.ts`):
+
+| File | Feature |
+|---|---|
+| `core.ts` | Shared services and the `Feature` interface |
+| `modes.ts` | The state machine (section 4) |
+| `saving.ts` | Debounced saving, the two-tab handling, the load warning |
+| `building.ts` | The block grid of the current player, the build ray, place and break, outlines |
+| `overlays.ts` | The menu and its pages (HTML dialog on desktop, world panel in VR), pause and the break reminder |
+| `locomotion.ts` | Desktop walking, smooth VR walking, snap turns, teleport and its fade |
+| `cast.ts` | Every Downtown character: figure, name label and talk panel; only the nearest character's panel shows |
+| `battleFlow.ts` | A battle from start to result, using `Battle` |
+| `nodeFeature.ts` | The node machine, its panel, accept and reject, chain rewards |
+| `storyFeature.ts` | What characters say, the goal line, the Goals, Freeplay and What's new pages, the crown moment |
+| `zoneFeature.ts` | DJ Zone's event: ring, dancers, countdown board |
+| `deliveryFeature.ts` | Pizza deliveries: fee page, marker, box in the hand, countdown |
+| `shopFeature.ts` | The wardrobe and shop panel, the mirror figure, the look creator page |
+| `profilesFeature.ts` | The three players: switching, creating, deleting |
+| `huds.ts` | The desktop HUD, the wrist panel, toasts, the "pick up your controllers" panel |
+| `pointer.ts` | The pointer ray: panels first, then building |
+| `hook.ts` | The test hook |
+| `pages.ts`, `dialogs.ts`, `worldPanels.ts`, `placement.ts`, `player.ts`, `debug.ts` | Menu pages and dialogs as data, panel painters, where panels are placed, the player rig, frame statistics |
+
+Build and test files: `vr/scripts/build.mjs`, `vr/scripts/make-parity-fixture.mjs`, `vr/test/unit/*.test.ts`, `vr/test/unit/parity.ts`, `vr/test/unit/panelCheck.ts`, `vr/test/parity2d.mjs`, `vr/test/fixtures/downtown-parity.json`, `vr/test/fixtures/save-0.1.0.json`, `vr/test/e2e/run.mjs`, `vr/test/e2e/downtown.mjs`, `vr/test/e2e/iwer-entry.ts`, `vr/test/e2e/panels-entry.ts`.
 
 ## 4. Frame loop and state machine
 
@@ -61,44 +84,51 @@ Build and test files: `vr/scripts/build.mjs`, `vr/test/unit/*.test.ts`, `vr/test
 `Game` (`vr/src/app/game.ts`) registers `renderer.setAnimationLoop`. In a VR session the browser calls it at the headset's rate; otherwise at the display's rate. Each call to `frame(time)`:
 
 1. Starts the frame statistics and computes `dt` in seconds, capped at 0.1 s so a long stall cannot throw the player across the map.
-2. In VR: updates the rig matrix, asks three.js to update the camera from the headset, places the player at the spawn on the first XR frame only, then reads both controllers. On desktop: applies the mouse-look angles to the camera.
-3. Reads the head position and calls `audio.update()`, which schedules upcoming music notes.
-4. If the mode is not `start`, runs `updatePlay(dt)` (below).
-5. Updates the characters (they idle and turn to face the player; name labels are hidden beyond 30 m), moves the sky dome to the player's position, updates the comfort vignette and fade (and the dimming when the head is inside something solid), and updates the HUD or wrist panel.
-6. Renders, records draw calls and triangles, and, if the debug readout is on, shows it.
+2. Runs `step(time, dt)` inside a `try`. If an update throws, the error is reported once and the frame is still rendered, because a frozen image in a headset is worse than a game that skips a step.
+3. Renders, records draw calls and triangles, and, if the debug readout is on, shows it.
+
+`step`:
+
+1. In VR: updates the rig matrix, asks three.js to update the camera from the headset, puts the player at the spawn when a respawn is due (on the first XR frame of a session at once; after switching player during a session only while the view is fully dark), then reads both controllers. On desktop: applies the mouse-look angles to the camera.
+2. Reads the head position and calls `audio.update()`, which schedules upcoming music notes.
+3. If the mode is not `start`, runs `updatePlay(dt)` (below).
+4. If no menu is open, updates the characters (idle bob, facing the player, the nearest one's talk panel in `play` mode), the mirror figure and the confetti. Under a menu the world stands still.
+5. Shows or hides the pizza box, moves the sky dome to the player's position, updates the comfort vignette and fade (and the dimming when the head is inside something solid), and updates the HUD, wrist panel, toasts and the "pick up your controllers" panel.
 
 `updatePlay(dt)`:
 
-1. In VR, counts how long no controller has been tracked; after 1.5 s it shows a "pick up your controllers" panel in front of the player, and hides it when a controller returns.
-2. Reads global input: in VR the B/Y button (menu) and A/X on the pointing hand (interact); on desktop the queued key and mouse actions and the look delta.
-3. If no overlay (menu, settings, language, break, paused) is open: runs `updateBattle` in battle mode or `updateCity` (movement, then proximity of Sam, the other characters and the node) otherwise, and counts play time. After 20 minutes (`BREAK_MINUTES`) in `play` mode it opens the break overlay and restarts the count. Time with a menu open is not counted. Time in a battle is counted, but the break waits and opens on the first frame back in `play` mode.
-4. If an overlay is open: hides the build outlines. Nothing in the world advances.
-5. Always: updates the pointer (panel hit-test first, then building), the teleport arc, and the toast timer.
+1. Reads global input: in VR the B/Y button (menu) and A/X on the pointing hand (interact); on desktop the queued key and mouse actions and the look delta.
+2. If no overlay (a menu page) is open: runs the battle in battle mode, or `updateCity` (movement, the node panel, DJ Zone's event, the delivery) otherwise, and counts play time. After 20 minutes (`BREAK_MINUTES`) in `play` mode it opens the break overlay and restarts the count. Time with a menu open is not counted. Time in a battle is counted, but the break waits and opens on the first frame back in `play` mode.
+3. If an overlay is open: hides the build outlines. Nothing in the world advances, so the event and a delivery stop too.
+4. Always: updates the pointer (panel hit-test first, then building) and the teleport arc.
 
-### Modes and overlays
+### Modes, activities and overlays
 
-There are two independent pieces of state.
+The state lives in three places. `vr/src/app/modes.ts` writes the first two down: `ModeMachine` holds the mode and the activity, and `MODE_TRANSITIONS` lists every allowed mode change (a change not on the list throws).
 
 | State | Values | Meaning |
 |---|---|---|
-| `mode` | `start`, `play`, `battle` | `start`: the flat start screen is showing and the world is idle. `play`: walking, building, talking. `battle`: a dance battle is running or showing its result. |
-| `overlay` | none, `menu`, `settings`, `language`, `break`, `paused` | A dialog is open. While one is open the world does not advance and game time is frozen. |
+| `mode` | `start`, `play`, `battle` | `start`: the flat start screen is showing and the world is idle. `play`: walking, building, talking. `battle`: a dance battle is running or showing its result. Allowed: `start` to `play`; `play` to `battle` or `start`; `battle` to `play` or `start`. |
+| `activity` | `none`, `zone`, `delivery` | A timed job running during `play`, at most one at a time (the 2D game also refuses to start one while another runs). Going to `start` ends it. While one runs, no story or Freeplay battle can start. |
+| `overlay` (in `Core`) | none, `menu`, `settings`, `language`, `break`, `paused`, `goals`, `freeplay`, `news`, `profiles`, `confirmDelete`, `creator`, `fee`, `crown` | A menu page is open. While one is open the world does not advance and game time is frozen. |
 
 Transitions as coded:
 
 | From | Event | To | Where |
 |---|---|---|---|
-| `start` | "Play on this screen" | `play` (desktop) | `playOnScreen` |
-| `start` | "Enter VR" and the session starts (a second click while it starts is ignored) | `play` (VR) | `enterVr` |
-| `play` | "Start the dance battle" (button, E, A/X near Sam) and `findBattleSpot` finds room | `battle` | `startBattle` |
-| `play` | the same, but no direction has room | stays `play`, "no room to dance" message | `startBattle` |
-| `battle` | song ends | result shown, rewards applied, save flushed | `onBattleResult` |
-| `battle` | Continue (button, A/X, E) | `play` | `endBattle` |
-| `play` or `battle` | menu key, B/Y, Menu button | same mode, overlay `menu` | `openOverlay` |
-| any, no overlay | headset taken off, system menu, page hidden | same mode, overlay `paused` | `pauseForInterruption` |
-| `play` | 20 minutes of play | overlay `break` | `updatePlay` |
-| any | Exit (menu), or the VR session ends (at any moment, also during a teleport fade or a battle) | `start`, battle ended, fade and pending teleport cleared, save flushed | `leavePlay`, `stopTeleport` |
-| desktop | pointer lock lost (for example Esc) | overlay `menu` | `onLockChange` |
+| `start` | "Play on this screen" | `play` (desktop); a brand-new player starts in the look creator | `playOnScreen`, `beginPlay` |
+| `start` | "Enter VR" and the session starts (a second click while it starts is ignored) | `play` (VR) | `enterVr`, `beginPlay` |
+| `play` | A talk panel's button (or E, or A/X) for a rival or the boss, when no activity runs, the rival is not beaten and the boss's four pieces are owned; or a Freeplay song from the menu | `battle`, if `findBattleSpot` finds room | `StoryFeature.talk`, `BattleFlow.start` |
+| `play` | The same, but no direction has room | stays `play`, "no room to dance" message | `BattleFlow.start` |
+| `play` | DJ Zone's button, or a fee chosen on Pizza Pat's page, when no activity runs | activity `zone` or `delivery` | `ZoneFeature`, `DeliveryFeature` |
+| `battle` | song ends | result shown, rewards applied, save written | `BattleFlow.finish` |
+| `battle` | Continue (button, A/X, E) | `play`; the crown page opens if the boss was just beaten | `BattleFlow.close`, `showCrownIfDue` |
+| `play` or `battle` | menu key, B/Y, Menu button | same mode, overlay `menu` | `Overlays.open` |
+| any, no overlay | headset taken off, system menu, page hidden | same mode, overlay `paused` | `Overlays.pauseForInterruption` |
+| `play` | 20 minutes of play | overlay `break` | `Overlays.tickPlayTime` |
+| `play` or `battle` | Switch player (menu, Players page) | `play` (a battle is ended), the old player saved first, the new one at the spawn; in VR the move waits for the fade | `switchProfile`, `updateRespawn` |
+| any | Exit (menu), or the VR session ends (at any moment, also during a teleport fade or a battle) | `start`, battle and activity ended, fade and pending teleport cleared, save written | `leavePlay`, every feature's `reset` |
+| desktop | pointer lock lost (for example Esc) | overlay `menu` | `Core.desktop.onLockChange` |
 
 Sitting or standing cannot be changed while a battle is active: the settings page hides that row and says it can be changed after the battle (`inBattle` in `vr/src/app/dialogs.ts`, and a guard in `Game.action`), because the pads are placed from the head height at the start.
 
@@ -106,9 +136,16 @@ Inside a battle, `Battle` (`vr/src/game/battle.ts`) has its own phases: `off`, `
 
 ### What a battle frame does
 
-`updateBattle` reads the controller tips (VR), asks `Battle.touch` which pads they are inside, then `Battle.update(dt)`, which marks notes that went past as missed, moves the rival's pose, moves the arrows, updates the score board's small parts if something changed, and returns the result once when the song ends. On the result, `applyBattleResult` (`vr/src/game/progress.ts`) updates coins, blocks, wins, best score, the Neon Cap and the node's waiting blocks.
+`BattleFlow.update` reads the controller tips (VR), asks `Battle.touch` which pads they are inside, then `Battle.update(dt)`, which marks notes that went past as missed, moves the rival's pose, moves the arrows, updates the score board's small parts if something changed, and returns the result once when the song ends. On the result, `applyBattleResult` (`vr/src/game/progress.ts`) updates the current player: in the story a win pays 20 coins, gives the rival's outfit piece (worn at once), marks the rival beaten and sends a block to the node; a loss changes nothing but the best score; in Freeplay only the best score changes, and a grade of B or better sends a node block.
 
-Where a battle happens: `startBattle` asks `findBattleSpot` (`vr/src/game/battleSpot.ts`) for a direction. It tries the direction the head faces first, then 30 degrees either way, and so on up to 180 degrees, looking along a strip about 1.5 m wide for room for the pads, the lanes (up to 4 m) and the rival (0.7 m beyond the lanes). It takes the first direction with at least 3 m of lanes, otherwise the one with the longest lanes of at least 2 m, otherwise it returns nothing and the game shows the "no room to dance" message. On desktop the view is turned to that direction. In VR the player's head is not turned, so the battle can face a different way from where they look; nothing yet tells a VR player to turn round (an open item in ROADMAP.md).
+Where a battle happens: `BattleFlow.start` asks `findBattleSpot` (`vr/src/game/battleSpot.ts`) for a direction. It tries the direction the head faces first, then 30 degrees either way, and so on up to 180 degrees, looking along a strip about 1.5 m wide for room for the pads, the lanes (up to 4 m) and the rival (0.7 m beyond the lanes). It takes the first direction with at least 3 m of lanes, otherwise the one with the longest lanes of at least 2 m, otherwise it returns nothing and the game shows the "no room to dance" message. The rival who dances is borrowed from the city and put back after Continue. On desktop the view is turned to the chosen direction. In VR the player's head is not turned, so the battle can face a different way from where they look; nothing yet tells a VR player to turn round (an open item in ROADMAP.md).
+
+### Activities
+
+Both activities only advance in `play` mode with no menu open, so a battle or a menu pauses them.
+
+- DJ Zone's event (`vr/src/game/zone.ts`, `zoneDancers.ts`, `vr/src/app/zoneFeature.ts`): `ZoneRun.step` advances the clock, drops the six dancers out at 6, 12.5, 19, 25.5, 32 and 38.5 s, and tracks how long the player has been more than `ZONE_MARGIN` (1 m) outside the ring; past `ZONE_GRACE` (3 s) the run is lost, and at 45 s it is won. The ring is a mesh scaled each frame; the countdown board is a panel placed once in front of the head and placed again only when `boardNeedsMove` says it is more than 70 degrees off the head direction, nearer than 1.5 m or farther than 4 m (it jumps, never animates). The dancers walk only on free ground and keep 1.2 m from the head (`DANCER_SPACE`).
+- Deliveries (`vr/src/game/delivery.ts`, `vr/src/app/deliveryFeature.ts`): `pickDestination` follows the 2D rule for choosing a block corner with pavement beside it; `deliveryTime` is the 2D time, rounded after the fee multiplier, times 2 (`VR_TIME_FACTOR`); the fee is taken only after `canBegin()` says a delivery can start; arrival is within 3 m (`ARRIVE_RADIUS`). In VR the box is attached to the grip of the off hand at (0, 0.04, -0.12) with the seconds on its lid; on desktop the HUD shows them.
 
 ## 5. Building the 3D city from the 2D rules
 
@@ -125,10 +162,10 @@ How a tile grid becomes a 3D scene (`vr/src/world/layout.ts`, `vr/src/world/city
 | Buildings | Building tiles are grouped by city block and by the 2D game's colour zone (`buildingColorIndex`). Each group becomes a tower; a group at least four tiles deep is split once front to back. Height is 2 to 5 floors of 3 m (6 to 15 m), chosen by a hash of the tile position, so it is the same on every run. Heights are a VR invention: the 2D game is flat and has none, so they are not parity tested. |
 | Props | Trees (4 m), two speaker stacks (2.6 m) and the node (1.4 m) mark their tile as solid. |
 | Reserved tiles | The spawn, the node and the tiles where characters stand (`layout.reserved`) never receive placed blocks. |
-| Characters | Sam, DJ Zone and Stylist Sky stand on the 2D game's block corners (`cornerTile`). The spawn is tile (30, 21) and the node two tiles east, as in the 2D game. |
+| Characters | The four dance characters and the seven other Downtown characters stand where the 2D game puts them (`corner2d` in `vr/src/game/rivals.ts` converts the 2D pixels, 32 per tile, to metres, 16 per metre; the boss stands on the plaza). The spawn is tile (30, 21) and the node two tiles east, as in the 2D game. |
 | Edge | The outermost ring of tiles is water, and four large water strips extend about 290 m past the map edge, beyond the fog. |
 
-Parity with the 2D game is tested in two ways. `vr/test/unit/map.test.ts` and `vr/test/unit/chart.test.ts` compare the whole tile grid with `genDown`, and every note of Sam's chart with `genNotes`, by extracting those functions from `play.html` as text and running them (`vr/test/unit/parity.ts`). `vr/test/unit/fixture.test.ts` compares the same two things with a committed snapshot of the 2D output, `vr/test/fixtures/downtown-parity.json`, and also checks that the snapshot still equals `play.html` when that file is present. So when the app is copied somewhere without `play.html`, the parity checks against the snapshot still run and a notice is printed; only the live comparison with `play.html` is skipped. The battle's timing windows, groove meter steps and win rule were checked against `play.html` by reading it; there is no automated test for those.
+Parity with the 2D game is tested in two ways. `vr/test/unit/map.test.ts` and `vr/test/unit/chart.test.ts` compare the whole tile grid with `genDown`, and every note of Sam's chart with `genNotes`, by extracting those functions from `play.html` as text and running them (`vr/test/parity2d.mjs`, used by `vr/test/unit/parity.ts`). `vr/test/fixtures/downtown-parity.json` is a committed snapshot of what the 2D game says about Downtown: the grid, the charts of all four dance characters, where every character stands and what they wear, the items and shop prices, the creator palettes and names, the event and delivery numbers, the coin cap, the grade cuts and the ten 2D songs. `vr/test/unit/fixture.test.ts` and `vr/test/unit/content.test.ts` compare the VR code with the snapshot, and check that the snapshot still equals `play.html` when that file is present (`node scripts/make-parity-fixture.mjs` regenerates it). So when the app is copied somewhere without `play.html`, the comparisons with the snapshot still run and a notice is printed; only the live comparisons with `play.html` are skipped. That includes the step-for-step check of the music against the 2D `schedStep` for the ten songs, which needs `play.html`. The battle's timing windows, groove meter steps and win rule were checked against `play.html` by reading it; there is no automated test for those.
 
 ## 6. Rendering and performance budget
 
@@ -140,7 +177,8 @@ Approach: no lights, no shadows. Materials are unlit (`MeshBasicMaterial`) with 
 | Sky | A gradient dome and one merged mesh of 14 blocky clouds, repositioned to the player each frame | 2 |
 | Placed blocks | One `InstancedMesh` with room for 2000 instances, rebuilt only when a block is placed or broken | 1 |
 | Battle arrows | One `InstancedMesh`, one instance per note; hidden ones are scaled to zero | 1 |
-| Everything else | Characters (one mesh each), the node, four pads and their arrow marks, the lane rails, outlines, controller models, the teleport arc | one each |
+| Everything else | Characters (one mesh each, with the outfit pieces built into it and rebuilt only when the outfit changes), the mirror figure, DJ Zone's ring and six dancers, the delivery marker and the pizza box, the node, four pads and their arrow marks, the lane rails, outlines, controller models, the teleport arc | one each |
+| Confetti | One `InstancedMesh` of 120 paper squares, visible for 10 s after the boss is beaten | 1 |
 | Panels | A flat quad with a canvas texture, drawn only when its content changes, then uploaded; hovering a button moves a highlight quad and redraws nothing. Name labels are mipmapped and hidden beyond 30 m. Panels out of use are hidden. | one each while visible |
 | Battle score board | The board's background is drawn once. The score, the combo, the three feedback words and the hint are separate small textures and quads that are shown or hidden or redrawn when they change; the groove meter is plain meshes. A hit therefore uploads a small texture, not the whole board (`vr/src/game/battleHud.ts`). | a handful |
 
@@ -148,18 +186,18 @@ Panel sizes, resolution and the distance each is read from are in one table, `PA
 
 Other budget-minded choices: module-level reusable vectors and arrays in the frame loop and ray code, preallocated teleport buffers, a fingerprint check so HUD and wrist strings are rebuilt only when a value changes, and the desktop pixel ratio capped at 2. These are written to avoid per-frame garbage; garbage and heap use have not been measured.
 
-What is measured, and by which test: `vr/test/e2e/run.mjs` has a `BUDGET` constant at its top and fails if a budget is exceeded.
+What is measured, and by which test: `vr/test/e2e/run.mjs` has a `BUDGET` constant at its top and fails if a budget is exceeded. The new Downtown checks in `vr/test/e2e/downtown.mjs` use the same constant.
 
 | Budget (`BUDGET` in `run.mjs`) | Limit | Measured in the run on 2026-12-14 |
 |---|---|---|
-| VR draw calls, at the start and in a battle (both eyes) | 60 | 26 at the start, 44 in a battle |
-| VR triangles (both eyes) | 80,000 | 42,780 at the start, 42,856 in a battle |
-| Desktop draw calls and triangles at the start | 30 and 40,000 | 7 and 21,194 |
-| Our own CPU time per frame (desktop start) | 4 ms | 0.91 ms |
+| VR draw calls (both eyes) | 60 | 36 at the start, 44 in a battle, 54 in a delivery, 30 in the event |
+| VR triangles (both eyes) | 80,000 | 44,260 at the start, 43,124 in a battle, 45,100 in a delivery, 43,808 in the event |
+| Desktop draw calls and triangles | 30 and 40,000 | 13 and 21,926 at the start; 16 and 22,490 in the event; 19 and 22,382 in a delivery |
+| Our own CPU time per frame (desktop start) | 4 ms | 1.40 ms |
 | Texture bytes uploaded per judged note in a battle | 400,000 | about 216,000 (1.94 MB in 18 uploads for 9 notes) |
 | Texture bytes uploaded while the pointer sweeps over menu buttons | 0 | 0 |
 
-These run in headless Chromium with software rendering, so the frame time (60 ms in the same run) says nothing about a headset, and the limits are "generous for a Quest" by the test's own comment, not derived from device measurements. The only device target is 72 fps on Quest 2, which has not been measured on any device. Replacing these limits with ones set from real measurements is part of the 0.1.1 phase in [ROADMAP.md](ROADMAP.md).
+These run in headless Chromium with software rendering, so the frame time (64 ms in the same run) says nothing about a headset, and the limits are "generous for a Quest" by the test's own comment, not derived from device measurements. The counts vary a little from run to run (a delivery's destination changes what is in view). The built script is 707 KiB. The only device target is 72 fps on Quest 2, which has not been measured on any device. Replacing these limits with ones set from real measurements is part of the 0.1.1 phase in [ROADMAP.md](ROADMAP.md).
 
 ## 7. Input abstraction
 
@@ -170,11 +208,11 @@ Two sources feed one set of game actions.
 | Touch controllers | `Controllers` (`vr/src/xr/controllers.ts`) | For each hand: a target-ray pose and a grip pose, button states with edge detection (`justPressed`), thumbstick axes, haptic pulses, and a pointer ray drawn on the pointing hand only. Buttons follow the standard WebXR gamepad layout: trigger 0, grip 1, thumbstick press 3, A or X 4, B or Y 5. Thumbstick axes are read from positions 2 and 3, or 0 and 1 if the runtime reports only two. |
 | Keyboard and mouse | `DesktopControls` (`vr/src/desktop/controls.ts`) | Held-key axes for movement, a queue of one-shot actions (place, break, interact, menu, debug, accept, reject), mouse-look deltas (pointer lock, or drag to look when lock is refused) and the mouse position for aiming when the mouse is free. |
 
-`Game` turns both into the same things: `interact()`, `placeBlock()`, `breakBlock()`, `action(id)` for every button on every panel or dialog, and `Battle.press(lane)`.
+`Game` turns both into the same things: `interact()`, `Building.place()` and `break()`, `Game.action(id)` for every button on every panel or dialog, and `Battle.press(lane)`. `action` offers an id to each feature in turn until one answers it. `interact()` (A or X in VR, E, Enter or Space on desktop) presses the button on the talk panel of the nearest character: a rival's or the boss's battle, DJ Zone's event, Pizza Pat's fee page, Stylist Sky's wardrobe; after a battle it is Continue. The wardrobe and the other panels are pressed with the pointer: the controller ray and trigger in VR, the crosshair or free mouse and a click on desktop.
 
 The pointing hand (`Controllers.pointerHand`) is the main hand if its controller is tracked, and otherwise the other controller. It aims the ray, presses panel buttons, places and breaks blocks, confirms with A or X, and receives the block haptics. With no controller there is no ray and no building, and the "pick up your controllers" panel appears. Snap turning and the teleport aim still follow the settings: in smooth mode only the main-hand stick turns.
 
-A pointer ray comes from the pointing controller in VR and from the camera (crosshair) or the mouse on desktop. `pickPanel` tests the ray against the panels that are interactive right now, nearest first. If it hits a panel button the click runs that button's action; otherwise the ray is used for building. So the same code serves VR and desktop.
+A pointer ray comes from the pointing controller in VR and from the camera (crosshair) or the mouse on desktop (`vr/src/app/pointer.ts`). `Pointer.pickPanel` tests the ray against the panels that are interactive right now, nearest first. If it hits a panel button the click runs that button's action; otherwise the ray is used for building. So the same code serves VR and desktop.
 
 On desktop, when the mouse is not captured, the first click asks the browser to capture it and does nothing else. If the browser has refused capture, a click works at once (it places or breaks a block).
 
@@ -194,45 +232,62 @@ Mixing: master gain 0.3; music gain 0.35 in the city and 1 in a battle, eased ov
 
 ## 9. Save format
 
-Module: `vr/src/save/schema.ts` (format and validation) and `vr/src/save/store.ts` (storage). Key: `blocktown-groove-vr-v1` in `localStorage`. The JSON object carries `fmt: 1`. It is separate from the 2D game's save.
+Modules: `vr/src/save/schema.ts` (format and validation), `vr/src/save/profiles.ts` (the three slots) and `vr/src/save/store.ts` (storage). Key: `blocktown-groove-vr-v1` in `localStorage` (the key name is kept from 0.1.0). The JSON object is `{ fmt: 2, lang, cur, slots: [Profile | null, Profile | null, Profile | null] }`. It is separate from the 2D game's save.
+
+Top level:
 
 | Field | Type and range | Default | Notes |
 |---|---|---|---|
-| `fmt` | integer, 1 | 1 | Format number. Higher than 1 counts as a newer version (see below). |
-| `lang` | `"en"` or `"et"` | from the browser | Language of every string. |
-| `settings.posture` | `"standing"` or `"seated"` | `"standing"` | VR only. |
+| `fmt` | integer, 2 | 2 | Format number. Higher than 2 counts as a newer version (see below). 1 is converted. |
+| `lang` | `"en"` or `"et"` | from the browser | Language of every string. Shared by all players. |
+| `cur` | integer 0 to 2 | 0 | The slot played last. |
+| `slots` | list of exactly 3, each a profile or `null` | `[null, null, null]` | A fresh game has no player; one is made when play begins. |
+
+A profile (all fields are checked one by one):
+
+| Field | Type and range | Default | Notes |
+|---|---|---|---|
+| `ni` | integer 0 to 15 | 0 | Index of the preset name (16 names; no typed names). |
+| `look.skin`, `hair`, `hairc`, `shirt`, `pants` | indexes into the 2D creator's palettes (skin 6, hair style 4, hair colour 8, shirt 8, pants 6) | 0, 1, 0, slot number, 0 | The shirt of a new player follows the slot number. |
+| `settings.posture` | `"standing"` or `"seated"` | `"standing"` | VR only. Settings now belong to each player. |
 | `settings.move` | `"teleport"` or `"smooth"` | `"teleport"` | VR only. |
 | `settings.turn` | 30 or 45 | 30 | Snap turn step in degrees. VR only. |
 | `settings.vignette` | boolean | true | Darken the edges while walking smoothly. VR only. |
 | `settings.hand` | `"right"` or `"left"` | `"right"` | Main hand. VR only. |
-| `coins` | integer 0 to 1,000,000 | 0 | Shown; nothing spends it yet. |
-| `blocks` | integer 0 to 1,000,000 | 20 | Blocks in hand. |
+| `coins` | whole number, 0 to 21,000,000 | 0 | Larger values are clamped to 21,000,000, not reset. |
+| `blocks` | whole number, clamped to 1,000,000 | 10 | Blocks in hand. A new player gets 10 (the 2D rule). |
 | `placed` | list of `[x, y, z]` cells | empty | `x` 0 to 119, `y` 0 to 7, `z` 0 to 87, whole numbers only. Duplicates and out-of-range cells are dropped, at most 2000 are kept. Written from the live block grid on every save. On load the game also drops cells the placement rules would refuse now (inside buildings, on reserved tiles including the spawn, or floating) and gives each one back to `blocks`; the start screen then shows the "damaged values" notice. |
-| `items.neonCap` | boolean | false | Won from Sam. |
-| `wins.r1` | integer 0 to 1,000,000 | 0 | Wins against Sideways Sam (rival id `r1`). |
-| `best.r1` | integer 0 to 1,000,000 | 0 | Best score against Sam. Saved, not shown anywhere yet. |
-| `node.height` | integer 0 to 1,000,000 | 0 | Chain height: accepted blocks. |
+| `items.cap`, `shades`, `jacket`, `shoes`, `crown` | booleans | false | The five Downtown pieces won by dancing and by the event. |
+| `owned.phones`, `cape`, `pack`, `party`, `visor` | booleans | false | The five shop pieces bought. |
+| `wear.<piece>` | boolean for each of the ten pieces | true | Whether a piece is worn; it only matters once the piece is had. |
+| `done.r1`, `r2`, `r3`, `boss` | booleans | false | Rivals beaten in the story. |
+| `best.r1`, `r2`, `r3`, `boss` | whole numbers, clamped to 1,000,000 | 0 | Best score per rival's song. |
+| `node.height` | whole number, clamped to 1,000,000 | 0 | Chain height: accepted blocks. |
 | `node.pending` | integer 0 to 12 | 0 | Blocks waiting to be checked. |
 | `node.rejected` | integer 0 to 1,000,000 | 0 | Rejected blocks. |
+| `crownSeen` | boolean | false (true if `done.boss` is true and the field is missing) | The "Downtown is complete" page has been shown. |
 
-Validation rules (`validateSave`, `parseSave`, `SaveStore.load`):
+Validation rules (`validateSave`, `validateProfile`, `parseSave`, `SaveStore.load`):
 
 - A missing field gets its default and is not reported.
-- A field with the wrong type or an out-of-range value is replaced by its default; the field's name is added to the issues list and the start screen shows "Some saved values were damaged and have been reset." Other fields are kept.
+- A field with the wrong type or an out-of-range value is replaced by its default; the field's name is added to the issues list and the start screen shows "Some saved values were damaged and have been reset." Other fields are kept. Counts that are only too large (blocks, best scores, chain height, coins) are clamped, not reset.
+- If a player slot had to be dropped or repaired, the original text is backed up first.
 - Unknown extra fields are dropped the next time the game saves, because the save is rebuilt from the known fields.
+- Format 1 (0.1.0, one player) is converted by `migrateV1` into slot one with nothing lost: settings, coins, blocks (kept as they were; 20 if missing), placed blocks, node, the Neon Cap (now `items.cap`), a win against Sam (now `done.r1`) and his best score (`best.r1`). Name and look are the defaults. The original text is first copied to a backup key and the converted save is written once, at start.
 - Text that is not JSON (`json`) or is not an object with an integer `fmt` of at least 1 (`shape`) is unreadable. Before anything can replace it, it is copied to `blocktown-groove-vr-v1-backup-<milliseconds since 1970>`, a new game starts, and the start screen says the old save was kept.
-- A save with `fmt` greater than 1 (`newer`) is left exactly as it is: no backup, no writes. The game starts with defaults, the start screen says that nothing will be saved so the newer save stays safe, and saving stays off for that page load.
+- A backup of the same text is never made twice, and only the newest 3 backups are kept (`MAX_BACKUPS`).
+- A save with `fmt` greater than 2 (`newer`) is left exactly as it is: no backup, no writes. The game starts with defaults, the start screen says that nothing will be saved so the newer save stays safe, and saving stays off for that page load.
 - If the backup cannot be written, or storage is missing or blocked, saving is switched off for that page load (`SaveStore.blocked`, `failing`). The start screen says saving failed, and at most once every 30 s a toast repeats it if the game tries to save.
-- Two tabs: the store remembers the exact text it last read or wrote. Before every write it compares that with what is stored; if another tab changed it, the write is refused (`conflict`), saving stops in this tab and a toast says the game is open in another tab. When a `storage` event arrives for the save key and this tab has nothing unsaved and no battle running, it takes the other tab's progress instead (and says so); otherwise it tries to save, which hits the conflict check.
+- Two tabs: the store remembers the exact text it last read or wrote. Before every write it compares that with what is stored; if another tab changed it, the write is refused (`conflict`), saving stops in this tab and a toast says the game is open in another tab. When a `storage` event arrives for the save key and this tab has nothing unsaved and no battle running, it takes the other tab's progress instead (keeping its own current player) and says so. If the other tab deleted this tab's player, or left a save this tab cannot read, this tab keeps playing and stops saving (`holdForOtherTab`), with the same warning.
 - Saving is debounced by 250 ms after changes, and happens at once after a battle result and when leaving play. On `pagehide` it writes only if something is unsaved, so a tab with nothing to save never overwrites another tab's progress. Writing the JSON can fail (storage full); the failure is reported the same way, and a later successful write clears the flag.
 
-Compatibility rule for the future: adding an optional field with a default needs no format bump. Anything that changes the meaning of an existing field needs `fmt: 2` and a migration, because an older app that meets `fmt: 2` treats it as `newer`, plays without saving and leaves the save untouched.
+Compatibility rule for the future: adding an optional field with a default needs no format bump. Anything that changes the meaning of an existing field needs `fmt: 3` and a migration, because an older app that meets a newer `fmt` plays without saving and leaves the save untouched.
 
 ## 10. Internationalisation
 
 All visible text lives in `vr/src/i18n/strings.ts`: an English table (`en`, declared `as const`, which defines the `StringKey` type) and an Estonian table (`et: Record<StringKey, string>`). Placeholders are `{0}`, `{1}` and so on (`format` in `vr/src/i18n/i18n.ts`). The language is taken from the save; for a new player it is the first language in `navigator.languages` that is Estonian or English, otherwise English.
 
-Rules enforced by tests (`vr/test/unit/misc.test.ts`): both tables have the same keys, no value is empty, and each key has the same placeholders in both languages. The compiler also rejects a missing Estonian key. Character names (Sideways Sam, DJ Zone, Stylist Sky) are the same in both languages.
+Rules enforced by tests (`vr/test/unit/misc.test.ts`): both tables have the same keys, no value is empty, and each key has the same placeholders in both languages. The compiler also rejects a missing Estonian key. Strings that share a key with the 2D game must read exactly as in 2D, in both languages, unless they are listed as VR's own wording (`vr/test/unit/content.test.ts`; that comparison needs `play.html` to be present). Character names are the same in both languages. Outfit piece names are looked up through `vr/src/i18n/itemNames.ts`. The Estonian wardrobe words are "Kannad" (wearing) and "Kanna" (put on).
 
 Changing the language redraws every panel (`refreshTexts`), the desktop HUD hints, the start screen and any open dialog. Panel text is drawn from the system font, so how Estonian letters look on the headset is unverified.
 
@@ -242,16 +297,20 @@ Changing the language redraws every panel (`refreshTexts`), the desktop HUD hint
 
 | Member | Returns or does |
 |---|---|
-| `snapshot()` | Mode, overlay, whether in VR, frame count, head position and yaw, coins, blocks, placed count, wins, cap, node state, node flaw and message, which panels are visible (Sam, node, VR dialog, wrist, controller hint), the node panel's pose, battle state, whether the audio clock is in use, controller connection, the pointing hand, aiming hand, teleporting, pointer lock, how dark the view is, the vignette strength, the hovered button, why saving is blocked, whether there are unsaved changes, and texture upload counts |
+| `snapshot()` | Mode, activity, overlay, whether in VR, frame count, head position and yaw, the current slot, name, look and language, coins, blocks, placed count, rivals beaten, best scores, pieces won, bought and worn, node state, node flaw and message, which panels are visible (the nearest talk panel, the node, the VR dialog, the wrist, the controller hint), the current battle's rival, battle state, whether the audio clock is in use, controller connection, the pointing hand, aiming hand, teleporting, pointer lock, how dark the view is, the vignette strength, the hovered button, why saving is blocked, whether there are unsaved changes, the event's seconds, outside flag and radius, the delivery's destination, seconds and whether the box is in hand, whether the wardrobe is open, what the mirror wears, whether confetti runs, the carried-pizza text, and texture upload counts |
 | `battleNotes()` | Battle time and every note with its time, lane and state |
 | `stats()` | Smoothed frame time, CPU time, draw calls, triangles |
 | `padsInRig()` | Pad centres in the VR reference space, so an emulated controller can be moved onto them |
-| `buttonInRig(panel, id)` | The centre of a button on a panel (`vrDialog`, `wrist`, `node`, `sam`, `battle`) in the VR reference space, so a controller can be aimed at it |
+| `buttonInRig(panel, id)` | The centre of a button on a panel (`vrDialog`, `wrist`, `node`, `sam`, `battle`, `shop`, `talk`) in the VR reference space, so a controller can be aimed at it |
+| `buttonOnScreen(panel, id)` | The same button's place on the desktop screen, so a test can click it |
 | `toRig(x, y, z)` | A world point in the VR reference space, so an emulated headset or controller can be placed |
-| `warp(tx, ty, faceTx, faceTy)` | Moves the player to a tile and turns to face another tile |
+| `inView(panel)` | How far a panel is from the head and how many degrees off straight ahead |
+| `warp(tx, ty, faceTx, faceTy)`, `warpTo(x, z)` | Move the player to a tile or to a point |
 | `look(yaw, pitch)` | Sets the desktop look angles |
+| `deliverySeconds(s)` | Shortens a running delivery's time, to test a late pizza |
+| `open(overlay)` | Opens a menu page directly, for screenshots |
 
-It is "read-mostly": `warp` and `look` change the player's position and view. On the public site the hook exists only with `?debug=1`.
+It is not read-only: several members change the position, the view, the menu or a timer. On the public site the hook exists only with `?debug=1`.
 
 `?debug=1` also shows the frame readout from the start: on desktop a box in the corner (the backquote key toggles it, during play only); in VR a line on the wrist panel with frame time, draw calls and triangles, refreshed about every 30 frames. The debug key is desktop only: in VR the keyboard is not read, so in a headset the readout can only be switched on through the URL. Frame time is the smoothed gap between animation frames, so 13.9 ms is 72 Hz.
 
@@ -259,12 +318,12 @@ It is "read-mostly": `warp` and `look` change the player's position and view. On
 
 The patterns the code already uses, in the order you usually need them.
 
-1. Put rules in a pure module first. If it needs no three.js, write it in `game/` or `world/` and unit test it in `vr/test/unit/`. If it mirrors a 2D rule, add a parity test that pulls the 2D function out of `play.html`, as `vr/test/unit/parity.ts` does.
+1. Put rules and data in a pure module first. If it needs no three.js, write it in `game/` or `world/` and unit test it in `vr/test/unit/`. If it mirrors a 2D rule or table, take it from `play.html` into the snapshot (`node scripts/make-parity-fixture.mjs` after adding the extraction to `vr/test/parity2d.mjs`) and test against it, as `vr/test/unit/content.test.ts` does.
 2. Every new visible string goes in both tables of `vr/src/i18n/strings.ts`. The tests and compiler fail if one is missing or the placeholders differ.
-3. A new setting: add it to `Settings` and `defaultSettings` in `vr/src/save/schema.ts`; validate it in `readSettings`; add its row to `settingsRows` and its parser to `applySettingAction` in `vr/src/app/dialogs.ts`; add its row and parser to `vr/src/ui/startScreen.ts`; read it where it takes effect. Extend `vr/test/unit/save.test.ts` and `dialogs.test.ts`. An optional field with a default does not need a new `fmt`.
-4. A new panel or button: add its size, resolution and reading distance to `PANEL_SIZES` in `vr/src/ui/panelSizes.ts`, write a paint function in `vr/src/app/worldPanels.ts` and add it to `checkAllPanels` in `vr/test/unit/panelCheck.ts` so the layout test covers it in both languages, create a `Panel` in `Game`, add it to `buildScene`, draw it in `refreshTexts` so it follows the language, add it to `interactivePanels()` so rays can hit it, and handle the button id in `Game.action`. Place it with `nearPose`, `nodePose` (`vr/src/app/placement.ts`) or `placeInFront`; never attach a panel to the camera.
+3. A new setting: add it to `Settings` and `defaultSettings` in `vr/src/save/schema.ts`; validate it in `readSettings`; add its row to `settingsRows` and its parser to `applySettingAction` in `vr/src/app/dialogs.ts`; add its row and parser to `vr/src/ui/startScreen.ts` and `Game.setSetting`; read it where it takes effect (settings are per player: `core.profile.settings`). Extend `vr/test/unit/save.test.ts` and `dialogs.test.ts`. An optional field with a default does not need a new `fmt`.
+4. A new feature with a panel or a button: write it as a class in `vr/src/app/` that implements `Feature` (`action`, `panels`, `refresh`, `reset` as needed) and takes `Core`. Add its panel size, resolution and reading distance to `PANEL_SIZES` in `vr/src/ui/panelSizes.ts`, write a paint function in `vr/src/app/worldPanels.ts` (or a page in `pages.ts`) and add it to `checkAllPanels` in `vr/test/unit/panelCheck.ts` so the layout test covers it in both languages. Construct it in `Game`, add it to the `features` list, wire its callbacks in `Game.wire()`, and handle its button ids in its `action`. A character's button comes from `StoryFeature.talk` or an activity's `talk`. Place the panel with `nearPose`, `nodePose`, `openSidePose` (`vr/src/app/placement.ts`) or `placeInFront`; never attach a panel to the camera. If it is a timed job, add it to `Activity` in `modes.ts` and let it begin and end through `ModeMachine`.
 5. A new world object: add tiles or props in `layout.ts` (mark solid tiles in `fillObstacles`), add its geometry to `cityMesh.ts` so it joins the single merged mesh, and keep the placement rules in `blocks.ts` in step (`reserved` tiles).
 6. A new input: add it in `Controllers` or `DesktopControls` as an event or a state, map it in `Game`, and put it in the input tables in DESIGN.md. Anything that moves the player must obey the comfort rules in DESIGN.md.
 7. Before you finish: `npm run check` in `vr/`, then `npm run e2e` if you touched anything the e2e covers, then update CHANGELOG.md (Unreleased) and these documents. Do not claim device behaviour that was not tested on a device.
 
-`game.ts` is already the largest file. When a new feature adds more than a small amount of state to `Game`, move it into its own class in `app/` or `game/` with a narrow interface, as `Battle`, `Comfort` and `Controllers` are.
+`game.ts` is a coordinator and should stay one: it wires features and runs the frame loop, and the rules live in the features and in `vr/src/game/`. Keep new state out of it.

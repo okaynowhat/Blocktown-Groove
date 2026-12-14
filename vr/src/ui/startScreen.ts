@@ -1,5 +1,6 @@
 import type { StringKey } from '../i18n/strings';
 import type { Lang, Settings } from '../save/schema';
+import type { SlotSummary } from '../app/profilesFeature';
 
 export interface StartScreenHost {
   t(key: StringKey, ...args: (string | number)[]): string;
@@ -9,6 +10,10 @@ export interface StartScreenHost {
   setSetting<K extends keyof Settings>(k: K, v: Settings[K]): void;
   enterVr(): void;
   playOnScreen(): void;
+  profiles(): SlotSummary[];
+  chooseProfile(slot: number): void;
+  newProfile(slot: number): void;
+  deleteProfile(slot: number): void;
 }
 
 type VrState = 'checking' | 'yes' | 'no' | 'failed';
@@ -17,6 +22,8 @@ type VrState = 'checking' | 'yes' | 'no' | 'failed';
 export class StartScreen {
   private vr: VrState = 'checking';
   private warning = '';
+  /** A player waiting for "Yes, delete" (or -1). */
+  private confirming = -1;
 
   constructor(private readonly root: HTMLElement, private readonly host: StartScreenHost, private readonly version: string) {
     root.addEventListener('click', (e) => this.click(e));
@@ -72,6 +79,7 @@ export class StartScreen {
             <li>${t('safety1')}</li><li>${t('safety2')}</li><li>${t('safety3')}</li><li>${t('safety4')}</li><li><strong>${t('safety5')}</strong></li>
           </ul>
         </section>
+        ${this.playersHtml(t)}
         <section class="comfort" aria-labelledby="comfort-title">
           <h2 id="comfort-title">${t('comfortTitle')}</h2>
           ${row('posture', opt('posture', 'standing', 'standing') + opt('posture', 'seated', 'seated'))}
@@ -89,10 +97,48 @@ export class StartScreen {
       </main>`;
   }
 
+  /** "Who is playing?": three slots, as the 2D player screen, with delete behind a confirmation. */
+  private playersHtml(t: (k: StringKey, ...a: (string | number)[]) => string): string {
+    const cards = this.host.profiles().map((s) => {
+      if (this.confirming === s.slot && s.name) {
+        return `<div class="slot confirm" role="group" aria-label="${t('delQ', s.name)}">
+          <strong>${t('delQ', s.name)}</strong><span>${t('delWarn')}</span>
+          <button type="button" data-slot-act="cancel" data-slot="${s.slot}">${t('cancel')}</button>
+          <button type="button" class="danger" data-slot-act="confirm" data-slot="${s.slot}">${t('delYes')}</button></div>`;
+      }
+      if (!s.name) {
+        return `<div class="slot empty"><span>${t('slotEmpty')}</span>
+          <button type="button" data-slot-act="new" data-slot="${s.slot}">${t('newPlayer')}</button></div>`;
+      }
+      return `<div class="slot${s.current ? ' current' : ''}">
+        <strong>${esc(s.name)}</strong><span>${t('profileLine', esc(s.name), s.pieces, s.coins)}</span>
+        <button type="button" class="option" aria-pressed="${String(s.current)}" data-slot-act="choose" data-slot="${s.slot}">${s.current ? t('playingNow') : t('playAs')}</button>
+        <button type="button" data-slot-act="delete" data-slot="${s.slot}">${t('deleteP')}</button></div>`;
+    }).join('');
+    return `<section class="players" aria-labelledby="players-title"><h2 id="players-title">${t('whoPlays')}</h2><div class="slots">${cards}</div></section>`;
+  }
+
+  private slotAction(act: string, slot: number): void {
+    if (act === 'choose') this.host.chooseProfile(slot);
+    else if (act === 'new') this.host.newProfile(slot);
+    else if (act === 'delete') this.confirming = slot;
+    else if (act === 'cancel') this.confirming = -1;
+    else if (act === 'confirm') {
+      this.confirming = -1;
+      this.host.deleteProfile(slot);
+    }
+    this.render();
+    this.root.querySelector<HTMLElement>(`[data-slot="${slot}"]`)?.focus();
+  }
+
   private click(e: Event): void {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
     const d = b.dataset;
+    if (d['slotAct']) {
+      this.slotAction(d['slotAct'], Number(d['slot']));
+      return;
+    }
     if (d['lang'] === 'en' || d['lang'] === 'et') this.host.setLang(d['lang']);
     else if (d['set']) this.applySetting(d['set'], d['value'] ?? '');
     else if (d['act'] === 'vr') this.host.enterVr();

@@ -22,7 +22,7 @@ function boot(): void {
   const store = new SaveStore(storage());
   const load = store.load(detectLang(navigator.languages ?? [navigator.language]));
   const game = new Game({ canvas, startRoot, hudRoot, dialogRoot, version: __VERSION__, load, store });
-  game.debugVisible = debugShownAtStart(location);
+  game.core.debugVisible = debugShownAtStart(location);
   if (debugAllowed(location)) {
     // Test hook for automated checks; never exposed on a normal public URL.
     (window as unknown as { __btg: unknown }).__btg = game.hook();

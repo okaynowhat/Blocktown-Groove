@@ -13,6 +13,10 @@ export interface DialogOption {
   id: string;
   label: string;
   selected: boolean;
+  /** A colour shown on the button (the look creator's choices). */
+  swatch?: string;
+  /** Shown but not pressable (for example a locked song). */
+  disabled?: boolean;
 }
 
 export interface DialogRow {
@@ -59,7 +63,7 @@ function layout(p: Painter, d: DialogModel, y0: number, draw: boolean): number {
       const n = row.options.length;
       const bx = PAD + LABEL_W + 20;
       const bw = (p.w - PAD - bx - (n - 1) * GAP) / n;
-      row.options.forEach((o, i) => p.button(o.id, o.label, bx + i * (bw + GAP), y, bw, rowH - 12, o.selected ? 'selected' : 'normal'));
+      row.options.forEach((o, i) => p.button(o.id, o.label, bx + i * (bw + GAP), y, bw, rowH - 12, o.selected ? 'selected' : 'normal', optionLook(o)));
     }
     y += rowH;
   }
@@ -77,4 +81,11 @@ function layout(p: Painter, d: DialogModel, y0: number, draw: boolean): number {
     });
   }
   return top + rows * (bh + 18) + 20 - y0;
+}
+
+function optionLook(o: DialogOption): { swatch?: string; disabled?: boolean } {
+  const out: { swatch?: string; disabled?: boolean } = {};
+  if (o.swatch) out.swatch = o.swatch;
+  if (o.disabled) out.disabled = true;
+  return out;
 }

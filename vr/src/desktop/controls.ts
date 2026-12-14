@@ -24,7 +24,10 @@ export class DesktopControls {
   /** Called straight from the key event, so a dance press is timed when it happens, not at the next frame. */
   onLane: (lane: number) => void = () => {};
 
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly onLockChange: (locked: boolean) => void) {
+  /** Called when the mouse is captured or released. */
+  onLockChange: (locked: boolean) => void = () => {};
+
+  constructor(private readonly canvas: HTMLCanvasElement) {
     window.addEventListener('keydown', (e) => this.keyDown(e));
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
     window.addEventListener('blur', () => this.keys.clear());

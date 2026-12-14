@@ -2,7 +2,9 @@ import type { StringKey } from '../i18n/strings';
 import type { Lang, Settings } from '../save/schema';
 import type { DialogModel } from '../ui/dialog';
 
-export type Overlay = 'menu' | 'settings' | 'language' | 'break' | 'paused';
+export type Overlay =
+  | 'menu' | 'settings' | 'language' | 'break' | 'paused'
+  | 'goals' | 'freeplay' | 'news' | 'profiles' | 'confirmDelete' | 'creator' | 'fee' | 'crown';
 
 export interface DialogContext {
   t(key: StringKey, ...args: (string | number)[]): string;
@@ -28,6 +30,10 @@ export function overlayDialog(o: Overlay, c: DialogContext): DialogModel {
           { id: 'menu:resume', label: t('resume'), primary: true },
           { id: 'menu:settings', label: t('settings') },
           { id: 'menu:language', label: t('language') },
+          { id: 'menu:goals', label: t('goals') },
+          { id: 'menu:freeplay', label: t('freeplay') },
+          { id: 'menu:profiles', label: t('switchP') },
+          { id: 'menu:news', label: t('news') },
           { id: 'menu:exit', label: c.xr ? t('exitVr') : t('exitToStart') },
         ],
       };
@@ -52,6 +58,15 @@ export function overlayDialog(o: Overlay, c: DialogContext): DialogModel {
         }],
         buttons: [{ id: 'nav:back', label: t('back'), primary: true }],
       };
+    case 'goals':
+    case 'freeplay':
+    case 'news':
+    case 'profiles':
+    case 'confirmDelete':
+    case 'creator':
+    case 'fee':
+    case 'crown':
+      throw new Error(`the ${o} page is described by its feature`);
     case 'break':
       return {
         title: t('breakTitle'),

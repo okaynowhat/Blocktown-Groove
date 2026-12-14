@@ -4,9 +4,11 @@
 import { build } from 'esbuild';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { downtownTests } from './downtown.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dist = join(root, 'dist');
@@ -32,6 +34,7 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}/`;
+const VERSION = readFileSync(join(root, 'VERSION'), 'utf8').trim();
 
 /**
  * Budgets the checks enforce, generous for a Quest but real. Draw calls and triangles are what
@@ -114,6 +117,20 @@ async function play(page) {
   await page.click('[data-act="screen"]');
   await waitFor(page, () => window.__btg.snapshot().mode === 'play');
   await sleep(300);
+  // A new player starts in the look creator; accept the look it offers.
+  if ((await snap(page)).overlay === 'creator') {
+    await page.click('[data-id="look:done"]');
+    await waitFor(page, () => window.__btg.snapshot().overlay === null);
+  }
+}
+
+/** In VR, a new player starts in the look creator: press Done on it with the controller. */
+async function vrDoneCreator(page) {
+  if ((await snap(page)).overlay !== 'creator') return true;
+  const ok = await aim(page, 'right', 'vrDialog', 'look:done');
+  await page.evaluate(() => window.__iwer.controllers.right.quaternion.set(0, 0, 0, 1));
+  await sleep(200);
+  return ok && (await snap(page)).overlay === null;
 }
 
 /** Presses a button on an emulated controller ('a-button', 'b-button', 'y-button', 'trigger' ...). */
@@ -170,7 +187,7 @@ async function enterVr(page) {
   await page.click('[data-act="vr"]');
   await waitFor(page, () => window.__btg.snapshot().xr, undefined, 15000);
   await sleep(800);
-  return true;
+  return vrDoneCreator(page);
 }
 
 /** Is the start screen visible with its "Play on this screen" button on top and clickable? */
@@ -196,7 +213,7 @@ async function desktopTest() {
   check('start screen switches to Estonian', (await page.textContent('h1')) !== null && (await page.textContent('.safety h2')) === 'Enne mängimist');
   await shot(page, 'a2-start-et');
   await page.click('[data-lang="en"]');
-  check('start screen shows the version', (await page.textContent('.version')).includes('0.1.0'));
+  check('start screen shows the version', (await page.textContent('.version')).includes(VERSION), VERSION);
 
   await play(page);
   const s0 = await snap(page);
@@ -224,7 +241,7 @@ async function desktopTest() {
   await page.mouse.click(640, 360);
   await sleep(400);
   const s2 = await snap(page);
-  check('left click places blocks', s2.placed === 2 && s2.blocks === 18, `placed ${s2.placed}, blocks ${s2.blocks}`);
+  check('left click places blocks', s2.placed === 2 && s2.blocks === 8, `placed ${s2.placed}, blocks ${s2.blocks}`);
   await page.evaluate(() => window.__btg.look(Math.PI + 0.25, -0.45));
   await sleep(300);
   await shot(page, 'a4-blocks');
@@ -236,8 +253,10 @@ async function desktopTest() {
   await shot(page, 'a5-menu');
   await page.click('[data-id="menu:settings"]');
   await page.click('[data-id="set:move:smooth"]');
-  check('settings change from the menu and are saved', (await page.evaluate(() => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1') ?? '{}')))?.settings?.move === 'smooth'
-    || (await sleep(400), (await page.evaluate(() => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1') ?? '{}')))?.settings?.move === 'smooth'));
+  check('settings change from the menu and are saved', (await sleep(400), await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('blocktown-groove-vr-v1') ?? '{}');
+    return s.slots?.[s.cur]?.settings?.move;
+  })) === 'smooth');
   await shot(page, 'a5b-settings');
   await page.click('[data-id="set:move:teleport"]');
   await page.click('[data-id="nav:back"]');
@@ -249,13 +268,13 @@ async function desktopTest() {
   await page.reload();
   await play(page);
   const s4 = await snap(page);
-  check('placed blocks survive a reload', s4.placed === 2 && s4.blocks === 18, `placed ${s4.placed}`);
+  check('placed blocks survive a reload', s4.placed === 2 && s4.blocks === 8, `placed ${s4.placed}`);
   await page.evaluate(() => window.__btg.look(Math.PI + 0.25, -0.35));
   await sleep(300);
   await shot(page, 'a6-after-reload');
 
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')));
-  check('save is versioned', stored.fmt === 1 && Array.isArray(stored.placed));
+  check('save is versioned, with three player slots', stored.fmt === 2 && stored.slots.length === 3 && Array.isArray(stored.slots[stored.cur].placed));
 
   // A corrupt save is backed up, never overwritten silently. Close the game first so it
   // cannot save over the test data, then corrupt the save from a blank page on the same origin.
@@ -336,7 +355,7 @@ async function battleTest() {
   const after = await page.evaluate(() => window.__btg.battleNotes());
   const hits = after.notes.filter((n) => n.state === 1).length;
   const s = await snap(page);
-  check('battle is played to a win (+20 coins, +5 blocks, the Neon Cap)', s.wins === 1 && s.cap === true && s.coins === 20 && s.blocks === 24, `hit ${hits} of ${after.notes.length} notes`);
+  check('battle is played to a win (+20 coins and the Neon Cap, worn at once; no build blocks, as in 2D)', s.wins === 1 && s.cap === true && s.wear.cap && s.coins === 20 && s.blocks === 9, `hit ${hits} of ${after.notes.length} notes`);
   check('a win sends a block to the node', s.node.pending === 1);
   await shot(page, 'b3-result');
   await page.keyboard.press('Enter');
@@ -366,9 +385,12 @@ async function battleTest() {
 }
 
 // ---------- (c) emulated VR with IWER ----------
-async function xrTest() {
+async function buildIwer() {
   iwerBundle = join(out, 'iwer-bundle.js');
   await build({ entryPoints: [join(root, 'test/e2e/iwer-entry.ts')], bundle: true, format: 'iife', outfile: iwerBundle, logLevel: 'error' });
+}
+
+async function xrTest() {
   const { context, page, errors } = await newPage(iwerBundle, { uploads: true });
   await page.goto(base);
   const vrButton = await page.waitForSelector('[data-act="vr"]', { timeout: 10000 }).catch(() => null);
@@ -379,6 +401,9 @@ async function xrTest() {
   await shot(page, 'c1-start-with-vr');
   await page.click('[data-act="vr"]');
   await waitFor(page, () => window.__btg.snapshot().xr, undefined, 15000);
+  await sleep(800);
+  await shot(page, 'c1b-vr-creator');
+  check('a new player starts in VR with the look creator, closed with the controller', await vrDoneCreator(page));
   const f0 = (await snap(page)).frames;
   await sleep(1500);
   const s0 = await snap(page);
@@ -584,6 +609,7 @@ async function xrExitTest() {
   await page.dblclick('[data-act="vr"]');
   await waitFor(page, () => window.__btg.snapshot().xr, undefined, 15000);
   await sleep(800);
+  await vrDoneCreator(page);
   const note = await page.textContent('.note');
   check('a double click on Enter VR starts VR once, with no failure message', !note?.includes('could not start'), `note: "${note}"`);
 
@@ -673,7 +699,7 @@ async function twoTabsTest() {
     await sleep(800);
   };
   await build(a, Math.PI);
-  const stored = () => a.evaluate(() => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')).placed.length);
+  const stored = () => a.evaluate(() => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')).slots[0].placed.length);
   check('the other tab picks up progress saved in this one', (await snap(b)).placed === 1 && (await stored()) === 1);
   await b.close({ runBeforeUnload: true });
   await sleep(300);
@@ -741,20 +767,28 @@ async function measure() {
   return s;
 }
 
+// E2E_ONLY=downtown runs only the 0.2.0 Downtown checks (quicker while working on them).
+const onlyDowntown = process.env.E2E_ONLY === 'downtown';
 try {
-  await desktopTest();
-  await battleTest();
-  await xrTest();
-  await xrExitTest();
-  await xrLeftOnlyTest();
-  await twoTabsTest();
-  await captureTest();
-  await panelLayoutTest();
-  await fileTest();
-  const m = await measure();
-  check(`desktop start view within ${BUDGET.desktopDrawCalls} draw calls, ${BUDGET.desktopTriangles} triangles and ${BUDGET.cpuMsPerFrame} ms of our CPU time per frame`,
-    m.calls <= BUDGET.desktopDrawCalls && m.triangles <= BUDGET.desktopTriangles && m.cpuMs <= BUDGET.cpuMsPerFrame,
-    `${m.calls} calls, ${m.triangles} triangles, cpu ${m.cpuMs.toFixed(2)} ms, frame ${m.frameMs.toFixed(1)} ms (software GL)`);
+  await buildIwer();
+  if (!onlyDowntown) {
+    await desktopTest();
+    await battleTest();
+    await xrTest();
+    await xrExitTest();
+    await xrLeftOnlyTest();
+    await twoTabsTest();
+    await captureTest();
+    await panelLayoutTest();
+    await fileTest();
+    const m = await measure();
+    check(`desktop start view within ${BUDGET.desktopDrawCalls} draw calls, ${BUDGET.desktopTriangles} triangles and ${BUDGET.cpuMsPerFrame} ms of our CPU time per frame`,
+      m.calls <= BUDGET.desktopDrawCalls && m.triangles <= BUDGET.desktopTriangles && m.cpuMs <= BUDGET.cpuMsPerFrame,
+      `${m.calls} calls, ${m.triangles} triangles, cpu ${m.cpuMs.toFixed(2)} ms, frame ${m.frameMs.toFixed(1)} ms (software GL)`);
+  }
+  await downtownTests({
+    newPage, play, snap, shot, check, sleep, waitFor, aim, press, vrDoneCreator, base, BUDGET, root, iwerBundle: () => iwerBundle,
+  });
 } catch (e) {
   check('e2e run finished', false, String(e?.stack ?? e));
 } finally {

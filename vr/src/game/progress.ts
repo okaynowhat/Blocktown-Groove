@@ -1,37 +1,52 @@
-import type { StringKey } from '../i18n/strings';
-import type { SaveData } from '../save/schema';
+import { COIN_CAP, type Profile } from '../save/schema';
+import type { Grade } from './judge';
 import { addPending } from './node';
+import type { RivalSpec } from './rivals';
+import type { ItemId } from './items';
 
+/** Coins for a story win (play.html line 2489: "save.coins+=20"). */
 export const WIN_COINS = 20;
-/**
- * Building blocks for a win. The 2D game pays 5 blocks for a delivery (play.html line 2547,
- * "save.coins+=10;save.blocks+=5"); deliveries are not in VR yet, so a battle win pays the same.
- */
-export const WIN_BLOCKS = 5;
+/** A freeplay battle sends the node a block from this grade up (B; play.html line 2594). */
+export const FREEPLAY_NODE_GRADE: Grade = 'B';
+const GRADE_ORDER: readonly Grade[] = ['C', 'B', 'A', 'S'];
 
-export function goalKey(s: SaveData): StringKey {
-  if (s.wins.r1 === 0) return 'goalSam';
-  if (s.node.pending > 0) return 'goalNode';
-  return 'goalFree';
+/** Adds coins, never past Blocktown's supply limit (play.html line 866). */
+export function addCoins(p: Profile, n: number): void {
+  p.coins = Math.min(COIN_CAP, p.coins + n);
 }
+
+export type BattleMode = 'story' | 'free';
 
 export interface BattleReward {
   coins: number;
-  blocks: number;
-  newCap: boolean;
+  /** The outfit piece won for the first time, if any. */
+  item: ItemId | null;
   newBest: boolean;
+  /** A block was sent to the node. */
+  nodeBlock: boolean;
 }
 
-/** Applies a finished battle against Sam to the save, as the 2D story mode does. */
-export function applyBattleResult(s: SaveData, won: boolean, score: number): BattleReward {
-  const newBest = score > s.best.r1;
-  if (newBest) s.best.r1 = score;
-  if (!won) return { coins: 0, blocks: 0, newCap: false, newBest };
-  const newCap = !s.items.neonCap;
-  s.items.neonCap = true;
-  s.wins.r1++;
-  s.coins += WIN_COINS;
-  s.blocks += WIN_BLOCKS;
-  addPending(s.node, 1);
-  return { coins: WIN_COINS, blocks: WIN_BLOCKS, newCap, newBest };
+/**
+ * Applies a finished battle, as the 2D endBattle() and updateBattle() do (play.html lines 2479
+ * to 2595). Story: the best score always counts; a win beats the rival, gives its piece (worn at
+ * once), coins and a block for the node. Freeplay (songs already beaten): only the best score,
+ * and a node block for grade B or better.
+ */
+export function applyBattleResult(p: Profile, rival: RivalSpec, mode: BattleMode, won: boolean, score: number, grade: Grade): BattleReward {
+  const newBest = score > p.best[rival.id];
+  if (newBest) p.best[rival.id] = score;
+  if (mode === 'free') {
+    const nodeBlock = GRADE_ORDER.indexOf(grade) >= GRADE_ORDER.indexOf(FREEPLAY_NODE_GRADE);
+    if (nodeBlock) addPending(p.node, 1);
+    return { coins: 0, item: null, newBest, nodeBlock };
+  }
+  if (!won) return { coins: 0, item: null, newBest, nodeBlock: false };
+  const piece = rival.item;
+  const fresh = !p.items[piece];
+  p.items[piece] = true;
+  p.wear[piece] = true;
+  p.done[rival.id] = true;
+  addCoins(p, WIN_COINS);
+  addPending(p.node, 1);
+  return { coins: WIN_COINS, item: fresh ? piece : null, newBest, nodeBlock: true };
 }

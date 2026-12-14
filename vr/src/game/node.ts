@@ -27,6 +27,17 @@ export function rollFlaw(rng: Rng): Flaw {
   return rng() < 0.34 ? ((1 + Math.floor(rng() * 3)) as Flaw) : 0;
 }
 
+/**
+ * The block on show after progress changed. A block being looked at stays the same; with none
+ * waiting there is none; and if the panel is open with no block on it while one waits, that block
+ * is drawn now (so the panel never says "every block is checked" next to waiting blocks).
+ */
+export function flawAfterChange(pending: number, current: Flaw | null, showing: boolean, rng: Rng): Flaw | null {
+  if (pending <= 0) return null;
+  if (current !== null) return current;
+  return showing ? rollFlaw(rng) : null;
+}
+
 export function blockFacts(node: NodeState, flaw: Flaw): BlockFacts {
   const h = node.height;
   return {

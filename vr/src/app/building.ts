@@ -1,0 +1,126 @@
+import type { Vector3 } from 'three';
+import { CELL, GRID_Y, breakWithFallout, placeRefusal, rebuildPlaced, type PlaceContext } from '../world/blocks';
+import { BlockMeshes } from '../world/blockMeshes';
+import { castBlockRay, emptyHit } from '../world/raycast';
+import type { Core, Feature } from './core';
+
+/** How far the build ray reaches (metres). */
+export const BUILD_REACH = 6;
+
+const blockHit = emptyHit();
+
+/** Placing and breaking blocks: the grid of the current player, its meshes and the build ray. */
+export class Building implements Feature {
+  readonly meshes = new BlockMeshes();
+  private readonly target: [number, number, number] = [0, 0, 0];
+  private readonly placeCtx: PlaceContext;
+  private readonly rayWorld;
+
+  constructor(private readonly core: Core) {
+    this.placeCtx = { layout: core.layout, grid: core.grid, player: core.head, reserved: core.layout.reserved };
+    this.rayWorld = {
+      hasBlock: (x: number, y: number, z: number) => core.grid.has(x, y, z),
+      obstacle: (tx: number, ty: number) => core.obstacle(tx, ty),
+    };
+    core.scene.add(this.meshes.mesh, this.meshes.placeOutline, this.meshes.breakOutline);
+  }
+
+  /**
+   * Fills the grid from the current player's save, keeping only blocks the placement rules
+   * allow. Blocks that had to go are given back to the player's supply, once: the cleaned list
+   * is written back to the save at once. Returns how many.
+   */
+  adoptPlaced(): number {
+    if (!this.core.hasProfile) {
+      this.core.grid.clear();
+      this.meshes.sync(this.core.grid);
+      return 0;
+    }
+    const { grid, dropped } = rebuildPlaced(this.core.layout, this.core.profile.placed, this.core.layout.reserved);
+    this.core.grid.clear();
+    for (const [x, y, z] of grid.cells()) this.core.grid.add(x, y, z);
+    this.core.profile.blocks += dropped;
+    if (dropped > 0) {
+      this.writeBack();
+      this.core.persist();
+    }
+    this.meshes.sync(this.core.grid);
+    return dropped;
+  }
+
+  /** Copies the grid into the current player's save. */
+  writeBack(): void {
+    if (this.core.hasProfile) this.core.profile.placed = this.core.grid.cells().map(([x, y, z]) => [x, y, z]);
+  }
+
+  reset(): void {
+    this.meshes.hideTargets();
+  }
+
+  /** Finds what the build ray points at and shows the outlines. Returns the ray length to draw. */
+  aim(o: Vector3, d: Vector3): number {
+    castBlockRay(this.rayWorld, o.x, o.y, o.z, d.x, d.y, d.z, BUILD_REACH, blockHit);
+    this.meshes.hideTargets();
+    if (blockHit.kind === 'block') this.meshes.showBreak(...blockHit.cell);
+    const target = this.placeCell();
+    if (target && placeRefusal(this.placeCtx, target[0], target[1], target[2]) === 'none') this.meshes.showPlace(target[0], target[1], target[2]);
+    return blockHit.kind === 'none' ? BUILD_REACH : blockHit.distance;
+  }
+
+  /** Where a block would go: on the ground cell hit, or against the face of the block hit. */
+  private placeCell(): [number, number, number] | null {
+    const c = blockHit.cell;
+    const t = this.target;
+    if (blockHit.kind === 'ground') {
+      t[0] = c[0]; t[1] = 0; t[2] = c[2];
+      return t;
+    }
+    if (blockHit.kind !== 'block') return null;
+    t[0] = c[0] + blockHit.normal[0]; t[1] = c[1] + blockHit.normal[1]; t[2] = c[2] + blockHit.normal[2];
+    return t;
+  }
+
+  /** Places a block where the last aim pointed. Returns true if a block was placed. */
+  place(): boolean {
+    const c = this.placeCell();
+    if (!c) return false;
+    const p = this.core.profile;
+    if (p.blocks <= 0) {
+      this.core.toast(this.core.t('noBlocks'), 3);
+      return false;
+    }
+    if (placeRefusal(this.placeCtx, c[0], c[1], c[2]) !== 'none') {
+      this.core.toast(this.core.t('cantBuild'), 2);
+      return false;
+    }
+    this.core.grid.add(c[0], c[1], c[2]);
+    p.blocks--;
+    this.changed();
+    return true;
+  }
+
+  /** Breaks the block the last aim pointed at. Returns true if one was broken. */
+  break(): boolean {
+    if (blockHit.kind !== 'block') return false;
+    const [x, y, z] = blockHit.cell;
+    this.core.profile.blocks += breakWithFallout(this.core.layout, this.core.grid, this.core.layout.reserved, x, y, z);
+    this.changed();
+    return true;
+  }
+
+  private changed(): void {
+    this.meshes.sync(this.core.grid);
+    this.core.audio.sfx('block');
+    const h = this.core.pointerHand();
+    if (this.core.xr && h) this.core.controllers.pulse(h, 0.3, 30);
+    this.core.persist();
+  }
+
+  /** Top of the placed blocks in the cell under (x, z), in metres (0 if none). */
+  columnTop(x: number, z: number): number {
+    const cx = Math.floor(x / CELL);
+    const cz = Math.floor(z / CELL);
+    for (let y = GRID_Y - 1; y >= 0; y--) if (this.core.grid.has(cx, y, cz)) return (y + 1) * CELL;
+    return 0;
+  }
+}

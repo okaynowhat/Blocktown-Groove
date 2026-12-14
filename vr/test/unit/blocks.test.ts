@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BlockGrid, GRID_X, GRID_Y, GRID_Z, MAX_PLACED, placeRefusal, type PlaceContext } from '../../src/world/blocks';
+import { BlockGrid, GRID_X, GRID_Y, GRID_Z, MAX_PLACED, breakWithFallout, placeRefusal, type PlaceContext } from '../../src/world/blocks';
 import { buildLayout } from '../../src/world/layout';
 import { castBlockRay, emptyHit, type RayWorld } from '../../src/world/raycast';
 
@@ -112,5 +112,28 @@ describe('building ray', () => {
     const h = castBlockRay(world, 10.3, 1.5, 10.5, d, -d, 0, 5, emptyHit());
     expect(h.kind).toBe('ground');
     expect(h.cell[0]).toBe(11);
+  });
+});
+
+describe('breaking blocks (review 1)', () => {
+  it('brings down a block left touching nothing (the placement rule), and returns both', () => {
+    const grid = new BlockGrid();
+    grid.add(60, 0, 42);
+    grid.add(60, 1, 42);
+    grid.add(58, 0, 42);
+    expect(breakWithFallout(layout, grid, [], 60, 0, 42)).toBe(2);
+    expect(grid.count).toBe(1);
+    expect(grid.has(58, 0, 42)).toBe(true);
+  });
+
+  it('keeps blocks still held by a neighbour, and does nothing for an empty cell', () => {
+    const grid = new BlockGrid();
+    grid.add(60, 0, 42);
+    grid.add(61, 0, 42);
+    grid.add(61, 1, 42);
+    grid.add(60, 1, 42);
+    expect(breakWithFallout(layout, grid, [], 60, 0, 42)).toBe(1);
+    expect(grid.count).toBe(3);
+    expect(breakWithFallout(layout, grid, [], 70, 0, 40)).toBe(0);
   });
 });

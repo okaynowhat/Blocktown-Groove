@@ -1,5 +1,6 @@
+import { NPCS, RIVALS, spotTile } from '../game/rivals';
 import {
-  MAP_H, MAP_W, TILE, Tile, blockOf, buildingColorIndex, cornerTile, genDowntown, tileAt,
+  MAP_H, MAP_W, TILE, Tile, blockOf, buildingColorIndex, genDowntown, tileAt,
   type TileMap,
 } from './map';
 
@@ -27,8 +28,6 @@ export interface Layout {
   obstacle: Float32Array;
   spawn: TilePos;
   node: TilePos;
-  rival: TilePos;
-  extras: { id: 'dj' | 'stylist'; at: TilePos }[];
   /** Tiles where no block may be placed: where characters stand, the node and the spawn. */
   reserved: TilePos[];
 }
@@ -52,11 +51,8 @@ export function buildLayout(): Layout {
   // Spawn and node positions follow the 2D game (spawn [30,21], node two tiles east).
   const spawn = { x: 30, y: 21 };
   const node = { x: 32, y: 21 };
-  const rival = cornerTile(2, 2);
-  const extras: Layout['extras'] = [
-    { id: 'dj', at: cornerTile(3, 2) },
-    { id: 'stylist', at: cornerTile(3, 3) },
-  ];
+  // Every character's tile stays clear of blocks (they stand where the 2D game puts them).
+  const people = [...RIVALS.map((r) => r.at), ...NPCS.map((n) => n.at)].map(spotTile);
   const layout: Layout = {
     map,
     buildings,
@@ -65,9 +61,7 @@ export function buildLayout(): Layout {
     obstacle: new Float32Array(MAP_W * MAP_H),
     spawn,
     node,
-    rival,
-    extras,
-    reserved: [spawn, node, rival, ...extras.map((e) => e.at)],
+    reserved: [spawn, node, ...people],
   };
   fillObstacles(layout);
   return layout;

@@ -1,0 +1,88 @@
+// Types for parity2d.mjs (the 2D game's data, read from play.html).
+export interface Npc2d {
+  type: string;
+  name: string;
+  px: number;
+  py: number;
+  look: { skin: string; shirt: string; pants: string; hair: number; hairc: string };
+  o: { id?: string; item?: string; diff?: number; dens?: number; len?: number; items?: Record<string, number> };
+}
+export interface Song2d {
+  bass: number[];
+  roots: number[];
+  kick: number[];
+  mel: number[] | null;
+}
+export interface Voice2d {
+  kind: 'tone' | 'noise';
+  wave?: string;
+  f0?: number;
+  f1?: number;
+  dur: number;
+  vol: number;
+  highpass?: number;
+}
+export interface Zone2d {
+  cxTiles: number;
+  cyTiles: number;
+  r0: number;
+  rEnd: number;
+  dur: number;
+  outGrace: number;
+  outAt0: number;
+  outAtStep: number;
+  coins: number;
+  bots: string[];
+  item: string;
+}
+export interface Delivery2d {
+  fastMin: number;
+  fastDiv: number;
+  min: number;
+  div: number;
+  minDist: number;
+  radius: number;
+  coins: number;
+  blocks: number;
+  byMax: number;
+}
+export interface Snapshot {
+  rows: string[];
+  samChart: [number, number][];
+  charts: Record<string, [number, number][]>;
+  downtown: { spawn: [number, number]; items: string[]; rids: string[]; bossId: string; eventItem: string; song: Song2d; npcs: Npc2d[] };
+  songs: Song2d[];
+  shop: [string, number][];
+  dfee: [number, number][];
+  palettes: { skins: string[]; hairc: string[]; shirts: string[]; pants: string[] };
+  names: string[];
+  itemColors: Record<string, string>;
+  coinCap: number;
+  winCoins: number;
+  newSlotBlocks: number;
+  zone: Zone2d;
+  delivery: Delivery2d;
+  nodeTriggers: string[];
+  freeplayNodeGrade: number;
+  gradeCuts: number[];
+}
+export interface Loaded extends Omit<Snapshot, 'rows' | 'samChart' | 'charts' | 'downtown' | 'palettes' | 'names' | 'itemColors' | 'shop' | 'dfee'> {
+  L: Record<'en' | 'et', Record<string, string>>;
+  genDown(): number[];
+  genNotes(n: { name: string; dens: number; len: number }): { t: number; lane: number }[];
+  BEAT: number;
+  npcs: Npc2d[];
+  SHOP: [string, number][];
+  DFEE: [number, number][];
+  SKINS: string[];
+  HAIRC: string[];
+  SHIRTS: string[];
+  PANTS: string[];
+  NAMES: string[];
+  ICOL: Record<string, string>;
+  schedStep(song: Song2d, step: number): Voice2d[];
+}
+export const PLAY_PATH: string;
+export const hasPlay: boolean;
+export function load2d(): Loaded;
+export function snapshot(o: Loaded): Snapshot;

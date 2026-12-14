@@ -129,3 +129,18 @@ export function rebuildPlaced(layout: Layout, cells: readonly Cell[], reserved: 
   }
   return { grid, dropped: cells.length - grid.count };
 }
+
+/**
+ * Breaks one block. Blocks left with nothing to hold on to come down with it. Returns how many
+ * blocks went back to the supply (the broken one and any that fell), 0 if there was no block.
+ */
+export function breakWithFallout(layout: Layout, grid: BlockGrid, reserved: readonly { x: number; y: number }[], x: number, y: number, z: number): number {
+  if (!grid.has(x, y, z)) return 0;
+  grid.remove(x, y, z);
+  const { grid: kept, dropped } = rebuildPlaced(layout, [...grid.cells()], reserved);
+  if (dropped > 0) {
+    grid.clear();
+    for (const [cx, cy, cz] of kept.cells()) grid.add(cx, cy, cz);
+  }
+  return 1 + dropped;
+}

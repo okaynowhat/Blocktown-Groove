@@ -14,12 +14,17 @@ export class DesktopHud {
   private readonly toastEl: HTMLElement;
   private readonly debugEl: HTMLElement;
   private readonly menuBtn: HTMLButtonElement;
+  private readonly carry: HTMLElement;
   private toastUntil = 0;
   private last = '';
 
-  constructor(private readonly root: HTMLElement, onMenu: () => void) {
+  /** Called when the Menu button is clicked. */
+  onMenu: () => void = () => {};
+
+  constructor(private readonly root: HTMLElement) {
     root.innerHTML = `
       <div class="hud-stats" aria-live="polite"></div>
+      <div class="hud-carry" role="status" hidden></div>
       <button type="button" class="hud-menu"></button>
       <div class="crosshair" aria-hidden="true"></div>
       <div class="hud-toast" role="status" hidden></div>
@@ -30,7 +35,8 @@ export class DesktopHud {
     this.toastEl = root.querySelector('.hud-toast')!;
     this.debugEl = root.querySelector('.hud-debug')!;
     this.menuBtn = root.querySelector('.hud-menu')!;
-    this.menuBtn.addEventListener('click', onMenu);
+    this.carry = root.querySelector('.hud-carry')!;
+    this.menuBtn.addEventListener('click', () => this.onMenu());
   }
 
   set visible(v: boolean) {
@@ -55,6 +61,12 @@ export class DesktopHud {
   setHintsVisible(on: boolean): void {
     if (this.hints.hidden === !on) return;
     this.hints.hidden = !on;
+  }
+
+  /** What the player carries (a pizza and its seconds), or nothing. */
+  setCarry(text: string | null): void {
+    this.carry.hidden = text === null;
+    if (text !== null && this.carry.textContent !== text) this.carry.textContent = text;
   }
 
   setCrosshair(on: boolean): void {

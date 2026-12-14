@@ -4,8 +4,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { detectLang, format, translate } from '../../src/i18n/i18n';
 import { en, et } from '../../src/i18n/strings';
-import { applyBattleResult, goalKey, WIN_BLOCKS, WIN_COINS } from '../../src/game/progress';
-import { defaultSave } from '../../src/save/schema';
+import { applyBattleResult, WIN_COINS } from '../../src/game/progress';
+import { COIN_CAP, newProfile } from '../../src/save/schema';
+import { rivalById } from '../../src/game/rivals';
 import { DOWNTOWN_SONG, stepVoices, type Voice } from '../../src/game/song';
 import { makeRng } from '../../src/core/rng';
 
@@ -84,32 +85,42 @@ describe('no em dashes anywhere in the VR sources', () => {
 });
 
 describe('progress', () => {
-  it('moves the goal from Sam to the node and on', () => {
-    const s = defaultSave('en');
-    expect(goalKey(s)).toBe('goalSam');
-    applyBattleResult(s, true, 1000);
-    expect(goalKey(s)).toBe('goalNode');
-    s.node.pending = 0;
-    expect(goalKey(s)).toBe('goalFree');
-  });
+  const sam = rivalById('r1');
 
-  it('gives the cap once, coins every win, and a block for the node', () => {
-    const s = defaultSave('en');
-    const blocks0 = s.blocks;
-    expect(applyBattleResult(s, true, 500)).toEqual({ coins: WIN_COINS, blocks: WIN_BLOCKS, newCap: true, newBest: true });
-    expect(applyBattleResult(s, true, 400)).toEqual({ coins: WIN_COINS, blocks: WIN_BLOCKS, newCap: false, newBest: false });
-    expect(s.coins).toBe(2 * WIN_COINS);
-    expect(s.blocks).toBe(blocks0 + 2 * WIN_BLOCKS);
-    expect(s.node.pending).toBe(2);
-    expect(s.items.neonCap).toBe(true);
+  it('gives the piece once (worn at once), coins every story win, a node block, and no build blocks', () => {
+    const p = newProfile();
+    const blocks0 = p.blocks;
+    expect(applyBattleResult(p, sam, 'story', true, 500, 'S')).toEqual({ coins: WIN_COINS, item: 'cap', newBest: true, nodeBlock: true });
+    expect(applyBattleResult(p, sam, 'story', true, 400, 'S')).toEqual({ coins: WIN_COINS, item: null, newBest: false, nodeBlock: true });
+    expect(p.coins).toBe(2 * WIN_COINS);
+    expect(p.blocks).toBe(blocks0);
+    expect(p.node.pending).toBe(2);
+    expect(p.items.cap).toBe(true);
+    expect(p.wear.cap).toBe(true);
+    expect(p.done.r1).toBe(true);
   });
 
   it('gives nothing for a loss but remembers a best score', () => {
-    const s = defaultSave('en');
-    expect(applyBattleResult(s, false, 300)).toEqual({ coins: 0, blocks: 0, newCap: false, newBest: true });
-    expect(s.best.r1).toBe(300);
-    expect(s.wins.r1).toBe(0);
-    expect(s.node.pending).toBe(0);
+    const p = newProfile();
+    expect(applyBattleResult(p, sam, 'story', false, 300, 'C')).toEqual({ coins: 0, item: null, newBest: true, nodeBlock: false });
+    expect(p.best.r1).toBe(300);
+    expect(p.done.r1).toBe(false);
+    expect(p.node.pending).toBe(0);
+  });
+
+  it('pays nothing in freeplay, but a grade B or better sends the node a block', () => {
+    const p = newProfile();
+    expect(applyBattleResult(p, sam, 'free', true, 900, 'B')).toEqual({ coins: 0, item: null, newBest: true, nodeBlock: true });
+    expect(applyBattleResult(p, sam, 'free', true, 100, 'C').nodeBlock).toBe(false);
+    expect(p.node.pending).toBe(1);
+    expect(p.coins).toBe(0);
+  });
+
+  it('never lets coins pass the 21 million supply limit', () => {
+    const p = newProfile();
+    p.coins = COIN_CAP - 5;
+    applyBattleResult(p, sam, 'story', true, 1, 'C');
+    expect(p.coins).toBe(COIN_CAP);
   });
 });
 

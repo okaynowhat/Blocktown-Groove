@@ -1,0 +1,191 @@
+import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
+import { makeRng, type Rng } from '../core/rng';
+import {
+  ARRIVE_RADIUS, applyDelivered, deliveryTime, destinationWorld, payFee, pickDestination, type Destination,
+} from '../game/delivery';
+import { npcOf } from '../game/rivals';
+import type { StringKey } from '../i18n/strings';
+import { Panel } from '../ui/panel';
+import { PANEL_SIZES } from '../ui/panelSizes';
+import type { Handedness } from '../xr/controllers';
+import type { Character, Talk } from './cast';
+import type { Core, Feature } from './core';
+import type { Overlays } from './overlays';
+import { paintPizzaLid } from './worldPanels';
+import { feePage } from './pages';
+
+
+/**
+ * Pizza Pat's deliveries on foot: choose a fee (more time), carry the box to the glowing marker
+ * before the time runs out. In VR the box is held in the off hand and its lid shows the seconds;
+ * on desktop the HUD says what you carry. A late pizza just pays nothing, with no alarm.
+ */
+export class DeliveryFeature implements Feature {
+  private readonly marker = new Group();
+  private readonly box = new Group();
+  private readonly lid = new Panel(PANEL_SIZES.lid.widthM, PANEL_SIZES.lid.heightM, PANEL_SIZES.lid.pxPerM);
+  private dest: Destination | null = null;
+  private target = { x: 0, z: 0 };
+  private left = 0;
+  private shownSecond = -1;
+  /** Replaceable for tests; the 2D game uses Math.random. */
+  rng: Rng = makeRng(Date.now() & 0xffff);
+  /** Called when a delivery ends, either way. */
+  onEnd: () => void = () => undefined;
+
+  constructor(private readonly core: Core, private readonly overlays: Overlays) {
+    const beacon = new Mesh(new CylinderGeometry(0.5, 0.5, 6, 20, 1, true), new MeshBasicMaterial({ color: '#f7931a', transparent: true, opacity: 0.35, depthWrite: false, fog: false }));
+    beacon.position.y = 3;
+    const ring = new Mesh(new RingGeometry(ARRIVE_RADIUS - 0.2, ARRIVE_RADIUS, 48), new MeshBasicMaterial({ color: '#f7931a', fog: false }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.04;
+    this.marker.add(beacon, ring);
+    this.marker.visible = false;
+    const pizza = new Mesh(new BoxGeometry(0.3, 0.06, 0.3), new MeshBasicMaterial({ color: '#f2e6c8' }));
+    this.lid.mesh.rotation.x = -Math.PI / 2;
+    this.lid.mesh.position.y = 0.031;
+    this.box.add(pizza, this.lid.mesh);
+    this.box.visible = false;
+    core.scene.add(this.marker);
+    overlays.pages.fee = () => feePage((k, ...a) => core.t(k, ...a));
+  }
+
+  get running(): boolean {
+    return this.dest !== null;
+  }
+
+  /** Where the pizza goes (for the test hook). */
+  get destination(): { x: number; z: number } | null {
+    return this.dest ? this.target : null;
+  }
+
+  /** Test hook only: shortens the time left, so a late delivery can be tested quickly. */
+  setSecondsLeft(s: number): void {
+    if (this.dest) this.left = Math.min(this.left, s);
+  }
+
+  /** The pizza box is in the off hand (VR only). */
+  get inHand(): boolean {
+    return this.dest !== null && this.core.xr && this.box.visible && this.box.parent !== null;
+  }
+
+  get secondsLeft(): number {
+    return this.dest ? Math.max(0, Math.ceil(this.left)) : 0;
+  }
+
+  talk(c: Character): Talk | null {
+    if (c.key !== 'job') return null;
+    const t = (k: StringKey) => this.core.t(k);
+    if (this.dest) return { text: t('pizzaHurry'), button: null };
+    const busy = this.core.modes.activity !== 'none';
+    return { text: t('patTalk'), button: busy ? null : { id: 'delivery:open', label: t('prPizza') } };
+  }
+
+  action(id: string): boolean {
+    if (id === 'delivery:open') {
+      if (this.core.modes.activity === 'none') this.overlays.open('fee');
+      return true;
+    }
+    const m = /^fee:([0-2])$/.exec(id);
+    if (!m) return false;
+    const fee = Number(m[1]);
+    const p = this.core.profile;
+    // Check before taking the fee that a delivery can start at all.
+    if (!this.core.modes.canBegin()) {
+      this.overlays.resume();
+      this.core.toast(this.core.t('busyNow'), 3);
+      return true;
+    }
+    if (!payFee(p, fee)) {
+      this.core.toast(this.core.t('notEnough'), 3);
+      this.core.audio.sfx('miss');
+      return true;
+    }
+    this.overlays.resume();
+    this.start(fee);
+    return true;
+  }
+
+  private start(fee: number): void {
+    if (!this.core.modes.begin('delivery')) return;
+    const pat = npcOf('job');
+    this.dest = pickDestination(this.rng, pat.at, this.core.layout.map);
+    this.target = destinationWorld(this.dest);
+    this.left = deliveryTime(this.dest.dPx, fee);
+    this.marker.position.set(this.target.x, 0, this.target.z);
+    this.marker.visible = true;
+    this.shownSecond = -1;
+    this.holdBox();
+    this.core.toast(this.core.t('delStartVr'), 4);
+    this.core.persist();
+  }
+
+  /** In VR the box rides in the off hand (it follows the controller); on desktop the HUD shows it. */
+  private holdBox(): void {
+    const c = this.core;
+    if (!c.xr) {
+      this.box.visible = false;
+      return;
+    }
+    const off: Handedness = c.profile.settings.hand === 'right' ? 'left' : 'right';
+    const grip = c.controllers.hands[off].grip;
+    if (this.box.parent !== grip) grip.add(this.box);
+    this.box.position.set(0, 0.04, -0.12);
+    this.box.visible = true;
+  }
+
+  /** The box shows only while a delivery runs in VR play (never in a battle or on the start screen). */
+  syncBox(): void {
+    this.box.visible = this.dest !== null && this.core.xr && this.core.modes.mode === 'play';
+  }
+
+  /** Counts down (only while playing in the city; menus and battles pause it, as in 2D). */
+  update(dt: number): void {
+    if (!this.dest) return;
+    if (this.core.xr) this.holdBox();
+    this.left -= dt;
+    const h = this.core.head;
+    if (Math.hypot(h.x - this.target.x, h.z - this.target.z) < ARRIVE_RADIUS) {
+      applyDelivered(this.core.profile);
+      this.core.toast(this.core.t('delivered'), 3);
+      this.core.audio.sfx('coin');
+      this.stop();
+      return;
+    }
+    if (this.left <= 0) {
+      this.core.toast(this.core.t('tooSlow'), 3);
+      this.stop();
+      return;
+    }
+    const s = this.secondsLeft;
+    if (s !== this.shownSecond) {
+      this.shownSecond = s;
+      if (this.core.xr) this.lid.draw((p) => paintPizzaLid(p, String(s)));
+      this.core.hud.setCarry(this.core.t('carrying', s));
+    }
+  }
+
+  private stop(): void {
+    this.dest = null;
+    this.marker.visible = false;
+    this.box.visible = false;
+    this.core.hud.setCarry(null);
+    if (this.core.modes.activity === 'delivery') this.core.modes.end();
+    this.core.persist();
+    this.onEnd();
+  }
+
+  reset(): void {
+    if (this.dest) {
+      this.dest = null;
+      this.marker.visible = false;
+      this.box.visible = false;
+      this.core.hud.setCarry(null);
+      if (this.core.modes.activity === 'delivery') this.core.modes.end();
+    }
+  }
+
+  refresh(): void {
+    this.shownSecond = -1;
+  }
+}

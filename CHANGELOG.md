@@ -12,6 +12,8 @@ in [docs/FORMATS.md](docs/FORMATS.md).
 
 - The landing page and README link to the new VR version (alpha), which lives in `vr/` with its own
   version and changelog ([vr/CHANGELOG.md](vr/CHANGELOG.md)).
+- VR 0.2.0 "Downtown complete": all four Downtown rivals, the DJ Zone event, deliveries on foot,
+  the wardrobe and shop, and three players. Details are in the VR changelog.
 
 ## [1.0.0-rc.13] - 2026-12-13
 

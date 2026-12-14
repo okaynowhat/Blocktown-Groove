@@ -1,0 +1,105 @@
+import { Vector3 } from 'three';
+import { RIVALS } from '../game/rivals';
+import { nameOf } from '../save/profiles';
+import { tileCenter } from '../world/map';
+import type { Overlay } from './dialogs';
+import type { Game } from './game';
+
+/**
+ * The automated-test hook (window.__btg), exposed only with ?debug=1, on localhost or on file
+ * pages. It reads the game's state and offers a few test-only moves (warp, look).
+ */
+export function buildHook(g: Game): Record<string, unknown> {
+  const c = g.core;
+  const battle = g.battles.battle;
+  return {
+    snapshot: () => {
+      const p = c.hasProfile ? c.profile : null;
+      return {
+        mode: c.modes.mode, activity: c.modes.activity, overlay: c.overlay, xr: c.xr, frames: c.stats.frames,
+        head: { x: c.head.x, y: c.head.y, z: c.head.z }, yaw: c.player.headYaw(),
+        slot: c.save.cur, name: p ? nameOf(p.ni) : null, look: p ? { ...p.look } : null, lang: c.save.lang, coins: p?.coins ?? 0, blocks: p?.blocks ?? 0, placed: c.grid.count,
+        wins: p ? RIVALS.filter((r) => p.done[r.id]).length : 0, done: p ? { ...p.done } : null, best: p ? { ...p.best } : null,
+        items: p ? { ...p.items } : null, owned: p ? { ...p.owned } : null, wear: p ? { ...p.wear } : null,
+        cap: p?.items.cap ?? false, node: p ? { ...p.node } : null, nodeFlaw: g.node.flaw, nodeMsg: g.node.message,
+        nodePanel: g.node.panel.visible, talk: g.cast.near?.key ?? null, samPanel: g.cast.near?.key === 'r1',
+        battle: battle.active, battleResult: battle.showingResult, rival: g.battles.current?.id ?? null,
+        aiming: g.locomotion.aimHand, audioClock: c.audio.usingAudioClock,
+        controllers: { left: c.controllers.connected('left'), right: c.controllers.connected('right') },
+        teleporting: g.teleporting, pointerLocked: c.desktop.locked,
+        darkness: c.comfort.darkness, vignette: c.comfort.vignetteStrength,
+        hover: g.pointer.hoverPanel ? g.pointer.hoveredButton : null, pointerHand: c.xr ? c.pointerHand() : null,
+        controllerHint: g.huds.controllerHint.visible, wrist: g.huds.wrist.visible && g.huds.wrist.mesh.parent !== null,
+        vrDialog: g.overlays.vrPanel.visible, saveBlocked: c.store.blocked, dirty: g.saving.dirty,
+        hudUploads: battle.hudUploads,
+        zone: g.zone.running ? { seconds: g.zone.secondsLeft, outside: g.zone.outside, radius: g.zone.radius } : null,
+        delivery: g.delivery.running ? { dest: g.delivery.destination, seconds: g.delivery.secondsLeft, inHand: g.delivery.inHand } : null,
+        shopOpen: g.shop.isOpen, mirror: [...g.shop.mirror.wearing], confetti: g.story.confetti.running,
+        carry: document.querySelector('.hud-carry:not([hidden])')?.textContent ?? null,
+      };
+    },
+    battleNotes: () => ({ time: battle.time(), notes: battle.notes().map((n) => ({ t: n.t, lane: n.lane, state: n.state })) }),
+    stats: () => ({ frameMs: c.stats.frameMs, cpuMs: c.stats.cpuMs, calls: c.stats.calls, triangles: c.stats.triangles }),
+    warp: (tx: number, ty: number, faceTx: number, faceTy: number) => {
+      const p = tileCenter(tx, ty);
+      const f = tileCenter(faceTx, faceTy);
+      const yaw = Math.atan2(-(f.x - p.x), -(f.z - p.z));
+      if (c.xr) {
+        c.player.turnAroundHead(yaw - c.player.headYaw());
+        c.player.placeHeadAt(p.x, p.z);
+      } else {
+        c.player.rig.position.set(p.x, 0, p.z);
+        c.player.yaw = yaw;
+        c.player.pitch = 0;
+      }
+    },
+    /** Pad centres in the VR reference space (what an emulated controller position means). */
+    padsInRig: () => battle.padsWorld().map((p) => {
+      const v = c.player.rig.worldToLocal(p);
+      return { x: v.x, y: v.y, z: v.z };
+    }),
+    /** Centre of a button on a panel, in the VR reference space, so a test can aim a controller at it. */
+    buttonInRig: (panel: Parameters<Game['panelByName']>[0], id: string) => {
+      const v = g.panelByName(panel).buttonWorld(id, new Vector3());
+      if (!v) return null;
+      c.player.rig.worldToLocal(v);
+      return { x: v.x, y: v.y, z: v.z };
+    },
+    /** Where a world panel's button is on the desktop screen (CSS pixels), so a test can click it. */
+    buttonOnScreen: (panel: Parameters<Game['panelByName']>[0], id: string) => {
+      const v = g.panelByName(panel).buttonWorld(id, new Vector3());
+      if (!v) return null;
+      v.project(c.player.camera);
+      const r = c.renderer.domElement.getBoundingClientRect();
+      return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+    },
+    /** A world point in the VR reference space (where an emulated headset or controller is placed). */
+    toRig: (x: number, y: number, z: number) => {
+      const v = c.player.rig.worldToLocal(new Vector3(x, y, z));
+      return { x: v.x, y: v.y, z: v.z };
+    },
+    /** Moves the player to a point in metres (desktop and VR), keeping the facing. */
+    warpTo: (x: number, z: number) => {
+      if (c.xr) c.player.placeHeadAt(x, z);
+      else c.player.rig.position.set(x, 0, z);
+    },
+    /** Where a panel is seen from: distance (m) and how far off straight ahead (degrees). */
+    inView: (panel: Parameters<Game['panelByName']>[0]) => {
+      const v = g.panelByName(panel).mesh.getWorldPosition(new Vector3());
+      const dx = v.x - c.head.x;
+      const dz = v.z - c.head.z;
+      const yaw = c.player.headYaw();
+      let off = Math.atan2(-dx, -dz) - yaw;
+      off = Math.atan2(Math.sin(off), Math.cos(off));
+      return { dist: Math.hypot(dx, v.y - c.head.y, dz), off: (Math.abs(off) * 180) / Math.PI, visible: g.panelByName(panel).visible };
+    },
+    /** Shortens a running delivery's time (to test a late pizza without waiting). */
+    deliverySeconds: (s: number) => g.delivery.setSecondsLeft(s),
+    /** Opens a menu page directly (for screenshots of every page). */
+    open: (o: Overlay) => g.overlays.open(o),
+    look: (yaw: number, pitch: number) => {
+      c.player.yaw = yaw;
+      c.player.pitch = pitch;
+    },
+  };
+}

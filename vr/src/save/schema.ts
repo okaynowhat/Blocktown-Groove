@@ -1,9 +1,17 @@
 import { GRID_X, GRID_Y, GRID_Z, MAX_PLACED } from '../world/blocks';
 import { MAX_PENDING, type NodeState } from '../game/node';
+import { DISTRICT_ITEMS, SHOP_ITEMS, type DistrictItemId, type ItemId, type ShopItemId } from '../game/items';
+import { RIVALS, type RivalId } from '../game/rivals';
+import { HAIR_COLORS, NAMES, PANTS, SHIRTS, SKINS } from '../game/looks';
 
+/** The key is kept from 0.1.0; format 2 (0.2.0) holds three player profiles. */
 export const SAVE_KEY = 'blocktown-groove-vr-v1';
-export const SAVE_FORMAT = 1;
-export const START_BLOCKS = 20;
+export const SAVE_FORMAT = 2;
+export const PROFILE_SLOTS = 3;
+/** A new player's blocks, as the 2D game's newSlot() (play.html line 767). */
+export const START_BLOCKS = 10;
+/** Blocktown's own supply limit: the 2D persist() caps coins here (play.html line 866). */
+export const COIN_CAP = 21_000_000;
 const MAX_COUNT = 1_000_000;
 
 export type Lang = 'en' | 'et';
@@ -20,36 +28,78 @@ export interface Settings {
   hand: Hand;
 }
 
-export interface SaveData {
-  fmt: typeof SAVE_FORMAT;
-  lang: Lang;
+/** A look as indexes into the 2D creator's palettes (play.html lines 757 to 760). */
+export interface LookChoice {
+  skin: number;
+  hair: number;
+  hairc: number;
+  shirt: number;
+  pants: number;
+}
+
+/** One player: name, look, progress and settings (the 2D game keeps settings per player too). */
+export interface Profile {
+  /** Index into the preset names (no typed names). */
+  ni: number;
+  look: LookChoice;
   settings: Settings;
   coins: number;
   blocks: number;
   placed: [number, number, number][];
-  items: { neonCap: boolean };
-  wins: { r1: number };
-  best: { r1: number };
+  /** Downtown pieces won in the city. */
+  items: Record<DistrictItemId, boolean>;
+  /** Shop items bought. */
+  owned: Record<ShopItemId, boolean>;
+  /** Whether each piece is worn (only matters once it is had). */
+  wear: Record<ItemId, boolean>;
+  /** Rivals beaten in the story. */
+  done: Record<RivalId, boolean>;
+  /** Best score per rival's song. */
+  best: Record<RivalId, number>;
   node: NodeState;
+  /** The "Downtown is complete" page has been shown (it waits for the next play if it was missed). */
+  crownSeen: boolean;
+}
+
+export interface SaveData {
+  fmt: typeof SAVE_FORMAT;
+  lang: Lang;
+  /** The slot played last. */
+  cur: number;
+  slots: (Profile | null)[];
 }
 
 export function defaultSettings(): Settings {
   return { posture: 'standing', move: 'teleport', turn: 30, vignette: true, hand: 'right' };
 }
 
-export function defaultSave(lang: Lang): SaveData {
+const flags = <K extends string>(keys: readonly K[], v: boolean): Record<K, boolean> =>
+  Object.fromEntries(keys.map((k) => [k, v])) as Record<K, boolean>;
+const RIVAL_IDS: readonly RivalId[] = RIVALS.map((r) => r.id);
+const SHOP_IDS: readonly ShopItemId[] = SHOP_ITEMS.map((s) => s.id);
+const ALL_IDS: readonly ItemId[] = [...DISTRICT_ITEMS, ...SHOP_IDS];
+
+/** A new player, as the 2D newSlot() and pickProfile(): the shirt follows the slot number (play.html line 923). */
+export function newProfile(ni = 0, slot = 0): Profile {
   return {
-    fmt: SAVE_FORMAT,
-    lang,
+    ni,
+    look: { skin: 0, hair: 1, hairc: 0, shirt: slot % SHIRTS.length, pants: 0 },
     settings: defaultSettings(),
     coins: 0,
     blocks: START_BLOCKS,
     placed: [],
-    items: { neonCap: false },
-    wins: { r1: 0 },
-    best: { r1: 0 },
+    items: flags(DISTRICT_ITEMS, false),
+    owned: flags(SHOP_IDS, false),
+    wear: flags(ALL_IDS, true),
+    done: flags(RIVAL_IDS, false),
+    best: Object.fromEntries(RIVAL_IDS.map((k) => [k, 0])) as Record<RivalId, number>,
     node: { height: 0, pending: 0, rejected: 0 },
+    crownSeen: false,
   };
+}
+
+export function defaultSave(lang: Lang): SaveData {
+  return { fmt: SAVE_FORMAT, lang, cur: 0, slots: [null, null, null] };
 }
 
 /** Problems found while reading a save. Each one names the field that was reset. */
@@ -75,23 +125,34 @@ function field<T>(src: Record<string, unknown>, key: string, ok: (v: unknown) =>
   return fallback;
 }
 
-function readSettings(v: unknown, issues: Issue[]): Settings {
-  const d = defaultSettings();
+/** Reads a nested object field by field; a missing object is quietly the default. */
+function sub<T extends object>(v: unknown, name: string, issues: Issue[], read: (o: Record<string, unknown>, inner: Issue[]) => T, d: T): T {
   if (v === undefined) return d;
   if (!isRecord(v)) {
-    issues.push('settings');
+    issues.push(name);
     return d;
   }
-  const sub: Issue[] = [];
-  const s: Settings = {
-    posture: field(v, 'posture', (x): x is Posture => oneOf(x, ['standing', 'seated'] as const), d.posture, sub),
-    move: field(v, 'move', (x): x is MoveMode => oneOf(x, ['teleport', 'smooth'] as const), d.move, sub),
-    turn: field(v, 'turn', (x): x is TurnStep => oneOf(x, [30, 45] as const), d.turn, sub),
-    vignette: field(v, 'vignette', (x): x is boolean => typeof x === 'boolean', d.vignette, sub),
-    hand: field(v, 'hand', (x): x is Hand => oneOf(x, ['right', 'left'] as const), d.hand, sub),
-  };
-  for (const k of sub) issues.push(`settings.${k}`);
-  return s;
+  const inner: Issue[] = [];
+  const out = read(v, inner);
+  for (const k of inner) issues.push(`${name}.${k}`);
+  return out;
+}
+
+const isBool = (x: unknown): x is boolean => typeof x === 'boolean';
+const isCount = (x: unknown): x is number => count(x, MAX_COUNT);
+/** Any whole number from 0 up; too large is clamped by the reader, not thrown away. */
+const isWhole = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 0;
+const clampCount = (n: number): number => Math.min(MAX_COUNT, n);
+
+function readSettings(v: unknown, issues: Issue[]): Settings {
+  const d = defaultSettings();
+  return sub(v, 'settings', issues, (o, s) => ({
+    posture: field(o, 'posture', (x): x is Posture => oneOf(x, ['standing', 'seated'] as const), d.posture, s),
+    move: field(o, 'move', (x): x is MoveMode => oneOf(x, ['teleport', 'smooth'] as const), d.move, s),
+    turn: field(o, 'turn', (x): x is TurnStep => oneOf(x, [30, 45] as const), d.turn, s),
+    vignette: field(o, 'vignette', isBool, d.vignette, s),
+    hand: field(o, 'hand', (x): x is Hand => oneOf(x, ['right', 'left'] as const), d.hand, s),
+  }), d);
 }
 
 function readPlaced(v: unknown, issues: Issue[]): [number, number, number][] {
@@ -120,62 +181,113 @@ function readPlaced(v: unknown, issues: Issue[]): [number, number, number][] {
 
 function readNode(v: unknown, issues: Issue[]): NodeState {
   const d: NodeState = { height: 0, pending: 0, rejected: 0 };
-  if (v === undefined) return d;
-  if (!isRecord(v)) {
-    issues.push('node');
-    return d;
-  }
-  const sub: Issue[] = [];
-  const n: NodeState = {
-    height: field(v, 'height', (x): x is number => count(x, MAX_COUNT), 0, sub),
-    pending: field(v, 'pending', (x): x is number => count(x, MAX_PENDING), 0, sub),
-    rejected: field(v, 'rejected', (x): x is number => count(x, MAX_COUNT), 0, sub),
-  };
-  for (const k of sub) issues.push(`node.${k}`);
-  return n;
+  return sub(v, 'node', issues, (o, s) => ({
+    height: clampCount(field(o, 'height', isWhole, 0, s)),
+    pending: field(o, 'pending', (x): x is number => count(x, MAX_PENDING), 0, s),
+    rejected: field(o, 'rejected', isCount, 0, s),
+  }), d);
 }
 
 function readFlags<K extends string, T>(v: unknown, name: string, keys: readonly K[], ok: (x: unknown) => x is T, d: Record<K, T>, issues: Issue[]): Record<K, T> {
-  if (v === undefined) return d;
-  if (!isRecord(v)) {
-    issues.push(name);
-    return d;
-  }
-  const out = { ...d };
-  const sub: Issue[] = [];
-  for (const k of keys) out[k] = field(v, k, ok, d[k], sub);
-  for (const k of sub) issues.push(`${name}.${k}`);
-  return out;
+  return sub(v, name, issues, (o, s) => {
+    const out = { ...d };
+    for (const k of keys) out[k] = field(o, k, ok, d[k], s);
+    return out;
+  }, d);
 }
 
-const isBool = (x: unknown): x is boolean => typeof x === 'boolean';
-const isCount = (x: unknown): x is number => count(x, MAX_COUNT);
+/** Coins above Blocktown's supply limit are clamped to it, as the 2D game does, not thrown away. */
+function readCoins(src: Record<string, unknown>, issues: Issue[]): number {
+  const v = src['coins'];
+  if (v === undefined) return 0;
+  if (typeof v === 'number' && Number.isInteger(v) && v >= 0) return Math.min(COIN_CAP, v);
+  issues.push('coins');
+  return 0;
+}
 
-/**
- * Turns parsed JSON of format 1 into valid save data. Every field is type checked;
- * a bad field falls back to its default and is listed in issues, the rest is kept.
- */
+function readLook(v: unknown, issues: Issue[], d: LookChoice): LookChoice {
+  const idx = (n: number) => (x: unknown): x is number => count(x, n - 1);
+  return sub(v, 'look', issues, (o, s) => ({
+    skin: field(o, 'skin', idx(SKINS.length), d.skin, s),
+    hair: field(o, 'hair', idx(4), d.hair, s),
+    hairc: field(o, 'hairc', idx(HAIR_COLORS.length), d.hairc, s),
+    shirt: field(o, 'shirt', idx(SHIRTS.length), d.shirt, s),
+    pants: field(o, 'pants', idx(PANTS.length), d.pants, s),
+  }), d);
+}
+
+/** Checks every field of one profile; a bad field falls back to its default and is listed. */
+export function validateProfile(raw: Record<string, unknown>, issues: Issue[]): Profile {
+  const d = newProfile();
+  const done = readFlags(raw['done'], 'done', RIVAL_IDS, isBool, d.done, issues);
+  const best = readFlags(raw['best'], 'best', RIVAL_IDS, isWhole, d.best, issues);
+  for (const k of RIVAL_IDS) best[k] = clampCount(best[k]);
+  return {
+    ni: field(raw, 'ni', (x): x is number => count(x, NAMES.length - 1), d.ni, issues),
+    look: readLook(raw['look'], issues, d.look),
+    settings: readSettings(raw['settings'], issues),
+    coins: readCoins(raw, issues),
+    blocks: clampCount(field(raw, 'blocks', isWhole, d.blocks, issues)),
+    placed: readPlaced(raw['placed'], issues),
+    items: readFlags(raw['items'], 'items', DISTRICT_ITEMS, isBool, d.items, issues),
+    owned: readFlags(raw['owned'], 'owned', SHOP_IDS, isBool, d.owned, issues),
+    wear: readFlags(raw['wear'], 'wear', ALL_IDS, isBool, d.wear, issues),
+    done,
+    best,
+    node: readNode(raw['node'], issues),
+    // Saves from before this field existed: a player who had beaten the boss has seen the page.
+    crownSeen: field(raw, 'crownSeen', isBool, done.boss, issues),
+  };
+}
+
+/** Format 2: the language, the current slot and three profiles (each may be empty). */
 export function validateSave(raw: Record<string, unknown>, fallbackLang: Lang): { data: SaveData; issues: Issue[] } {
   const issues: Issue[] = [];
-  const d = defaultSave(fallbackLang);
-  const data: SaveData = {
-    fmt: SAVE_FORMAT,
-    lang: field(raw, 'lang', (x): x is Lang => oneOf(x, ['en', 'et'] as const), d.lang, issues),
-    settings: readSettings(raw['settings'], issues),
-    coins: field(raw, 'coins', isCount, d.coins, issues),
-    blocks: field(raw, 'blocks', isCount, d.blocks, issues),
-    placed: readPlaced(raw['placed'], issues),
-    items: readFlags(raw['items'], 'items', ['neonCap'] as const, isBool, d.items, issues),
-    wins: readFlags(raw['wins'], 'wins', ['r1'] as const, isCount, d.wins, issues),
-    best: readFlags(raw['best'], 'best', ['r1'] as const, isCount, d.best, issues),
-    node: readNode(raw['node'], issues),
-  };
-  return { data, issues };
+  const lang = field(raw, 'lang', (x): x is Lang => oneOf(x, ['en', 'et'] as const), fallbackLang, issues);
+  const cur = field(raw, 'cur', (x): x is number => count(x, PROFILE_SLOTS - 1), 0, issues);
+  const slots: (Profile | null)[] = [null, null, null];
+  const rawSlots = raw['slots'];
+  if (Array.isArray(rawSlots) && rawSlots.length === PROFILE_SLOTS) {
+    rawSlots.forEach((s, i) => {
+      if (s === null) return;
+      if (!isRecord(s)) {
+        issues.push(`slots.${i}`);
+        return;
+      }
+      const inner: Issue[] = [];
+      slots[i] = validateProfile(s, inner);
+      for (const k of inner) issues.push(`slots.${i}.${k}`);
+    });
+  } else if (rawSlots !== undefined) {
+    issues.push('slots');
+  }
+  return { data: { fmt: SAVE_FORMAT, lang, cur, slots }, issues };
+}
+
+/**
+ * Format 1 (0.1.0) held one player. It becomes slot one with nothing lost: settings, coins,
+ * blocks and placed blocks, the node, the Neon Cap (now the "cap" piece), a win against Sam
+ * (now "beaten") and his best score. The name and look are the 2D defaults.
+ */
+export function migrateV1(raw: Record<string, unknown>, fallbackLang: Lang): { data: SaveData; issues: Issue[] } {
+  const issues: Issue[] = [];
+  const p = newProfile(0, 0);
+  p.settings = readSettings(raw['settings'], issues);
+  p.coins = readCoins(raw, issues);
+  // 0.1.0 started players with 20 blocks; keep whatever they had.
+  p.blocks = clampCount(field(raw, 'blocks', isWhole, 20, issues));
+  p.placed = readPlaced(raw['placed'], issues);
+  p.node = readNode(raw['node'], issues);
+  p.items.cap = readFlags(raw['items'], 'items', ['neonCap'] as const, isBool, { neonCap: false }, issues).neonCap;
+  p.done.r1 = readFlags(raw['wins'], 'wins', ['r1'] as const, isCount, { r1: 0 }, issues).r1 > 0;
+  p.best.r1 = clampCount(readFlags(raw['best'], 'best', ['r1'] as const, isWhole, { r1: 0 }, issues).r1);
+  const lang = field(raw, 'lang', (x): x is Lang => oneOf(x, ['en', 'et'] as const), fallbackLang, issues);
+  return { data: { fmt: SAVE_FORMAT, lang, cur: 0, slots: [p, null, null] }, issues };
 }
 
 export type ParseResult =
   | { kind: 'empty' }
-  | { kind: 'ok'; data: SaveData; issues: Issue[] }
+  | { kind: 'ok'; data: SaveData; issues: Issue[]; migrated: boolean }
   | { kind: 'unreadable'; reason: 'json' | 'shape' | 'newer' };
 
 /** Parses stored text. Anything that cannot be understood is reported, never silently replaced. */
@@ -191,5 +303,6 @@ export function parseSave(text: string | null, fallbackLang: Lang): ParseResult 
     return { kind: 'unreadable', reason: 'shape' };
   }
   if (raw['fmt'] > SAVE_FORMAT) return { kind: 'unreadable', reason: 'newer' };
-  return { kind: 'ok', ...validateSave(raw, fallbackLang) };
+  if (raw['fmt'] === 1) return { kind: 'ok', ...migrateV1(raw, fallbackLang), migrated: true };
+  return { kind: 'ok', ...validateSave(raw, fallbackLang), migrated: false };
 }

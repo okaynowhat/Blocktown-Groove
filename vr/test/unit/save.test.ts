@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { SAVE_KEY, START_BLOCKS, defaultSave, parseSave, validateSave } from '../../src/save/schema';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { COIN_CAP, SAVE_FORMAT, SAVE_KEY, START_BLOCKS, defaultSave, newProfile, parseSave, validateSave } from '../../src/save/schema';
 import { SaveStore, backupKeyFor, type KeyValueStorage } from '../../src/save/store';
 
 class MemStorage implements KeyValueStorage {
@@ -14,7 +16,22 @@ class MemStorage implements KeyValueStorage {
     if (this.failWrites) throw new Error('QuotaExceededError');
     this.map.set(k, v);
   }
+  removeItem(k: string): void {
+    this.map.delete(k);
+  }
+  get length(): number {
+    return this.map.size;
+  }
+  key(i: number): string | null {
+    return [...this.map.keys()][i] ?? null;
+  }
 }
+
+const withPlayer = (lang: 'en' | 'et' = 'en') => {
+  const s = defaultSave(lang);
+  s.slots[0] = newProfile(0, 0);
+  return s;
+};
 
 describe('parseSave', () => {
   it('reports an empty slot', () => {
@@ -29,65 +46,128 @@ describe('parseSave', () => {
     ['{"fmt":"1"}', 'shape'],
     ['{"fmt":0}', 'shape'],
     ['{"fmt":1.5}', 'shape'],
-    ['{"fmt":2}', 'newer'],
+    ['{"fmt":3}', 'newer'],
   ])('refuses %s as %s', (text, reason) => {
     expect(parseSave(text, 'en')).toEqual({ kind: 'unreadable', reason });
   });
 
-  it('round-trips a full save', () => {
-    const s = defaultSave('et');
-    s.coins = 40;
-    s.placed = [[1, 0, 2], [1, 1, 2]];
-    s.items.neonCap = true;
-    s.settings.move = 'smooth';
+  it('round-trips a full save with three players', () => {
+    const s = withPlayer('et');
+    const p = s.slots[0]!;
+    p.coins = 40;
+    p.placed = [[1, 0, 2], [1, 1, 2]];
+    p.items.cap = true;
+    p.settings.move = 'smooth';
+    s.slots[2] = newProfile(5, 2);
+    s.cur = 2;
     const r = parseSave(JSON.stringify(s), 'en');
-    expect(r).toEqual({ kind: 'ok', data: s, issues: [] });
+    expect(r).toEqual({ kind: 'ok', data: s, issues: [], migrated: false });
   });
 
   it('fills missing fields with defaults without calling them damaged', () => {
-    const r = parseSave('{"fmt":1}', 'et');
-    expect(r).toEqual({ kind: 'ok', data: defaultSave('et'), issues: [] });
+    const r = parseSave('{"fmt":2}', 'et');
+    expect(r).toEqual({ kind: 'ok', data: defaultSave('et'), issues: [], migrated: false });
+    const p = parseSave('{"fmt":2,"slots":[{},null,null]}', 'et');
+    expect(p.kind === 'ok' && p.data.slots[0]).toEqual(newProfile());
   });
 });
 
 describe('validateSave field checks', () => {
+  const one = (slot: Record<string, unknown>) => validateSave({ fmt: 2, slots: [slot, null, null] }, 'en');
+
   it('resets only the fields with the wrong type', () => {
     const { data, issues } = validateSave({
-      fmt: 1, lang: 'fr', coins: -3, blocks: 2.5, settings: { posture: 'seated', turn: 90, vignette: 'yes', hand: 'left' },
-      items: { neonCap: 1 }, wins: { r1: 2 }, best: 'lots', node: { height: 3, pending: 99, rejected: null },
+      fmt: 2, lang: 'fr', cur: 7,
+      slots: [{
+        coins: -3, blocks: 2.5, settings: { posture: 'seated', turn: 90, vignette: 'yes', hand: 'left' },
+        items: { cap: 1 }, done: { r1: true }, best: 'lots', node: { height: 3, pending: 99, rejected: null },
+      }, null, null],
     }, 'en');
+    const p = data.slots[0]!;
     expect(data.lang).toBe('en');
-    expect(data.coins).toBe(0);
-    expect(data.blocks).toBe(START_BLOCKS);
-    expect(data.settings).toEqual({ posture: 'seated', move: 'teleport', turn: 30, vignette: true, hand: 'left' });
-    expect(data.items.neonCap).toBe(false);
-    expect(data.wins.r1).toBe(2);
-    expect(data.best.r1).toBe(0);
-    expect(data.node).toEqual({ height: 3, pending: 0, rejected: 0 });
+    expect(data.cur).toBe(0);
+    expect(p.coins).toBe(0);
+    expect(p.blocks).toBe(START_BLOCKS);
+    expect(p.settings).toEqual({ posture: 'seated', move: 'teleport', turn: 30, vignette: true, hand: 'left' });
+    expect(p.items.cap).toBe(false);
+    expect(p.done.r1).toBe(true);
+    expect(p.best.r1).toBe(0);
+    expect(p.node).toEqual({ height: 3, pending: 0, rejected: 0 });
     expect(issues.sort()).toEqual([
-      'best', 'blocks', 'coins', 'items.neonCap', 'lang', 'node.pending', 'node.rejected', 'settings.turn', 'settings.vignette',
+      'cur', 'lang', 'slots.0.best', 'slots.0.blocks', 'slots.0.coins', 'slots.0.items.cap', 'slots.0.node.pending', 'slots.0.node.rejected', 'slots.0.settings.turn', 'slots.0.settings.vignette',
     ]);
   });
 
   it('drops bad, out-of-range and duplicate placed blocks but keeps good ones', () => {
-    const { data, issues } = validateSave({
-      fmt: 1, placed: [[1, 0, 1], [1, 0, 1], [-1, 0, 0], [0, 99, 0], [0, 0], 'x', [0.5, 0, 0], [119, 7, 87]],
-    }, 'en');
-    expect(data.placed).toEqual([[1, 0, 1], [119, 7, 87]]);
-    expect(issues).toEqual(['placed']);
+    const { data, issues } = one({ placed: [[1, 0, 1], [1, 0, 1], [-1, 0, 0], [0, 99, 0], [0, 0], 'x', [0.5, 0, 0], [119, 7, 87]] });
+    expect(data.slots[0]!.placed).toEqual([[1, 0, 1], [119, 7, 87]]);
+    expect(issues).toEqual(['slots.0.placed']);
   });
 
   it('rejects objects where arrays are expected and the other way round', () => {
-    expect(validateSave({ fmt: 1, placed: {} }, 'en').issues).toEqual(['placed']);
-    expect(validateSave({ fmt: 1, settings: [] }, 'en').issues).toEqual(['settings']);
-    expect(validateSave({ fmt: 1, node: [] }, 'en').issues).toEqual(['node']);
+    expect(one({ placed: {} }).issues).toEqual(['slots.0.placed']);
+    expect(one({ settings: [] }).issues).toEqual(['slots.0.settings']);
+    expect(one({ node: [] }).issues).toEqual(['slots.0.node']);
+    expect(validateSave({ fmt: 2, slots: {} }, 'en').issues).toEqual(['slots']);
+    expect(validateSave({ fmt: 2, slots: [1, null, null] }, 'en').issues).toEqual(['slots.0']);
   });
 
-  it('rejects huge or non-finite numbers', () => {
-    const { data, issues } = validateSave({ fmt: 1, coins: 1e12, blocks: Infinity }, 'en');
-    expect(data.coins).toBe(0);
-    expect(issues).toContain('coins');
-    expect(issues).toContain('blocks');
+  it('rejects non-finite numbers and clamps coins to the 21 million supply limit', () => {
+    const { data, issues } = one({ coins: 1e12, blocks: Infinity });
+    expect(data.slots[0]!.coins).toBe(COIN_CAP);
+    expect(issues).toEqual(['slots.0.blocks']);
+    expect(one({ coins: 2.5 }).issues).toEqual(['slots.0.coins']);
+  });
+
+  it('checks look indexes against the 2D palettes', () => {
+    const { data, issues } = one({ ni: 99, look: { skin: 5, hair: 4, hairc: 7, shirt: 8, pants: 5 } });
+    expect(data.slots[0]!.ni).toBe(0);
+    expect(data.slots[0]!.look).toEqual({ skin: 5, hair: 1, hairc: 7, shirt: 0, pants: 5 });
+    expect(issues.sort()).toEqual(['slots.0.look.hair', 'slots.0.look.shirt', 'slots.0.ni']);
+  });
+});
+
+describe('migrating a 0.1.0 save (format 1)', () => {
+  const real = readFileSync(fileURLToPath(new URL('../fixtures/save-0.1.0.json', import.meta.url)), 'utf8').trim();
+
+  it('turns a real 0.1.0 save into player one with nothing lost', () => {
+    const r = parseSave(real, 'en');
+    expect(r.kind).toBe('ok');
+    if (r.kind !== 'ok') return;
+    expect(r.migrated).toBe(true);
+    expect(r.issues).toEqual([]);
+    const old = JSON.parse(real);
+    const p = r.data.slots[0]!;
+    expect(r.data.lang).toBe(old.lang);
+    expect(r.data.cur).toBe(0);
+    expect(r.data.slots[1]).toBeNull();
+    expect(p.settings).toEqual(old.settings);
+    expect(p.coins).toBe(old.coins);
+    expect(p.blocks).toBe(old.blocks);
+    expect(p.placed).toEqual(old.placed);
+    expect(p.node).toEqual(old.node);
+    expect(p.items.cap).toBe(old.items.neonCap);
+    expect(p.done.r1).toBe(old.wins.r1 > 0);
+    expect(p.best.r1).toBe(old.best.r1);
+    expect(p.wear.cap).toBe(true);
+  });
+
+  it('keeps 0.1.0 field checks while migrating', () => {
+    const r = parseSave('{"fmt":1,"coins":"x","wins":{"r1":0},"items":{"neonCap":false}}', 'et');
+    expect(r.kind === 'ok' && r.issues).toEqual(['coins']);
+    expect(r.kind === 'ok' && r.data.slots[0]!.done.r1).toBe(false);
+  });
+
+  it('backs the old text up before the first write in the new format', () => {
+    const st = new MemStorage();
+    st.map.set(SAVE_KEY, real);
+    const store = new SaveStore(st, () => 77);
+    const r = store.load('en');
+    expect(r.migrated).toBe(true);
+    expect(r.backupKey).toBe(backupKeyFor(77));
+    expect(st.map.get(backupKeyFor(77))).toBe(real);
+    expect(store.save(r.data)).toBe('saved');
+    expect(JSON.parse(st.map.get(SAVE_KEY)!).fmt).toBe(SAVE_FORMAT);
   });
 });
 
@@ -98,7 +178,7 @@ describe('SaveStore', () => {
     const r = store.load('et');
     expect(r.data).toEqual(defaultSave('et'));
     expect(store.save(r.data)).toBe('saved');
-    expect(JSON.parse(st.map.get(SAVE_KEY)!).fmt).toBe(1);
+    expect(JSON.parse(st.map.get(SAVE_KEY)!).fmt).toBe(SAVE_FORMAT);
   });
 
   it('backs up unreadable data before anything overwrites it', () => {
@@ -168,14 +248,14 @@ describe('SaveStore', () => {
     const b = new SaveStore(st);
     const dA = a.load('en').data;
     const dB = b.load('en').data;
-    dA.coins = 20;
+    dA.lang = 'et';
     expect(a.save(dA)).toBe('saved');
     expect(b.changedElsewhere()).toBe(true);
     expect(b.save(dB)).toBe('conflict');
     expect(b.blocked).toBe('otherTab');
-    expect(JSON.parse(st.map.get(SAVE_KEY)!).coins).toBe(20);
+    expect(JSON.parse(st.map.get(SAVE_KEY)!).lang).toBe('et');
     // Tab A keeps saving: its own writes are what it last saw.
-    dA.coins = 40;
+    dA.cur = 1;
     expect(a.save(dA)).toBe('saved');
   });
 
@@ -185,12 +265,62 @@ describe('SaveStore', () => {
     const b = new SaveStore(st);
     const dA = a.load('en').data;
     b.load('en');
-    dA.coins = 30;
+    dA.cur = 2;
     a.save(dA);
     const r = b.reload('en');
-    expect(r.data.coins).toBe(30);
+    expect(r.data.cur).toBe(2);
     expect(b.changedElsewhere()).toBe(false);
-    r.data.coins = 31;
+    r.data.cur = 1;
     expect(b.save(r.data)).toBe('saved');
+  });
+});
+
+describe('review findings on saves (9)', () => {
+  const raw = (over: Record<string, unknown>) => ({ fmt: 2, lang: 'en', cur: 0, slots: [{ ...newProfile(), ...over }, null, null] });
+
+  it('clamps blocks, best scores and chain height that are too large, instead of resetting them', () => {
+    const r = validateSave(raw({ blocks: 5_000_000, best: { r1: 9e9, r2: 10, r3: 0, boss: 0 }, node: { height: 2_000_000, pending: 0, rejected: 0 } }), 'en');
+    const p = r.data.slots[0]!;
+    expect(p.blocks).toBe(1_000_000);
+    expect(p.best.r1).toBe(1_000_000);
+    expect(p.best.r2).toBe(10);
+    expect(p.node.height).toBe(1_000_000);
+    expect(validateSave(raw({ blocks: -3 }), 'en').data.slots[0]!.blocks).toBe(START_BLOCKS);
+  });
+
+  it('reads crownSeen, defaulting to whether the boss was beaten', () => {
+    const done = { r1: true, r2: true, r3: true, boss: true };
+    const noField = (o: Record<string, unknown>) => {
+      const x = raw(o);
+      delete (x.slots[0] as Record<string, unknown>)['crownSeen'];
+      return x;
+    };
+    expect(validateSave(noField({ done }), 'en').data.slots[0]!.crownSeen).toBe(true);
+    expect(validateSave(noField({}), 'en').data.slots[0]!.crownSeen).toBe(false);
+    expect(validateSave(raw({ done, crownSeen: false }), 'en').data.slots[0]!.crownSeen).toBe(false);
+    expect(newProfile().crownSeen).toBe(false);
+  });
+
+  it('backs up the text when a player slot had to be dropped or repaired', () => {
+    for (const bad of ['{"fmt":2,"lang":"en","cur":0,"slots":[5,null,null]}', '{"fmt":2,"lang":"en","cur":0,"slots":[null]}']) {
+      const st = new MemStorage();
+      st.map.set(SAVE_KEY, bad);
+      const r = new SaveStore(st, () => 50).load('en');
+      expect(r.backupKey).toBe(backupKeyFor(50));
+      expect(st.map.get(backupKeyFor(50))).toBe(bad);
+    }
+  });
+
+  it('makes no second backup of the same text, and keeps only the newest three', () => {
+    const st = new MemStorage();
+    let t = 100;
+    for (let i = 0; i < 5; i++) {
+      st.map.set(SAVE_KEY, `{broken ${i}`);
+      new SaveStore(st, () => t++).load('en');
+      new SaveStore(st, () => t++).load('en');
+    }
+    const backups = [...st.map.keys()].filter((k) => k.startsWith(`${SAVE_KEY}-backup-`));
+    expect(backups.length).toBe(3);
+    expect(backups.map((k) => st.map.get(k)).sort()).toEqual(['{broken 2', '{broken 3', '{broken 4']);
   });
 });

@@ -52,6 +52,7 @@ export class Battle {
   private feedback: Judgement | null = null;
   private feedbackAt = -10;
   private rivalNext = 0;
+  private rivalName = '';
   private result: BattleResult | null = null;
   private resultLines: string[] = [];
   private mode: 'xr' | 'desktop' = 'desktop';
@@ -87,6 +88,7 @@ export class Battle {
    */
   start(rival: RivalSpec, figure: Figure, x: number, z: number, yaw: number, headY: number, trackLength: number, mode: 'xr' | 'desktop'): void {
     const chart = generateChart(rival);
+    this.rivalName = rival.name;
     this.mode = mode;
     this.score = newBattleScore(chart, rival.diff);
     this.layout = padLayout(mode, headY, trackLength);
@@ -245,7 +247,7 @@ export class Battle {
     const r = this.result;
     if (!r) return;
     this.hud.setPlaying(false);
-    this.panel.draw((p) => paintResult(p, (k, ...a) => this.text.t(k, ...a), { won: r.won, score: r.score, grade: r.grade, lines: this.resultLines }));
+    this.panel.draw((p) => paintResult(p, (k, ...a) => this.text.t(k, ...a), { won: r.won, rival: this.rivalName, score: r.score, grade: r.grade, lines: this.resultLines }));
   }
 
 }

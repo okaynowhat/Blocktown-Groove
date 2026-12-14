@@ -5,17 +5,11 @@ import { UI } from '../ui/theme';
 
 type T = (key: StringKey, ...args: (string | number)[]) => string;
 
-/** Sam's invitation, shown beside him when the player comes close. */
-export function paintSam(p: Painter, t: T): void {
+/** A character's talk panel: what they say and, when there is something to start, a button. */
+export function paintTalk(p: Painter, text: string, button: { id: string; label: string } | null): void {
   p.background();
-  p.text(t('samTalk'), p.w / 2, 30, 44, UI.text, 'center', p.w - 60);
-  p.button('sam:start', t('startBattle'), 60, p.h - 150, p.w - 120, 110, 'primary');
-}
-
-/** A "coming soon" speech line for scenery characters. */
-export function paintSpeech(p: Painter, text: string): void {
-  p.background();
-  p.text(text, p.w / 2, 28, 42, UI.text, 'center', p.w - 50);
+  p.text(text, p.w / 2, 30, 42, UI.text, 'center', p.w - 60);
+  if (button) p.button(button.id, button.label, 60, p.h - 150, p.w - 120, 110, 'primary');
 }
 
 export function paintLabel(p: Painter, name: string): void {
@@ -87,6 +81,7 @@ export function paintMessage(p: Painter, text: string): void {
 
 export interface ResultView {
   won: boolean;
+  rival: string;
   score: number;
   grade: string;
   lines: string[];
@@ -95,8 +90,58 @@ export interface ResultView {
 /** The battle result on the score board, with the Continue button. */
 export function paintResult(p: Painter, t: T, r: ResultView): void {
   p.background();
-  const titleEnd = p.text(r.won ? t('youWin') : t('rivalWins'), p.w / 2, 26, r.won ? 76 : 50, r.won ? UI.accent : UI.text, 'center', p.w - 80);
+  const titleEnd = p.text(r.won ? t('youWin') : t('rivalWins', r.rival), p.w / 2, 26, r.won ? 76 : 50, r.won ? UI.accent : UI.text, 'center', p.w - 80);
   let y = p.text(`${t('score', r.score)}   ${t('grade', r.grade)}`, p.w / 2, titleEnd + 14, 52, UI.text, 'center') + 10;
   for (const line of r.lines) y = p.text(line, p.w / 2, y, 42, UI.good, 'center', p.w - 80);
   p.button('battle:continue', t('continue'), p.w / 2 - 220, p.h - 120, 440, 96, 'primary');
+}
+
+/** DJ Zone's countdown board: the seconds left and a reminder. */
+export function paintZoneBoard(p: Painter, seconds: string, line: string, outside: boolean): void {
+  p.background();
+  p.text(seconds, p.w / 2, 12, 70, UI.accent, 'center');
+  p.text(line, p.w / 2, 96, 34, outside ? UI.bad : UI.text, 'center', p.w - 40);
+}
+
+/** The pizza box lid: the seconds left, large. */
+export function paintPizzaLid(p: Painter, seconds: string): void {
+  p.background('#f2e6c8', '#c9a36a');
+  p.text(seconds, p.w / 2, 4, 64, '#5b4636', 'center');
+}
+
+export interface ShopRow {
+  id: string;
+  name: string;
+  status: string;
+  label: string;
+  enabled: boolean;
+}
+
+export interface ShopView {
+  title: string;
+  coins: string;
+  tab: 'outfit' | 'shop';
+  rows: ShopRow[];
+}
+
+/** Stylist Sky's wardrobe: two tabs, five pieces each, and Change look / Close. */
+export function paintShop(p: Painter, t: T, v: ShopView): void {
+  p.background();
+  const pad = 50;
+  p.text(v.title, p.w / 2, 24, 56, UI.accent, 'center');
+  // The coins line, or a short message after a choice (up to two lines).
+  p.text(v.coins, p.w / 2, 92, 38, UI.text, 'center', p.w - 80);
+  const tw = (p.w - pad * 2 - 30) / 2;
+  p.button('shop:tab:outfit', t('tabOutfit'), pad, 190, tw, 90, v.tab === 'outfit' ? 'selected' : 'normal');
+  p.button('shop:tab:shop', t('tabShop'), pad + tw + 30, 190, tw, 90, v.tab === 'shop' ? 'selected' : 'normal');
+  let y = 300;
+  for (const r of v.rows) {
+    p.text(r.name, pad, y + 6, 40);
+    if (r.status) p.text(r.status, pad, y + 52, 36, UI.good);
+    p.button(r.id, r.label, p.w - pad - 420, y, 420, 96, 'normal', r.enabled ? {} : { disabled: true });
+    y += 112;
+  }
+  const bw = (p.w - pad * 2 - 30) / 2;
+  p.button('shop:look', t('changeLook'), pad, p.h - 136, bw, 100);
+  p.button('shop:close', t('close'), pad + bw + 30, p.h - 136, bw, 100, 'primary');
 }

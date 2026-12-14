@@ -9,6 +9,7 @@ import { PausableClock } from '../../src/audio/clock';
 import { FESTIVAL_BLOCKS, chainReward } from '../../src/game/node';
 import { RIVAL_GAP, TRACK_MIN, clearAhead, findBattleSpot } from '../../src/game/battleSpot';
 import { BODY_RADIUS } from '../../src/app/player';
+import { RIVALS, spotToWorld } from '../../src/game/rivals';
 
 const layout = buildLayout();
 const statics = staticBlocked(layout);
@@ -217,7 +218,7 @@ describe('chain rewards (L13)', () => {
 });
 
 describe('where a battle goes (D2)', () => {
-  const sam = tileCenter(layout.rival.x, layout.rival.y);
+  const sam = spotToWorld(RIVALS[0]!.at);
   const padDepth = 0.45;
 
   it('uses the facing direction when there is room', () => {

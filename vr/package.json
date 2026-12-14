@@ -1,6 +1,6 @@
 {
   "name": "blocktown-groove-vr",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Blocktown Groove VR: a WebXR version of Blocktown Groove for Meta Quest, with a desktop fallback.",
   "private": true,
   "type": "module",

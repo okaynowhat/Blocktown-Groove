@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../../src/core/rng';
-import { BAD_REWARD, GOOD_REWARD, MAX_PENDING, addPending, blockFacts, decide, rollFlaw, type NodeState } from '../../src/game/node';
+import { BAD_REWARD, GOOD_REWARD, MAX_PENDING, addPending, blockFacts, decide, flawAfterChange, rollFlaw, type NodeState } from '../../src/game/node';
 
 const fresh = (over: Partial<NodeState> = {}): NodeState => ({ height: 0, pending: 1, rejected: 0, ...over });
 
@@ -71,5 +71,19 @@ describe('flaw roll', () => {
     const a = makeRng(5);
     const b = makeRng(5);
     for (let i = 0; i < 20; i++) expect(rollFlaw(a)).toBe(rollFlaw(b));
+  });
+});
+
+describe('the block on show after progress changes (review 6)', () => {
+  const rng = () => 0.1;
+  it('keeps the block being looked at', () => {
+    expect(flawAfterChange(3, 2, true, rng)).toBe(2);
+  });
+  it('draws the new block at once when the panel is open with none on it', () => {
+    expect(flawAfterChange(1, null, true, rng)).not.toBeNull();
+  });
+  it('waits until the panel opens otherwise, and has none with nothing waiting', () => {
+    expect(flawAfterChange(1, null, false, rng)).toBeNull();
+    expect(flawAfterChange(0, 1, true, rng)).toBeNull();
   });
 });

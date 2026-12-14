@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAP_W, TILE, Tile, tileAt } from '../../src/world/map';
 import { buildLayout, obstacleAt } from '../../src/world/layout';
+import { RIVALS, spotToWorld } from '../../src/game/rivals';
 import { boxBlocked, moveWithCollision, staticBlocked } from '../../src/world/walk';
 
 describe('city layout', () => {
@@ -43,7 +44,7 @@ describe('walking and collision', () => {
     expect(blocked(1, 1)).toBe(true);
     expect(blocked((l.node.x + 0.5) * TILE, (l.node.y + 0.5) * TILE)).toBe(true);
     expect(blocked((l.spawn.x + 0.5) * TILE, (l.spawn.y + 0.5) * TILE)).toBe(false);
-    expect(blocked((l.rival.x + 0.5) * TILE, (l.rival.y + 0.5) * TILE)).toBe(false);
+    for (const r of RIVALS) expect(blocked(spotToWorld(r.at).x, spotToWorld(r.at).z)).toBe(false);
     const b = l.buildings[0]!;
     expect(blocked(b.x0 + 0.5, b.z0 + 0.5)).toBe(true);
   });

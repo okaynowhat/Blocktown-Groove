@@ -1,0 +1,120 @@
+import { Scene, Vector3, WebGLRenderer, type Object3D } from 'three';
+import { AudioEngine } from '../audio/audio';
+import { DesktopControls } from '../desktop/controls';
+import { translate } from '../i18n/i18n';
+import type { StringKey } from '../i18n/strings';
+import type { Profile, SaveData } from '../save/schema';
+import type { SaveStore } from '../save/store';
+import { HtmlDialog } from '../ui/htmlDialog';
+import { DesktopHud } from '../ui/hud';
+import type { Panel } from '../ui/panel';
+import { BlockGrid } from '../world/blocks';
+import { buildLayout, obstacleAt, type Layout } from '../world/layout';
+import { worldToTile } from '../world/map';
+import { staticBlocked, type BlockedFn } from '../world/walk';
+import { Comfort } from '../xr/comfort';
+import { Controllers, type Handedness } from '../xr/controllers';
+import { FrameStats } from './debug';
+import type { Overlay } from './dialogs';
+import { ModeMachine } from './modes';
+import { Player } from './player';
+
+/**
+ * A part of the game: it can answer button actions, offer panels to the pointer, redraw its
+ * texts in a new language and reset when play ends or the player changes.
+ */
+export interface Feature {
+  /** Handles an action id (from a panel button, a key or a dialog). True if it was this feature's. */
+  action?(id: string): boolean;
+  /** Adds the panels the pointer can press right now. */
+  panels?(out: Panel[]): void;
+  /** Redraws texts after a language change. */
+  refresh?(): void;
+  /** Clears anything in progress: play is ending or another player was chosen. */
+  reset?(): void;
+}
+
+/** What every feature shares: the renderer, the scene, the player, input, the save and helpers. */
+export class Core {
+  readonly renderer: WebGLRenderer;
+  readonly scene = new Scene();
+  readonly player: Player;
+  readonly audio = new AudioEngine();
+  readonly stats = new FrameStats();
+  readonly layout: Layout = buildLayout();
+  readonly grid = new BlockGrid();
+  readonly blocked: BlockedFn;
+  readonly controllers: Controllers;
+  readonly comfort: Comfort;
+  readonly desktop: DesktopControls;
+  readonly hud: DesktopHud;
+  readonly htmlDialog: HtmlDialog;
+  readonly modes = new ModeMachine();
+  /** Head position in world space, updated at the start of every frame. */
+  readonly head = new Vector3();
+  save: SaveData;
+  xr = false;
+  overlay: Overlay | null = null;
+  debugVisible = false;
+  /** Set by the saving feature: marks the save as changed so it is written soon. */
+  persist: () => void = () => undefined;
+  /** Set by the HUD feature: a short message (HTML on desktop, a panel in VR). */
+  toast: (text: string, seconds: number) => void = () => undefined;
+  /** Set by the overlay feature: opens a menu page. */
+  openOverlay: (o: Overlay) => void = () => undefined;
+
+  constructor(canvas: HTMLCanvasElement, hudRoot: HTMLElement, dialogRoot: HTMLElement, readonly store: SaveStore, save: SaveData) {
+    this.save = save;
+    this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.xr.enabled = true;
+    this.player = new Player(window.innerWidth / window.innerHeight);
+    const statics = staticBlocked(this.layout);
+    this.blocked = (x, z) => statics(x, z) || this.grid.blocksWalkAt(x, z);
+    this.controllers = new Controllers(this.renderer, this.player.rig);
+    this.comfort = new Comfort(this.player.camera);
+    this.desktop = new DesktopControls(canvas);
+    this.hud = new DesktopHud(hudRoot);
+    this.htmlDialog = new HtmlDialog(dialogRoot);
+  }
+
+  /** The player being played. There is always one while the game is played. */
+  get profile(): Profile {
+    const p = this.save.slots[this.save.cur];
+    if (!p) throw new Error('no player chosen');
+    return p;
+  }
+
+  get hasProfile(): boolean {
+    return !!this.save.slots[this.save.cur];
+  }
+
+  t(key: StringKey, ...args: (string | number)[]): string {
+    return translate(this.save.lang, key, ...args);
+  }
+
+  /** Is there a building, tree or other static obstacle at this point (metres)? */
+  readonly solidAt = (x: number, z: number): boolean => obstacleAt(this.layout, worldToTile(x), worldToTile(z)) > 0;
+
+  obstacle(tx: number, ty: number): number {
+    return obstacleAt(this.layout, tx, ty);
+  }
+
+  /** The controller that points and presses: the main hand, or the other one if the main one is missing. */
+  pointerHand(): Handedness | null {
+    return this.controllers.pointerHand(this.profileSettingsHand());
+  }
+
+  private profileSettingsHand(): Handedness {
+    return this.hasProfile ? this.profile.settings.hand : 'right';
+  }
+
+  /** Places an object in front of the head, once (it does not follow the head afterwards, C11). */
+  placeInFront(o: Object3D, distance: number, dy: number): void {
+    const yaw = this.player.headYaw();
+    const h = this.player.headPosition(new Vector3());
+    o.position.set(h.x - Math.sin(yaw) * distance, h.y + dy, h.z - Math.cos(yaw) * distance);
+    o.rotation.set(0, yaw, 0);
+  }
+}

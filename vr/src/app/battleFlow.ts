@@ -1,0 +1,148 @@
+import { Vector3 } from 'three';
+import { Battle, type BattleResult } from '../game/battle';
+import { findBattleSpot } from '../game/battleSpot';
+import type { Lane } from '../game/chart';
+import type { Judgement } from '../game/judge';
+import { DESKTOP_PADS, TIP_OFFSET, VR_PADS } from '../game/padLayout';
+import { applyBattleResult, type BattleMode } from '../game/progress';
+import { rivalById, type RivalId, type RivalSpec } from '../game/rivals';
+import type { Handedness } from '../xr/controllers';
+import type { Panel } from '../ui/panel';
+import { ITEM_NAME } from '../i18n/itemNames';
+import type { Cast, Character } from './cast';
+import type { Core, Feature } from './core';
+
+const tipL = new Vector3();
+const tipR = new Vector3();
+const touchHands: (Vector3 | null)[] = [null, null];
+
+/**
+ * A dance battle from start to result: picks a place with room (C13: the rival comes to the
+ * player), runs the battle, applies the rewards and gives the rival back afterwards.
+ */
+export class BattleFlow implements Feature {
+  readonly battle: Battle;
+  private rival: RivalSpec | null = null;
+  private who: Character | null = null;
+  private mode: BattleMode = 'story';
+  /** Called when a battle ends with its result applied (for the story and the HUD). */
+  onResult: (rival: RivalSpec, mode: BattleMode, r: BattleResult) => void = () => undefined;
+  /** Called when the battle is closed and play goes on. */
+  onClosed: () => void = () => undefined;
+  /** Whether a battle may start now (not during DJ Zone's event, which needs the plaza). */
+  canStart: () => boolean = () => true;
+
+  constructor(private readonly core: Core, private readonly cast: Cast) {
+    this.battle = new Battle(core.audio, { t: (k, ...a) => core.t(k, ...a) });
+    core.scene.add(this.battle.group);
+    core.desktop.onLane = (lane) => {
+      if (core.modes.mode === 'battle' && !core.overlay) this.battle.press(lane as Lane);
+    };
+  }
+
+  get current(): RivalSpec | null {
+    return this.rival;
+  }
+
+  get currentMode(): BattleMode {
+    return this.mode;
+  }
+
+  /** Starts a battle against a rival, laid out where there is room. Returns false if there is none. */
+  start(id: RivalId, mode: BattleMode): boolean {
+    const c = this.core;
+    if (c.modes.mode !== 'play' || !this.canStart()) return false;
+    const pads = c.xr ? VR_PADS : DESKTOP_PADS;
+    const padDepth = Math.max(...pads.pads.map((p) => -p[2]));
+    const spot = findBattleSpot(c.blocked, c.head.x, c.head.z, c.player.headYaw(), padDepth);
+    if (!spot) {
+      c.toast(c.t('noRoomToDance'), 4);
+      return false;
+    }
+    this.rival = rivalById(id);
+    this.mode = mode;
+    this.who = this.cast.get(id);
+    this.who.busy = true;
+    c.modes.to('battle');
+    if (!c.xr) {
+      c.player.yaw = spot.yaw;
+      c.player.pitch = 0;
+    }
+    this.battle.start(this.rival, this.who.figure, c.head.x, c.head.z, spot.yaw, c.head.y, spot.track, c.xr ? 'xr' : 'desktop');
+    return true;
+  }
+
+  update(dt: number): void {
+    if (this.core.xr) {
+      touchHands[0] = this.tip('left', tipL);
+      touchHands[1] = this.tip('right', tipR);
+      this.battle.touch(touchHands, this.onPadHit);
+    }
+    const figure = this.who?.figure;
+    if (!figure) return;
+    const result = this.battle.update(dt, figure);
+    if (result) this.finish(result);
+  }
+
+  /** A light haptic pulse on the hand that hit a pad in time. */
+  private readonly onPadHit = (hand: number, j: Judgement): void => {
+    if (j === 'perfect' || j === 'good') this.core.controllers.pulse(hand === 0 ? 'left' : 'right', j === 'perfect' ? 0.6 : 0.35, 40);
+  };
+
+  /** Controller tip in world space: a little in front of the grip. */
+  private tip(h: Handedness, out: Vector3): Vector3 | null {
+    const hand = this.core.controllers.hands[h];
+    if (!hand.source) return null;
+    return out.set(0, 0, -TIP_OFFSET).applyMatrix4(hand.grip.matrixWorld);
+  }
+
+  private finish(r: BattleResult): void {
+    const rival = this.rival;
+    if (!rival) return;
+    const reward = applyBattleResult(this.core.profile, rival, this.mode, r.won, r.score, r.grade);
+    this.onResult(rival, this.mode, r);
+    const lines: string[] = [];
+    const t = (k: Parameters<Core['t']>[0], ...a: (string | number)[]) => this.core.t(k, ...a);
+    if (reward.item) lines.unshift(t('gotItem', t(ITEM_NAME[reward.item])));
+    if (reward.coins > 0) lines.push(t('coinsWon', reward.coins));
+    if (reward.nodeBlock) lines.push(t('blockSent'));
+    if (reward.newBest && this.mode === 'free') lines.push(t('newBest'));
+    this.battle.showResult(lines);
+    this.core.persist();
+  }
+
+  /** Ends the battle (after Continue, or when play ends) and sends the rival home. */
+  close(): void {
+    if (!this.battle.active) return;
+    this.battle.close();
+    if (this.who) this.cast.sendHome(this.who);
+    this.who = null;
+    this.rival = null;
+    if (this.core.modes.mode === 'battle') this.core.modes.to('play');
+    this.core.desktop.clear();
+    this.onClosed();
+  }
+
+  reset(): void {
+    this.close();
+  }
+
+  panels(out: Panel[]): void {
+    if (this.battle.showingResult) out.push(this.battle.panel);
+  }
+
+  refresh(): void {
+    this.battle.refresh();
+  }
+
+  action(id: string): boolean {
+    if (id === 'battle:continue') {
+      this.close();
+      return true;
+    }
+    const m = /^battle:(story|free):(r1|r2|r3|boss)$/.exec(id);
+    if (!m) return false;
+    this.start(m[2] as RivalId, m[1] as BattleMode);
+    return true;
+  }
+}

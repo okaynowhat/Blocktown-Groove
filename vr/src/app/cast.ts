@@ -1,0 +1,160 @@
+import { NPCS, RIVALS, spotToWorld, type Look, type NpcKind, type RivalId } from '../game/rivals';
+import type { ItemId } from '../game/items';
+import { Panel } from '../ui/panel';
+import { PANEL_SIZES } from '../ui/panelSizes';
+import { Figure } from '../world/figure';
+import type { Core, Feature } from './core';
+import { TALK_SIDE, openSidePose, type Pose } from './placement';
+import { paintLabel, paintTalk } from './worldPanels';
+
+/** Characters' talk panels appear within this distance (metres). */
+export const TALK_RANGE = 4.5;
+/** Name labels further away than this are hidden (they would only shimmer). */
+export const LABEL_RANGE = 30;
+
+export type CharacterKey = RivalId | NpcKind;
+
+export interface Character {
+  key: CharacterKey;
+  name: string;
+  home: { x: number; z: number };
+  figure: Figure;
+  label: Panel;
+  talk: Panel;
+  /** Taken away for a battle or another activity: the cast does not move it. */
+  busy: boolean;
+  /** The talk panel shows old text and is repainted before it is next shown. */
+  stale: boolean;
+}
+
+/** What a character's talk panel says, and its button (if there is something to start). */
+export interface Talk {
+  text: string;
+  button: { id: string; label: string } | null;
+}
+
+const pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
+
+/**
+ * Every Downtown character as data: their figure, name label and talk panel. Only the nearest
+ * character within TALK_RANGE shows its panel, placed at reading distance (C11). What a panel
+ * says comes from the features through `talk`.
+ */
+export class Cast implements Feature {
+  readonly characters: Character[] = [];
+  /** Decides what a character says now (set by the game from its features). */
+  talk: (c: Character) => Talk = (c) => ({ text: c.name, button: null });
+  /** Decides what a character wears now. */
+  wears: (c: Character) => readonly ItemId[] = () => [];
+  private shown: Character | null = null;
+  /** A character whose talk panel stays hidden (Sky while the wardrobe panel is open). */
+  quietTalk: CharacterKey | null = null;
+
+  constructor(private readonly core: Core) {
+    for (const r of RIVALS) this.add(r.id, r.name, r.look, spotToWorld(r.at));
+    for (const n of NPCS) this.add(n.kind, n.name, n.look, spotToWorld(n.at));
+  }
+
+  private add(key: CharacterKey, name: string, look: Look, home: { x: number; z: number }): void {
+    const figure = new Figure(look);
+    figure.group.position.set(home.x, 0, home.z);
+    const L = PANEL_SIZES.label;
+    const label = new Panel(L.widthM, L.heightM, L.pxPerM, { mipmaps: true });
+    label.draw((p) => paintLabel(p, name));
+    label.mesh.position.set(home.x, 2.0, home.z);
+    const T = PANEL_SIZES.sam;
+    const talk = new Panel(T.widthM, T.heightM, T.pxPerM);
+    talk.visible = false;
+    this.core.scene.add(figure.group, label.mesh, talk.mesh);
+    this.characters.push({ key, name, home, figure, label, talk, busy: false, stale: true });
+  }
+
+  get(key: CharacterKey): Character {
+    const c = this.characters.find((x) => x.key === key);
+    if (!c) throw new Error(`no character ${key}`);
+    return c;
+  }
+
+  /** The character whose talk panel is showing, if any. */
+  get near(): Character | null {
+    return this.shown;
+  }
+
+  /**
+   * After progress, outfit, activity or language changes: outfits update, the talk panel on show
+   * is repainted now and the others when they are next shown (one canvas upload, not eleven).
+   */
+  refresh(): void {
+    for (const c of this.characters) {
+      c.stale = true;
+      c.figure.dress(lookOfFigure(c), this.wears(c));
+    }
+    if (this.shown) this.paintTalk(this.shown);
+  }
+
+  private paintTalk(c: Character): void {
+    const talk = this.talk(c);
+    c.talk.draw((p) => paintTalk(p, talk.text, talk.button));
+    c.stale = false;
+  }
+
+  reset(): void {
+    this.shown = null;
+    for (const c of this.characters) c.talk.visible = false;
+  }
+
+  /**
+   * Idle bob, facing the player, labels, and the nearest character's talk panel. Not called
+   * while a menu is open, so nothing moves under it (C9).
+   */
+  update(now: number, showTalk: boolean): void {
+    const head = this.core.head;
+    let best: Character | null = null;
+    let bestD = TALK_RANGE * TALK_RANGE;
+    for (const c of this.characters) {
+      const d = (head.x - c.home.x) ** 2 + (head.z - c.home.z) ** 2;
+      if (!c.busy) {
+        c.figure.update(now);
+        c.figure.group.rotation.y = Math.atan2(head.x - c.home.x, head.z - c.home.z);
+        if (showTalk && d < bestD && c.key !== this.quietTalk) {
+          bestD = d;
+          best = c;
+        }
+      }
+      c.label.mesh.rotation.y = Math.atan2(head.x - c.home.x, head.z - c.home.z);
+      // While the wardrobe is open its mirror's label is the only one, so none overlap it.
+      c.label.visible = !c.busy && d < LABEL_RANGE * LABEL_RANGE && this.quietTalk === null;
+    }
+    if (this.shown && this.shown !== best) this.shown.talk.visible = false;
+    this.shown = best;
+    if (best) {
+      if (best.stale) this.paintTalk(best);
+      best.talk.visible = true;
+      const o = best.talk.mesh;
+      openSidePose(head, best.home, TALK_SIDE, PANEL_SIZES.sam.widthM / 2, this.core.solidAt, pose);
+      o.position.set(pose.x, pose.y, pose.z);
+      o.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ');
+    }
+  }
+
+  /** Puts a character back where it lives (after a battle borrowed it). */
+  sendHome(c: Character): void {
+    c.busy = false;
+    c.figure.setPose('idle', 0);
+    c.figure.group.position.set(c.home.x, 0, c.home.z);
+    c.figure.group.rotation.set(0, 0, 0);
+    this.core.scene.add(c.figure.group);
+  }
+
+  panels(out: Panel[]): void {
+    if (this.shown && this.core.modes.mode === 'play') out.push(this.shown.talk);
+  }
+}
+
+function lookOfFigure(c: Character): Look {
+  const r = RIVALS.find((x) => x.id === c.key);
+  if (r) return r.look;
+  const n = NPCS.find((x) => x.kind === c.key);
+  if (!n) throw new Error(`no look for ${c.key}`);
+  return n.look;
+}
