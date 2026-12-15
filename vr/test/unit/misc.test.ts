@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ACADEMY_EN } from '../../src/i18n/academyStrings';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,7 +43,9 @@ describe('strings', () => {
     const src = readdirSync(srcDir, { recursive: true }).filter((f) => String(f).endsWith('.ts'))
       .map((f) => readFileSync(join(srcDir, String(f)), 'utf8')).join('\n');
     // Keys are unquoted in strings.ts, so any quoted mention elsewhere is a use.
-    const unused = keys.filter((k) => !new RegExp(`['"\`]${k}['"\`]`).test(src));
+    // The academy's strings are reached through their 2D key patterns (a1s2, scamM3 and so on);
+    // panels.test.ts checks that every one of them is shown on some page.
+    const unused = keys.filter((k) => !(k in ACADEMY_EN) && !new RegExp(`['"\`]${k}['"\`]`).test(src));
     expect(unused).toEqual([]);
   });
 

@@ -170,7 +170,6 @@ const OWN_WORDING: Partial<Record<StringKey, string>> = {
   hutP: 'English: one die, so "Roll the die!" (2D says "the dice")',
   hutTired: 'English: one die, so "The die needs a rest."',
   chestShow: 'adds that anyone who knows the words can take the chest',
-  news4: 'Estonian: the kiosk keeps its name, "Lightningi kiosk", as everywhere else',
     vaultK2: 'VR has no way to carry the node itself, so its key is carried to the vault',
   wearing: 'Estonian in VR: "Kannad" (you wear it) fits every piece, not only clothes put on the body',
   wear: 'Estonian in VR: "Kanna", to match "Kannad"',

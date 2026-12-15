@@ -2,6 +2,7 @@
  * The menu pages that belong to the 0.2.0 features, as pure functions of the player's progress,
  * so the layout check can paint every one of them in both languages.
  */
+import { ALL_LESSONS, totalDone } from '../game/academy';
 import { generateChart } from '../game/chart';
 import { gradeOf } from '../game/judge';
 import { HAIR_COLORS, LOOK_PARTS, NAMES, PANTS, SHIRTS, SKINS, type LookPart } from '../game/looks';
@@ -25,6 +26,7 @@ export function goalsPage(t: T, p: Profile, next: string): DialogModel {
     mark(p.items.shoes, t('objDj')),
     mark(p.done.boss, t('objBoss')),
     mark(triedCount(p.fun) === PLACES.length, t('placesTried', triedCount(p.fun))),
+    mark(totalDone(p.acad) === ALL_LESSONS, t('acadGoal', totalDone(p.acad))),
     ...(isScamSpotter(p.fun) ? [mark(true, t('scamSpotter'))] : []),
     t('goalNext', next),
   ];
@@ -47,7 +49,7 @@ export function freeplayPage(t: T, p: Profile, busy: boolean): DialogModel {
   return { title: t('freeplay'), lines: busy ? [t('busyNow')] : [], rows, buttons: [back(t)] };
 }
 
-export const NEWS_KEYS = ['news1', 'news2', 'news3', 'news4', 'news5', 'news6'] as const;
+export const NEWS_KEYS = ['whatsNew1', 'whatsNew2', 'whatsNew3', 'whatsNew4', 'whatsNew5', 'whatsNew6'] as const;
 
 export function newsPage(t: T, version: string): DialogModel {
   return { title: t('newsTitle', version), lines: NEWS_KEYS.map((k) => t(k)), rows: [], buttons: [back(t)] };

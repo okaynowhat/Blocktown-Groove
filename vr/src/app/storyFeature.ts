@@ -1,6 +1,7 @@
 import { isRivalId, rivalById, spotToWorld, type RivalSpec } from '../game/rivals';
 import { EVENT_ITEM, rivalsBeaten, storyGate, storyStep } from '../game/story';
 import type { StringKey } from '../i18n/strings';
+import { ALL_LESSONS, totalDone } from '../game/academy';
 import { crownPage, freeplayPage, goalsPage, newsPage, type T } from './pages';
 import { Confetti } from '../world/confetti';
 import type { Character, Talk } from './cast';
@@ -10,7 +11,7 @@ import type { Overlays } from './overlays';
 /** What each rival says before a battle (their own lines, not from the 2D game). */
 const TAUNT: Record<RivalSpec['id'], StringKey> = { r1: 'samTalk', r2: 'tinaTalk', r3: 'tonyTalk', boss: 'bossTalk' };
 /** Characters whose places come in later versions say so. */
-const LATER: Partial<Record<Character['key'], StringKey>> = { ferry: 'coralSoon', tag: 'maxSoon', acad: 'blockSoon', race: 'floSoon' };
+const LATER: Partial<Record<Character['key'], StringKey>> = { ferry: 'coralSoon', tag: 'maxSoon', race: 'floSoon' };
 
 /**
  * Downtown's story: what characters say, the goal line, the Goals, Freeplay and What's new
@@ -63,7 +64,9 @@ export class StoryFeature implements Feature {
     if (s.kind === 'rivals') return this.t('objRivals', s.beaten);
     if (s.kind === 'event') return this.t('objDj');
     if (s.kind === 'boss') return this.t('objBoss');
-    return p.node.pending > 0 ? this.t('goalNode') : this.t('objDone');
+    if (p.node.pending > 0) return this.t('goalNode');
+    // After the story, the Block Academy until all 42 lessons are done (VR; the 2D objective ends here).
+    return totalDone(p.acad) < ALL_LESSONS ? this.t('acadGoalLine') : this.t('objDone');
   }
 
   /** Changes whenever goalText would. */
@@ -72,7 +75,7 @@ export class StoryFeature implements Feature {
     const p = this.core.profile;
     const beaten = rivalsBeaten(p);
     const step = beaten < 3 ? beaten : !p.items[EVENT_ITEM] ? 4 : !p.done.boss ? 5 : 6;
-    return step * 100000 + this.activityStamp() * 10 + (p.node.pending > 0 ? 1 : 0);
+    return step * 100000 + this.activityStamp() * 10 + (p.node.pending > 0 ? 1 : 0) + (totalDone(p.acad) < ALL_LESSONS ? 2 : 0);
   }
 
   /**

@@ -4,6 +4,56 @@ All notable changes to Blocktown Groove VR are recorded here. This app has its o
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-15
+
+"Block Academy": Professor Block's open-air classroom in Downtown, with all six courses of the 2D game's academy. Like the releases before it, it has not been run on a real headset; everything VR was tested only in headless Chromium and the IWER emulator (see Known limits).
+
+### Added
+
+The academy
+- Six courses of seven lessons (42 in all) at Professor Block's spot. Each lesson is one to three story pages, an optional mini-game, a question with three answers, the explanation, and (for courses 2 to 6) a note for grown-ups behind its own button. The lessons' text is the 2D game's, copied exactly in English and Estonian (519 strings in each language).
+- Eight mini-games with the 2D numbers: mining by guessing (`mine`), choosing a fee (`fee`), a Lightning payment run (`ln`), difficulty (`diff`), fingerprints of words (`hash`), dice (`dice`), the halving over four steps (`halv`) and a scam check (`scam`).
+- Unlocking as in 2D: a course opens when the one before it is finished, and a lesson when the one before it is passed. A locked lesson or course says why. Professor Block teaches all six courses here, as he does in every district of the 2D game.
+- Rewards as in 2D: 15 coins the first time a lesson is passed (nothing when it is replayed), and when a course is finished its piece, owned and worn at once: Orange Hoodie, Scholar Gown, Block Medal, Graduate Sash, Laurel Wreath and Star Cape, and a title from Block Scholar up to Block Grandmaster. All six pieces are drawn on the VR figure (the 2D game draws only the hoodie and the gown). The wardrobe has a new Academy tab that says how each piece is earned (nothing there is bought). A finished course's piece is filled in when a save loads if it is missing.
+- The board: a world-fixed board, 1.7 m by 1.5 m, that shows one page at a time with no scrolling. It is placed once when it opens, about 1.75 m from your eye and 0.1 m below it, beside Professor Block, in plain view, and only jumps to a new place after you have walked or teleported more than 0.6 m away from where it was placed. It never follows your head.
+- Text is drawn as large as the page allows: story pages 46 to 60 pixels (1.35 to 1.76 degrees tall), question and answer 42 to 52, answer options 38 to 44, notes for grown-ups 40 to 46; no body text is smaller than 36 pixels (1.06 degrees). Every button is at least 3 degrees across. The longest page has 28 words and the longest note for grown-ups 49.
+- In VR a small table with a big round orange GO plate is put within reach, between you and the board, when a lesson starts and whenever the board moves. Touch the plate with a hand to turn the page; each hand must move 0.22 m away before it can press again, and the table is placed clear of the hands when there is room (if there is none, the plate is not armed until a hand has left it), so placing it never presses it. Every action also has a button on the board.
+- Controls: the ray and trigger (VR) or the mouse (desktop) on the board's buttons; A, X, E, Enter or Space turn the page. At most one page turns in 0.3 seconds, however GO was pressed. VR additions to the 2D lesson: "Previous page" on story pages after the first, and "Read again" on the question page. Nothing can be built while the board is open.
+- The 2D safeguard line "This is for learning how money works. It is not advice to buy anything." is on the course list and at the foot of every lesson page.
+- Wrong answers are kind and unlimited: the page says to try again and stays on the question.
+- The goal line, after the story is done, says to take a lesson until all 42 are passed ("Block Academy: n of 42 lessons" while the board is open), the Goals page lists it, and What's new tells about the academy (six entries).
+- A new activity `lesson` in the mode machine. While the board is open no battle, event, delivery, place or node key can start, and the board will not open during one of them (Professor Block says to finish the job first). The city stays alive around you. Menus, taking the headset off, the break reminder and another tab behave as everywhere else.
+- Leaving a lesson at any page (Back, walking away beyond 5.5 m, reloading, switching player, leaving VR) loses nothing and pays nothing twice: progress is written only when a question is answered right, and the lesson starts again from its first page.
+- Tools: `scripts/make-academy-strings.mjs` generates the lesson text from `play.html`; 411 scripted steps replay the 2D academy's rules and sounds against `vr/src/game/academy.ts` (`vr/test/academyScenarios.mjs`, `academy2d` in `vr/test/parity2d.mjs`, `vr/test/unit/academy.test.ts`); `E2E_ONLY=academy` runs only the academy checks.
+
+### Changed
+
+- Save format 4: each player gains `acad` (six numbers of seven lesson bits) and the six academy pieces in `owned` and `wear`. A 0.3.0, 0.2.0 or 0.1.0 save is converted with everything kept, after its original text is copied to a backup key once. A 0.3.0 build reads a format 4 save as newer and leaves it alone.
+- The board's canvas is 0.75 of its layout size (893 by 788 pixels), so a page turn uploads about 2.8 MB instead of 5 MB, and nothing is uploaded when nothing on the page changes.
+- Professor Block no longer says the academy opens soon; he offers it.
+- The wardrobe panel is taller (1.3 m by 1.4 m) to fit the Academy tab, and the pieces count on the wrist panel and the desktop display is out of 16 ("Outfit pieces: 3/16").
+- The What's new page now lists six entries about the academy.
+
+### Fixed
+
+- None recorded for this release.
+
+### Known limits
+
+- **Never run on a real headset.** Only headless desktop Chromium and the IWER WebXR emulator (an emulated Quest 3) were used. Frame rate on Quest 2 (target 72 fps), and in particular a hitch when the board turns a page (each page turn uploads about 2.8 MB), the sharpness of the board at 0.75 texture scale, the comfort of the board at 1.75 m, reaching the GO plate standing and seated and that it does not press itself, the table's height when seated, how long a real lesson takes a child, the readability of Estonian pages, and everything listed for the earlier releases (the die, the node key, panel positions beside props, the picture tiles and stamps, Cody, the pizza box and the wrist panel, the event, pad reach, haptics, audio delay, taking the headset off) are all unverified on a device.
+- One end-to-end check is intermittent: the notice board check "a real stamp is not the fake, and a new board comes" failed once in five full runs on a slow test machine and passed in the others. The cause is not known; the check now reports what it saw. The fade check for switching player was fragile in the same way and now reads the peak darkness recorded by the app.
+- The reading time is an estimate, not a measurement: at 100 words a minute, English is about 41 minutes for all six courses (6.4 to 7.9 minutes per course, 46 to 79 seconds per lesson) and Estonian about 35 minutes, excluding mini-games and notes for grown-ups. No child has taken a lesson in VR.
+- The feature modules in `vr/src/app` (including `academyFeature.ts` and `academyPanels.ts`) are covered by the end-to-end checks but not by unit tests of their own; the rules and placement maths are unit tested.
+- Digger Dee's straw hat is not modelled (like Foreman Flo's). The chest's give-up confirmation and the opened chest were checked in screenshots in English only. A panel beside the player at close range may need a head turn to see.
+- In VR the battle may face a different direction from where the player is looking, and nothing yet tells them to turn round. The two-tab warning is a short message only. The mirror may stand partly in front of Stylist Sky, and on a very narrow desktop window it may fall off the screen. Letters on the name labels are 0.90 degrees tall, slightly under the usual 1 degree. The Estonian word "edu" in the delete-player warning is still to be reviewed.
+- Touch controllers are required in VR. Hand tracking is not requested and not supported.
+- Only the Downtown part of the game. Not in this version: the other nine districts and their songs, cars and driving, companions, the ferry, car tag and the build race (Captain Coral, Marshal Max and Foreman Flo say they come later), quests, seasons and all online play.
+- Only placed blocks can be broken, not the city's buildings.
+- The save is separate from the 2D game's save. Nothing is shared between them.
+- On desktop only keyboard and mouse are supported (no touch or gamepad), and browsers do not offer VR on `file://` pages.
+- There is no volume setting.
+- Texts are drawn with the system font. How it looks on the headset's font is unverified.
+
 ## [0.3.0] - 2026-12-15
 
 "Downtown places": the six small places of the 2D Downtown, each a hands-on game with one Bitcoin idea inside it and no lesson attached. Like 0.1.0 and 0.2.0 it has not been run on a real headset; everything VR was tested only in headless Chromium and the IWER emulator (see Known limits).

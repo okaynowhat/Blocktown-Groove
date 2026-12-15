@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { checkAllPanels, recordText, type RecordingContext } from './panelCheck';
+import { checkAllPanels, recordText, usedKeys, type RecordingContext } from './panelCheck';
+import { ACADEMY_EN } from '../../src/i18n/academyStrings';
 
 /**
  * A stand-in for a 2D canvas: text width is estimated from the font size (0.6 em per
@@ -23,6 +24,10 @@ function fakeCtx(): RecordingContext {
 
 describe('panel layout (H2)', () => {
   const reports = checkAllPanels(() => fakeCtx());
+
+  it('shows every Block Academy string on some page (every lesson part and every mini-game line)', () => {
+    expect(Object.keys(ACADEMY_EN).filter((k) => !usedKeys.has(k))).toEqual([]);
+  });
 
   it('checks every panel in both languages', () => {
     expect(reports.length).toBeGreaterThan(60);

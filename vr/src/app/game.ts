@@ -26,6 +26,7 @@ import { NodeFeature } from './nodeFeature';
 import { Overlays } from './overlays';
 import { BODY_RADIUS } from './player';
 import { Pointer } from './pointer';
+import { AcademyFeature } from './academyFeature';
 import { PlacesFeature } from './placesFeature';
 import { ProfilesFeature } from './profilesFeature';
 import { Saving } from './saving';
@@ -69,6 +70,7 @@ export class Game {
   readonly shop: ShopFeature;
   readonly profiles: ProfilesFeature;
   readonly places: PlacesFeature;
+  readonly academy: AcademyFeature;
   /** The slot of a player created this session who still chooses their look when play begins. */
   private lookPendingSlot: number | null = null;
   private readonly start: StartScreen;
@@ -101,11 +103,12 @@ export class Game {
     this.shop = new ShopFeature(c, this.overlays, this.cast);
     this.profiles = new ProfilesFeature(c, this.overlays);
     this.places = new PlacesFeature(c, this.cast);
+    this.academy = new AcademyFeature(c, this.cast);
     this.pointer = new Pointer(c, this.building, (out) => this.collectPanels(out), (id) => this.action(id),
-      () => c.modes.mode === 'play' && !c.overlay && !this.locomotion.aimHand);
+      () => c.modes.mode === 'play' && !c.overlay && !this.locomotion.aimHand && c.modes.activity !== 'lesson');
     this.features = [
       this.overlays, this.huds, this.building, this.locomotion, this.cast, this.node, this.battles,
-      this.story, this.zone, this.delivery, this.shop, this.profiles, this.places,
+      this.story, this.zone, this.delivery, this.shop, this.profiles, this.places, this.academy,
     ];
 
     const sky = new Color(COLORS.skyHorizon);
@@ -160,9 +163,10 @@ export class Game {
     this.cast.wears = (ch) => this.wearsFor(ch);
     this.huds.goalText = () => this.story.goalText();
     this.huds.goalStamp = () => this.story.goalStamp();
-    this.story.activityTalk = (ch) => this.zone.talk(ch) ?? this.delivery.talk(ch) ?? this.shop.talk(ch) ?? this.places.talk(ch);
+    this.story.activityTalk = (ch) => this.zone.talk(ch) ?? this.delivery.talk(ch) ?? this.shop.talk(ch) ?? this.places.talk(ch) ?? this.academy.talk(ch);
     this.cast.present = (ch) => ch.key !== 'cody' || this.places.codyIsHere();
     this.places.onChanged = () => this.progressChanged();
+    this.academy.onChanged = () => this.progressChanged();
     this.node.keyOffer = () => this.places.keyOffer();
     this.story.activityGoal = () => this.activityGoal();
     // Changes whenever the goal line would read differently. VR shows no seconds there, so the
@@ -170,7 +174,9 @@ export class Game {
     this.story.activityStamp = () => {
       const xr = this.core.xr;
       return (this.zone.running ? 1000 + (this.zone.outside ? 100 : 0) + (xr ? 0 : this.zone.secondsLeft) : 0)
-        + (this.delivery.running ? 2000 + (xr ? 0 : this.delivery.secondsLeft) : 0);
+        + (this.delivery.running ? 2000 + (xr ? 0 : this.delivery.secondsLeft) : 0)
+        // The lesson count is in the goal line, and passing a lesson at the coin cap changes nothing else.
+        + (c.modes.activity === 'lesson' ? 3000 + this.academy.lessonsPassed : 0);
     };
     // No battles (story or freeplay) while the event or a delivery runs.
     this.battles.canStart = () => c.modes.activity === 'none';
@@ -203,6 +209,7 @@ export class Game {
     if (this.zone.running) return c.xr ? c.t('objZoneVr') : c.t('objZone', this.zone.secondsLeft);
     if (this.delivery.running) return c.xr ? c.t('objDeliveryVr') : c.t('objDelivery', this.delivery.secondsLeft);
     if (c.modes.activity === 'key') return c.t('keyGoal');
+    if (c.modes.activity === 'lesson') return c.t('acadGoal', this.academy.lessonsPassed);
     return null;
   }
 
@@ -555,6 +562,7 @@ export class Game {
       this.cast.update(time / 1000, c.modes.mode === 'play');
       this.shop.update(time / 1000);
       this.places.update(dt);
+      this.academy.update(dt);
       this.story.update(dt);
     }
     this.delivery.syncBox();
@@ -637,6 +645,11 @@ export class Game {
       return;
     }
     if (this.core.modes.mode !== 'play') return;
+    // In a lesson, E or Enter (A in VR) is the page's GO or Next.
+    if (this.academy.goAllowed()) {
+      this.action('acad:go');
+      return;
+    }
     const near = this.cast.near;
     if (near) {
       const talk = this.talkFor(near);
@@ -660,8 +673,8 @@ export class Game {
   }
 
   /** Panels by name, for the test hook (tests aim controllers at their buttons). */
-  panelByName(name: 'vrDialog' | 'wrist' | 'node' | 'sam' | 'battle' | 'shop' | 'talk' | 'place'): Panel {
+  panelByName(name: 'vrDialog' | 'wrist' | 'node' | 'sam' | 'battle' | 'shop' | 'talk' | 'place' | 'board'): Panel {
     const near = this.cast.near ?? this.cast.get('r1');
-    return { vrDialog: this.overlays.vrPanel, wrist: this.huds.wrist, node: this.node.panel, sam: this.cast.get('r1').talk, battle: this.battles.battle.panel, shop: this.shop.panel, talk: near.talk, place: this.places.panel }[name];
+    return { vrDialog: this.overlays.vrPanel, wrist: this.huds.wrist, node: this.node.panel, sam: this.cast.get('r1').talk, battle: this.battles.battle.panel, shop: this.shop.panel, talk: near.talk, place: this.places.panel, board: this.academy.board }[name];
   }
 }

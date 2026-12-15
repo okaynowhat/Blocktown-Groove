@@ -17,6 +17,10 @@ const OUTFIT = {
   capTop: '#19d3da', capBrim: '#0fa3a9', shades: '#15131c', shadesDot: '#ffd43b', jacket: '#12a39a', jacketBand: '#ffd43b',
   shoes: '#ffcf33', crown: '#ffcf33', phonesBand: '#444444', phonesCup: '#ff4d6d', cape: '#7c3aed', pack: '#ff8a3d',
   packFlame: '#ffd43b', party: ['#ff6fb5', '#ffd43b', '#4dabf7'], visor: '#00e5ff',
+  // The Block Academy pieces (guy(), play.html lines 2610 to 2659).
+  gown: '#22252e', gownTrim: '#f7931a', hoodie: '#f7931a', hoodieMark: '#ffffff', hood: '#d97d0f',
+  starcape: '#1b1f3a', starGold: '#ffd43b', starWhite: '#ffffff', sash: '#f7931a', sashPin: '#ffd43b',
+  medalRibbon: '#4dabf7', medal: '#ffd43b', medalCore: '#f7931a', laurel: '#2f9e44', laurelLight: '#51cf66',
 } as const;
 
 /** How tall each hair style is (top of the head is 12.2 units). */
@@ -34,7 +38,8 @@ export function buildFigureMesh(look: Look, worn: readonly ItemId[] = []): Mesh 
   const b: BoxFn = (x0, y0, z0, x1, y1, z1, c) => g.box(x0 * U, y0 * U, z0 * U, x1 * U, y1 * U, z1 * U, c);
   const has = (k: ItemId) => worn.includes(k);
   const shoe = has('shoes') ? OUTFIT.shoes : SHOE;
-  const shirt = has('jacket') ? OUTFIT.jacket : look.shirt;
+  // The gown and the hoodie recolour the body before the jacket does, as in 2D.
+  const shirt = has('gown') ? OUTFIT.gown : has('hoodie') ? OUTFIT.hoodie : has('jacket') ? OUTFIT.jacket : look.shirt;
   // Legs and shoes
   b(-2, 0, -1, -0.4, 1, 1.4, shoe);
   b(0.4, 0, -1, 2, 1, 1.4, shoe);
@@ -83,6 +88,7 @@ function addHair(b: BoxFn, look: Look): void {
 
 /** Outfit pieces, stacked on the head in the 2D order: headphones, cap, party hat, crown. */
 function addOutfit(b: BoxFn, look: Look, has: (k: ItemId) => boolean): void {
+  addAcademy(b, has);
   if (has('cape')) b(-3.7, 1.4, -1.65, 3.7, 8, -1.35, OUTFIT.cape);
   if (has('pack')) {
     b(-1.6, 4.2, -2.6, 1.6, 7.6, -1.3, OUTFIT.pack);
@@ -179,5 +185,47 @@ export class Figure {
       case 'down': b.scale.y = 1 - 0.15 * s; break;
       default: break;
     }
+  }
+}
+
+/** The Block Academy pieces, from the 2D guy() rectangles (2D y is down; here y is up). */
+function addAcademy(b: BoxFn, has: (k: ItemId) => boolean): void {
+  const front = (x: number, y: number, w: number, h: number, c: string) => b(x, -y - h, 1.3, x + w, -y, 1.42, c);
+  const back = (x: number, y: number, w: number, h: number, c: string) => b(x, -y - h, -1.82, x + w, -y, -1.7, c);
+  if (has('starcape')) {
+    b(-3.7, 1.4, -1.7, 3.7, 8, -1.4, OUTFIT.starcape);
+    back(-2.8, -6.6, 0.6, 0.6, OUTFIT.starGold);
+    back(2, -5.2, 0.6, 0.6, OUTFIT.starWhite);
+    back(-1, -3, 0.6, 0.6, OUTFIT.starGold);
+    back(2.6, -2.6, 0.5, 0.5, OUTFIT.starWhite);
+  }
+  if (has('gown')) {
+    b(-3.05, 1.4, -1.35, 3.05, 4, 1.35, OUTFIT.gown);
+    front(-3, -8, 0.8, 6.6, OUTFIT.gownTrim);
+    front(2.2, -8, 0.8, 6.6, OUTFIT.gownTrim);
+    front(-3, -1.9, 6, 0.5, OUTFIT.gownTrim);
+  } else if (has('hoodie')) {
+    front(-0.9, -7.2, 1.8, 0.5, OUTFIT.hoodieMark);
+    front(-0.3, -7.2, 0.6, 2.6, OUTFIT.hoodieMark);
+    front(-0.9, -6.2, 1.8, 0.5, OUTFIT.hoodieMark);
+    front(-0.9, -5.1, 1.8, 0.5, OUTFIT.hoodieMark);
+    b(-3.05, 7.8, -1.4, 3.05, 8.6, 1.4, OUTFIT.hood);
+  }
+  if (has('sash') && !has('gown')) {
+    front(-3, -8, 1.4, 1, OUTFIT.sash);
+    front(-2, -7, 1.4, 1, OUTFIT.sash);
+    front(-1, -6, 1.4, 1, OUTFIT.sash);
+    front(0, -5, 1.4, 1, OUTFIT.sash);
+    front(1, -4.3, 1.4, 0.6, OUTFIT.sash);
+    b(1.6, 3.5, 1.42, 2.4, 4.3, 1.5, OUTFIT.sashPin);
+  }
+  if (has('medal')) {
+    b(0.9, 6.5, 1.42, 1.8, 8, 1.5, OUTFIT.medalRibbon);
+    b(0.6, 5.1, 1.42, 2.1, 6.6, 1.55, OUTFIT.medal);
+    b(1, 5.5, 1.55, 1.7, 6.2, 1.6, OUTFIT.medalCore);
+  }
+  if (has('laurel')) {
+    for (const x of [-2.6, 1.6]) b(x, 11, -1.2, x + 1, 12.9, 2.25, OUTFIT.laurel);
+    for (const x of [-2.2, 1]) b(x, 12.9, -1, x + 1.2, 13.4, 2.25, OUTFIT.laurelLight);
   }
 }

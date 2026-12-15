@@ -10,6 +10,7 @@ import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { downtownTests } from './downtown.mjs';
 import { placesTests } from './places.mjs';
+import { academyTests } from './academy.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dist = join(root, 'dist');
@@ -52,6 +53,8 @@ const BUDGET = {
   battleUploadBytesPerNote: 400_000,
   /** Texture bytes uploaded while the pointer sweeps across menu buttons (hover must not redraw). */
   hoverUploadBytes: 0,
+  /** Texture bytes uploaded per GO press in a lesson: at most one board upload (893 x 788 x 4). */
+  academyUploadBytesPerPress: 2_820_000,
 };
 
 /** Counts texture uploads (bytes as width x height x 4) by wrapping the WebGL upload calls. */
@@ -145,13 +148,14 @@ async function press(page, hand, button) {
 /**
  * Points an emulated controller at a button on a VR panel: aims from the hand to the button's
  * centre, then searches a little around that aim until the game reports the button as hovered.
- * With pull set, pulls the trigger. Returns false if the button could not be hovered.
+ * With pull set, pulls the trigger. `at` holds the hand somewhere else than the default (rig space).
+ * Returns false if the button could not be hovered.
  */
-async function aim(page, hand, panel, id, pull = true) {
-  return page.evaluate(async ({ hand, panel, id, pull }) => {
+async function aim(page, hand, panel, id, pull = true, at = null) {
+  return page.evaluate(async ({ hand, panel, id, pull, at }) => {
     const c = window.__iwer.controllers[hand];
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const from = { x: hand === 'left' ? -0.15 : 0.15, y: 1.35, z: -0.15 };
+    const from = at ?? { x: hand === 'left' ? -0.15 : 0.15, y: 1.35, z: -0.15 };
     c.position.set(from.x, from.y, from.z);
     const target = window.__btg.buttonInRig(panel, id);
     if (!target) return false;
@@ -178,7 +182,7 @@ async function aim(page, hand, panel, id, pull = true) {
       }
     }
     return false;
-  }, { hand, panel, id, pull });
+  }, { hand, panel, id, pull, at });
 }
 
 async function enterVr(page) {
@@ -275,7 +279,7 @@ async function desktopTest() {
   await shot(page, 'a6-after-reload');
 
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')));
-  check('save is versioned, with three player slots', stored.fmt === 3 && stored.slots.length === 3 && Array.isArray(stored.slots[stored.cur].placed));
+  check('save is versioned, with three player slots', stored.fmt === 4 && stored.slots.length === 3 && Array.isArray(stored.slots[stored.cur].placed));
 
   // A corrupt save is backed up, never overwritten silently. Close the game first so it
   // cannot save over the test data, then corrupt the save from a blank page on the same origin.
@@ -768,9 +772,10 @@ async function measure() {
   return s;
 }
 
-// E2E_ONLY=downtown runs only the 0.2.0 and 0.3.0 checks, E2E_ONLY=places only the 0.3.0 ones.
+// E2E_ONLY=downtown runs only the checks from 0.2.0 on, E2E_ONLY=places only those from 0.3.0 on,
+// E2E_ONLY=academy only the 0.4.0 ones.
 const only = process.env.E2E_ONLY;
-const onlyDowntown = only === 'downtown' || only === 'places';
+const onlyDowntown = only === 'downtown' || only === 'places' || only === 'academy';
 try {
   await buildIwer();
   if (!onlyDowntown) {
@@ -789,8 +794,9 @@ try {
       `${m.calls} calls, ${m.triangles} triangles, cpu ${m.cpuMs.toFixed(2)} ms, frame ${m.frameMs.toFixed(1)} ms (software GL)`);
   }
   const helpers = { newPage, play, snap, shot, check, sleep, waitFor, aim, press, vrDoneCreator, base, BUDGET, root, iwerBundle: () => iwerBundle };
-  if (only !== 'places') await downtownTests(helpers);
-  await placesTests(helpers);
+  if (only !== 'places' && only !== 'academy') await downtownTests(helpers);
+  if (only !== 'academy') await placesTests(helpers);
+  await academyTests(helpers);
 } catch (e) {
   check('e2e run finished', false, String(e?.stack ?? e));
 } finally {

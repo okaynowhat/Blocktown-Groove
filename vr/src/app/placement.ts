@@ -210,3 +210,119 @@ export function placePose(eye: Eye, at: { x: number; z: number }, halfWidth: num
   propPose(eye, at, halfWidth, solid, out);
   return out;
 }
+
+// ---------- the Block Academy's board and GO table ----------
+
+/** Professor Block's footprint as seen by the board (metres): he stands visibly beside it, never behind or in it. */
+export const KEEPER_RADIUS = 0.45;
+/** Distances from the eye (metres) the board is tried at, the first preferred. */
+export const CLASS_DISTS = [1.75, 1.6, 1.9] as const;
+/** The board's centre is this far below the eye, so its bottom row stays clear above the GO table. */
+export const CLASS_DROP = 0.1;
+/** The board is placed again (a jump, no animation) once the eye has moved this far from where it was placed. */
+export const CLASS_MOVE = 0.6;
+/** The smallest gap (radians) left between the board's edge and Professor Block, as seen from the eye. */
+const CLASS_GAP = 0.06;
+const CLASS_TURN_STEP = 0.12;
+const CLASS_TURN_MAX = 2.4;
+
+/**
+ * The academy board, placed once (not every frame): CLASS_DISTS from the eye, a little below eye
+ * level, turned from Professor Block just far enough that he stands beside it in plain sight, and
+ * with the whole board in plain view (map solids and Block's footprint both count). Tries his
+ * right-hand side first, then the left, turning further step by step. Returns false if no pose was
+ * clear; `out` then holds the first one tried.
+ */
+export function classroomPose(eye: Eye, keeper: { x: number; z: number }, halfWidth: number, solid: (x: number, z: number) => boolean, out: Pose): boolean {
+  const solidOrKeeper = (x: number, z: number) => solid(x, z) || Math.hypot(x - keeper.x, z - keeper.z) < KEEPER_RADIUS;
+  const dk = Math.max(0.3, Math.hypot(keeper.x - eye.x, keeper.z - eye.z));
+  const base = Math.atan2(keeper.x - eye.x, keeper.z - eye.z);
+  const keeperHalf = Math.atan2(KEEPER_RADIUS, dk);
+  const at = (turn: number, dist: number) => {
+    const a = base + turn;
+    out.x = eye.x + Math.sin(a) * dist;
+    out.y = eye.y - CLASS_DROP;
+    out.z = eye.z + Math.cos(a) * dist;
+    face(out, eye);
+  };
+  for (const dist of CLASS_DISTS) {
+    const min = Math.atan2(halfWidth, dist) + keeperHalf + CLASS_GAP;
+    for (let turn = min; turn <= CLASS_TURN_MAX; turn += CLASS_TURN_STEP) {
+      for (const side of [-1, 1]) {
+        at(side * turn, dist);
+        if (panelSeen(eye, out, halfWidth, solidOrKeeper)) return true;
+      }
+    }
+  }
+  at(-(Math.atan2(halfWidth, CLASS_DISTS[0]) + keeperHalf + CLASS_GAP), CLASS_DISTS[0]);
+  return false;
+}
+
+/** Whether the board should be placed again: the eye walked or teleported away from where it was placed. */
+export function classroomNeedsMove(eye: Eye, placedFrom: { x: number; z: number }): boolean {
+  return Math.hypot(eye.x - placedFrom.x, eye.z - placedFrom.z) > CLASS_MOVE;
+}
+
+/** Where the GO table goes, from the eye towards the board: ahead, below and to one side (metres). */
+export const TABLE_AHEAD = 0.42;
+export const TABLE_BELOW = 0.34;
+/** Sideways offsets tried, the main hand's side first (multiplied by +1 for the right hand, -1 for the left). */
+export const TABLE_SIDES = [0.12, -0.12, 0.26, -0.26] as const;
+/** The table top's half size (metres), for keeping it out of walls. */
+export const TABLE_HALF = { x: 0.22, z: 0.16 } as const;
+/** The plate is never placed within this distance of a hand, so placing it never presses it. */
+export const TABLE_HAND_CLEAR = 0.25;
+/** The lowest the table top goes (metres above the floor). */
+export const TABLE_MIN_Y = 0.6;
+
+export interface TableSpot {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+}
+
+/**
+ * The GO table: in front of the eye on the line to the board (by `yaw`, the board's direction),
+ * TABLE_BELOW under the eye, on the first side in TABLE_SIDES whose table top is on open ground
+ * and whose plate is at least TABLE_HAND_CLEAR from every tracked hand tip. If every open spot is
+ * near a hand, the one furthest from the hands is used (the plate is not armed until hands leave
+ * it). Returns false when no spot is on open ground: then there is no table, only the board's
+ * buttons.
+ */
+export function tableSpot(eye: Eye, yaw: number, hand: 1 | -1, tips: readonly Eye[], solid: (x: number, z: number) => boolean, out: TableSpot): boolean {
+  const fx = Math.sin(yaw);
+  const fz = Math.cos(yaw);
+  const y = Math.max(TABLE_MIN_Y, eye.y - TABLE_BELOW);
+  let best = -1;
+  let found = false;
+  for (const s of TABLE_SIDES) {
+    const side = s * hand;
+    // Right of the facing direction (fx, fz) is (-fz, fx), y being up.
+    const x = eye.x + fx * TABLE_AHEAD - fz * side;
+    const z = eye.z + fz * TABLE_AHEAD + fx * side;
+    if (!tableClear(x, z, fx, fz, solid)) continue;
+    let near = Infinity;
+    for (const t of tips) near = Math.min(near, Math.hypot(t.x - x, t.y - (y + 0.04), t.z - z));
+    if (near > best) {
+      best = near;
+      out.x = x;
+      out.y = y;
+      out.z = z;
+      out.yaw = yaw;
+      found = true;
+    }
+    if (near >= TABLE_HAND_CLEAR) return true;
+  }
+  return found;
+}
+
+function tableClear(x: number, z: number, fx: number, fz: number, solid: (x: number, z: number) => boolean): boolean {
+  for (const [a, b] of TABLE_CORNERS) {
+    const cx = x - fz * a * TABLE_HALF.x + fx * b * TABLE_HALF.z;
+    const cz = z + fx * a * TABLE_HALF.x + fz * b * TABLE_HALF.z;
+    if (solid(cx, cz)) return false;
+  }
+  return true;
+}
+const TABLE_CORNERS = [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;

@@ -1712,7 +1712,13 @@
   "cape": "#7c3aed",
   "pack": "#ff8a3d",
   "party": "#ff6fb5",
-  "visor": "#00e5ff"
+  "visor": "#00e5ff",
+  "hoodie": "#f7931a",
+  "gown": "#22252e",
+  "medal": "#ffd43b",
+  "sash": "#f7931a",
+  "laurel": "#2f9e44",
+  "starcape": "#1b1f3a"
  },
  "coinCap": 21000000,
  "winCoins": 20,
@@ -4292,5 +4298,10392 @@
     0
    ]
   }
- ]
+ ],
+ "academy": {
+  "courses": [
+   {
+    "p": "a",
+    "key": "acad",
+    "L": [
+     {
+      "r": 0,
+      "mini": null
+     },
+     {
+      "r": 1,
+      "mini": null
+     },
+     {
+      "r": 2,
+      "mini": null
+     },
+     {
+      "r": 0,
+      "mini": "mine"
+     },
+     {
+      "r": 1,
+      "mini": null
+     },
+     {
+      "r": 1,
+      "mini": null
+     },
+     {
+      "r": 2,
+      "mini": null
+     }
+    ]
+   },
+   {
+    "p": "b",
+    "key": "acad2",
+    "L": [
+     {
+      "r": 1,
+      "mini": null
+     },
+     {
+      "r": 0,
+      "mini": "fee"
+     },
+     {
+      "r": 1,
+      "mini": null
+     },
+     {
+      "r": 2,
+      "mini": null
+     },
+     {
+      "r": 2,
+      "mini": null
+     },
+     {
+      "r": 0,
+      "mini": "ln"
+     },
+     {
+      "r": 1,
+      "mini": null
+     }
+    ]
+   },
+   {
+    "p": "c",
+    "key": "acad3",
+    "L": [
+     {
+      "r": 2,
+      "mini": null
+     },
+     {
+      "r": 0,
+      "mini": "diff"
+     },
+     {
+      "r": 2,
+      "mini": null
+     },
+     {
+      "r": 1,
+      "mini": null
+     },
+     {
+      "r": 0,
+      "mini": null
+     },
+     {
+      "r": 0,
+      "mini": null
+     },
+     {
+      "r": 1,
+      "mini": null
+     }
+    ]
+   },
+   {
+    "p": "f",
+    "key": "acad4",
+    "L": [
+     {
+      "r": 0,
+      "mini": "hash"
+     },
+     {
+      "r": 1,
+      "mini": null
+     },
+     {
+      "r": 2,
+      "mini": null
+     },
+     {
+      "r": 1,
+      "mini": null
+     },
+     {
+      "r": 0,
+      "mini": null
+     },
+     {
+      "r": 0,
+      "mini": null
+     },
+     {
+      "r": 2,
+      "mini": null
+     }
+    ]
+   },
+   {
+    "p": "j",
+    "key": "acad5",
+    "L": [
+     {
+      "r": 0,
+      "mini": null
+     },
+     {
+      "r": 1,
+      "mini": "dice"
+     },
+     {
+      "r": 2,
+      "mini": null
+     },
+     {
+      "r": 0,
+      "mini": null
+     },
+     {
+      "r": 0,
+      "mini": null
+     },
+     {
+      "r": 1,
+      "mini": null
+     },
+     {
+      "r": 2,
+      "mini": null
+     }
+    ]
+   },
+   {
+    "p": "y",
+    "key": "acad6",
+    "L": [
+     {
+      "r": 1,
+      "mini": "halv"
+     },
+     {
+      "r": 0,
+      "mini": null
+     },
+     {
+      "r": 2,
+      "mini": null
+     },
+     {
+      "r": 1,
+      "mini": null
+     },
+     {
+      "r": 0,
+      "mini": "scam"
+     },
+     {
+      "r": 2,
+      "mini": null
+     },
+     {
+      "r": 1,
+      "mini": null
+     }
+    ]
+   }
+  ],
+  "scams": [
+   1,
+   1,
+   0,
+   1
+  ],
+  "hwords": [
+   "BLOCK",
+   "BLOCK!",
+   "CLOCK",
+   "block"
+  ],
+  "fingerprints": [
+   "38a42c0b64accd68",
+   "687ee263f4544fe8",
+   "07b17456168777a2",
+   "496aca80e4d8f29f"
+  ],
+  "runs": [
+   {
+    "sound": null,
+    "les": null,
+    "coins": 0,
+    "owned": [],
+    "done": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 0,
+    "owned": [],
+    "done": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 0,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 0,
+    "owned": [],
+    "done": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 0,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 0,
+    "owned": [],
+    "done": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 0,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 0,
+    "owned": [],
+    "done": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 0,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 0,
+    "owned": [],
+    "done": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 0,
+     "i": 0,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 0,
+    "owned": [],
+    "done": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 0,
+     "i": 0,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 15,
+    "owned": [],
+    "done": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 15,
+    "owned": [],
+    "done": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 1,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 15,
+    "owned": [],
+    "done": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 1,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 15,
+    "owned": [],
+    "done": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 1,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 15,
+    "owned": [],
+    "done": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 1,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 15,
+    "owned": [],
+    "done": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 0,
+     "i": 1,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 15,
+    "owned": [],
+    "done": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 0,
+     "i": 1,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 30,
+    "owned": [],
+    "done": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 30,
+    "owned": [],
+    "done": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 2,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 30,
+    "owned": [],
+    "done": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 2,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 30,
+    "owned": [],
+    "done": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 2,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 30,
+    "owned": [],
+    "done": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 2,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 30,
+    "owned": [],
+    "done": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 0,
+     "i": 2,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 30,
+    "owned": [],
+    "done": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 0,
+     "i": 2,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 45,
+    "owned": [],
+    "done": [
+     7,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 45,
+    "owned": [],
+    "done": [
+     7,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 3,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "target": 22,
+      "guess": -1,
+      "count": 0,
+      "found": false
+     }
+    },
+    "coins": 45,
+    "owned": [],
+    "done": [
+     7,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 3,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "target": 22,
+      "guess": -1,
+      "count": 0,
+      "found": false
+     }
+    },
+    "coins": 45,
+    "owned": [],
+    "done": [
+     7,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 3,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "target": 22,
+      "guess": -1,
+      "count": 0,
+      "found": false
+     }
+    },
+    "coins": 45,
+    "owned": [],
+    "done": [
+     7,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 3,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "target": 22,
+      "guess": -1,
+      "count": 0,
+      "found": false
+     }
+    },
+    "coins": 45,
+    "owned": [],
+    "done": [
+     7,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 0,
+     "i": 3,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "target": 22,
+      "guess": 50,
+      "count": 1,
+      "found": false
+     }
+    },
+    "coins": 45,
+    "owned": [],
+    "done": [
+     7,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 0,
+     "i": 3,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "target": 22,
+      "guess": 30,
+      "count": 2,
+      "found": false
+     }
+    },
+    "coins": 45,
+    "owned": [],
+    "done": [
+     7,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 0,
+     "i": 3,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "target": 22,
+      "guess": 10,
+      "count": 3,
+      "found": true
+     }
+    },
+    "coins": 45,
+    "owned": [],
+    "done": [
+     7,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 3,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 1,
+      "target": 8,
+      "guess": -1,
+      "count": 0,
+      "found": false
+     }
+    },
+    "coins": 45,
+    "owned": [],
+    "done": [
+     7,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 0,
+     "i": 3,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 1,
+      "target": 8,
+      "guess": 50,
+      "count": 1,
+      "found": false
+     }
+    },
+    "coins": 45,
+    "owned": [],
+    "done": [
+     7,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 0,
+     "i": 3,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 1,
+      "target": 8,
+      "guess": 5,
+      "count": 2,
+      "found": true
+     }
+    },
+    "coins": 45,
+    "owned": [],
+    "done": [
+     7,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 3,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 1,
+      "target": 8,
+      "guess": 5,
+      "count": 2,
+      "found": true
+     }
+    },
+    "coins": 45,
+    "owned": [],
+    "done": [
+     7,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 0,
+     "i": 3,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": {
+      "round": 1,
+      "target": 8,
+      "guess": 5,
+      "count": 2,
+      "found": true
+     }
+    },
+    "coins": 45,
+    "owned": [],
+    "done": [
+     7,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 0,
+     "i": 3,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 1,
+      "target": 8,
+      "guess": 5,
+      "count": 2,
+      "found": true
+     }
+    },
+    "coins": 60,
+    "owned": [],
+    "done": [
+     15,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 60,
+    "owned": [],
+    "done": [
+     15,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 4,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 60,
+    "owned": [],
+    "done": [
+     15,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 4,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 60,
+    "owned": [],
+    "done": [
+     15,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 4,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 60,
+    "owned": [],
+    "done": [
+     15,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 4,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 60,
+    "owned": [],
+    "done": [
+     15,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 0,
+     "i": 4,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 60,
+    "owned": [],
+    "done": [
+     15,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 0,
+     "i": 4,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 75,
+    "owned": [],
+    "done": [
+     31,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 75,
+    "owned": [],
+    "done": [
+     31,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 5,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 75,
+    "owned": [],
+    "done": [
+     31,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 5,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 75,
+    "owned": [],
+    "done": [
+     31,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 5,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 75,
+    "owned": [],
+    "done": [
+     31,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 5,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 75,
+    "owned": [],
+    "done": [
+     31,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 0,
+     "i": 5,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 75,
+    "owned": [],
+    "done": [
+     31,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 0,
+     "i": 5,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 90,
+    "owned": [],
+    "done": [
+     63,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 90,
+    "owned": [],
+    "done": [
+     63,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 6,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 90,
+    "owned": [],
+    "done": [
+     63,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 6,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 90,
+    "owned": [],
+    "done": [
+     63,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 6,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 90,
+    "owned": [],
+    "done": [
+     63,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 6,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 90,
+    "owned": [],
+    "done": [
+     63,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 0,
+     "i": 6,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 90,
+    "owned": [],
+    "done": [
+     63,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 0,
+     "i": 6,
+     "step": 5,
+     "wrong": false,
+     "doneNow": true,
+     "mini": null
+    },
+    "coins": 105,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 105,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 0,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 105,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 0,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 105,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 0,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 105,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 0,
+     "i": 0,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 105,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 0,
+     "i": 0,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 105,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 105,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 105,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 105,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 0,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 105,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 0,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 105,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 0,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 105,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 0,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 105,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 1,
+     "i": 0,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 105,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 1,
+     "i": 0,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 120,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 120,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 1,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "pick": 1,
+      "shown": false
+     }
+    },
+    "coins": 120,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 1,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "pick": 1,
+      "shown": false
+     }
+    },
+    "coins": 120,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 1,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "pick": 1,
+      "shown": false
+     }
+    },
+    "coins": 120,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "pick": 1,
+      "shown": false
+     }
+    },
+    "coins": 120,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 120,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 1,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "pick": 0,
+      "shown": true
+     }
+    },
+    "coins": 120,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 120,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "pick": 2,
+      "shown": false
+     }
+    },
+    "coins": 120,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 1,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "pick": 2,
+      "shown": true
+     }
+    },
+    "coins": 120,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 1,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "pick": 2,
+      "shown": true
+     }
+    },
+    "coins": 120,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 1,
+     "i": 1,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": {
+      "pick": 2,
+      "shown": true
+     }
+    },
+    "coins": 120,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 1,
+     "i": 1,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "pick": 2,
+      "shown": true
+     }
+    },
+    "coins": 135,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     3,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 135,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     3,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 2,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 135,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     3,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 2,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 135,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     3,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 2,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 135,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     3,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 2,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 135,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     3,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 1,
+     "i": 2,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 135,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     3,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 1,
+     "i": 2,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 150,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     7,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 150,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     7,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 3,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 150,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     7,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 3,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 150,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     7,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 3,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 150,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     7,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 3,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 150,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     7,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 1,
+     "i": 3,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 150,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     7,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 1,
+     "i": 3,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 165,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     15,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 165,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     15,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 4,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 165,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     15,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 4,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 165,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     15,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 4,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 165,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     15,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 4,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 165,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     15,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 1,
+     "i": 4,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 165,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     15,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 1,
+     "i": 4,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 180,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     31,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 180,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     31,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 5,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "open": false,
+      "n": 0,
+      "closed": false
+     }
+    },
+    "coins": 180,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     31,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 5,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "open": false,
+      "n": 0,
+      "closed": false
+     }
+    },
+    "coins": 180,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     31,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 5,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "open": false,
+      "n": 0,
+      "closed": false
+     }
+    },
+    "coins": 180,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     31,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 5,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "open": false,
+      "n": 0,
+      "closed": false
+     }
+    },
+    "coins": 180,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     31,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 1,
+     "i": 5,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "open": true,
+      "n": 0,
+      "closed": false
+     }
+    },
+    "coins": 180,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     31,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "hit",
+    "les": {
+     "c": 1,
+     "i": 5,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "open": true,
+      "n": 1,
+      "closed": false
+     }
+    },
+    "coins": 180,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     31,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "hit",
+    "les": {
+     "c": 1,
+     "i": 5,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "open": true,
+      "n": 2,
+      "closed": false
+     }
+    },
+    "coins": 180,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     31,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "hit",
+    "les": {
+     "c": 1,
+     "i": 5,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "open": true,
+      "n": 3,
+      "closed": false
+     }
+    },
+    "coins": 180,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     31,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "hit",
+    "les": {
+     "c": 1,
+     "i": 5,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "open": true,
+      "n": 4,
+      "closed": false
+     }
+    },
+    "coins": 180,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     31,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "hit",
+    "les": {
+     "c": 1,
+     "i": 5,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "open": true,
+      "n": 5,
+      "closed": false
+     }
+    },
+    "coins": 180,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     31,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 1,
+     "i": 5,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "open": true,
+      "n": 5,
+      "closed": true
+     }
+    },
+    "coins": 180,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     31,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 5,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "open": true,
+      "n": 5,
+      "closed": true
+     }
+    },
+    "coins": 180,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     31,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 1,
+     "i": 5,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": {
+      "open": true,
+      "n": 5,
+      "closed": true
+     }
+    },
+    "coins": 180,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     31,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 1,
+     "i": 5,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "open": true,
+      "n": 5,
+      "closed": true
+     }
+    },
+    "coins": 195,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     63,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 195,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     63,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 6,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 195,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     63,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 6,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 195,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     63,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 6,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 195,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     63,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 6,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 195,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     63,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 1,
+     "i": 6,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 195,
+    "owned": [
+     "hoodie"
+    ],
+    "done": [
+     127,
+     63,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 1,
+     "i": 6,
+     "step": 5,
+     "wrong": false,
+     "doneNow": true,
+     "mini": null
+    },
+    "coins": 210,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 210,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 0,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 210,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 0,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 210,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 0,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 210,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 1,
+     "i": 0,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 210,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 1,
+     "i": 0,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 210,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 210,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 210,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 210,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 0,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 210,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 0,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 210,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 0,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 210,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 0,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 210,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 2,
+     "i": 0,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 210,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 2,
+     "i": 0,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 1,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 1,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 1,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "pick": 1,
+      "shown": false
+     }
+    },
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 2,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "pick": 1,
+      "shown": true
+     }
+    },
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "pick": 1,
+      "shown": false
+     }
+    },
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 2,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 0,
+      "pick": 0,
+      "shown": true
+     }
+    },
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 1,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 1,
+      "pick": 1,
+      "shown": false
+     }
+    },
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 2,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 1,
+      "pick": 1,
+      "shown": true
+     }
+    },
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 1,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 1,
+      "pick": 1,
+      "shown": true
+     }
+    },
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 2,
+     "i": 1,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": {
+      "round": 1,
+      "pick": 1,
+      "shown": true
+     }
+    },
+    "coins": 225,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 2,
+     "i": 1,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "round": 1,
+      "pick": 1,
+      "shown": true
+     }
+    },
+    "coins": 240,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     3,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 240,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     3,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 2,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 240,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     3,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 2,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 240,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     3,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 2,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 240,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     3,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 2,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 240,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     3,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 2,
+     "i": 2,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 240,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     3,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 2,
+     "i": 2,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 255,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     7,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 255,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     7,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 3,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 255,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     7,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 3,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 255,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     7,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 3,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 255,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     7,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 3,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 255,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     7,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 2,
+     "i": 3,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 255,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     7,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 2,
+     "i": 3,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 270,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     15,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 270,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     15,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 4,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 270,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     15,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 4,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 270,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     15,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 4,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 270,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     15,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 4,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 270,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     15,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 2,
+     "i": 4,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 270,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     15,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 2,
+     "i": 4,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 285,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     31,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 285,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     31,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 5,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 285,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     31,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 5,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 285,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     31,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 5,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 285,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     31,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 5,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 285,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     31,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 2,
+     "i": 5,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 285,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     31,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 2,
+     "i": 5,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 300,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     63,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 300,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     63,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 6,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 300,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     63,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 6,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 300,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     63,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 6,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 300,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     63,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 6,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 300,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     63,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 2,
+     "i": 6,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 300,
+    "owned": [
+     "gown",
+     "hoodie"
+    ],
+    "done": [
+     127,
+     127,
+     63,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 2,
+     "i": 6,
+     "step": 5,
+     "wrong": false,
+     "doneNow": true,
+     "mini": null
+    },
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 0,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 0,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 0,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 2,
+     "i": 0,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 2,
+     "i": 0,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 1
+     }
+    },
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 2
+     }
+    },
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 3
+     }
+    },
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 3
+     }
+    },
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": {
+      "n": 3
+     }
+    },
+    "coins": 315,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 3
+     }
+    },
+    "coins": 330,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 330,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 1,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 330,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 1,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 330,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 1,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 330,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 1,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 330,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 3,
+     "i": 1,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 330,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 3,
+     "i": 1,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 345,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     3,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 345,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     3,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 2,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 345,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     3,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 2,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 345,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     3,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 2,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 345,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     3,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 2,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 345,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     3,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 3,
+     "i": 2,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 345,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     3,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 3,
+     "i": 2,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 360,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     7,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 360,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     7,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 3,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 360,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     7,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 3,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 360,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     7,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 3,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 360,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     7,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 3,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 360,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     7,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 3,
+     "i": 3,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 360,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     7,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 3,
+     "i": 3,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 375,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     15,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 375,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     15,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 4,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 375,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     15,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 4,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 375,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     15,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 4,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 375,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     15,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 4,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 375,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     15,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 3,
+     "i": 4,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 375,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     15,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 3,
+     "i": 4,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 390,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     31,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 390,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     31,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 5,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 390,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     31,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 5,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 390,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     31,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 5,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 390,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     31,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 5,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 390,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     31,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 3,
+     "i": 5,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 390,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     31,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 3,
+     "i": 5,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 405,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     63,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 405,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     63,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 6,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 405,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     63,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 6,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 405,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     63,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 6,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 405,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     63,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 6,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 405,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     63,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 3,
+     "i": 6,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 405,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     63,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 3,
+     "i": 6,
+     "step": 5,
+     "wrong": false,
+     "doneNow": true,
+     "mini": null
+    },
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 1
+     }
+    },
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 2
+     }
+    },
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 3
+     }
+    },
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 3
+     }
+    },
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 3,
+     "i": 0,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 3
+     }
+    },
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 0,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 0,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 0,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 0,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 4,
+     "i": 0,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 420,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     0,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 4,
+     "i": 0,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 435,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     1,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 435,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     1,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 1,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "r": []
+     }
+    },
+    "coins": 435,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     1,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 1,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "r": []
+     }
+    },
+    "coins": 435,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     1,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 1,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "r": []
+     }
+    },
+    "coins": 435,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     1,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "r": []
+     }
+    },
+    "coins": 435,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     1,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 4,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "r": [
+       1
+      ]
+     }
+    },
+    "coins": 435,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     1,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 4,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "r": [
+       1,
+       4
+      ]
+     }
+    },
+    "coins": 435,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     1,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 4,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "r": [
+       1,
+       4,
+       6
+      ]
+     }
+    },
+    "coins": 435,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     1,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 4,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "r": [
+       1,
+       4,
+       6,
+       2
+      ]
+     }
+    },
+    "coins": 435,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     1,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 4,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "r": [
+       1,
+       4,
+       6,
+       2,
+       5
+      ]
+     }
+    },
+    "coins": 435,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     1,
+     0
+    ]
+   },
+   {
+    "sound": "block",
+    "les": {
+     "c": 4,
+     "i": 1,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "r": [
+       1,
+       4,
+       6,
+       2,
+       5,
+       1
+      ]
+     }
+    },
+    "coins": 435,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     1,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 1,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "r": [
+       1,
+       4,
+       6,
+       2,
+       5,
+       1
+      ]
+     }
+    },
+    "coins": 435,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     1,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 4,
+     "i": 1,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": {
+      "r": [
+       1,
+       4,
+       6,
+       2,
+       5,
+       1
+      ]
+     }
+    },
+    "coins": 435,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     1,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 4,
+     "i": 1,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "r": [
+       1,
+       4,
+       6,
+       2,
+       5,
+       1
+      ]
+     }
+    },
+    "coins": 450,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     3,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 450,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     3,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 2,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 450,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     3,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 2,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 450,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     3,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 2,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 450,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     3,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 2,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 450,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     3,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 4,
+     "i": 2,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 450,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     3,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 4,
+     "i": 2,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 465,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     7,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 465,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     7,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 3,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 465,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     7,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 3,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 465,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     7,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 3,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 465,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     7,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 3,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 465,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     7,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 4,
+     "i": 3,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 465,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     7,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 4,
+     "i": 3,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 480,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     15,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 480,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     15,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 4,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 480,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     15,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 4,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 480,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     15,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 4,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 480,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     15,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 4,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 480,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     15,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 4,
+     "i": 4,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 480,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     15,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 4,
+     "i": 4,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 495,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     31,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 495,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     31,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 5,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 495,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     31,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 5,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 495,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     31,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 5,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 495,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     31,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 5,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 495,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     31,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 4,
+     "i": 5,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 495,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     31,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 4,
+     "i": 5,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 510,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     63,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 510,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     63,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 6,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 510,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     63,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 6,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 510,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     63,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 6,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 510,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     63,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 6,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 510,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     63,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 4,
+     "i": 6,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 510,
+    "owned": [
+     "gown",
+     "hoodie",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     63,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 4,
+     "i": 6,
+     "step": 5,
+     "wrong": false,
+     "doneNow": true,
+     "mini": null
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 0,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 0,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 0,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 4,
+     "i": 0,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 4,
+     "i": 0,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": "coin",
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 1
+     }
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": "coin",
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 2
+     }
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": "coin",
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 3
+     }
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": "coin",
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 4
+     }
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 4
+     }
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": {
+      "n": 4
+     }
+    },
+    "coins": 525,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     0
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 4
+     }
+    },
+    "coins": 540,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     1
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 540,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     1
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 1,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 540,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     1
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 1,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 540,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     1
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 1,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 540,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     1
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 1,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 540,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     1
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 5,
+     "i": 1,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 540,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     1
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 5,
+     "i": 1,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 555,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     3
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 555,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     3
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 2,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 555,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     3
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 2,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 555,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     3
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 2,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 555,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     3
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 2,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 555,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     3
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 5,
+     "i": 2,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 555,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     3
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 5,
+     "i": 2,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 570,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     7
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 570,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     7
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 3,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 570,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     7
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 3,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 570,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     7
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 3,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 570,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     7
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 3,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 570,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     7
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 5,
+     "i": 3,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 570,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     7
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 5,
+     "i": 3,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 0,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 0,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 0,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 0,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 0,
+      "pick": 1,
+      "shown": false
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 0,
+      "pick": 1,
+      "shown": true
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 0,
+      "pick": 1,
+      "shown": false
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 0,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 0,
+      "pick": 0,
+      "shown": true
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 1,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 1,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 1,
+      "pick": 0,
+      "shown": true
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 2,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 2,
+      "pick": 1,
+      "shown": false
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 2,
+      "pick": 1,
+      "shown": true
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 3,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 3,
+      "pick": 0,
+      "shown": false
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 3,
+      "pick": 0,
+      "shown": true
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 3,
+      "pick": 0,
+      "shown": true
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": {
+      "i": 3,
+      "pick": 0,
+      "shown": true
+     }
+    },
+    "coins": 585,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     15
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 5,
+     "i": 4,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "i": 3,
+      "pick": 0,
+      "shown": true
+     }
+    },
+    "coins": 600,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     31
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 600,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     31
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 5,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 600,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     31
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 5,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 600,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     31
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 5,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 600,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     31
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 5,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 600,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     31
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 5,
+     "i": 5,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 600,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     31
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 5,
+     "i": 5,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 615,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     63
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 615,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     63
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 6,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 615,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     63
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 6,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 615,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     63
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 6,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 615,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     63
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 6,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 615,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     63
+    ]
+   },
+   {
+    "sound": "miss",
+    "les": {
+     "c": 5,
+     "i": 6,
+     "step": 4,
+     "wrong": true,
+     "doneNow": false,
+     "mini": null
+    },
+    "coins": 615,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     63
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 5,
+     "i": 6,
+     "step": 5,
+     "wrong": false,
+     "doneNow": true,
+     "mini": null
+    },
+    "coins": 630,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash",
+     "starcape"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     127
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 630,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash",
+     "starcape"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     127
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 0,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 630,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash",
+     "starcape"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     127
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 1,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 630,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash",
+     "starcape"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     127
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 2,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 630,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash",
+     "starcape"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     127
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 0
+     }
+    },
+    "coins": 630,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash",
+     "starcape"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     127
+    ]
+   },
+   {
+    "sound": "coin",
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 1
+     }
+    },
+    "coins": 630,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash",
+     "starcape"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     127
+    ]
+   },
+   {
+    "sound": "coin",
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 2
+     }
+    },
+    "coins": 630,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash",
+     "starcape"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     127
+    ]
+   },
+   {
+    "sound": "coin",
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 3
+     }
+    },
+    "coins": 630,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash",
+     "starcape"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     127
+    ]
+   },
+   {
+    "sound": "coin",
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 3,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 4
+     }
+    },
+    "coins": 630,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash",
+     "starcape"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     127
+    ]
+   },
+   {
+    "sound": null,
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 4,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 4
+     }
+    },
+    "coins": 630,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash",
+     "starcape"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     127
+    ]
+   },
+   {
+    "sound": "win",
+    "les": {
+     "c": 5,
+     "i": 0,
+     "step": 5,
+     "wrong": false,
+     "doneNow": false,
+     "mini": {
+      "n": 4
+     }
+    },
+    "coins": 630,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash",
+     "starcape"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     127
+    ]
+   },
+   {
+    "sound": null,
+    "les": null,
+    "coins": 630,
+    "owned": [
+     "gown",
+     "hoodie",
+     "laurel",
+     "medal",
+     "sash",
+     "starcape"
+    ],
+    "done": [
+     127,
+     127,
+     127,
+     127,
+     127,
+     127
+    ]
+   }
+  ],
+  "stringKeys": 519,
+  "stringsDigest": "cec5ffe60fcf67192331a45706fffeac5fa655cac56fcf10359c2a5523422e5e"
+ }
 }

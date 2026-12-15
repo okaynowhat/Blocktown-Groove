@@ -22,10 +22,21 @@ export const PANEL_SIZES = {
   zone: { widthM: 1.0, heightM: 0.4, pxPerM: 500, distanceM: 2.5 },
   lid: { widthM: 0.26, heightM: 0.13, pxPerM: 600, distanceM: 0.5 },
   // Read from up to hypot(NEAR_MAX, SHOP_SIDE, PANEL_DROP) = 1.94 m (placement.ts).
-  shop: { widthM: 1.3, heightM: 1.25, pxPerM: 800, distanceM: 1.95 },
+  // Tall enough for the academy tab's six pieces.
+  shop: { widthM: 1.3, heightM: 1.4, pxPerM: 800, distanceM: 1.95 },
+  // The Block Academy board: placed 1.6 to 1.9 m from the eye (CLASS_DISTS) and 0.1 m below it, so
+  // read from at most hypot(1.9, 0.1) plus a step of the player's: 1.95 m.
+  board: { widthM: 1.7, heightM: 1.5, pxPerM: 700, distanceM: 1.95 },
   // A place's panel, placed like the wardrobe (on the open side, up to 1.94 m away).
   place: { widthM: 1.4, heightM: 1.3, pxPerM: 800, distanceM: 1.95 },
 } as const satisfies Record<string, PanelSize>;
+
+/**
+ * The board is laid out at 700 px/m but its canvas is this times smaller (893 x 788 pixels), so
+ * every page turn uploads about 2.8 MB instead of 5 MB. Its smallest letters are still drawn with
+ * more texels than a Quest 2 shows pixels at that size.
+ */
+export const BOARD_TEX_SCALE = 0.75;
 
 /** Smallest button a pointer ray held by a child should have to hit: its smaller side, in degrees. */
 export const MIN_TARGET_DEG = 3;
@@ -34,6 +45,9 @@ export const MIN_TARGET_DEG = 3;
 export function pxDegrees(px: number, size: PanelSize): number {
   return (Math.atan2(px / size.pxPerM, size.distanceM) * 180) / Math.PI;
 }
+
+/** Lesson text is held to a higher standard: at least 1.0 degree (there is a lot of it). */
+export const LESSON_TEXT_DEG = 1.0;
 
 /** Smallest comfortable text: capital letters at least this many degrees tall (Meta suggests about 1). */
 export const MIN_TEXT_DEG = 0.9;

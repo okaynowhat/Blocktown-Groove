@@ -11,6 +11,7 @@
     "unit",
     "e2e/*.ts",
     "parity2d.d.mts",
-    "placeScenarios.d.mts"
+    "placeScenarios.d.mts",
+    "academyScenarios.d.mts"
   ]
 }

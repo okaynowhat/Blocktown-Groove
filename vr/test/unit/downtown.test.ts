@@ -253,7 +253,7 @@ describe('wardrobe and shop', () => {
   });
 
   it('knows every item and its price', () => {
-    expect(ALL_ITEMS.length).toBe(10);
+    expect(ALL_ITEMS.length).toBe(16);
     expect(isItemId('visor')).toBe(true);
     expect(isItemId('straw')).toBe(false);
     expect(isItemId(3)).toBe(false);

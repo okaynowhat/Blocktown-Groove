@@ -3,6 +3,8 @@
 // result in test/fixtures/downtown-parity.json so the checks still run without play.html.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { run2dAcademy } from './academyScenarios.mjs';
 import { run2d } from './placeScenarios.mjs';
 
 export const PLAY_PATH = fileURLToPath(new URL('../../play.html', import.meta.url));
@@ -100,6 +102,50 @@ export function places2d(src) {
   });
 }
 
+/** The academy string keys: every lesson string and the academy's screens and mini-games. */
+export function academyKeys(en) {
+  const lesson = /^[abcfjy][1-7](t|s[1-3]|q|o[1-3]|x|g)$/;
+  const ui = /^(acad(T|P\d?|Note|Locked|Reward|\d?Done)|course\d(Locked)?|courseN|lessonN|next|tryAgain[BD]?|grown|prAcad|scholar|master|captain|legend|guardian|grandmaster|lockAcad\d?|i_(hoodie|gown|medal|sash|laurel|starcape)|mine(T|Guess|Target|Count|Found|Harder|Done)|fee(T|B\d|R\d|You|Line)|ln(T|Pay|Close|Done|Instant|Chain)|diff(T|Goal|Now|B\d|Ok\d|No)|hash(T|Chg|Done|Fp)|dice(T|N|Done)|halv(T|Done|H|R)|scam(T|B\d|No|M\d|R\d))$/;
+  return Object.keys(en).filter((k) => lesson.test(k) || ui.test(k));
+}
+
+/**
+ * The 2D Block Academy (play.html lines 1647 to 1721: COURSES, the lesson steps in lesNext and
+ * the mini-games' choices), run in a sandbox with scripted random numbers, so its lessons can be
+ * replayed and compared with the VR rules.
+ */
+export function academy2d(src) {
+  const parts = [
+    `var COURSES=${balanced(src, 'var COURSES=', '[')};`,
+    `var SCAMS=${balanced(src, 'var SCAMS=', '[')};`,
+    `var HWORDS=${balanced(src, 'var HWORDS=', '[')};`,
+    'var les=null,acourse=0,asel=0;',
+    ...['acadInit', 'courseLocked', 'acadCountOf', 'acadAct', 'lesNext', 'fOpt', 'fFee', 'fScam', 'fDiff'].map((n) => fn(src, n)),
+  ];
+  const randoms = [];
+  const sounds = [];
+  let now = 1e9;
+  const math = Object.create(Math);
+  math.random = () => {
+    if (!randoms.length) throw new Error('the 2D lesson asked for more random numbers than the script gave');
+    return randoms.shift();
+  };
+  const scope = {
+    save: null, state: 'acad', menuT: 0, P: {}, Math: math,
+    // Each step is well after the last, so the 2D 250 ms guard never refuses one.
+    Date: { now: () => (now += 1000) },
+    sfx: (k) => { sounds.push(k); }, persist: () => undefined, confetti: () => undefined, seaPts: () => undefined, toast: () => undefined, tr: (k) => k,
+  };
+  const proxy = new Proxy(scope, { has: (t, k) => k in t });
+  // eslint-disable-next-line no-new-func
+  const api = new Function('scope', `with (scope) { ${parts.join('\n')}
+    return { COURSES: COURSES, SCAMS: SCAMS, HWORDS: HWORDS, acadInit: acadInit, acadAct: acadAct, lesNext: lesNext, fOpt: fOpt, fFee: fFee, fScam: fScam, fDiff: fDiff,
+      courseLocked: courseLocked, setCourse: function (c) { acourse = c; }, get les() { return les; } }; }`)(proxy);
+  return Object.assign(api, { scope, random: (...r) => randoms.push(...r), drain: () => { randoms.length = 0; },
+    /** The sounds played since the last call, emptied. */
+    sounds: () => sounds.splice(0) });
+}
+
 export function load2d() {
   const src = readFileSync(PLAY_PATH, 'utf8');
   const T = 32;
@@ -130,8 +176,23 @@ export function load2d() {
   };
 
   const placesSim = places2d(src);
+  const acad = academy2d(src);
+  const sha = (t) => createHash('sha256').update(t, 'utf8').digest('hex');
+  const acadKeys = academyKeys(L.en);
   return {
     src,
+    /** Block Academy: the courses (answers and mini-games), the scam and hash lists, and the scripted sessions' outcomes. */
+    academy: {
+      courses: acad.COURSES.map((c) => ({ p: c.p, key: c.key, L: c.L.map((l) => ({ r: l.r, mini: l.mini ?? null })) })),
+      scams: acad.SCAMS,
+      hwords: acad.HWORDS,
+      // The 2D fpOf(): the first 16 hex digits of the word's SHA-256 (play.html line 1656).
+      fingerprints: acad.HWORDS.map((w) => sha(w).slice(0, 16)),
+      runs: run2dAcademy(acad),
+      // Every academy string in both languages, as a digest (the strings themselves are in src/i18n/academyStrings.ts).
+      stringKeys: acadKeys.length,
+      stringsDigest: sha(JSON.stringify(acadKeys.map((k) => [k, L.en[k], L.et[k]]))),
+    },
     /** The six places: where they stand and who runs them (SPOTS), and the scripted visits' outcomes. */
     spots: placesSim.SPOTS.map((p) => ({ id: p.id, c: p.c, kind: p.kind, name: p.name ?? null, look: p.look ?? null, items: p.items ?? null, any: !!p.any })),
     placeRuns: run2d(placesSim),
@@ -212,7 +273,7 @@ export function snapshot(o) {
     dfee: o.DFEE,
     palettes: { skins: o.SKINS, hairc: o.HAIRC, shirts: o.SHIRTS, pants: o.PANTS },
     names: o.NAMES,
-    itemColors: Object.fromEntries([...o.down.items, ...o.SHOP.map((s) => s[0])].map((k) => [k, o.ICOL[k]])),
+    itemColors: Object.fromEntries([...o.down.items, ...o.SHOP.map((s) => s[0]), 'hoodie', 'gown', 'medal', 'sash', 'laurel', 'starcape'].map((k) => [k, o.ICOL[k]])),
     coinCap: o.coinCap,
     winCoins: o.winCoins,
     newSlotBlocks: o.newSlotBlocks,
@@ -224,5 +285,6 @@ export function snapshot(o) {
     spots: o.spots,
     placeRuns: o.placeRuns,
     stamps: o.stamps,
+    academy: o.academy,
   };
 }

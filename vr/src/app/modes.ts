@@ -14,9 +14,9 @@
 export type Mode = 'start' | 'play' | 'battle';
 /**
  * 'place': a place's panel is open (no battle, event or delivery meanwhile, and the other way
- * round). 'key': the node key is being carried to the vault.
+ * round). 'key': the node key is being carried to the vault. 'lesson': the Block Academy board is open.
  */
-export type Activity = 'none' | 'zone' | 'delivery' | 'place' | 'key';
+export type Activity = 'none' | 'zone' | 'delivery' | 'place' | 'key' | 'lesson';
 
 export const MODE_TRANSITIONS: Readonly<Record<Mode, readonly Mode[]>> = {
   start: ['play'],

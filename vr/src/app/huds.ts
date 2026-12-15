@@ -113,7 +113,7 @@ export class Huds implements Feature {
     const debugTick = c.xr && c.debugVisible && c.stats.frames % 30 === 0;
     // A cheap numeric fingerprint of everything shown, so strings are only built when it changes.
     const key = (((((p.coins * 31 + p.blocks) * 31 + p.node.height) * 31 + p.node.pending) * 31 + this.goalStamp()) * 4
-      + (c.save.lang === 'et' ? 1 : 0)) * 16 + piecesOwned(p);
+      + (c.save.lang === 'et' ? 1 : 0)) * 32 + piecesOwned(p);
     if (key === this.key && !debugTick) return;
     this.key = key;
     const goal = c.t('goal', this.goalText());

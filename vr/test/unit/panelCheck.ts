@@ -9,7 +9,7 @@ import { confirmDeletePage, creatorPage, crownPage, feePage, freeplayPage, goals
 import {
   paintLabel, paintMessage, paintNode, paintPizzaLid, paintResult, paintShop, paintTalk, paintWrist, paintZoneBoard, type ShopView,
 } from '../../src/app/worldPanels';
-import { DISTRICT_ITEMS, SHOP_ITEMS, priceOf, type ItemId } from '../../src/game/items';
+import { ACADEMY_PIECES, DISTRICT_ITEMS, SHOP_ITEMS, priceOf, type ItemId } from '../../src/game/items';
 import { NAMES } from '../../src/game/looks';
 import { RIVALS } from '../../src/game/rivals';
 import { ITEM_NAME } from '../../src/i18n/itemNames';
@@ -17,11 +17,13 @@ import { translate } from '../../src/i18n/i18n';
 import type { StringKey } from '../../src/i18n/strings';
 import { defaultSettings, newProfile, type Lang, type Profile } from '../../src/save/schema';
 import type { DialogModel } from '../../src/ui/dialog';
+import { paintLesson, paintList } from '../../src/app/academyPanels';
+import { COURSES, COURSE_PIECES, LessonRun, SCAMS, type AcademyWallet, type Rewards } from '../../src/game/academy';
 import { paintPlace, type PlaceView } from '../../src/app/placePanels';
 import type { PlaceId, PlaceMsg } from '../../src/game/places';
 import { paintDialog } from '../../src/ui/dialog';
 import { Painter } from '../../src/ui/panel';
-import { MIN_TARGET_DEG, MIN_TEXT_DEG, PANEL_SIZES, capDegrees, pxDegrees, type PanelSize } from '../../src/ui/panelSizes';
+import { LESSON_TEXT_DEG, MIN_TARGET_DEG, MIN_TEXT_DEG, PANEL_SIZES, capDegrees, pxDegrees, type PanelSize } from '../../src/ui/panelSizes';
 
 export interface TextRec {
   text: string;
@@ -62,7 +64,7 @@ function overlap(a: { x0: number; x1: number; y0: number; y1: number }, b: { x0:
   return a.x0 < b.x1 - 1 && b.x0 < a.x1 - 1 && a.y0 < b.y1 - 1 && b.y0 < a.y1 - 1;
 }
 
-function check(name: string, size: PanelSize, makeCtx: (w: number, h: number) => RecordingContext, paint: (p: Painter) => void): PanelReport {
+function check(name: string, size: PanelSize, makeCtx: (w: number, h: number) => RecordingContext, paint: (p: Painter) => void, minTextDeg = MIN_TEXT_DEG, mustShow: string | null = null): PanelReport {
   const w = Math.round(size.widthM * size.pxPerM);
   const h = Math.round(size.heightM * size.pxPerM);
   const ctx = makeCtx(w, h);
@@ -72,7 +74,8 @@ function check(name: string, size: PanelSize, makeCtx: (w: number, h: number) =>
   const texts = ctx.texts;
   const minFontPx = Math.min(...texts.map((t) => t.size));
   const minDeg = capDegrees(minFontPx, size);
-  if (minDeg < MIN_TEXT_DEG) problems.push(`smallest text ${minFontPx}px is ${minDeg.toFixed(2)} degrees`);
+  if (minDeg < minTextDeg) problems.push(`smallest text ${minFontPx}px is ${minDeg.toFixed(2)} degrees`);
+  if (mustShow !== null && !texts.map((x) => x.text).join(' ').includes(mustShow)) problems.push(`does not show "${mustShow}"`);
   for (const t of texts) {
     if (t.x0 < 0 || t.x1 > w || t.y0 < 0 || t.y1 > h) problems.push(`"${t.text}" runs off the panel`);
   }
@@ -119,21 +122,89 @@ function fullProfile(): Profile {
   return p;
 }
 
-function shopView(t: T, tab: 'outfit' | 'shop', owned: boolean): ShopView {
-  const ids: readonly ItemId[] = tab === 'outfit' ? DISTRICT_ITEMS : SHOP_ITEMS.map((s) => s.id);
+const LOCK_ACAD = ['lockAcad', 'lockAcad2', 'lockAcad3', 'lockAcad4', 'lockAcad5', 'lockAcad6'] as const;
+
+function shopView(t: T, tab: 'outfit' | 'shop' | 'academy', owned: boolean): ShopView {
+  const ids: readonly ItemId[] = tab === 'outfit' ? DISTRICT_ITEMS : tab === 'shop' ? SHOP_ITEMS.map((s) => s.id) : ACADEMY_PIECES;
   return {
     title: t('wardrobe'), coins: t('coins', 21000000), tab,
-    rows: ids.map((k) => {
+    rows: ids.map((k, i) => {
       const price = priceOf(k);
+      const acad = tab === 'academy';
       return {
-        id: `shop:item:${k}`, name: t(ITEM_NAME[k]), status: owned ? t('wearing') : '',
-        label: owned ? t('takeOff') : price === null ? t('locked') : t('buyFor', price), enabled: owned || price !== null,
+        id: `shop:item:${k}`, name: t(ITEM_NAME[k]), status: owned ? t('wearing') : acad ? t(LOCK_ACAD[i] ?? 'lockAcad') : '', statusOk: owned,
+        label: owned ? t('takeOff') : acad ? t('learnIt') : price === null ? t('locked') : t('buyFor', price), enabled: owned || price !== null,
       };
     }),
   };
 }
 
 const msgOf = (key: string, ...args: number[]): PlaceMsg => ({ ok: key.endsWith('Ok') || key.startsWith('lane'), key, args });
+
+/**
+ * Every page of every lesson as the player meets it: the three story pages, each state of its
+ * mini-game (choices, wrong and right results), the question (also after a wrong answer), the
+ * answer explained (with the lesson and course rewards) and the note for grown-ups; and the
+ * course list for every course in several states.
+ */
+function academyPages(t: T): [string, (p: Painter) => void][] {
+  const pages: [string, (p: Painter) => void][] = [];
+  // The last lesson of a course finishes it (the course-done line); the others give the lesson reward.
+  const wallet = (i: number): AcademyWallet => ({
+    coins: 0, acad: [0, 1, 2, 3, 4, 5].map(() => (i === 6 ? 0b0111111 : 0)),
+    owned: Object.fromEntries(COURSE_PIECES.map((k) => [k, false])) as AcademyWallet['owned'],
+    wear: Object.fromEntries(COURSE_PIECES.map((k) => [k, false])) as AcademyWallet['wear'],
+  });
+  const snap = (name: string, run: LessonRun, note = false, reward: Rewards | null = null) => {
+    // Painted now, so later steps of the same run do not change what this page shows.
+    const frozen = cloneRun(run);
+    pages.push([name, (p) => paintLesson(p, t, { run: frozen, note, reward, xr: true })]);
+  };
+  COURSES.forEach((C, c) => {
+    C.L.forEach((L2, i) => {
+      const id = `${C.p}${i + 1}`;
+      const w = wallet(i);
+      const run = new LessonRun(c, i, () => 0.05);
+      for (let s = 0; s < 3; s++) {
+        snap(`${id} story ${s + 1}`, run);
+        run.next(w);
+      }
+      for (let k = 0; run.step === 3 && k < 40; k++) {
+        if (L2.mini === 'fee' && !run.m.fee.shown) run.pickFee(k < 3 ? 0 : 2);
+        if (L2.mini === 'scam' && !run.m.scam.shown) run.pickScam(k % 4 === 0 ? 1 - (SCAMS[run.m.scam.i] ? 0 : 1) : (SCAMS[run.m.scam.i] ? 0 : 1));
+        if (L2.mini === 'diff' && !run.m.diff.shown) run.pickDiff(k < 3 ? 1 - run.m.diff.round : run.m.diff.round);
+        snap(`${id} mini ${k}`, run);
+        run.next(w);
+      }
+      if (L2.mini === 'fee') {
+        // The middle fee, which also gets into the block.
+        const mid = cloneRun(run);
+        Object.assign(mid, { step: 3 });
+        Object.assign(mid.m.fee, { pick: 1, shown: true });
+        snap(`${id} mini fee middle`, mid);
+      }
+      snap(`${id} question`, run);
+      run.pick(w, (L2.r + 1) % 3);
+      snap(`${id} question wrong`, run);
+      const reward = run.pick(w, L2.r);
+      snap(`${id} done`, run, false, reward);
+      if (c >= 1) snap(`${id} note`, run, true, reward);
+    });
+    // Locked (or nothing done), part way (the courses before finished), and everything finished.
+    const partial = [0, 1, 2, 3, 4, 5].map((k) => (k < c ? 127 : k === c ? 0b0000011 : 0));
+    for (const [name, done] of [['none', [0, 0, 0, 0, 0, 0]], ['partial', partial], ['all', [127, 127, 127, 127, 127, 127]]] as const) {
+      pages.push([`list ${c + 1} ${name}`, (p) => paintList(p, t, { course: c, done, msg: name === 'none' && c > 0 ? 'acadLocked' : null })]);
+    }
+  });
+  return pages;
+}
+
+function cloneRun(run: LessonRun): LessonRun {
+  const copy = new LessonRun(run.c, run.i, () => 0);
+  Object.assign(copy, { step: run.step, sel: run.sel, wrong: run.wrong, doneNow: run.doneNow });
+  Object.assign(copy.m, JSON.parse(JSON.stringify(run.m)) as LessonRun['m']);
+  return copy;
+}
 
 /** Every place panel state, with its longest message. */
 function placeViews(): [string, PlaceId, PlaceView, PlaceMsg | null][] {
@@ -187,12 +258,18 @@ function pages(t: T): [string, DialogModel][] {
   ];
 }
 
+/** Every string key a painted panel asked for (so a test can check every lesson string is shown). */
+export const usedKeys = new Set<string>();
+
 /** Every panel, in both languages, in the states that hold the most text. */
 export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingContext): PanelReport[] {
   const out: PanelReport[] = [];
   const S = PANEL_SIZES;
   for (const lang of ['en', 'et'] as Lang[]) {
-    const t = (k: StringKey, ...a: (string | number)[]) => translate(lang, k, ...a);
+    const t = (k: StringKey, ...a: (string | number)[]) => {
+      usedKeys.add(k);
+      return translate(lang, k, ...a);
+    };
     for (const xr of [true, false]) {
       if (!xr) continue;
       for (const o of ['menu', 'settings', 'language', 'break', 'paused'] as Overlay[]) {
@@ -205,7 +282,7 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
     const talks: readonly (readonly [StringKey, StringKey | null])[] = [
       ['samTalk', 'startBattle'], ['tinaTalk', 'startBattle'], ['tonyTalk', 'startBattle'], ['bossTalk', 'startBattle'],
       ['djTalk', 'prDj'], ['patTalk', 'prPizza'], ['skyTalk', 'prShop'], ['pizzaHurry', null], ['bossNeed', null],
-      ['coralSoon', null], ['maxSoon', null], ['blockSoon', null], ['floSoon', null],
+      ['coralSoon', null], ['maxSoon', null], ['acadT', 'prAcad'], ['floSoon', null],
     ];
     for (const [k, b] of talks) {
       out.push(check(`${lang} talk ${k}`, S.sam, makeCtx, (p) => paintTalk(p, t(k, LONG_NAME), b ? { id: 'x', label: t(b) } : null)));
@@ -213,6 +290,7 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
     for (const k of ['already', 'bossDone'] as const) {
       out.push(check(`${lang} talk ${k}`, S.sam, makeCtx, (p) => paintTalk(p, t(k, LONG_NAME), null)));
     }
+    out.push(check(`${lang} talk academy busy`, S.sam, makeCtx, (p) => paintTalk(p, `Professor Block: ${t('acadT')}. ${t('busyNow')}`, null)));
     out.push(check(`${lang} talk zone running`, S.sam, makeCtx, (p) => paintTalk(p, t('objZone', 45), null)));
     out.push(check(`${lang} label`, S.label, makeCtx, (p) => paintLabel(p, `${LONG_PLAYER} (${t('you')})`)));
     for (const flaw of [null, 0, 1, 2, 3] as const) {
@@ -243,10 +321,14 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
     for (const k of ['notEnough', 'bought', 'locked'] as const) {
       out.push(check(`${lang} shop note ${k}`, S.shop, makeCtx, (p) => paintShop(p, t, { ...shopView(t, 'shop', false), coins: t(k, t('i_phones')) })));
     }
-    for (const tab of ['outfit', 'shop'] as const) {
+    for (const tab of ['outfit', 'shop', 'academy'] as const) {
       for (const owned of [false, true]) {
         out.push(check(`${lang} shop ${tab} ${owned ? 'owned' : 'new'}`, S.shop, makeCtx, (p) => paintShop(p, t, shopView(t, tab, owned))));
       }
+    }
+    // Every lesson page carries the 2D safeguard as its foot line (2D drawLesson, play.html line 1862).
+    for (const [name, paint] of academyPages(t)) {
+      out.push(check(`${lang} academy ${name}`, S.board, makeCtx, paint, LESSON_TEXT_DEG, name.startsWith('list') ? null : t('acadNote')));
     }
     for (const [name, id, view, msg] of placeViews()) {
       out.push(check(`${lang} place ${name}`, S.place, makeCtx, (p) => paintPlace(p, t, id, view, msg)));

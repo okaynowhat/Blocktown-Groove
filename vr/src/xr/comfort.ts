@@ -16,6 +16,7 @@ export class Comfort {
   private readonly fadeMat: MeshBasicMaterial;
   private vignetteLevel = 0;
   private fadeLevel = 0;
+  private peak = 0;
   private fadeTarget = 0;
   private insideLevel = 0;
 
@@ -72,6 +73,13 @@ export class Comfort {
     return this.vignetteLevel;
   }
 
+  /** The darkest the fade has been since this was last asked, 0 to 1 (for tests). Asking clears it. */
+  takePeak(): number {
+    const p = this.peak;
+    this.peak = 0;
+    return p;
+  }
+
   /** How dark the view is right now, 0 to 1 (for tests). */
   get darkness(): number {
     return Math.max(this.fadeLevel, this.insideLevel);
@@ -86,6 +94,7 @@ export class Comfort {
     this.vignetteLevel += (target - this.vignetteLevel) * Math.min(1, dt * 8);
     const speed = this.fadeTarget > this.fadeLevel ? 12 : 7;
     this.fadeLevel = approach(this.fadeLevel, this.fadeTarget, dt * speed);
+    if (this.fadeLevel > this.peak) this.peak = this.fadeLevel;
     this.insideLevel = approach(this.insideLevel, inside ? INSIDE_DARK : 0, dt * 4);
     this.apply();
   }

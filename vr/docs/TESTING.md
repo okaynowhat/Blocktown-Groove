@@ -1,18 +1,18 @@
 # Testing
 
-How Blocktown Groove VR 0.3.0 is tested, what that proves, and what it cannot prove. The last section is a checklist for the first session on a real Meta Quest.
+How Blocktown Groove VR 0.4.0 is tested, what that proves, and what it cannot prove. The last section is a checklist for the first session on a real Meta Quest.
 
-Read this first (it is true of 0.3.0 as it was of 0.1.0 and 0.2.0): everything automatic here runs on a desktop, in headless Chromium, and the VR part uses the IWER WebXR emulator (an emulated Quest 3 with Touch controllers). The app has never run on a real headset. A green test run says the logic and the code paths work. It says nothing about frame rate on a Quest 2, comfort, how far the pads are from a child's hands, how readable the text is, haptics, or audio delay. Those are what the device checklist is for.
+Read this first (it is true of 0.4.0 as it was of every earlier release): everything automatic here runs on a desktop, in headless Chromium, and the VR part uses the IWER WebXR emulator (an emulated Quest 3 with Touch controllers). The app has never run on a real headset. A green test run says the logic and the code paths work. It says nothing about frame rate on a Quest 2, comfort, how far the pads are from a child's hands, how readable the text is, haptics, or audio delay. Those are what the device checklist is for.
 
 ## 1. The test pyramid
 
 | Layer | Command | Count today | Runs in CI | What it proves |
 |---|---|---|---|---|
 | Typecheck | `npm run typecheck` | whole app and tests | yes | Strict TypeScript compiles; every Estonian string exists |
-| Unit tests | `npm test` | 738 tests in 16 files (reported by the build run) | yes | Pure rules and data: the six places, timing, score, story, the event, deliveries, the shop, players, the mode machine, save, migration and two-tab handling, map, layout, collision, building, teleport arc, pad comfort and reach, panel placement, where a battle fits, strings, dialogs, panel layout |
-| Parity tests | part of `npm test` (`map`, `chart`, `fixture`, `content`, `places`) | 45 tests plus the 76 scripted place steps and a few more in `places.test.ts` (the live ones need `play.html`) | yes | The 3D city, the four charts, the characters, items, prices, palettes, event and delivery numbers, grade cuts, the music and the six places' rules, step by step, equal the 2D game's, through a committed snapshot and, when `play.html` is present, live |
-| End to end | `npm run e2e` | 229 checks (reported by the build run) | no | The built app loads and plays in a browser, desktop and emulated VR: the whole Downtown story and the six places, the event, deliveries, the shop, players, saves and a 0.1.0 migration; it stays within draw call, triangle, CPU and texture upload budgets and makes no outside requests |
-| Device checklist | by hand | 28 steps | no | Everything that depends on a real headset |
+| Unit tests | `npm test` | 1,922 tests in 18 files (reported by the build run) | yes | Pure rules and data: the Block Academy (its rules, unlocks and rewards, the lesson text, the board's and the GO table's placement), the six places, timing, score, story, the event, deliveries, the shop, players, the mode machine, save, migration and two-tab handling, map, layout, collision, building, teleport arc, pad comfort and reach, panel placement, where a battle fits, strings, dialogs, panel layout |
+| Parity tests | part of `npm test` (`map`, `chart`, `fixture`, `content`, `places`) | 45 tests plus the 76 scripted place steps, the 411 scripted academy steps and a few dozen more in `places.test.ts` and `academy.test.ts` (the live ones need `play.html`) | yes | The 3D city, the four charts, the characters, items, prices, palettes, event and delivery numbers, grade cuts, the music, the six places' rules and the Block Academy's rules and sounds, step by step, equal the 2D game's, through a committed snapshot and, when `play.html` is present, live |
+| End to end | `npm run e2e` | 281 checks (reported by the build run) | no | The built app loads and plays in a browser, desktop and emulated VR: the whole Downtown story, the six places and a Block Academy course, the event, deliveries, the shop, players, saves and a 0.1.0 migration; it stays within draw call, triangle, CPU and texture upload budgets and makes no outside requests |
+| Device checklist | by hand | 34 steps | no | Everything that depends on a real headset |
 
 `npm run check` runs typecheck, unit tests and build. It is what CI runs.
 
@@ -22,7 +22,7 @@ Read this first (it is true of 0.3.0 as it was of 0.1.0 and 0.2.0): everything a
 
 ## 3. Unit tests
 
-Vitest, in `vr/test/unit/`. No configuration file: defaults apply. The per-file counts below are those of the 0.2.0 run (2026-12-14) plus the new `places.test.ts`; the total of 738 for 0.3.0 was reported by the build run, and it also counts the new tests added to the save, panel, content and misc files (`save.test.ts` has the format 3 and 0.2.0 migration cases, `panels.test.ts` the new places panels), which I did not recount. The total includes these documents in the em dash scan.
+Vitest, in `vr/test/unit/`. No configuration file: defaults apply. The per-file counts below are those of the 0.2.0 run (2026-12-14) plus the new `places.test.ts`, `academy.test.ts` and `academyReach.test.ts`; the total of 1,922 for 0.4.0 was reported by the build run (most of it is the one test per page of the real-font panel check and the 411 + 76 scripted steps), and it also counts the new tests added to the save, panel, content and misc files (`save.test.ts` has the format 3 and 0.2.0 migration cases, `panels.test.ts` the new places panels), which I did not recount. The total includes these documents in the em dash scan.
 
 | File | Tests | What it covers |
 |---|---|---|
@@ -38,10 +38,12 @@ Vitest, in `vr/test/unit/`. No configuration file: defaults apply. The per-file 
 | `content.test.ts` | 40 | The Downtown data against the 2D game's snapshot: the four rivals in order with their ids, positions, looks and settings; the other characters; items, shop prices, icon colours, palettes and preset names; coin cap, start blocks, win coins, grade cuts; delivery fees and timings; the event's timings and reward; Downtown's song and (when `play.html` is present) every step of 8 bars of all ten 2D songs against the 2D `schedStep`; and strings shared with the 2D game reading as in 2D in both languages, except those listed as VR's own wording |
 | `downtown.test.ts` | 45 | The story order and gates (any order for rivals, the boss waits for four pieces), where characters stand, the event (ring, dancers' times, margin, grace, reward), deliveries (destinations, time, fee, payment, arrival, the walking pace needed), the shop and wardrobe, the look creator, players (create, keep apart, delete), the mode machine (only the written transitions; one activity at a time), reach and reading distance of the wardrobe and talk panels, the event board's placement and re-placement rule, the event dancers (free ground, 1.2 m from the head, turning aside), and no battle during an activity |
 | `places.test.ts` | about 92 | Where the six places stand (the 2D corners, in the 2D order), their keepers' looks and outfits, no shared tile; the notice board stamps against the 2D `stampOf` and a forged stamp differing in exactly one square; every one of the 76 scripted visits in `vr/test/placeScenarios.mjs` replayed through the VR rules and compared with what the 2D code did (message, coins, blocks, node blocks, place state, chest, board, Cody's trick); the rules at the edges (the hut's pay of 8, 4, 2, 1 and its target kept between 8 and 50, the chest, the lane refund, Cody once a day and the badge on the third no, whole UTC days); and reach and reading (the die at hand height, every place panel in plain view from every spot a body can stand including close range, the node key's hook within an arm of a 140 cm child, no flicker at the edge of the range, the props on their own reserved tiles) |
+| `academy.test.ts` | about 430 | The academy's data against the 2D game's (courses, answers and mini-games; the scam and fingerprint lists, with the fingerprints checked against SHA-256 from `node:crypto`); every lesson string and academy text equals the 2D one in both languages (a digest in the snapshot, and key by key against `play.html` when it is present); every lesson has its title, three story pages, a question, three answers and an explanation, and courses 2 to 6 a note for grown-ups; every one of the 411 scripted academy sessions in `vr/test/academyScenarios.mjs` replayed through `vr/src/game/academy.ts` and compared with what the 2D code did (step, wrong flag, sound, coins, lesson bits, pieces, mini-game state); the rules at the edges (course 1 open, the next course opening when the one before is finished, a lesson paid once and a piece once, the player's fee in the 2D queue); and the VR additions (the page before goes back one story page only; reading again keeps the mini-game, stores and pays nothing; one sound per press) |
+| `academyReach.test.ts` | about 12 | The board stands beside Professor Block in plain view from every standing spot, 1.6 to 1.9 m away, with Block beside it and not behind or in it; its bottom row stays above the GO table standing or seated (140 cm child); it is placed again only after the eye has moved 0.6 m; it does not close at the edge of where Professor Block offers it; every spot the table may take is within easy reach of a 140 cm child and not far below the eye; it is never put where a pointing hand is, nor in a wall; there is no table when nothing is open; a seated child's table is no lower than 0.6 m; no lesson page is longer than 50 words, and story pages no longer than 45, in either language |
 | `arc.test.ts` | 4 | The teleport arc lands on open ground, is invalid where the player may not stand, stops at a wall, and gives up when pointed at the sky |
 | `dialogs.test.ts` | 9 | Exit VR on VR and "Back to the start screen" on desktop, the selected options, the paused and break texts, short option labels in VR with the explanation on its own line, the posture row hidden during a battle, the language page, each setting action, unknown settings ignored |
 | `review.test.ts` | 67 | Walking under blocks, getting out of a wall but not going deeper, the spawn is reserved, saved blocks that break the rules are dropped, pad angle and reach for a 140 cm child, panel placement for many eye heights, distances and directions, the pausable clock, chain rewards at 20, 40 and 60 and the milestones, and where a battle goes (facing direction, turning away from a wall, refusing when there is no room) |
-| `panels.test.ts` | 183 | The layout of every VR panel and menu page in both languages (182 panels): text stays on the panel, nothing overlaps, button labels fit, capital letters are at least 0.9 degrees tall at the reading distance. This unit run estimates text width; the browser e2e repeats it with real fonts |
+| `panels.test.ts` | about 970 | The layout of every VR panel and menu page in both languages, one test each (968 panels in 0.4.0, of which most are the Block Academy's pages; 234 before the academy, 182 in 0.2.0): text stays on the panel, nothing overlaps, button labels fit, capital letters are at least 0.9 degrees tall (1.0 for the academy's lesson pages) at the reading distance. This unit run estimates text width; the browser e2e repeats it with real fonts |
 | `misc.test.ts` | 132 | Both string tables have the same keys, none empty, same placeholders, the agreed Estonian words and safety wording, no unused strings, formatting and language detection; rewards (piece once, coins each story win, a node block, no build blocks, Freeplay pays nothing, coins capped at 21 million); the song pattern; the random number generator; and a scan that fails if any source, script, HTML, Markdown, JSON or CSS file in `vr/` contains an em dash (one test per file, which is why the count changes when files are added). The scan skips `node_modules`, dot-folders and everything in `vr/.gitignore` (so `dist/` and `test-results/`), so it passes after an e2e run |
 
 ## 4. Parity tests against the 2D game
@@ -65,7 +67,7 @@ The building heights, tower splitting and all VR-only behaviour (the comfort cha
 
 ## 5. End-to-end tests
 
-`vr/test/e2e/run.mjs` (the original blocks and the shared helpers), `vr/test/e2e/downtown.mjs` (the 0.2.0 checks) and `vr/test/e2e/places.mjs` (the 0.3.0 checks), run with `npm run e2e` (which builds first). It starts a tiny static server on a random local port over `vr/dist`, launches headless Chromium with software rendering (`--use-angle=swiftshader`), and prints PASS or FAIL for each check; the process exits non-zero if any fails. The last run I made myself (2026-12-14, for 0.2.0) passed 133 of 133: 70 from the original blocks and 63 new. For 0.3.0 the build run reported 229 checks passing; I did not re-run the e2e for this document, so the new group below is described from reading `places.mjs`. `E2E_ONLY=downtown npm run e2e` runs only the 0.2.0 and 0.3.0 checks, and `E2E_ONLY=places` only the 0.3.0 ones. It also writes screenshots to `vr/test-results/` (or `$E2E_OUT`), for people to look at; most are not asserted.
+`vr/test/e2e/run.mjs` (the original blocks and the shared helpers), `vr/test/e2e/downtown.mjs` (the 0.2.0 checks) `vr/test/e2e/places.mjs` (the 0.3.0 checks) and `vr/test/e2e/academy.mjs` (the 0.4.0 checks), run with `npm run e2e` (which builds first). It starts a tiny static server on a random local port over `vr/dist`, launches headless Chromium with software rendering (`--use-angle=swiftshader`), and prints PASS or FAIL for each check; the process exits non-zero if any fails. The last run I made myself (2026-12-14, for 0.2.0) passed 133 of 133: 70 from the original blocks and 63 new. For 0.3.0 the build run reported 229 checks passing; I did not re-run the e2e for this document, so the new group below is described from reading `places.mjs`. `E2E_ONLY=downtown npm run e2e` runs the checks from 0.2.0 on, `E2E_ONLY=places` those from 0.3.0 on, and `E2E_ONLY=academy` only the 0.4.0 ones. It also writes screenshots to `vr/test-results/` (or `$E2E_OUT`), for people to look at; most are not asserted.
 
 The budgets it enforces are in the `BUDGET` constant at the top of `run.mjs` (limits and measured values are in [ARCHITECTURE.md](ARCHITECTURE.md) section 6). Test pages watch for console errors, and the desktop page also checks for any request to an origin other than the test server.
 
@@ -82,7 +84,7 @@ The VR tests drive the emulator: the test moves an emulated controller onto a bu
 | One controller, then none | 9 | With the right controller off the left one points (Y, trigger on Settings, Back, Resume, Exit VR); with no controllers the "pick up your controllers" panel appears and goes away |
 | Two tabs | 4 | The other tab picks up progress; closing a tab with nothing unsaved does not write over the save; the remaining tab keeps saving |
 | First click captures the mouse | 1 | Without the mouse captured, a click captures it and builds nothing |
-| Panel layout with real fonts | 1 | All 182 VR panels fit their text, in both languages, with the browser's real fonts, capital letters at least 0.9 degrees tall (the smallest measured was exactly 0.90, an English name label) |
+| Panel layout with real fonts | 1 | All 968 VR panels (234 before the academy's pages were added) fit their text, in both languages, with the browser's real fonts, capital letters at least 0.9 degrees tall (the smallest measured was exactly 0.90, an English name label) |
 | From a file | 1 | Opening `dist/index.html` from disk starts desktop play with no console errors |
 | Measurement | 1 | The desktop start view stays within 30 draw calls, 40,000 triangles and 4 ms of our CPU time per frame (13 calls, 21,926 triangles, 1.40 ms measured) |
 
@@ -109,6 +111,20 @@ Many run twice, in English and in Estonian (`L` in the file). They use `setDay(d
 | The vault, the kiosk, the board and Cody | One key alone never opens the vault; the node key is taken at the node and carried (its own HUD icon and goal line), E at the node puts it back, a rival explains instead of fighting while it is carried; two keys open the vault for 5 coins once a day and the key goes back; no key is offered once the vault was opened today; the kiosk's normal way (3 coins and a fee, blocks after the wait), a lane (12 coins and a fee), buys from the lane with no fee, closing the lane (8 coins back), and closing during the wait still delivers; a real stamp is not the fake and a new board comes; the fake pays 2 coins three times a day, then only praise, and a new day pays again; no battle while a place panel is open and no place during a delivery; Cody: no sends him away for the day, he is gone until tomorrow, the third no earns Scam Spotter (shown on the Goals page in both languages), yes to the words trick loses the chest, yes to the doubling trick costs 10 coins, yes to the prize trick costs 5 coins with its own closing line; a place panel stays within the desktop draw call and triangle budget |
 | Leaving in the middle | Switching player during the kiosk wait delivers the blocks to the first player, once; reloading during the wait delivers them on the next play, once and not again; leaving while the chest words show buries nothing and takes no coins |
 | Emulated VR | Each of the six panels opened from close range is in plain view and 1.0 to 2.0 m away; touching the big die rolls it (it tumbles where it is) and the Roll button works too; the chest is dug up with the ray; a hand at the hook takes the node key and it is in the other hand; two keys open the vault; a place panel stays within the VR budget; a lane is opened and used with the ray; the forged stamp is picked with the ray; Cody is told no with the ray and stands more than 1.2 m from the head |
+
+### The 0.4.0 checks (about 52 checks; `vr/test/e2e/academy.mjs`)
+
+For 0.4.0 the build run reported 281 checks passing, which is 52 more than the 229 of 0.3.0 (my count from that difference; I did not re-run the e2e). Some of the mini-game checks run in English and Estonian.
+
+| Group | What it proves |
+|---|---|
+| The board on desktop | The board does not move when the player looks around or takes a small step; it is in plain view 1.6 to 2.0 m from the eye; nothing is built while it is open; Professor Block opens it as a `lesson` activity with course 1 shown and no talk panel; a later course is locked with the 2D reason; a later lesson is locked until the one before is passed |
+| Playing a course | GO turns the story pages; Back leaves the lesson for the course list with nothing stored and the lesson starts again at its first page; walking away closes the board and ends the activity; reloading on the question page stores and pays nothing; a wrong answer says try again and stays on the question, for every lesson; each lesson of course 1 pays 15 coins once and is stored (105 coins in all); finishing course 1 gives the Hoodie, owned and worn, with 7 of 7 stored; course 2 opens after course 1; replaying a passed lesson pays nothing |
+| Controls and budgets | E turns a page like GO; two GO presses within 300 ms turn one page; the page before goes back one story page; Read again goes back to the first story page with the wrong answer cleared and nothing stored or paid; a GO press uploads at most 2.82 MB (one board repaint); the Goals page shows "Block Academy: 7 of 42 lessons"; the board is still open after the menu; no console errors |
+| Blocking | No battle starts while the board is open (every Freeplay song is disabled); the lesson is where it was after the menu; another tab pauses the game and the lesson stays on its page; switching player closes the board and the new player starts with no lessons, while the first keeps theirs; the board does not open during a delivery |
+| Every mini-game | Each of the eight mini-games is played and photographed on desktop in both languages; passing the scam lesson stores it; the board open on desktop stays within the desktop budget; no console errors |
+| Emulated VR | The board opens in plain view at reading distance (0.9 to 2.0 m); it stays where it is while the head moves and turns; starting a lesson with a hand where the table goes does not press GO and the plate is put clear of the hand; with the other hand resting by the plate the main hand still presses GO each time; a lesson puts the GO table within reach; a lesson with the table stays within the VR budget; the fee lesson is played with the hand on GO (at least five presses by hand) and the Lightning lesson with the ray on GO; headset off pauses and the lesson is still on its page after; leaving VR mid-lesson closes the board and keeps the progress; no console errors |
+| Migration | A real 0.3.0 save (`vr/test/fixtures/save-0.3.0.json`) becomes format 4 with every player kept and the original backed up once; the migrated player plays on |
 
 Not asserted, only photographed: the menu, the wrist panel with a raised controller, the battle and its result, the new pages, and every place panel in both languages (the chest's give-up confirmation and the opened chest only in English).
 
@@ -182,12 +198,13 @@ Neither runs the e2e tests (they need a browser and Playwright), so the budgets 
 - How the big die and the node key's hook feel to reach, standing and seated (only computed against an assumed 140 cm body), and how the key rides in the off hand next to the wrist panel.
 - Where a place panel stands when the player is pressed against the hut, the vault or the board, and whether a panel at up to 120 degrees to the side needs a head turn to read.
 - The readability of the chest's picture-word tiles and of the notice board's stamps in a headset, and how Cody looks and feels at his distance.
-- The feature modules in `vr/src/app` (`placesFeature.ts`, `placePanels.ts` and the others) are covered by the end-to-end checks, not by unit tests of their own; only the pure rules and placement maths are unit tested.
+- The feature modules in `vr/src/app` (`placesFeature.ts`, `academyFeature.ts`, the panel painters and the others) are covered by the end-to-end checks, not by unit tests of their own; only the pure rules and placement maths are unit tested.
+- The Block Academy in a headset: the board's comfort at 1.75 m, its sharpness at 0.75 texture scale, a frame hitch on a page turn on a Quest 2 (about 2.8 MB uploaded each time), the GO plate's reach standing and seated and that it never presses itself, the table's height when seated, how long a real lesson takes a child against the estimate, and how Estonian pages read.
 - The chest's give-up confirmation and the opened chest in Estonian (screenshots are English only).
 
 ## 11. Device test checklist (first session on a real Quest)
 
-For a parent or helper: steps 1 to 18 take about 15 minutes, steps 19 to 22 (new in 0.2.0) about 6 more and steps 23 to 28 (new in 0.3.0) about 8 more, so do them in further sittings if the player is tired. You need a Meta Quest 2 or newer with Touch controllers, a clear play space, and Wi-Fi. Nobody has done this yet, so any result is new information and every failure is useful. Stop at once if the player feels dizzy, sick or tired; the notes at the end are still valuable.
+For a parent or helper: steps 1 to 18 take about 15 minutes, steps 19 to 22 (new in 0.2.0) about 6 more and steps 23 to 28 (new in 0.3.0) about 8 more and steps 29 to 34 (new in 0.4.0) about 9 more, so do them in further sittings if the player is tired. You need a Meta Quest 2 or newer with Touch controllers, a clear play space, and Wi-Fi. Nobody has done this yet, so any result is new information and every failure is useful. Stop at once if the player feels dizzy, sick or tired; the notes at the end are still valuable.
 
 Address: https://okaynowhat.github.io/Blocktown-Groove/vr/
 
@@ -380,6 +397,42 @@ Keep "Sitting" for step 11 if the player will sit for the battle, or set it back
 - Pass: he stays at his corner at a comfortable distance, his lines are readable, the feeling is calm (the prize trick says it is quick, but nothing is timed), and the third no earns the Scam Spotter title on the Goals page.
 - If it fails, report: how close he stood, whether anything felt rushed or scary, and which line.
 
+### 29. The board: size, distance and place (1.5 min, new in 0.4.0)
+
+- [ ] Walk or teleport to Professor Block (block corner (2, 1), at the north of the city) and press Visit, A or X. Look at the board without moving your feet, then turn your head and look away and back. Do it standing, then sitting.
+- Pass: the board opens in front of you, about 1.75 m away, at about eye level and a little below, with Professor Block standing visibly beside it (not behind or in it); it is big enough to read all of it without moving your head much and it comfortably fits your view; it stays where it is when you turn your head or take a small step. Walking or teleporting more than half a metre makes it jump to a new place in front of you, without sliding.
+- If it fails, report: whether it felt too big, too small, too near or too far (standing and seated), whether Block was hidden, and whether it moved when it should not or stayed put when it should have moved.
+
+### 30. Sharpness and frame hitches on a page turn (1 min, new in 0.4.0)
+
+- [ ] Reload with `?debug=1` at the end of the address, enter VR and open the board as in step 16. Start a lesson and turn pages, watching the first number on the wrist panel (milliseconds per frame). Read a story page and the smallest text on the course list (the safeguard line at the foot).
+- Pass: every letter on the board is sharp, including the smallest; the frame time stays steady and close to the headset's refresh interval when you turn a page (each page turn uploads about 2.8 MB, the board's texture is drawn at 0.75 of its layout size), with no visible hitch.
+- If it fails, report: the frame time before and during a page turn, whether you saw or felt a stutter, and which text looked blurry.
+
+### 31. The GO plate and the table (1.5 min, new in 0.4.0)
+
+- [ ] Start a lesson (course 1, lesson 1) in VR. Find the small table with the round orange plate between you and the board. Reach it and touch the plate with either hand to turn pages. Start another lesson with a hand held out where the table goes. Do all of it standing, then sitting.
+- Pass: the table is at a comfortable height and within easy reach without stretching or leaning, standing and sitting (seated, it is not lower than about 0.6 m above the floor); the plate turns exactly one page per touch and you must lift your hand away before the next; it never presses by itself when the table appears or the board moves; the Next button on the board works as well.
+- If it fails, report: whether the table was too high, low or far (standing and seated), whether a page turned by itself or two turned at once, and whether it hid the board's lower buttons.
+
+### 32. A whole lesson with a child, timed (3 min, new in 0.4.0)
+
+- [ ] Take the lesson with a child (course 1, lesson 4 has the mining mini-game). Start a stopwatch when the first story page appears and stop it when the answer is explained. Include one wrong answer, one "Previous page" and one "Read again".
+- Pass: the child reads each page without help, the pages feel short, the mini-game is understood, a wrong answer feels kind, and the time is close to the estimate in [DESIGN.md](DESIGN.md) (46 to 79 seconds of reading per lesson in English at 100 words a minute, plus the mini-game and answering).
+- If it fails, report: the time taken, the child's age, which pages were too long or hard, and whether the child needed the grown-up note.
+
+### 33. Estonian pages (1 min, new in 0.4.0)
+
+- [ ] Menu, Language, "Eesti". Open the academy and read a story page, a question with its three answers and a grown-up note (course 2 or later).
+- Pass: the letters õ, ä, ö and ü are drawn correctly, no text is cut off or overlaps, and the three answers fit their buttons.
+- If it fails, report: which page, and what was wrong (a missing letter shows as a box).
+
+### 34. Leaving a lesson (1 min, new in 0.4.0)
+
+- [ ] In the middle of a lesson, take the headset off for about 10 seconds and put it back on. Then walk away from Professor Block more than 6 m. Then open the academy again.
+- Pass: after the headset comes back a "Paused" panel is in front of you and Resume returns to the same page; walking away closes the board; opening it again starts the lesson from its first page; passing a lesson still pays 15 coins once.
+- If it fails, report: where the lesson was after Resume, and whether anything was lost or paid twice.
+
 ### Report
 
 Send back: the headset model, the Browser version, the player's age group and height, then for each step PASS or FAIL with one or two sentences. Say plainly if anyone felt unwell and at which step. Photos or short recordings of the wrist panel, the settings page and the battle are especially useful. Not covered by this checklist: the boss fight and the crown moment, the chest's give-up and Cody's other tricks (they need the whole story first), the 20 minute break reminder, two tabs open at once, and long sessions.
@@ -414,3 +467,9 @@ Send back: the headset model, the Browser version, the player's age group and he
 | 26 Panel when close | | |
 | 27 Kiosk and stamps | | |
 | 28 Cody | | |
+| 29 Board size and place | | |
+| 30 Sharpness and page-turn hitch | | |
+| 31 GO plate and table | | |
+| 32 A lesson timed | | |
+| 33 Estonian pages | | |
+| 34 Leaving a lesson | | |

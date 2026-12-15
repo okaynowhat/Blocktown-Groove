@@ -144,6 +144,11 @@ const ld = new Vector3();
 export interface PanelOptions {
   /** Mipmapped texture, for panels seen from far away (name labels); costs more per redraw. */
   mipmaps?: boolean;
+  /**
+   * Texture pixels per layout pixel (default 1). Below 1 the painters still lay out at pxPerM but
+   * the canvas, and every upload, is smaller.
+   */
+  texScale?: number;
 }
 
 export class Panel {
@@ -158,11 +163,18 @@ export class Panel {
   private painter: ((p: Painter) => void) | null = null;
   /** How many times the canvas has been uploaded (for tests and the debug readout). */
   uploads = 0;
+  /** Layout size in pixels (what painters see); the canvas is this times texScale. */
+  private readonly layoutW: number;
+  private readonly layoutH: number;
+  private readonly texScale: number;
 
   constructor(readonly widthM: number, readonly heightM: number, pxPerM = 800, opts: PanelOptions = {}) {
     this.canvas = document.createElement('canvas');
-    this.canvas.width = Math.round(widthM * pxPerM);
-    this.canvas.height = Math.round(heightM * pxPerM);
+    this.layoutW = Math.round(widthM * pxPerM);
+    this.layoutH = Math.round(heightM * pxPerM);
+    this.texScale = opts.texScale ?? 1;
+    this.canvas.width = Math.round(this.layoutW * this.texScale);
+    this.canvas.height = Math.round(this.layoutH * this.texScale);
     // A CPU-side canvas: uploading it to a texture then needs no read-back from the GPU.
     const ctx = this.canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) throw new Error('2D canvas is not available');
@@ -197,7 +209,8 @@ export class Panel {
 
   redraw(): void {
     if (!this.painter) return;
-    const p = new Painter(this.ctx, this.canvas.width, this.canvas.height);
+    this.ctx.setTransform(this.texScale, 0, 0, this.texScale, 0, 0);
+    const p = new Painter(this.ctx, this.layoutW, this.layoutH);
     this.painter(p);
     this.buttons = p.buttons;
     this.texture.needsUpdate = true;
@@ -215,7 +228,7 @@ export class Panel {
   buttonWorld(id: string, out: Vector3): Vector3 | null {
     const b = this.buttons.find((r) => r.id === id);
     if (!b) return null;
-    out.set(((b.x + b.w / 2) / this.canvas.width - 0.5) * this.widthM, (0.5 - (b.y + b.h / 2) / this.canvas.height) * this.heightM, 0);
+    out.set(((b.x + b.w / 2) / this.layoutW - 0.5) * this.widthM, (0.5 - (b.y + b.h / 2) / this.layoutH) * this.heightM, 0);
     this.mesh.updateWorldMatrix(true, false);
     return this.mesh.localToWorld(out);
   }
@@ -224,8 +237,8 @@ export class Panel {
     const b = this.hovered ? this.buttons.find((r) => r.id === this.hovered) : undefined;
     this.highlight.visible = !!b;
     if (!b) return;
-    const sx = this.widthM / this.canvas.width;
-    const sy = this.heightM / this.canvas.height;
+    const sx = this.widthM / this.layoutW;
+    const sy = this.heightM / this.layoutH;
     this.highlight.scale.set(b.w * sx, b.h * sy, 1);
     this.highlight.position.x = (b.x + b.w / 2) * sx - this.widthM / 2;
     this.highlight.position.y = this.heightM / 2 - (b.y + b.h / 2) * sy;
@@ -247,8 +260,8 @@ export class Panel {
     const x = lo.x + ld.x * t;
     const y = lo.y + ld.y * t;
     if (Math.abs(x) > this.widthM / 2 || Math.abs(y) > this.heightM / 2) return -1;
-    const px = (x / this.widthM + 0.5) * this.canvas.width;
-    const py = (0.5 - y / this.heightM) * this.canvas.height;
+    const px = (x / this.widthM + 0.5) * this.layoutW;
+    const py = (0.5 - y / this.heightM) * this.layoutH;
     for (const b of this.buttons) {
       if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) hit.button = b.id;
     }

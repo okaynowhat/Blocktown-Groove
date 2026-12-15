@@ -124,6 +124,8 @@ export interface ShopRow {
   id: string;
   name: string;
   status: string;
+  /** The status is good news (worn); otherwise it says how to get the piece. */
+  statusOk: boolean;
   label: string;
   enabled: boolean;
 }
@@ -131,7 +133,7 @@ export interface ShopRow {
 export interface ShopView {
   title: string;
   coins: string;
-  tab: 'outfit' | 'shop';
+  tab: 'outfit' | 'shop' | 'academy';
   rows: ShopRow[];
 }
 
@@ -142,14 +144,16 @@ export function paintShop(p: Painter, t: T, v: ShopView): void {
   p.text(v.title, p.w / 2, 24, 56, UI.accent, 'center');
   // The coins line, or a short message after a choice (up to two lines).
   p.text(v.coins, p.w / 2, 92, 38, UI.text, 'center', p.w - 80);
-  const tw = (p.w - pad * 2 - 30) / 2;
-  p.button('shop:tab:outfit', t('tabOutfit'), pad, 190, tw, 90, v.tab === 'outfit' ? 'selected' : 'normal');
-  p.button('shop:tab:shop', t('tabShop'), pad + tw + 30, 190, tw, 90, v.tab === 'shop' ? 'selected' : 'normal');
+  const tabs: readonly ['outfit' | 'shop' | 'academy', StringKey][] = [['outfit', 'tabOutfit'], ['shop', 'tabShop'], ['academy', 'tabAcademy']];
+  const tw = (p.w - pad * 2 - 20 * (tabs.length - 1)) / tabs.length;
+  tabs.forEach(([id, key], i) => p.button(`shop:tab:${id}`, t(key), pad + i * (tw + 20), 190, tw, 90, v.tab === id ? 'selected' : 'normal'));
   let y = 300;
   for (const r of v.rows) {
     p.text(r.name, pad, y + 6, 40);
-    if (r.status) p.text(r.status, pad, y + 52, 36, UI.good);
-    p.button(r.id, r.label, p.w - pad - 420, y, 420, 96, 'normal', r.enabled ? {} : { disabled: true });
+    if (r.status) p.text(r.status, pad, y + 52, 36, r.statusOk ? UI.good : UI.soft);
+    // A locked piece's button is short, leaving its line about how to get it room to fit.
+    const bw = r.enabled || !r.status ? 420 : 360;
+    p.button(r.id, r.label, p.w - pad - bw, y, bw, 96, 'normal', r.enabled ? {} : { disabled: true });
     y += 112;
   }
   const bw = (p.w - pad * 2 - 30) / 2;

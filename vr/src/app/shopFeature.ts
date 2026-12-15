@@ -1,4 +1,7 @@
-import { DISTRICT_ITEMS, SHOP_ITEMS, priceOf, type ItemId } from '../game/items';
+import { ACADEMY_PIECES, DISTRICT_ITEMS, SHOP_ITEMS, priceOf, type AcademyPieceId, type ItemId } from '../game/items';
+
+/** Which course gives each academy piece (the 2D wardrobe's lock lines, play.html line 3024). */
+const LOCK_ACAD = ['lockAcad', 'lockAcad2', 'lockAcad3', 'lockAcad4', 'lockAcad5', 'lockAcad6'] as const;
 import { LOOK_PARTS, NAMES, lookOf, stepName, stepPart } from '../game/looks';
 import { npcOf, spotToWorld } from '../game/rivals';
 import { shopAct } from '../game/shop';
@@ -40,7 +43,7 @@ export class ShopFeature implements Feature {
     return this.open;
   }
 
-  private tab: 'outfit' | 'shop' = 'outfit';
+  private tab: 'outfit' | 'shop' | 'academy' = 'outfit';
   private readonly sky: { x: number; z: number };
   private readonly mirrorHome: { x: number; z: number };
 
@@ -122,19 +125,23 @@ export class ShopFeature implements Feature {
 
   private rows(): ShopRow[] {
     const p = this.core.profile;
-    const ids: readonly ItemId[] = this.tab === 'outfit' ? DISTRICT_ITEMS : SHOP_ITEMS.map((s) => s.id);
+    const ids: readonly ItemId[] = this.tab === 'outfit' ? DISTRICT_ITEMS : this.tab === 'shop' ? SHOP_ITEMS.map((s) => s.id) : ACADEMY_PIECES;
     return ids.map((k) => {
       const owned = has(p, k);
       const price = priceOf(k);
       let label: string;
       let enabled = true;
+      let status = owned && p.wear[k] ? this.t('wearing') : '';
       if (owned) label = this.t(p.wear[k] ? 'takeOff' : 'wear');
       else if (price !== null) label = this.t('buyFor', price);
       else {
-        label = this.t('locked');
+        // An academy piece says which course gives it (the 2D lockAcad lines).
+        const course = ACADEMY_PIECES.indexOf(k as AcademyPieceId);
+        label = this.t(course >= 0 ? 'learnIt' : 'locked');
+        if (course >= 0) status = this.t(LOCK_ACAD[course] ?? 'lockAcad');
         enabled = false;
       }
-      return { id: `shop:item:${k}`, name: this.t(ITEM_NAME[k]), status: owned && p.wear[k] ? this.t('wearing') : '', label, enabled };
+      return { id: `shop:item:${k}`, name: this.t(ITEM_NAME[k]), status, statusOk: owned, label, enabled };
     });
   }
 
@@ -165,8 +172,8 @@ export class ShopFeature implements Feature {
       this.close();
       return true;
     }
-    if (id === 'shop:tab:outfit' || id === 'shop:tab:shop') {
-      this.tab = id === 'shop:tab:outfit' ? 'outfit' : 'shop';
+    if (id === 'shop:tab:outfit' || id === 'shop:tab:shop' || id === 'shop:tab:academy') {
+      this.tab = id === 'shop:tab:outfit' ? 'outfit' : id === 'shop:tab:shop' ? 'shop' : 'academy';
       this.redraw();
       return true;
     }

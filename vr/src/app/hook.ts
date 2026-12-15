@@ -38,12 +38,23 @@ export function buildHook(g: Game): Record<string, unknown> {
         place: g.places.open, placeMsg: g.places.msg ? g.places.msg.key : null, carryingKey: g.places.carryingKey,
         day: p ? g.places.day() : c.today(), fun: p ? JSON.parse(JSON.stringify(p.fun)) : null, chest: c.save.chest ? { c: c.save.chest.c } : null,
         codyHere: g.places.codyIsHere(), dieTumbling: g.places.die.tumbling, placeInfo: g.places.testInfo,
+        academy: g.academy.open ? {
+          course: g.academy.course, msg: g.academy.msg, note: g.academy.note, table: g.academy.table.visible,
+          board: g.academy.boardPose, armed: g.academy.plateArmed, uploads: g.academy.board.uploads,
+          lesson: g.academy.run ? {
+            c: g.academy.run.c, i: g.academy.run.i, step: g.academy.run.step, wrong: g.academy.run.wrong, doneNow: g.academy.run.doneNow,
+            mini: g.academy.run.spec.mini, r: g.academy.run.spec.r, m: JSON.parse(JSON.stringify(g.academy.run.m)),
+          } : null,
+        } : null,
+        acad: p ? [...p.acad] : null,
         shopOpen: g.shop.isOpen, mirror: [...g.shop.mirror.wearing], confetti: g.story.confetti.running,
         carry: document.querySelector('.hud-carry:not([hidden])')?.textContent ?? null,
       };
     },
     battleNotes: () => ({ time: battle.time(), notes: battle.notes().map((n) => ({ t: n.t, lane: n.lane, state: n.state })) }),
     stats: () => ({ frameMs: c.stats.frameMs, cpuMs: c.stats.cpuMs, calls: c.stats.calls, triangles: c.stats.triangles }),
+    /** The darkest the fade has been since the last call; calling clears it. */
+    darkPeak: () => c.comfort.takePeak(),
     warp: (tx: number, ty: number, faceTx: number, faceTy: number) => {
       const p = tileCenter(tx, ty);
       const f = tileCenter(faceTx, faceTy);
@@ -117,6 +128,17 @@ export function buildHook(g: Game): Record<string, unknown> {
     placePanelSeen: () => {
       const m = g.places.panel.mesh;
       return panelSeen(c.head, { x: m.position.x, y: m.position.y, z: m.position.z, yaw: m.rotation.y, pitch: 0 }, g.places.panel.widthM / 2, c.solidAt);
+    },
+    /** The academy board in plain view from the eye (map solids), and the distance to it. */
+    boardSeen: () => {
+      const m = g.academy.board.mesh;
+      const seen = panelSeen(c.head, { x: m.position.x, y: m.position.y, z: m.position.z, yaw: m.rotation.y, pitch: 0 }, g.academy.board.widthM / 2, c.solidAt);
+      return { seen, dist: Math.hypot(m.position.x - c.head.x, m.position.y - c.head.y, m.position.z - c.head.z) };
+    },
+    /** The academy's GO button in the VR reference space, so a test can press it with a controller. */
+    goInRig: () => {
+      const v = c.player.rig.worldToLocal(g.academy.table.localToWorld(new Vector3(0, 0.02, 0)));
+      return { x: v.x, y: v.y, z: v.z };
     },
     /** The big die in the VR reference space, so a test can touch it with a controller. */
     dieInRig: () => {

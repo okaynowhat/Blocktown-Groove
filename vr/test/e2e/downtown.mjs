@@ -31,7 +31,7 @@ function fullSave(lang) {
     wear: flags([...items, ...owned], true), done: flags(['r1', 'r2', 'r3', 'boss'], true),
     best: { r1: 2400, r2: 2600, r3: 2000, boss: 3100 }, node: { height: 21, pending: 2, rejected: 3 },
   };
-  return JSON.stringify({ fmt: 3, lang, cur: 0, slots: [profile, null, null] });
+  return JSON.stringify({ fmt: 4, lang, cur: 0, slots: [profile, null, null] });
 }
 
 export async function downtownTests(h) {
@@ -379,15 +379,15 @@ export async function downtownTests(h) {
     const st = await stored(page);
     const keys = await page.evaluate(() => Object.keys(localStorage));
     const backup = keys.find((k) => k.startsWith('blocktown-groove-vr-v1-backup-'));
-    check('the migrated save is format 3 with the 0.1.0 settings, and the original is kept as a backup',
-      st.fmt === 3 && st.slots[0].settings.move === 'smooth' && st.slots[0].settings.hand === 'left' && !!backup
+    check('the migrated save is format 4 with the 0.1.0 settings, and the original is kept as a backup',
+      st.fmt === 4 && st.slots[0].settings.move === 'smooth' && st.slots[0].settings.hand === 'left' && !!backup
       && (await page.evaluate((k) => localStorage.getItem(k), backup)) === old && !!h1,
       JSON.stringify({ fmt: st.fmt, settings: st.slots[0].settings, keys }));
     await shot(page, 'f2-migrated-play');
     await page.reload();
     await page.waitForSelector('.slots');
     const backups = (await page.evaluate(() => Object.keys(localStorage))).filter((k) => k.startsWith('blocktown-groove-vr-v1-backup-'));
-    check('the conversion happens once: a reload makes no second backup', backups.length === 1 && (await stored(page)).fmt === 3, `${backups.length} backups`);
+    check('the conversion happens once: a reload makes no second backup', backups.length === 1 && (await stored(page)).fmt === 4, `${backups.length} backups`);
     check('no console errors (migration)', errors.length === 0, errors.slice(0, 3).join(' | '));
     await context.close();
   }
@@ -657,14 +657,11 @@ export async function downtownTests(h) {
     await sleep(300);
     await press(page, 'right', 'b-button');
     await aim(page, 'right', 'vrDialog', 'menu:profiles');
-    // Records the darkest the view gets, sampled in the page every few milliseconds.
-    await page.evaluate(() => {
-      window.__darkest = 0;
-      window.__darkTimer = setInterval(() => { window.__darkest = Math.max(window.__darkest, window.__btg.snapshot().darkness); }, 5);
-    });
+    // The app records the darkest the fade gets, so a slow machine cannot miss the peak between samples.
+    await page.evaluate(() => { window.__btg.darkPeak(); });
     await aim(page, 'right', 'vrDialog', 'profile:new:1');
     await sleep(1500);
-    const darkest = await page.evaluate(() => { clearInterval(window.__darkTimer); return window.__darkest; });
+    const darkest = await page.evaluate(() => window.__btg.darkPeak());
     await waitFor(page, () => window.__btg.snapshot().darkness < 0.02, undefined, 5000);
     await sleep(300);
     const sw = await snap(page);

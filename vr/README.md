@@ -1,6 +1,6 @@
 # Blocktown Groove VR
 
-Version 0.3.0 (alpha), "Downtown places". A 3D WebXR version of [Blocktown Groove](../README.md) for Meta Quest headsets
+Version 0.4.0 (alpha), "Block Academy". A 3D WebXR version of [Blocktown Groove](../README.md) for Meta Quest headsets
 (Quest 2, 3, 3S and Pro) in the Meta Quest Browser, with a keyboard and mouse fallback on any desktop browser.
 
 You arrive in Downtown, the same blocky city as the 2D game (built from the same map rules), and play its
@@ -9,7 +9,9 @@ Dance Floor, then dance against The Groovemaster for the Groove Crown. Between b
 on foot for Pizza Pat, buy and wear outfit pieces from Stylist Sky, check the blocks that arrive at your own
 node, and place and break blocks anywhere on open ground. Six places each hold a small game with a
 Bitcoin idea in it: the miner's hut, the buried chest, the two-key vault, the Lightning kiosk, the notice
-board and Copycat Cody. Up to three players can share one browser.
+board and Copycat Cody. Professor Block runs the Block Academy: six courses of seven short lessons each
+about how money and Bitcoin work, with the 2D game's text, questions and mini-games. Up to three players
+can share one browser.
 
 Everything is in this folder. The app is plain static files: no server code, no network requests, no
 analytics and nothing loaded from other sites. Progress is saved in the browser (`localStorage`).
@@ -69,8 +71,15 @@ dependency). It writes screenshots to `test-results/` (or to the folder in `E2E_
   frame, at most 400 kB of texture uploads per judged note in a battle, and none while hovering buttons.
   The draw call and triangle budgets are also checked during the event and a delivery.
 
-`E2E_ONLY=downtown npm run e2e` runs only the 0.2.0 and 0.3.0 checks, and `E2E_ONLY=places` only the 0.3.0
-ones: every place finished on desktop and in emulated VR, the chest dug up by a second player, Cody's yes
+`E2E_ONLY=academy npm run e2e` runs only the 0.4.0 checks: a whole course on desktop with a wrong answer
+on every question, locked courses and lessons, leaving a lesson (Back, walking away, reloading) and
+starting it again, course 2 opening after course 1, a replayed lesson paying nothing, the board blocking
+battles and deliveries and the other way round, switching player, another tab, every mini-game played and
+photographed in both languages, two mini-game lessons in emulated VR (GO pressed by hand on the table and
+with the ray), the headset taken off and VR left in the middle of a lesson, the draw call budgets with the
+board open, and the migration of a real 0.3.0 save (`test/fixtures/save-0.3.0.json`).
+
+`E2E_ONLY=downtown npm run e2e` runs the checks from 0.2.0 on, and `E2E_ONLY=places` those from 0.3.0 on: every place finished on desktop and in emulated VR, the chest dug up by a second player, Cody's yes
 and no, the daily limits across a day change (the test hook sets the day), places and battles blocking
 each other, leaving in the middle, and the migration of a real 0.2.0 save (`test/fixtures/save-0.2.0.json`).
 
@@ -97,6 +106,7 @@ with `?debug=1`, on `localhost` or on `file://` pages.
 | Menu | B or Y, or the Menu button on your wrist panel. |
 | Wrist panel | Look at the inside of your other wrist: coins, blocks, chain height, goal and how many outfit pieces you have. |
 | Pizza | During a delivery the box rides in your other hand, with the seconds left on its lid. |
+| Academy | Point at the board and pull the trigger to choose courses, lessons and answers. Touch the big round orange GO button on the small table in front of you (or point at Next or GO on the board, or press A or X) to turn pages and play the mini-games. "Page before" and "Read again" are on the board. |
 
 Hand tracking is not supported yet: if only hands are tracked, a panel asks the player to pick up the controllers.
 
@@ -111,6 +121,7 @@ Hand tracking is not supported yet: if only hands are tracked, a panel asks the 
 | Wardrobe buttons | Click them (they are in the world, beside Stylist Sky) |
 | Dance | Arrow keys (or W A S D) |
 | Accept / reject the block at your node | 1 / 2 (or click the buttons) |
+| Academy | Click the board's buttons; E (or Enter or Space) also presses Next or GO |
 | Menu (pause) | Esc or P, or the Menu button |
 
 The menu has Resume, Settings, Language, Goals, Freeplay, Switch player, What's new and (in VR) Exit VR.
@@ -158,6 +169,52 @@ A new player starts with 10 building blocks. Breaking a placed block gives it ba
 node pays nothing, but at chain heights 20, 40 and 60 you get 10 blocks. Blocks cannot be placed on the
 spawn, the node, the places or where characters stand.
 
+## Block Academy
+
+Professor Block stands at his 2D corner (2, 1). "Visit the Block Academy" (E or A) opens a large board
+(1.7 by 1.5 m) 1.6 to 1.9 m from your eyes, beside him so that he stands next to it in plain sight
+(every letter is at least 1.0 degree tall there). The board is placed once and stays where it is, like a
+real board: it does not follow your head. It is placed again (a jump, no animation) only when you walk
+or teleport more than 0.6 m from where it was put. It lists the six courses as numbered tabs, the chosen
+course's lessons with a tick on those passed, and the 2D game's note, word for word: "This is for
+learning how money works. It is not advice to buy anything." The same note is the foot line of every
+lesson page, as in 2D.
+
+A lesson is one idea per page: three story pages, the mini-game if the lesson has one, the question with
+three answers, and the answer explained. Courses 2 to 6 also have a note for grown-ups behind its own
+button (never shown unasked). Story pages after the first have a "Previous page" button, and the question
+page has "Read again", which goes back to the first story page without storing or paying anything (both
+are VR additions; 2D lessons only go forward). In VR a small table with a big round orange GO button is
+put within reach between you and the board when a lesson starts (and again when the board moves): never
+in a wall (with no room there is no table, and the board's buttons do everything) and never where a
+hand already is, and a hand must first move away from it before it can press it. Touching it turns the
+page or plays the mini-game; GO and Next on the board, and A or E, do the same, but at most one page
+turns in 0.3 seconds. Nothing is timed. Blocks cannot be placed or broken while the board is open.
+
+| Course | Mini-games (lesson) | Finishing it gives |
+|---|---|---|
+| 1 Basics | Mining: guess below the target (4) | Orange Hoodie, "Block Scholar" |
+| 2 Going deeper | The waiting room: pick a fee (2); Lightning: open, pay 5 times, close (6) | Scholar Gown, "Block Master" |
+| 3 In the real world | The ten-minute clock: pick what the puzzle becomes (2) | Block Medal, "Block Captain" |
+| 4 Looking closer | Fingerprints for data: four words and their SHA-256 start (1) | Graduate Sash, "Block Legend" |
+| 5 Using it wisely | Where secrets come from: six dice rolls (2) | Laurel Wreath, "Block Guardian" |
+| 6 The bigger picture | Counting in blocks: four halvings (1); Spot the scam: four messages (5) | Star Cape, "Block Grandmaster" |
+
+Every text, answer and number is the 2D game's (`src/i18n/academyStrings.ts` is generated from
+`../play.html` by `scripts/make-academy-strings.mjs`, and the tests compare every string and replay
+scripted lessons through the 2D code). A lesson's first pass pays 15 coins; a passed lesson can be taken
+again for nothing. Course N+1 opens when course N is finished, and a lesson when the one before it is
+passed, as in 2D. A wrong answer says "Not quite" and stays on the question, as in 2D. A lesson can be
+left on any page (Back, walking away, the menu, leaving VR, switching player): it starts again at its
+first page next time, and progress is only stored when a question is answered right, so nothing is lost
+and nothing is paid twice. While the board is open no battle, event, delivery, place or node key starts,
+and it does not open while one of those runs. The city is not frozen; the menu, the break reminder and
+taking the headset off pause as everywhere else.
+
+All six academy pieces are shown on the player's figure in VR (in 2D only the hoodie and the gown are
+drawn on the player). The wardrobe has a third tab, Academy, listing them and how to earn them; nothing
+in the academy can be bought.
+
 ## The places
 
 Each place has a "?" sign above it. Walk up and press Visit (E or A); its panel opens beside it. While a
@@ -185,33 +242,41 @@ src/
   app/                  game.ts (the coordinator and frame loop), modes.ts (the state machine), core.ts
                         (shared services), one module per feature: building, locomotion, cast (characters),
                         battleFlow, nodeFeature, storyFeature, zoneFeature, deliveryFeature, shopFeature,
-                        profilesFeature, placesFeature, overlays (menus), huds, pointer, saving; pages.ts and dialogs.ts
-                        (menu pages as data), worldPanels.ts and placePanels.ts (panel painters), placement.ts (panel poses)
+                        profilesFeature, placesFeature, academyFeature, overlays (menus), huds, pointer, saving;
+                        pages.ts and dialogs.ts (menu pages as data), worldPanels.ts, placePanels.ts and
+                        academyPanels.ts (panel painters), placement.ts (panel poses)
   world/                map generation (map.ts, same rules as the 2D game), city layout, collision,
                         placed-block grid and ray, meshing, sky, figures with outfits, node, confetti,
                         the places' props, signs, die and key
   game/                 rivals and characters as data, story, the six places (places.ts, zoneDancers.ts), chart generator, judging and grades, songs,
-                        the event, deliveries, items and shop, looks, node rules, progress, battle (3D)
+                        the event, deliveries, items and shop, looks, node rules, progress, the academy's
+                        lessons and mini-games (academy.ts), battle (3D)
   audio/                Web Audio synth and the pausable game clock
   xr/                   session start, controllers, teleport arc maths and visuals, comfort vignette and fade
   desktop/              keyboard and mouse
   ui/                   canvas-texture panels, dialogs, start screen, desktop HUD
-  i18n/                 every visible string in English and Estonian
+  i18n/                 every visible string in English and Estonian (academyStrings.ts is generated)
   save/                 save format (players, validation, migration), player slots, safe storage
 test/unit/              vitest tests for the pure logic, parity with ../play.html, and panel layouts
-test/fixtures/          downtown-parity.json (the 2D game's Downtown data and rules) and a real 0.1.0 save
-test/parity2d.mjs       reads the 2D game's data and rules out of ../play.html, and runs its places in a sandbox
+test/fixtures/          downtown-parity.json (the 2D game's Downtown and academy data and rules) and real
+                        0.1.0, 0.2.0 and 0.3.0 saves
+test/parity2d.mjs       reads the 2D game's data and rules out of ../play.html, and runs its places and
+                        academy in a sandbox
 test/placeScenarios.mjs scripted visits to the places, replayed through the 2D and the VR rules
-test/e2e/               headless Chromium checks (run.mjs, downtown.mjs) and the IWER emulator entry
-scripts/                build.mjs (esbuild build and dev server), make-parity-fixture.mjs
+test/academyScenarios.mjs  scripted lessons of every course, replayed through the 2D and the VR rules
+test/e2e/               headless Chromium checks (run.mjs, downtown.mjs, places.mjs, academy.mjs) and the
+                        IWER emulator entry
+scripts/                build.mjs (esbuild build and dev server), make-parity-fixture.mjs,
+                        make-academy-strings.mjs
 ```
 
 ## Save data
 
-`localStorage` key `blocktown-groove-vr-v1`, JSON with `fmt: 3`: the language, the current player, three
+`localStorage` key `blocktown-groove-vr-v1`, JSON with `fmt: 4`: the language, the current player, three
 player slots and the buried chest (shared by every player on the device). Each player has a preset name and look, their own settings, coins, blocks, placed blocks,
 outfit pieces (won, bought and worn), beaten rivals, best scores per song, node state and the places'
-state (the hut's rolls today, the vault, the Lightning lane, the board, Cody). Every field is
+state (the hut's rolls today, the vault, the Lightning lane, the board, Cody) and the academy lessons
+passed (one number per course, a bit per lesson). Every field is
 type checked on load; a field with a bad value goes back to its default and the player is told; coins
 are clamped to 21 million. Placed blocks that the building rules would not allow (inside buildings, on
 reserved tiles, floating) are dropped and returned to the block supply.
@@ -219,6 +284,13 @@ reserved tiles, floating) are dropped and returned to the block supply.
 - Too large counts (blocks, best scores, chain height) are clamped, not reset. If a player slot had to
   be dropped or repaired, the original text is backed up first. At most three backups are kept (the
   newest), and the same text is never backed up twice.
+- A finished course always owns its piece: if the progress says a course is finished but the piece is
+  missing, the piece is filled in on load (nothing is paid and nothing is taken away).
+- A 0.3.0 save (`fmt: 3`) is converted to format 4 with no lessons passed; its original is backed up
+  first and the new format is written once. Format 4 is a new number because 0.3.0 would drop the
+  academy progress and pieces it does not know and save over them; it leaves a format 4 save alone.
+  Academy progress is checked per course: a whole number 0 to 127 (bits above the seventh lesson are
+  dropped, anything else resets that course only, after a backup).
 - A 0.2.0 save (`fmt: 2`) is converted to format 3 with no places played and no chest; its original is
   backed up first and the new format is written once. Format 3 is a new number because the chest holds
   coins: an older version leaves a format 3 save alone instead of dropping the chest.
@@ -227,7 +299,7 @@ reserved tiles, floating) are dropped and returned to the block supply.
   `blocktown-groove-vr-v1-backup-<time>`, then the converted save is written once.
 - Data that is not readable JSON is first copied to a backup key in the same way; if even the copy fails,
   the game does not save at all and says so.
-- A save from a newer version of the game (`fmt` above 3) is never touched: the game runs without saving
+- A save from a newer version of the game (`fmt` above 4) is never touched: the game runs without saving
   and tells the player.
 - The game remembers the exact save it last read or wrote. If another tab has saved since, it does not
   write over it: a tab with nothing unsaved takes over the newer progress (keeping its own current
@@ -241,15 +313,22 @@ This is an alpha. What has and has not been checked:
 - **Not yet run on a real headset.** Everything VR was tested only in headless Chromium with the IWER
   WebXR emulator (an emulated Quest 3). Real-device behaviour still needs checking: frame rate on Quest 2,
   reach and height of the dance pads, how readable the panels are, haptics, the wrist panel angle, the
-  pizza box in the hand, the event board, touching the die and the node key, the seated offset, audio latency, and what happens when the
+  pizza box in the hand, the event board, touching the die, the node key and the academy's GO button, the
+  seated offset, audio latency, and what happens when the
   headset is taken off.
 - Performance was measured only in software rendering (SwiftShader), which says little about a Quest.
   At the start position: 11 draw calls and about 21,900 triangles on desktop (under 1 ms of our own CPU
   time per frame); in emulated VR (both eyes) 32 draw calls and about 44,100 triangles. The heaviest
   scene in VR is a delivery with the box in hand (48 draw calls, about 44,800 triangles); a battle is 46,
-  a place panel open 34, the Shrinking Dance Floor 34. The bundle is 742 KiB.
-- One district (Downtown), without its cars. Captain Coral, Marshal Max,
-  Professor Block and Foreman Flo stand where the 2D map puts them and say their activities come later.
+  a place panel open 34, the Shrinking Dance Floor 34, a lesson with the GO table in reach 20 (about
+  43,100 triangles). The bundle is 840 KiB (742 KiB in 0.3.0; the academy's text in two languages is most
+  of the growth). The academy board's canvas is 893 x 788 pixels (laid out at 1190 x 1050), so a page
+  turn uploads at most 2.8 MB, and an action that changes nothing on the board uploads nothing.
+- The academy's board and GO table were checked only in the emulator and with layout maths: the reading
+  distance, the 1.0 degree letter size, and the GO button's reach for a 140 cm child need a real headset.
+- One district (Downtown), without its cars. Captain Coral, Marshal Max and Foreman Flo stand where the
+  2D map puts them and say their activities come later. All six academy courses are at Professor Block's
+  Downtown spot, which is also how 2D works (every district's Professor Block opens the same academy).
   Other districts, quests and online play from the 2D game are not here either.
 - Foreman Flo's straw hat (a Sunset Shore piece) is not modelled.
 - Only placed blocks can be broken; the city's buildings cannot.

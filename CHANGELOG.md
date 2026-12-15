@@ -16,6 +16,8 @@ in [docs/FORMATS.md](docs/FORMATS.md).
   the wardrobe and shop, and three players. Details are in the VR changelog.
 - VR 0.3.0 "Downtown places": the miner's hut, buried chest, two-key vault, Lightning kiosk,
   notice board and Copycat Cody as hands-on games.
+- VR 0.4.0 "Block Academy": all six courses of seven lessons with their mini-games, taught on a
+  board beside Professor Block.
 
 ## [1.0.0-rc.13] - 2026-12-13
 

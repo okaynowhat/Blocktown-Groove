@@ -12,7 +12,7 @@ const AT = { hut: [6, 6], chest: [6, 15], vault: [46, 15], kiosk: [26, 33], boar
 // Days ahead of the real clock: a day earlier than one already seen counts as that one (VR).
 const DAY = Math.floor(Date.now() / 86400000) + 10;
 
-/** A format 3 save: one player with coins to spend, the story done (so no goal pages pop up). */
+/** A format 4 save: one player with coins to spend, the story done (so no goal pages pop up). */
 function saveWith(over = {}, extra = {}) {
   const flags = (keys, v) => Object.fromEntries(keys.map((k) => [k, v]));
   const p = {
@@ -22,7 +22,7 @@ function saveWith(over = {}, extra = {}) {
     owned: flags(['phones', 'cape', 'pack', 'party', 'visor'], false), wear: {}, done: flags(['r1', 'r2', 'r3', 'boss'], true),
     best: {}, node: { height: 0, pending: 0, rejected: 0 }, crownSeen: true, ...over,
   };
-  return JSON.stringify({ fmt: 3, lang: 'en', cur: 0, slots: [p, null, null], chest: null, ...extra });
+  return JSON.stringify({ fmt: 4, lang: 'en', cur: 0, slots: [p, null, null], chest: null, ...extra });
 }
 
 export async function placesTests(h) {
@@ -77,7 +77,7 @@ export async function placesTests(h) {
     await sleep(300);
   };
 
-  // ---------- a real 0.2.0 save becomes format 3 without loss ----------
+  // ---------- a real 0.2.0 save becomes format 4 without loss ----------
   async function migrateTest() {
     const old = readFileSync(join(h.root, 'test/fixtures/save-0.2.0.json'), 'utf8').trim();
     const { context, page, errors } = await newPage(undefined, { noPointerLock: true });
@@ -86,8 +86,8 @@ export async function placesTests(h) {
     const st = await stored(page);
     const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('-backup-')));
     const o = JSON.parse(old);
-    check('a real 0.2.0 save becomes format 3, every player kept, and the original is backed up once',
-      st.fmt === 3 && st.chest === null && st.slots.length === 3 && st.slots[0].coins === o.slots[0].coins && st.slots[1].ni === o.slots[1].ni
+    check('a real 0.2.0 save becomes format 4, every player kept, and the original is backed up once',
+      st.fmt === 4 && st.chest === null && st.slots.length === 3 && st.slots[0].coins === o.slots[0].coins && st.slots[1].ni === o.slots[1].ni
       && keys.length === 1 && (await page.evaluate((k) => localStorage.getItem(k), keys[0])) === old);
     await play(page);
     check('the migrated player plays on', (await snap(page)).coins === o.slots[0].coins && errors.length === 0, errors.slice(0, 2).join(' | '));
@@ -285,7 +285,9 @@ export async function placesTests(h) {
     const bad = (await snap(page)).placeInfo.boardBad;
     const seed0 = (await snap(page)).placeInfo.boardSeed;
     await click(page, `place:board:pick:${(bad + 1) % 3}`);
-    check(`board (${L}): a real stamp is not the fake, and a new board comes (no second guess)`, (await snap(page)).placeMsg === 'boardNo' && (await snap(page)).placeInfo.boardSeed !== seed0);
+    const bw = await snap(page);
+    check(`board (${L}): a real stamp is not the fake, and a new board comes (no second guess)`, bw.placeMsg === 'boardNo' && bw.placeInfo.boardSeed !== seed0,
+      `message ${bw.placeMsg}, place ${bw.place}, board ${seed0} then ${bw.placeInfo.boardSeed}, picked ${(bad + 1) % 3}, fake was ${bad}`);
     for (let i = 0; i < 4; i++) await click(page, `place:board:pick:${(await snap(page)).placeInfo.boardBad}`);
     const b1 = await snap(page);
     check('the fake pays 2 coins three times a day, then only praise', b1.coins === b0 + 6 && b1.placeMsg === 'boardOk0');
@@ -302,11 +304,18 @@ export async function placesTests(h) {
     check('no battle starts while a place panel is open', disabled);
     await resume(page);
     await closePlace(page);
-    await page.evaluate(() => window.__btg.warp(38, 24, 36, 24));
-    await waitFor(page, () => window.__btg.snapshot().talk === 'job');
-    await page.keyboard.press('KeyE');
-    await page.click('[data-id="fee:0"]');
-    await waitFor(page, () => window.__btg.snapshot().delivery);
+    // The destination is random: one that happens to be at the kiosk is delivered and another taken.
+    for (let i = 0; i < 6; i++) {
+      await page.evaluate(() => window.__btg.warp(38, 24, 36, 24));
+      await waitFor(page, () => window.__btg.snapshot().talk === 'job');
+      await page.keyboard.press('KeyE');
+      await page.click('[data-id="fee:0"]');
+      await waitFor(page, () => window.__btg.snapshot().delivery);
+      const dest = (await snap(page)).delivery.dest;
+      if (Math.hypot(dest.x - (AT.kiosk[0] * 2 + 5), dest.z - (AT.kiosk[1] * 2 + 1)) > 8) break;
+      await page.evaluate(({ x, z }) => window.__btg.warpTo(x, z), dest);
+      await waitFor(page, () => !window.__btg.snapshot().delivery);
+    }
     await goTo(page, 'kiosk');
     await page.keyboard.press('KeyE');
     await sleep(400);

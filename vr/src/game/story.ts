@@ -4,7 +4,7 @@
  * 2346), and beating the boss wins the crown. The objective order is the 2D objective()
  * (play.html lines 2756 to 2762). Pure functions of a profile.
  */
-import { DISTRICT_ITEMS, SHOP_ITEMS, isDistrictItem, type ItemId } from './items';
+import { DISTRICT_ITEMS, OWNED_ITEMS, isDistrictItem, type ItemId } from './items';
 import { BOSS_NEEDS, RIVALS, type RivalSpec } from './rivals';
 import type { Profile } from '../save/schema';
 
@@ -59,14 +59,14 @@ export function freeplayOpen(p: Profile, r: RivalSpec): boolean {
 export function wornItems(p: Profile): ItemId[] {
   const out: ItemId[] = [];
   for (const k of DISTRICT_ITEMS) if (p.items[k] && p.wear[k]) out.push(k);
-  for (const s of SHOP_ITEMS) if (p.owned[s.id] && p.wear[s.id]) out.push(s.id);
+  for (const k of OWNED_ITEMS) if (p.owned[k] && p.wear[k]) out.push(k);
   return out;
 }
 
-/** How many of the ten Downtown pieces (five won, five bought) the player has. */
+/** How many of the sixteen pieces (five won in the city, five bought, six from the academy) the player has. */
 export function piecesOwned(p: Profile): number {
   let n = 0;
   for (const k of DISTRICT_ITEMS) if (p.items[k]) n++;
-  for (const s of SHOP_ITEMS) if (p.owned[s.id]) n++;
+  for (const k of OWNED_ITEMS) if (p.owned[k]) n++;
   return n;
 }

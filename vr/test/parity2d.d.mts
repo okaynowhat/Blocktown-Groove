@@ -65,6 +65,14 @@ export interface PlaceRun2d {
   board: { seed: number; bad: number; flip: number } | null;
   offer: number | null;
 }
+export interface AcademyRun2d {
+  /** The last sound the 2D lesNext() played in this step, or null. */
+  sound: string | null;
+  les: { c: number; i: number; step: number; wrong: boolean; doneNow: boolean; mini: unknown } | null;
+  coins: number;
+  owned: string[];
+  done: number[];
+}
 export interface Snapshot {
   rows: string[];
   samChart: [number, number][];
@@ -87,6 +95,15 @@ export interface Snapshot {
   spots: Spot2d[];
   placeRuns: PlaceRun2d[];
   stamps: { seed: number; flip: number; bits: number[] }[];
+  academy: {
+    courses: { p: string; key: string; L: { r: number; mini: string | null }[] }[];
+    scams: number[];
+    hwords: string[];
+    fingerprints: string[];
+    runs: AcademyRun2d[];
+    stringKeys: number;
+    stringsDigest: string;
+  };
 }
 export interface Loaded extends Omit<Snapshot, 'rows' | 'samChart' | 'charts' | 'downtown' | 'palettes' | 'names' | 'itemColors' | 'shop' | 'dfee'> {
   L: Record<'en' | 'et', Record<string, string>>;
@@ -107,4 +124,5 @@ export interface Loaded extends Omit<Snapshot, 'rows' | 'samChart' | 'charts' | 
 export const PLAY_PATH: string;
 export const hasPlay: boolean;
 export function load2d(): Loaded;
+export function academyKeys(en: Record<string, string>): string[];
 export function snapshot(o: Loaded): Snapshot;

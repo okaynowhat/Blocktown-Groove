@@ -47,7 +47,7 @@ describe('parseSave', () => {
     ['{"fmt":"1"}', 'shape'],
     ['{"fmt":0}', 'shape'],
     ['{"fmt":1.5}', 'shape'],
-    ['{"fmt":4}', 'newer'],
+    ['{"fmt":5}', 'newer'],
   ])('refuses %s as %s', (text, reason) => {
     expect(parseSave(text, 'en')).toEqual({ kind: 'unreadable', reason });
   });
@@ -66,9 +66,9 @@ describe('parseSave', () => {
   });
 
   it('fills missing fields with defaults without calling them damaged', () => {
-    const r = parseSave('{"fmt":3}', 'et');
+    const r = parseSave('{"fmt":4}', 'et');
     expect(r).toEqual({ kind: 'ok', data: defaultSave('et'), issues: [], migrated: false });
-    const p = parseSave('{"fmt":3,"slots":[{},null,null]}', 'et');
+    const p = parseSave('{"fmt":4,"slots":[{},null,null]}', 'et');
     expect(p.kind === 'ok' && p.data.slots[0]).toEqual(newProfile());
   });
 });
@@ -336,7 +336,7 @@ describe('format 3: places and the shared chest (0.3.0)', () => {
     expect(r.migrated).toBe(true);
     expect(r.issues).toEqual([]);
     const old = JSON.parse(real) as { cur: number; lang: string; slots: (Record<string, unknown> | null)[] };
-    expect(r.data.fmt).toBe(3);
+    expect(r.data.fmt).toBe(SAVE_FORMAT);
     expect(r.data.lang).toBe(old.lang);
     expect(r.data.cur).toBe(old.cur);
     expect(r.data.chest).toBeNull();
@@ -346,9 +346,13 @@ describe('format 3: places and the shared chest (0.3.0)', () => {
         return;
       }
       const p = r.data.slots[i]!;
-      const { fun, ...rest } = p;
-      expect(rest).toEqual(s);
+      const { fun, acad, owned, wear, ...rest } = p;
+      const { owned: oldOwned, wear: oldWear, ...oldRest } = s as { owned: Record<string, boolean>; wear: Record<string, boolean> };
+      expect(rest).toEqual(oldRest);
+      expect(wear).toEqual({ ...oldWear, hoodie: true, gown: true, medal: true, sash: true, laurel: true, starcape: true });
+      expect(owned).toEqual({ ...oldOwned, hoodie: false, gown: false, medal: false, sash: false, laurel: false, starcape: false });
       expect(fun).toEqual(newPlaceState());
+      expect(acad).toEqual([0, 0, 0, 0, 0, 0]);
     });
   });
 
@@ -386,5 +390,101 @@ describe('format 3: places and the shared chest (0.3.0)', () => {
     // The lane never holds more than the 12 coins it is opened with.
     expect(r.data.slots[0]!.fun).toEqual({ mine: { day: 20000, left: 12, t: 8, n: 2 }, vault: -1, lane: 12, notes: { day: 20000, n: 5 }, cody: -1, nos: 4, tried: 0, maxDay: 20001, paid: 0 });
     expect(r.issues).toEqual(['slots.0.fun.vault', 'slots.0.fun.cody', 'slots.0.fun.paid']);
+  });
+});
+
+describe('format 4: Block Academy progress (0.4.0)', () => {
+  const real = readFileSync(fileURLToPath(new URL('../fixtures/save-0.3.0.json', import.meta.url)), 'utf8');
+  const ACAD_OFF = { hoodie: false, gown: false, medal: false, sash: false, laurel: false, starcape: false };
+  const ACAD_ON = { hoodie: true, gown: true, medal: true, sash: true, laurel: true, starcape: true };
+
+  it('converts a real 0.3.0 save without loss, with no lessons taken', () => {
+    const r = parseSave(real, 'en');
+    expect(r.kind).toBe('ok');
+    if (r.kind !== 'ok') return;
+    expect(r.migrated).toBe(true);
+    expect(r.issues).toEqual([]);
+    const old = JSON.parse(real) as { cur: number; lang: string; chest: unknown; slots: (Record<string, unknown> | null)[] };
+    expect(r.data.fmt).toBe(4);
+    expect(r.data.lang).toBe(old.lang);
+    expect(r.data.cur).toBe(old.cur);
+    expect(r.data.chest).toEqual(old.chest ?? null);
+    old.slots.forEach((s, i) => {
+      if (!s) {
+        expect(r.data.slots[i]).toBeNull();
+        return;
+      }
+      const { acad, owned, wear, ...rest } = r.data.slots[i]!;
+      const { owned: oldOwned, wear: oldWear, ...oldRest } = s as { owned: Record<string, boolean>; wear: Record<string, boolean> };
+      expect(rest).toEqual(oldRest);
+      expect(owned).toEqual({ ...oldOwned, ...ACAD_OFF });
+      expect(wear).toEqual({ ...oldWear, ...ACAD_ON });
+      expect(acad).toEqual([0, 0, 0, 0, 0, 0]);
+    });
+  });
+
+  it('backs up the 0.3.0 text once before writing format 4', () => {
+    const st = new MemStorage();
+    st.map.set(SAVE_KEY, real);
+    const a = new SaveStore(st, () => 5);
+    const r = a.load('en');
+    expect(r.migrated).toBe(true);
+    expect(st.map.get(backupKeyFor(5))).toBe(real);
+    expect(a.save(r.data)).toBe('saved');
+    expect((JSON.parse(st.map.get(SAVE_KEY)!) as { fmt: number }).fmt).toBe(4);
+    const again = new SaveStore(st, () => 6).load('en');
+    expect(again.migrated).toBeFalsy();
+    expect(st.map.has(backupKeyFor(6))).toBe(false);
+  });
+
+  it('round-trips academy progress and pieces', () => {
+    const s = defaultSave('et');
+    const p = newProfile(2, 0);
+    p.acad = [127, 127, 5, 0, 0, 0];
+    p.owned.hoodie = true;
+    p.owned.gown = true;
+    p.wear.gown = false;
+    s.slots[0] = p;
+    const r = parseSave(JSON.stringify(s), 'en');
+    expect(r.kind).toBe('ok');
+    if (r.kind !== 'ok') return;
+    expect(r.issues).toEqual([]);
+    expect(r.data.slots[0]).toEqual(p);
+  });
+
+  it('checks each course on its own: keeps good ones, drops extra bits, resets wrong types', () => {
+    const r = validateSave({ fmt: 4, slots: [{ acad: [127, 255, -1, 2.5, '3', 64] }, null, null] }, 'en');
+    expect(r.data.slots[0]!.acad).toEqual([127, 127, 0, 0, 0, 64]);
+    expect(r.issues).toEqual(['slots.0.acad.1', 'slots.0.acad.2', 'slots.0.acad.3', 'slots.0.acad.4']);
+    for (const bad of [[1, 2, 3], { 0: 1 }, 'x', 7]) {
+      const b = validateSave({ fmt: 4, slots: [{ acad: bad }, null, null] }, 'en');
+      expect(b.data.slots[0]!.acad).toEqual([0, 0, 0, 0, 0, 0]);
+      expect(b.issues).toEqual(['slots.0.acad']);
+    }
+  });
+
+  it('backs up the text before repairing damaged academy progress', () => {
+    const st = new MemStorage();
+    const s = defaultSave('en');
+    s.slots[0] = newProfile(0, 0);
+    const text = JSON.stringify({ ...s, slots: [{ ...s.slots[0], acad: [1, 'x', 0, 0, 0, 0] }, null, null] });
+    st.map.set(SAVE_KEY, text);
+    const r = new SaveStore(st, () => 9).load('en');
+    expect(r.backupKey).toBe(backupKeyFor(9));
+    expect(st.map.get(backupKeyFor(9))).toBe(text);
+    expect(r.data.slots[0]!.acad).toEqual([1, 0, 0, 0, 0, 0]);
+  });
+});
+
+describe('format 4: a finished course always owns its piece (finding 7)', () => {
+  it('fills in a missing piece for a finished course, pays nothing and takes nothing away', () => {
+    const p = newProfile(0, 0);
+    p.acad = [127, 126, 127, 0, 0, 0];
+    p.owned.sash = true;
+    const r = validateSave({ fmt: 4, slots: [p, null, null] }, 'en');
+    const q = r.data.slots[0]!;
+    expect([q.owned.hoodie, q.owned.gown, q.owned.medal, q.owned.sash, q.owned.laurel]).toEqual([true, false, true, true, false]);
+    expect(q.coins).toBe(p.coins);
+    expect(r.issues).toEqual([]);
   });
 });

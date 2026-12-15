@@ -1,6 +1,6 @@
 import { GRID_X, GRID_Y, GRID_Z, MAX_PLACED } from '../world/blocks';
 import { MAX_PENDING, type NodeState } from '../game/node';
-import { DISTRICT_ITEMS, SHOP_ITEMS, type DistrictItemId, type ItemId, type ShopItemId } from '../game/items';
+import { ACADEMY_PIECES, DISTRICT_ITEMS, OWNED_ITEMS, type DistrictItemId, type ItemId, type OwnedItemId } from '../game/items';
 import { RIVALS, type RivalId } from '../game/rivals';
 import { HAIR_COLORS, NAMES, PANTS, SHIRTS, SKINS } from '../game/looks';
 import { CHEST, HUT, KIOSK, newPlaceState, type Chest, type PlaceState } from '../game/places';
@@ -11,7 +11,12 @@ import { CHEST, HUT, KIOSK, newPlaceState, type Chest, type PlaceState } from '.
  * number goes up: an older version then leaves the save alone instead of dropping the chest.
  */
 export const SAVE_KEY = 'blocktown-groove-vr-v1';
-export const SAVE_FORMAT = 3;
+/**
+ * Format 4 (0.4.0) adds each player's Block Academy progress and the academy's six pieces. They
+ * are worth something (coins earned, pieces worn), and 0.3.0 would silently drop both and save
+ * over them, so the number goes up again: 0.3.0 then leaves a format 4 save alone.
+ */
+export const SAVE_FORMAT = 4;
 export const PROFILE_SLOTS = 3;
 /** A new player's blocks, as the 2D game's newSlot() (play.html line 767). */
 export const START_BLOCKS = 10;
@@ -54,7 +59,7 @@ export interface Profile {
   /** Downtown pieces won in the city. */
   items: Record<DistrictItemId, boolean>;
   /** Shop items bought. */
-  owned: Record<ShopItemId, boolean>;
+  owned: Record<OwnedItemId, boolean>;
   /** Whether each piece is worn (only matters once it is had). */
   wear: Record<ItemId, boolean>;
   /** Rivals beaten in the story. */
@@ -66,6 +71,8 @@ export interface Profile {
   crownSeen: boolean;
   /** The Downtown places: the hut's rolls, the vault, the Lightning lane, the board, Cody. */
   fun: PlaceState;
+  /** Block Academy: for each of the six courses, one bit per lesson passed (0 to 127). */
+  acad: number[];
 }
 
 export interface SaveData {
@@ -85,8 +92,7 @@ export function defaultSettings(): Settings {
 const flags = <K extends string>(keys: readonly K[], v: boolean): Record<K, boolean> =>
   Object.fromEntries(keys.map((k) => [k, v])) as Record<K, boolean>;
 const RIVAL_IDS: readonly RivalId[] = RIVALS.map((r) => r.id);
-const SHOP_IDS: readonly ShopItemId[] = SHOP_ITEMS.map((s) => s.id);
-const ALL_IDS: readonly ItemId[] = [...DISTRICT_ITEMS, ...SHOP_IDS];
+const ALL_IDS: readonly ItemId[] = [...DISTRICT_ITEMS, ...OWNED_ITEMS];
 
 /** A new player, as the 2D newSlot() and pickProfile(): the shirt follows the slot number (play.html line 923). */
 export function newProfile(ni = 0, slot = 0): Profile {
@@ -98,13 +104,14 @@ export function newProfile(ni = 0, slot = 0): Profile {
     blocks: START_BLOCKS,
     placed: [],
     items: flags(DISTRICT_ITEMS, false),
-    owned: flags(SHOP_IDS, false),
+    owned: flags(OWNED_ITEMS, false),
     wear: flags(ALL_IDS, true),
     done: flags(RIVAL_IDS, false),
     best: Object.fromEntries(RIVAL_IDS.map((k) => [k, 0])) as Record<RivalId, number>,
     node: { height: 0, pending: 0, rejected: 0 },
     crownSeen: false,
     fun: newPlaceState(),
+    acad: [0, 0, 0, 0, 0, 0],
   };
 }
 
@@ -258,6 +265,25 @@ function readPlaces(v: unknown, issues: Issue[]): PlaceState {
   }, d);
 }
 
+/** Academy progress: six numbers of seven lesson bits each. A wrong shape is reset (and listed). */
+function readAcademy(v: unknown, issues: Issue[]): number[] {
+  const d = [0, 0, 0, 0, 0, 0];
+  if (v === undefined) return d;
+  if (!Array.isArray(v) || v.length !== d.length) {
+    issues.push('acad');
+    return d;
+  }
+  // Each course is a bitmask of its seven lessons. Bits above the seventh mean nothing and are
+  // dropped (the lessons that are there are kept); anything that is not a whole number resets
+  // that course only.
+  return d.map((_, i) => {
+    const x: unknown = v[i];
+    if (count(x, 127)) return x;
+    issues.push(`acad.${i}`);
+    return isWhole(x) && x > 0 ? x & 127 : 0;
+  });
+}
+
 /** The device's chest: four words (0 to 7) and its coins (clamped to the supply limit), or none. */
 function readChest(v: unknown, issues: Issue[]): Chest | null {
   if (v === undefined || v === null) return null;
@@ -276,6 +302,13 @@ export function validateProfile(raw: Record<string, unknown>, issues: Issue[]): 
   const done = readFlags(raw['done'], 'done', RIVAL_IDS, isBool, d.done, issues);
   const best = readFlags(raw['best'], 'best', RIVAL_IDS, isWhole, d.best, issues);
   for (const k of RIVAL_IDS) best[k] = clampCount(best[k]);
+  const acad = readAcademy(raw['acad'], issues);
+  const owned = readFlags(raw['owned'], 'owned', OWNED_ITEMS, isBool, d.owned, issues);
+  // A finished course always owns its piece. Fills a gap only (progress and pieces saved apart can
+  // disagree); it pays nothing and never takes a piece away.
+  ACADEMY_PIECES.forEach((piece, c) => {
+    if (acad[c] === 127) owned[piece] = true;
+  });
   return {
     ni: field(raw, 'ni', (x): x is number => count(x, NAMES.length - 1), d.ni, issues),
     look: readLook(raw['look'], issues, d.look),
@@ -284,7 +317,7 @@ export function validateProfile(raw: Record<string, unknown>, issues: Issue[]): 
     blocks: clampCount(field(raw, 'blocks', isWhole, d.blocks, issues)),
     placed: readPlaced(raw['placed'], issues),
     items: readFlags(raw['items'], 'items', DISTRICT_ITEMS, isBool, d.items, issues),
-    owned: readFlags(raw['owned'], 'owned', SHOP_IDS, isBool, d.owned, issues),
+    owned,
     wear: readFlags(raw['wear'], 'wear', ALL_IDS, isBool, d.wear, issues),
     done,
     best,
@@ -292,6 +325,7 @@ export function validateProfile(raw: Record<string, unknown>, issues: Issue[]): 
     // Saves from before this field existed: a player who had beaten the boss has seen the page.
     crownSeen: field(raw, 'crownSeen', isBool, done.boss, issues),
     fun: readPlaces(raw['fun'], issues),
+    acad,
   };
 }
 
