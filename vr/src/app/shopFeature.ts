@@ -8,7 +8,7 @@ import type { StringKey } from '../i18n/strings';
 import { Panel } from '../ui/panel';
 import { PANEL_SIZES } from '../ui/panelSizes';
 import { Figure } from '../world/figure';
-import type { Cast, Character, Talk } from './cast';
+import { TALK_RANGE, type Cast, type Character, type Talk } from './cast';
 import type { Core, Feature } from './core';
 import type { Overlays } from './overlays';
 import { SHOP_SIDE, openSidePose, type Pose } from './placement';
@@ -25,6 +25,9 @@ const MIRROR_OFFSET = { x: 1.4, z: 0.7 };
  * pieces, a mirror figure that shows the player's own look and outfit (the player has no body in
  * VR), and the look creator page with the 2D palettes.
  */
+/** The wardrobe closes beyond this (metres): a metre past where Sky offers it, so head sway cannot close it. */
+export const LEAVE_RANGE = TALK_RANGE + 1;
+
 export class ShopFeature implements Feature {
   readonly panel = new Panel(PANEL_SIZES.shop.widthM, PANEL_SIZES.shop.heightM, PANEL_SIZES.shop.pxPerM);
   readonly mirror: Figure;
@@ -107,7 +110,7 @@ export class ShopFeature implements Feature {
       this.redraw();
     }
     const d = Math.hypot(h.x - this.sky.x, h.z - this.sky.z);
-    if (d > 4.5 || this.core.modes.mode !== 'play') {
+    if (d > LEAVE_RANGE || this.core.modes.mode !== 'play') {
       this.close();
       return;
     }

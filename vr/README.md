@@ -1,13 +1,15 @@
 # Blocktown Groove VR
 
-Version 0.2.0 (alpha), "Downtown complete". A 3D WebXR version of [Blocktown Groove](../README.md) for Meta Quest headsets
+Version 0.3.0 (alpha), "Downtown places". A 3D WebXR version of [Blocktown Groove](../README.md) for Meta Quest headsets
 (Quest 2, 3, 3S and Pro) in the Meta Quest Browser, with a keyboard and mouse fallback on any desktop browser.
 
 You arrive in Downtown, the same blocky city as the 2D game (built from the same map rules), and play its
 whole story: beat the three dance rivals (Sideways Sam, Twirl Tina, Tiptoe Tony), win DJ Zone's Shrinking
 Dance Floor, then dance against The Groovemaster for the Groove Crown. Between battles you deliver pizzas
 on foot for Pizza Pat, buy and wear outfit pieces from Stylist Sky, check the blocks that arrive at your own
-node, and place and break blocks anywhere on open ground. Up to three players can share one browser.
+node, and place and break blocks anywhere on open ground. Six places each hold a small game with a
+Bitcoin idea in it: the miner's hut, the buried chest, the two-key vault, the Lightning kiosk, the notice
+board and Copycat Cody. Up to three players can share one browser.
 
 Everything is in this folder. The app is plain static files: no server code, no network requests, no
 analytics and nothing loaded from other sites. Progress is saved in the browser (`localStorage`).
@@ -67,7 +69,10 @@ dependency). It writes screenshots to `test-results/` (or to the folder in `E2E_
   frame, at most 400 kB of texture uploads per judged note in a battle, and none while hovering buttons.
   The draw call and triangle budgets are also checked during the event and a delivery.
 
-`E2E_ONLY=downtown npm run e2e` runs only the 0.2.0 checks.
+`E2E_ONLY=downtown npm run e2e` runs only the 0.2.0 and 0.3.0 checks, and `E2E_ONLY=places` only the 0.3.0
+ones: every place finished on desktop and in emulated VR, the chest dug up by a second player, Cody's yes
+and no, the daily limits across a day change (the test hook sets the day), places and battles blocking
+each other, leaving in the middle, and the migration of a real 0.2.0 save (`test/fixtures/save-0.2.0.json`).
 
 Add `?debug=1` to the URL to show frame time, draw calls and triangles (on desktop the backquote key, `` ` ``,
 also toggles it; there is no key for it in VR). In VR the readout appears on the wrist panel as
@@ -151,7 +156,26 @@ anything you have can be switched on and off. Coins stop at 21 million.
 
 A new player starts with 10 building blocks. Breaking a placed block gives it back. Checking blocks at the
 node pays nothing, but at chain heights 20, 40 and 60 you get 10 blocks. Blocks cannot be placed on the
-spawn, the node or where characters stand.
+spawn, the node, the places or where characters stand.
+
+## The places
+
+Each place has a "?" sign above it. Walk up and press Visit (E or A); its panel opens beside it. While a
+place is open no battle, event or delivery starts, and no place opens while one of those runs. Every
+number is the 2D game's, and scripted visits are replayed through the 2D code and compared
+(`test/unit/places.test.ts`). Days are counted as in 2D (whole days since 1970 in UTC), but a clock set
+back counts as the latest day already seen, so the daily limits cannot be reset that way. A place's
+panel stands beside the place in plain view, also when you stand right against the hut, vault or board.
+
+| Place | What you do | Rules |
+|---|---|---|
+| Miner's hut | Roll the big die: touch it with a controller, or press Roll. It tumbles where it is. | 12 rolls a day; at or under the target (8 to 50, start 30) finds a block worth 8 coins, which also goes to your node. Quick finds make the target harder, slow ones easier. The pay halves at chain heights 20, 40 and 60 (the halving festival). |
+| Buried treasure (Digger Dee) | Bury 20 coins and get four picture-words, then dig them up by pointing at the words in order. | The words are shown once; the coins go in when you say you have them. Any player on this device who knows the words can dig the chest up. Giving up (with a confirm step) loses it for good. |
+| Two-key vault | Turn your key, fetch your node key from its hook at your node (touch it, or press A or E there when no block waits), turn it too, open. Put the key back the same way if you change your mind. | Two keys of three, once a day, 5 coins. The third key (a companion) is shown as coming later. While the key is carried nothing else starts; the goal line says to bring it to the vault. |
+| Lightning kiosk (Snack Stan) | Buy 5 building blocks. | The normal way: 3 coins and a 1-coin fee, then a 3-second wait. A lane: put in 12 coins and a 1-coin fee; then each buy takes 3 from it at once; closing gives back what is left, less 1. |
+| Notice board | Find the note whose stamp differs from the real one. | 2 coins for the fake, three times a day. Every pick brings a new board, so a wrong guess cannot be followed by trying the others. A set square is filled and crossed, an empty one only outlined. |
+| Copycat Cody | Hear his trick and say no, or yes. | He comes once a day. The third no makes you a Scam Spotter. Yes costs 10 or 5 coins, or the buried chest if he asks for the words. |
+
 
 ## Layout
 
@@ -161,11 +185,12 @@ src/
   app/                  game.ts (the coordinator and frame loop), modes.ts (the state machine), core.ts
                         (shared services), one module per feature: building, locomotion, cast (characters),
                         battleFlow, nodeFeature, storyFeature, zoneFeature, deliveryFeature, shopFeature,
-                        profilesFeature, overlays (menus), huds, pointer, saving; pages.ts and dialogs.ts
-                        (menu pages as data), worldPanels.ts (panel painters), placement.ts (panel poses)
+                        profilesFeature, placesFeature, overlays (menus), huds, pointer, saving; pages.ts and dialogs.ts
+                        (menu pages as data), worldPanels.ts and placePanels.ts (panel painters), placement.ts (panel poses)
   world/                map generation (map.ts, same rules as the 2D game), city layout, collision,
-                        placed-block grid and ray, meshing, sky, figures with outfits, node, confetti
-  game/                 rivals and characters as data, story, chart generator, judging and grades, songs,
+                        placed-block grid and ray, meshing, sky, figures with outfits, node, confetti,
+                        the places' props, signs, die and key
+  game/                 rivals and characters as data, story, the six places (places.ts, zoneDancers.ts), chart generator, judging and grades, songs,
                         the event, deliveries, items and shop, looks, node rules, progress, battle (3D)
   audio/                Web Audio synth and the pausable game clock
   xr/                   session start, controllers, teleport arc maths and visuals, comfort vignette and fade
@@ -175,16 +200,18 @@ src/
   save/                 save format (players, validation, migration), player slots, safe storage
 test/unit/              vitest tests for the pure logic, parity with ../play.html, and panel layouts
 test/fixtures/          downtown-parity.json (the 2D game's Downtown data and rules) and a real 0.1.0 save
-test/parity2d.mjs       reads the 2D game's data and rules out of ../play.html
+test/parity2d.mjs       reads the 2D game's data and rules out of ../play.html, and runs its places in a sandbox
+test/placeScenarios.mjs scripted visits to the places, replayed through the 2D and the VR rules
 test/e2e/               headless Chromium checks (run.mjs, downtown.mjs) and the IWER emulator entry
 scripts/                build.mjs (esbuild build and dev server), make-parity-fixture.mjs
 ```
 
 ## Save data
 
-`localStorage` key `blocktown-groove-vr-v1`, JSON with `fmt: 2`: the language, the current player and three
-player slots. Each player has a preset name and look, their own settings, coins, blocks, placed blocks,
-outfit pieces (won, bought and worn), beaten rivals, best scores per song and node state. Every field is
+`localStorage` key `blocktown-groove-vr-v1`, JSON with `fmt: 3`: the language, the current player, three
+player slots and the buried chest (shared by every player on the device). Each player has a preset name and look, their own settings, coins, blocks, placed blocks,
+outfit pieces (won, bought and worn), beaten rivals, best scores per song, node state and the places'
+state (the hut's rolls today, the vault, the Lightning lane, the board, Cody). Every field is
 type checked on load; a field with a bad value goes back to its default and the player is told; coins
 are clamped to 21 million. Placed blocks that the building rules would not allow (inside buildings, on
 reserved tiles, floating) are dropped and returned to the block supply.
@@ -192,12 +219,15 @@ reserved tiles, floating) are dropped and returned to the block supply.
 - Too large counts (blocks, best scores, chain height) are clamped, not reset. If a player slot had to
   be dropped or repaired, the original text is backed up first. At most three backups are kept (the
   newest), and the same text is never backed up twice.
+- A 0.2.0 save (`fmt: 2`) is converted to format 3 with no places played and no chest; its original is
+  backed up first and the new format is written once. Format 3 is a new number because the chest holds
+  coins: an older version leaves a format 3 save alone instead of dropping the chest.
 - A 0.1.0 save (`fmt: 1`) becomes player 1 with everything kept (the Neon Cap, Sam beaten, best score,
   blocks, coins, placed blocks, settings). The original text is first copied to
   `blocktown-groove-vr-v1-backup-<time>`, then the converted save is written once.
 - Data that is not readable JSON is first copied to a backup key in the same way; if even the copy fails,
   the game does not save at all and says so.
-- A save from a newer version of the game (`fmt` above 2) is never touched: the game runs without saving
+- A save from a newer version of the game (`fmt` above 3) is never touched: the game runs without saving
   and tells the player.
 - The game remembers the exact save it last read or wrote. If another tab has saved since, it does not
   write over it: a tab with nothing unsaved takes over the newer progress (keeping its own current
@@ -211,14 +241,14 @@ This is an alpha. What has and has not been checked:
 - **Not yet run on a real headset.** Everything VR was tested only in headless Chromium with the IWER
   WebXR emulator (an emulated Quest 3). Real-device behaviour still needs checking: frame rate on Quest 2,
   reach and height of the dance pads, how readable the panels are, haptics, the wrist panel angle, the
-  pizza box in the hand, the event board, the seated offset, audio latency, and what happens when the
+  pizza box in the hand, the event board, touching the die and the node key, the seated offset, audio latency, and what happens when the
   headset is taken off.
 - Performance was measured only in software rendering (SwiftShader), which says little about a Quest.
-  At the start position: 13 draw calls and about 21,900 triangles on desktop (under 1 ms of our own CPU
-  time per frame); in emulated VR (both eyes) 36 draw calls and about 44,300 triangles. The heaviest new
-  scenes in VR: a delivery with the box in hand (50 draw calls, about 44,800 triangles) and the Shrinking
-  Dance Floor (32 draw calls, about 44,100 triangles); a battle is 44 draw calls. The bundle is 707 KiB.
-- One district (Downtown), without the 2D Downtown's six places and its cars. Captain Coral, Marshal Max,
+  At the start position: 11 draw calls and about 21,900 triangles on desktop (under 1 ms of our own CPU
+  time per frame); in emulated VR (both eyes) 32 draw calls and about 44,100 triangles. The heaviest
+  scene in VR is a delivery with the box in hand (48 draw calls, about 44,800 triangles); a battle is 46,
+  a place panel open 34, the Shrinking Dance Floor 34. The bundle is 742 KiB.
+- One district (Downtown), without its cars. Captain Coral, Marshal Max,
   Professor Block and Foreman Flo stand where the 2D map puts them and say their activities come later.
   Other districts, quests and online play from the 2D game are not here either.
 - Foreman Flo's straw hat (a Sunset Shore piece) is not modelled.

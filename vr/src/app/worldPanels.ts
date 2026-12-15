@@ -22,6 +22,8 @@ export interface NodeView {
   flaw: Flaw | null;
   message: StringKey | null;
   messageOk: boolean;
+  /** The node key for the two-key vault: take it, put it back, or nothing. */
+  key: 'take' | 'back' | null;
 }
 
 /** The node panel: chain height, the waiting block's three facts, and Accept / Reject. */
@@ -35,6 +37,7 @@ export function paintNode(p: Painter, t: T, v: NodeView): void {
   if (v.flaw === null || v.node.pending <= 0) {
     y = p.text(t('nodeIdle'), p.w / 2, y + 20, 40, UI.text, 'center', w) + 10;
     p.text(t('nodePays'), p.w / 2, y, 32, UI.soft, 'center', w);
+    keyButton(p, t, v.key, p.h - 150);
     return;
   }
   const f = blockFacts(v.node, v.flaw);
@@ -46,9 +49,17 @@ export function paintNode(p: Painter, t: T, v: NodeView): void {
   p.text(t('nodeLink', f.linksTo), p.w / 2, boxY + 135, 40, UI.text, 'center');
   p.text(t(f.signed ? 'nodeSigned' : 'nodeUnsigned'), p.w / 2, boxY + 190, 40, UI.text, 'center');
   p.text(t('nodeRule'), p.w / 2, boxY + 268, 30, UI.soft, 'center', w);
+  keyButton(p, t, v.key, p.h - 280);
   const bw = (w - 30) / 2;
   p.button('node:accept', t('accept'), pad, p.h - 150, bw, 110, 'primary');
   p.button('node:reject', t('reject'), pad + bw + 30, p.h - 150, bw, 110);
+}
+
+/** The node key's button: always offered while it can be taken or is being carried. */
+function keyButton(p: Painter, t: T, key: NodeView['key'], y: number): void {
+  if (!key) return;
+  const pad = 50;
+  p.button(key === 'take' ? 'node:key' : 'node:keyBack', t(key === 'take' ? 'takeKey' : 'keyBack'), pad, y, p.w - pad * 2, 110, key === 'take' ? 'primary' : 'normal');
 }
 
 export interface WristView {

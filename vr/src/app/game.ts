@@ -1,5 +1,6 @@
 import { Color, Fog, type Object3D } from 'three';
 import type { DesktopAction } from '../desktop/controls';
+import { isPlaceId, placeById } from '../game/places';
 import type { ItemId } from '../game/items';
 import { isRivalId, npcOf, rivalById, rivalWears } from '../game/rivals';
 import { newProfile, type Lang, type Settings } from '../save/schema';
@@ -25,6 +26,7 @@ import { NodeFeature } from './nodeFeature';
 import { Overlays } from './overlays';
 import { BODY_RADIUS } from './player';
 import { Pointer } from './pointer';
+import { PlacesFeature } from './placesFeature';
 import { ProfilesFeature } from './profilesFeature';
 import { Saving } from './saving';
 import { ShopFeature } from './shopFeature';
@@ -66,6 +68,7 @@ export class Game {
   readonly delivery: DeliveryFeature;
   readonly shop: ShopFeature;
   readonly profiles: ProfilesFeature;
+  readonly places: PlacesFeature;
   /** The slot of a player created this session who still chooses their look when play begins. */
   private lookPendingSlot: number | null = null;
   private readonly start: StartScreen;
@@ -97,11 +100,12 @@ export class Game {
     this.delivery = new DeliveryFeature(c, this.overlays);
     this.shop = new ShopFeature(c, this.overlays, this.cast);
     this.profiles = new ProfilesFeature(c, this.overlays);
+    this.places = new PlacesFeature(c, this.cast);
     this.pointer = new Pointer(c, this.building, (out) => this.collectPanels(out), (id) => this.action(id),
       () => c.modes.mode === 'play' && !c.overlay && !this.locomotion.aimHand);
     this.features = [
       this.overlays, this.huds, this.building, this.locomotion, this.cast, this.node, this.battles,
-      this.story, this.zone, this.delivery, this.shop, this.profiles,
+      this.story, this.zone, this.delivery, this.shop, this.profiles, this.places,
     ];
 
     const sky = new Color(COLORS.skyHorizon);
@@ -156,7 +160,10 @@ export class Game {
     this.cast.wears = (ch) => this.wearsFor(ch);
     this.huds.goalText = () => this.story.goalText();
     this.huds.goalStamp = () => this.story.goalStamp();
-    this.story.activityTalk = (ch) => this.zone.talk(ch) ?? this.delivery.talk(ch) ?? this.shop.talk(ch);
+    this.story.activityTalk = (ch) => this.zone.talk(ch) ?? this.delivery.talk(ch) ?? this.shop.talk(ch) ?? this.places.talk(ch);
+    this.cast.present = (ch) => ch.key !== 'cody' || this.places.codyIsHere();
+    this.places.onChanged = () => this.progressChanged();
+    this.node.keyOffer = () => this.places.keyOffer();
     this.story.activityGoal = () => this.activityGoal();
     // Changes whenever the goal line would read differently. VR shows no seconds there, so the
     // wrist panel is not redrawn (and re-uploaded) every second.
@@ -174,6 +181,7 @@ export class Game {
     };
     c.modes.onActivity = () => {
       this.cast.refresh();
+      this.node.redraw();
       this.huds.invalidate();
     };
     this.battles.onResult = (rival, mode, r) => {
@@ -194,6 +202,7 @@ export class Game {
     if (this.zone.running && this.zone.outside) return c.t('zoneBackIn');
     if (this.zone.running) return c.xr ? c.t('objZoneVr') : c.t('objZone', this.zone.secondsLeft);
     if (this.delivery.running) return c.xr ? c.t('objDeliveryVr') : c.t('objDelivery', this.delivery.secondsLeft);
+    if (c.modes.activity === 'key') return c.t('keyGoal');
     return null;
   }
 
@@ -207,14 +216,20 @@ export class Game {
 
   /** What each character says, from the player's progress. */
   private talkFor(ch: Character): Talk {
+    // While the node key is carried, those who would start something say why they do not.
+    if (this.core.modes.activity === 'key' && (isRivalId(ch.key) || ch.key === 'job' || ch.key === 'event')) {
+      return { text: this.core.t('keyFirst'), button: null };
+    }
     return this.story.talk(ch);
   }
 
   private wearsFor(ch: Character): readonly ItemId[] {
     if (!this.core.hasProfile) return [];
     if (isRivalId(ch.key)) return rivalWears(rivalById(ch.key), this.core.profile.done[ch.key]);
+    if (isPlaceId(ch.key)) return placeById(ch.key).keeper?.wears ?? [];
     return npcOf(ch.key).wears;
   }
+
 
   private collectPanels(out: Panel[]): void {
     if (this.core.overlay) {
@@ -539,6 +554,7 @@ export class Game {
     if (!c.overlay) {
       this.cast.update(time / 1000, c.modes.mode === 'play');
       this.shop.update(time / 1000);
+      this.places.update(dt);
       this.story.update(dt);
     }
     this.delivery.syncBox();
@@ -620,10 +636,18 @@ export class Game {
       this.action('battle:continue');
       return;
     }
+    if (this.core.modes.mode !== 'play') return;
     const near = this.cast.near;
-    if (this.core.modes.mode !== 'play' || !near) return;
-    const talk = this.talkFor(near);
-    if (talk.button) this.action(talk.button.id);
+    if (near) {
+      const talk = this.talkFor(near);
+      if (talk.button) this.action(talk.button.id);
+      return;
+    }
+    // At the node with no block waiting, the same key (E, or A in VR) takes the node key or puts
+    // it back. With a block waiting it does nothing here: that is a choice for Accept or Reject.
+    if (!this.node.shown || this.node.canDecide()) return;
+    const k = this.places.keyOffer();
+    if (k) this.action(k === 'take' ? 'node:key' : 'node:keyBack');
   }
 
   get teleporting(): boolean {
@@ -636,8 +660,8 @@ export class Game {
   }
 
   /** Panels by name, for the test hook (tests aim controllers at their buttons). */
-  panelByName(name: 'vrDialog' | 'wrist' | 'node' | 'sam' | 'battle' | 'shop' | 'talk'): Panel {
+  panelByName(name: 'vrDialog' | 'wrist' | 'node' | 'sam' | 'battle' | 'shop' | 'talk' | 'place'): Panel {
     const near = this.cast.near ?? this.cast.get('r1');
-    return { vrDialog: this.overlays.vrPanel, wrist: this.huds.wrist, node: this.node.panel, sam: this.cast.get('r1').talk, battle: this.battles.battle.panel, shop: this.shop.panel, talk: near.talk }[name];
+    return { vrDialog: this.overlays.vrPanel, wrist: this.huds.wrist, node: this.node.panel, sam: this.cast.get('r1').talk, battle: this.battles.battle.panel, shop: this.shop.panel, talk: near.talk, place: this.places.panel }[name];
   }
 }

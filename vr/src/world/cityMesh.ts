@@ -1,5 +1,8 @@
 import { Color, Mesh } from 'three';
 import { GeometryBuilder, SHADE } from '../render/geometry';
+import { PLACES } from '../game/places';
+import { corner2d, spotToWorld } from '../game/rivals';
+import { addPlaceProps } from './placeProps';
 import { blockyMaterial } from '../render/materials';
 import { MAP_H, MAP_W, TILE, Tile, tileAt } from './map';
 import { FLOOR_HEIGHT, SPEAKER_HEIGHT, TREE_HEIGHT, hash2, type BuildingBox, type Layout } from './layout';
@@ -18,6 +21,7 @@ export function buildCityMesh(layout: Layout): Mesh {
   for (const b of layout.buildings) addBuilding(g, b);
   for (const t of layout.trees) addTree(g, t.x, t.y);
   for (const s of layout.speakers) addSpeaker(g, s.x, s.y);
+  addPlaceProps(g, Object.fromEntries(PLACES.map((p) => [p.id, spotToWorld(corner2d(...p.corner))])));
   addSea(g);
   const mesh = new Mesh(g.build(), blockyMaterial);
   mesh.name = 'city';

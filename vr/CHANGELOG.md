@@ -4,6 +4,60 @@ All notable changes to Blocktown Groove VR are recorded here. This app has its o
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
+"Downtown places": the six small places of the 2D Downtown, each a hands-on game with one Bitcoin idea inside it and no lesson attached. Like 0.1.0 and 0.2.0 it has not been run on a real headset; everything VR was tested only in headless Chromium and the IWER emulator (see Known limits).
+
+### Added
+
+The six places (a "?" sign floats above each; walk up and press Visit, or A, X or E)
+- Miner's hut (idea: mining and difficulty). Roll a big die, or press Roll: a roll at or under the target finds a block, which pays coins and sends a block to your node. You get 12 rolls a day. The target starts at 30 and stays between 8 and 50: it gets 5 harder after a find within 2 rolls and 5 easier after 6 or more rolls without one. A found block pays 8 coins, then 4, 2 and 1 as your chain reaches 20, 40 and 60 blocks (the halving). In VR, with the hut's panel open, you touch the die with a hand and it tumbles in place for 0.9 seconds; it never flies off.
+- Buried chest with Digger Dee (idea: backups; whoever has the words has the coins). She buries 20 coins under four words chosen from eight, shown once as picture tiles that also carry the word. Dig by pointing at the tiles in order; nothing is typed. The chest belongs to the device, so any player on this browser who knows the words can dig it up. Giving up asks first and loses the chest for good.
+- Two-key vault (idea: two of three keys). The 2D keys are you, a companion and your node. In VR your node's key hangs on a hook at the node: take it by touching it, with A or E at the node when no block waits, or with the node panel's "Take the node key" button. It rides in your other hand. At the vault turn your key and the node key, then open the vault for 5 coins, once a day. The companion's lock says it is coming later.
+- Lightning kiosk with Snack Stan (idea: payment channels). The normal way costs 3 coins and a 1 coin fee and gives 5 blocks after a 3 second wait. A lane costs 12 coins and a 1 coin fee to open; each buy then takes 3 coins from the lane and gives 5 blocks at once with no fee; closing the lane returns what is left minus 1 coin. A purchase that was paid is delivered even if you leave, switch player or reload the page.
+- Notice board (idea: signatures). Three notes, one with a forged stamp (one square of the nine is flipped). Pick the fake for 2 coins, up to three times a day. Stamps differ by shape (crossed squares and empty squares) as well as colour. In VR every pick brings a new board, so a wrong guess cannot be followed by trying the other notes.
+- Copycat Cody (idea: scams). He comes once a day with one of three tricks. Saying no is praised and the third no earns the title Scam Spotter on the Goals page. Saying yes costs up to 10 coins, up to 5 coins, or the buried chest if he asked for the secret words. He stays calm and at his corner, and the prize trick has its own closing line.
+- A "?" sign above each place (one instanced mesh that does not move or blink), a Goals line "Places tried: n of 6", and a What's new page that lists the places. The halving festival message now says what the hut pays from then on.
+
+Panels and comfort
+- Place panels are 1.4 m by 1.3 m and read from 1.95 m. Beside a solid prop (the hut, the vault, the board) the panel stands 1.2 to 1.8 m from your eye and turns up to 120 degrees to the side until all of it is in plain view, so standing right against a prop never puts the panel inside it. Panels of places with a keeper stand beside the keeper like the wardrobe.
+- Every button on every VR panel is at least 3 degrees across at its reading distance, so a ray held by a child can hit it. This is checked for every panel in both languages.
+- The node key rides in the off hand and the hut's die is touched with a hand; nothing new is attached to the head.
+
+Game rules and tools
+- Daily limits use whole UTC days as in the 2D game. A clock set back counts as the latest day the player has seen, so a daily limit cannot be reset that way.
+- New activities `place` and `key` in the mode machine. A place panel, a battle, DJ Zone's event and a delivery cannot run at the same time. While the node key is carried, rivals, Pizza Pat and DJ Zone say "Put your node key back first".
+- Each place's rules replay 76 scripted steps through the 2D game's own code and through the VR code and compare every result (`vr/test/placeScenarios.mjs`, `places2d()` in `vr/test/parity2d.mjs`, `vr/test/unit/places.test.ts`).
+
+### Changed
+
+- Save format 3: the top level gains `chest` (four words from 0 to 7 and the coins in it, or none) and each player gains `fun` (the hut's rolls, the vault, the lane, the board, Cody, places tried, the latest day seen and a paid purchase). A 0.2.0 save is converted with everything kept, after its original text is copied to a backup key once. A 0.1.0 save is still converted. A 0.2.0 build reads a format 3 save as newer and leaves it alone.
+- Name labels are hidden beyond 15 m (were 30 m) and figures beyond 40 m, and the die and the key are only drawn within 15 m, to keep the draw calls down now that the places add their own labels and figures. The props are merged into the city's single mesh.
+- A character's talk panel stays up to 5.0 m away once shown (it appears at 4.5 m), so it does not flicker at the edge. The wardrobe closes beyond 5.5 m (was 4.5 m). A place panel closes beyond 5.5 m.
+- The node panel has a button for the node key when it can be taken or is being carried.
+- Some wording differs from the 2D game on purpose and is recorded as an exception in the tests: "Roll the die!", the Estonian "Lightningi kiosk", the chest warning "Anyone who knows them can take the chest." and the vault key labels.
+- The coordinator `game.ts` grew to about 670 lines; the places are one more feature module (`vr/src/app/placesFeature.ts`).
+
+### Fixed
+
+- A talk panel or the wardrobe no longer closes and reopens when the player sways at the edge of its range.
+
+### Known limits
+
+- **Never run on a real headset.** Only headless desktop Chromium and the IWER WebXR emulator (an emulated Quest 3) were used. Frame rate on Quest 2 (target 72 fps), the reach to the die and to the node key's hook, how the key rides in the off hand next to the wrist panel and the pizza box, panel position when standing close to the hut, the vault or the board, the readability of the picture-word tiles and the stamps, how far Cody stands from the head and how he feels, plus everything listed for 0.1.0 and 0.2.0 (pad reach for a child, wrist panel, event margin, haptics, audio delay, taking the headset off) are all unverified on a device.
+- Digger Dee's straw hat (a Sunset Shore piece) is not modelled, so she wears nothing, like Foreman Flo.
+- The chest's give-up confirmation and the opened chest were checked in screenshots in English only.
+- A panel beside the player at close range may need a head turn to see.
+- The new feature modules in `vr/src/app` are covered by the end-to-end checks but not by unit tests.
+- In VR the battle may face a different direction from where the player is looking, and nothing yet tells them to turn round. The two-tab warning is a short message only. The mirror may stand partly in front of Stylist Sky, and on a very narrow desktop window it may fall off the screen. Letters on the name labels are 0.90 degrees tall, slightly under the usual 1 degree. The Estonian word "edu" in the delete-player warning is still to be reviewed.
+- Touch controllers are required in VR. Hand tracking is not requested and not supported.
+- Only the Downtown part of the game. Not in this version: the other nine districts and their songs, cars and driving, Block Academy, companions, the ferry, car tag and the build race (Captain Coral, Marshal Max, Professor Block and Foreman Flo say they come later), quests, seasons and all online play.
+- Only placed blocks can be broken, not the city's buildings.
+- The save is separate from the 2D game's save. Nothing is shared between them.
+- On desktop only keyboard and mouse are supported (no touch or gamepad), and browsers do not offer VR on `file://` pages.
+- There is no volume setting.
+- Texts are drawn with the system font. How it looks on the headset's font is unverified.
+
 ## [0.2.0] - 2026-12-14
 
 "Downtown complete": the whole Downtown story, on foot, in VR and on a desktop screen. Like 0.1.0 it has not been run on a real headset; everything VR was tested only in headless Chromium and the IWER emulator (see Known limits).

@@ -1,6 +1,6 @@
 # Design
 
-The player-facing design of Blocktown Groove VR 0.2.0 "Downtown complete" (alpha), with the numbers the code uses. Source files are cited by repository-relative path. See [ARCHITECTURE.md](ARCHITECTURE.md) for how it is built.
+The player-facing design of Blocktown Groove VR 0.3.0 "Downtown places" (alpha), with the numbers the code uses. Source files are cited by repository-relative path. See [ARCHITECTURE.md](ARCHITECTURE.md) for how it is built.
 
 Testing status, stated once and meant everywhere in this document: the app has been run only in headless desktop Chromium and in the IWER WebXR emulator (an emulated Quest 3). It has never run on a real Meta Quest headset. Every number below about reach, distance, size and comfort is a design decision made from the code, not something confirmed on a device. The first headset session is described in [TESTING.md](TESTING.md).
 
@@ -28,7 +28,7 @@ These are requirements. A change that breaks one is a bug, even if it makes the 
 | C8 | No flashing or strobing. Fades and the vignette are eased; arrows grow in over their first half metre; a pad glow fades out over a quarter of a second; feedback words stay for 0.6 s. No effect fills the view with light. | `Comfort.update`; `BattleView.update` (`dt * 4` glow decay, `grow`); `Battle.updateHud`; `Confetti` (slow fall, fixed colours) | Review and device checklist |
 | C9 | The game pauses when the headset is taken off, a system menu opens or the page is hidden. Game time and the battle clock freeze, the music goes quiet, and the world does not advance. A battle resumes from the same moment and nothing is missed while paused. | `startVr` (`visibilitychange` on the session) in `vr/src/xr/session.ts`; `Overlays.pauseForInterruption`, `Overlays.open`, `AudioEngine.pause` and `PausableClock` in `vr/src/audio/` | e2e: headset off in the middle of a battle freezes battle time with no misses and it resumes. A real headset's behaviour is unverified and is in the device checklist |
 | C10 | After 20 minutes of play the game suggests a break. Time with a menu open does not count. | `BREAK_MINUTES` and `Overlays.tickPlayTime` in `vr/src/app/overlays.ts` | `vr/test/unit/dialogs.test.ts` checks the dialog text, not the timer |
-| C11 | Panels live in the world. They are never attached to the head. Menus and toasts are placed once in front of the player and then stay put. Panels beside characters and the node follow where the player stands, not where they look, at a reading distance, a little below eye level and tilted to face the eye, on the open side of the character. The exceptions, each limited as stated: (1) the wrist panel is attached to a hand; (2) the comfort vignette and fade are head-attached overlays that only darken; (3) the event's countdown board is placed 2.5 m in front of the head, upright and 0.15 m above eye level, and then stays put, jumping to a new place in front of the head (no animation) only when it is more than 70 degrees off the head direction, nearer than 1.5 m or farther than 4 m; (4) the pizza box is held in the off hand (attached to the controller, not the head) with the seconds on its lid; (5) the wardrobe mirror is a figure that stands beside Stylist Sky, and beside the look creator while it is open (it turns to face the player but is never attached to them). | `placeInFront` in `vr/src/app/core.ts`; `nearPose`, `nodePose`, `openSidePose`, `boardPose`, `boardNeedsMove` in `vr/src/app/placement.ts`; `attachWrist` in `vr/src/app/huds.ts`; `DeliveryFeature.holdBox`; `ShopFeature.placeMirror` | `vr/test/unit/review.test.ts` and `downtown.test.ts` (placement over many eye heights, distances and angles, the board's re-placement rule, the wardrobe within its reading distance from anywhere it opens); e2e checks the box is in the off hand and the creator is in front of the player; the rest by review |
+| C11 | Panels live in the world. They are never attached to the head. Menus and toasts are placed once in front of the player and then stay put. Panels beside characters and the node follow where the player stands, not where they look, at a reading distance, a little below eye level and tilted to face the eye, on the open side of the character. The exceptions, each limited as stated: (1) the wrist panel is attached to a hand; (2) the comfort vignette and fade are head-attached overlays that only darken; (3) the event's countdown board is placed 2.5 m in front of the head, upright and 0.15 m above eye level, and then stays put, jumping to a new place in front of the head (no animation) only when it is more than 70 degrees off the head direction, nearer than 1.5 m or farther than 4 m; (4) the pizza box is held in the off hand (attached to the controller, not the head) with the seconds on its lid; (5) the wardrobe mirror is a figure that stands beside Stylist Sky, and beside the look creator while it is open (it turns to face the player but is never attached to them); (6) the node key hangs on a hook at the node and, once taken, rides in the off hand (attached to the controller, not the head) until it is put back or used at the vault; (7) the hut's big die is a prop that a hand touches: it tumbles in place and never moves toward the player; (8) a place's panel is placed beside the place and may stand up to 120 degrees to the side of the line to the prop when the player is pressed against it, so that it is always in plain view (C23). | `placeInFront` in `vr/src/app/core.ts`; `nearPose`, `nodePose`, `openSidePose`, `boardPose`, `boardNeedsMove` in `vr/src/app/placement.ts`; `attachWrist` in `vr/src/app/huds.ts`; `DeliveryFeature.holdBox`; `ShopFeature.placeMirror`; `PlacesFeature.holdKey`, `touchDie`; `placePose`, `propPose` | `vr/test/unit/review.test.ts` and `downtown.test.ts` (placement over many eye heights, distances and angles, the board's re-placement rule, the wardrobe within its reading distance from anywhere it opens); e2e checks the box is in the off hand, the creator is in front of the player, the key is taken at the hook and rides in the other hand, and every place panel opened from close range is in plain view; the rest by review |
 | C12 | The dance pads must be reachable without stretching, whether the player stands or sits. They are placed from the head position at the moment the battle starts, about 33 to 35 degrees below eye level, and seated play raises the player by 0.45 m so heights match standing play. Reach is computed for a body of about 140 cm. | `VR_PADS`, `CHILD`, `gripReach` in `vr/src/game/padLayout.ts`; `SEATED_OFFSET` in `player.ts` | Unit tests of the angle, the reach and the spacing; e2e reaches the pads with an emulated controller. The body sizes are assumed, not measured, so real reach is unverified |
 | C13 | Nothing moves the player during a battle. There is no teleport, turn or walking while a battle runs, and sitting or standing cannot be switched. The rival is moved to the player, not the other way round. No story or Freeplay battle can start while the event or a delivery runs. | `BattleFlow.update`, `BattleFlow.canStart`; `Battle.start`; `Game.action` (posture guard) | `vr/test/unit/dialogs.test.ts` (the posture row is hidden in a battle); `downtown.test.ts` and e2e (no battle during a delivery, Freeplay disabled with a reason); otherwise review |
 | C14 | Colour is never the only cue. Arrows differ in direction as well as colour; the node panel states its facts in words; feedback is written ("PERFECT", "GOOD", "MISS"); an invalid teleport target shows a red arc and no landing ring. | `LANE_ROT`, `LANE_COLORS` in `battleView.ts`; `paintNode`; `TeleportView.show` | Review |
@@ -40,6 +40,9 @@ These are requirements. A change that breaks one is a bug, even if it makes the 
 | C20 | The event's dancers stand and walk only on free ground and never come nearer than 1.2 m to the player's head, also when they leave the floor; a dancer who would pass through the player turns aside. | `vr/src/game/zoneDancers.ts` (`DANCER_SPACE`) | `downtown.test.ts` (dancers). Whether 1.2 m feels right is for the device checklist |
 | C21 | A delivery has no alarm and no time pressure beyond what the player chose: the time is generous (twice the 2D time; a no-fee delivery needs no more than 1.5 m/s of walking along the streets, tested for 200 random destinations), a late pizza just pays nothing, and the fee is only taken when the delivery starts. | `VR_TIME_FACTOR`, `deliveryTime`, `payFee` in `vr/src/game/delivery.ts`; `DeliveryFeature.action` | `downtown.test.ts`, e2e (fee not taken when a delivery cannot start; a late pizza pays nothing). How the time feels is for the device checklist |
 | C22 | The crown moment is calm: paper squares drift down slowly over the plaza for 10 seconds in fixed colours, and a normal menu page opens. Nothing flashes and the view never moves. It is shown once for each player. | `vr/src/world/confetti.ts`; `StoryFeature.afterWin`, `showCrownIfDue` | e2e (the page opens with confetti in the world; it is shown once, also after a missed one); the look by review and device checklist |
+| C23 | A place's panel is always in plain view: its centre and both side edges are on open ground and no solid thing is between it and the eye. For a prop (the hut, the vault, the board) it stands 1.2 to 1.8 m from the eye and turns up to 120 degrees to the side until that is true, so standing right against a prop puts the panel beside the player, not inside the prop. It closes beyond 5.5 m, a metre past where Visit is offered, so swaying at the edge does not flicker it. | `panelSeen`, `placePose`, `propPose` in `vr/src/app/placement.ts`; `LEAVE_RANGE` in `placesFeature.ts` | `vr/test/unit/places.test.ts` (plain view from every spot a player can stand, the closest included; no flicker at the edge); e2e (each prop's panel opened from close range is in plain view, 1.0 to 2.0 m away). Whether a panel at 120 degrees needs a head turn to read is for the device checklist |
+| C24 | Every button on every VR panel is at least 3 degrees across at the distance the panel is read from (`MIN_TARGET_DEG`), so a ray held by a child can hit it. | `MIN_TARGET_DEG`, `pxDegrees` in `vr/src/ui/panelSizes.ts` | The panel layout check, for every panel in both languages (unit and in a real browser) |
+| C25 | The places never rush or frighten. The only timer is the kiosk's 3 second wait, shown as a bar; a purchase that was paid is delivered even if the player leaves, switches player or reloads. The chest's coins are taken only after the player says they have the words, and it is never buried over another chest. Copycat Cody stays at his corner, is calm, and a no is praised. Daily limits count whole UTC days and the clock cannot be set back to reset them. | `PlacesFeature` (`settleWait`, `refresh`, `chestAction`, `day`); `fun.paid`, `fun.maxDay` in the save | `places.test.ts` (rules, days), e2e (the kiosk across a close, a player switch and a reload; the chest not buried over another; a clock set back) |
 
 Target that is not yet a rule: hold the headset's refresh rate (72 fps on Quest 2). Dropped frames are a comfort problem in VR. The code does not request a refresh rate, so the browser's default applies. Unverified on a device; see the 0.1.1 phase in [ROADMAP.md](ROADMAP.md).
 
@@ -81,7 +84,8 @@ Main hand:
 |---|---|
 | Trigger | Press the panel button the ray points at. Otherwise place a block where the ray points (ground or the face of a block). |
 | Grip | Break the placed block the ray points at. |
-| A (right) or X (left) | Interact: press the button on the talk panel of the nearest character (start a dance battle with a rival or the boss, start DJ Zone's event, open Pizza Pat's fee page, open Stylist Sky's wardrobe); continue from a battle result. Does nothing while a menu is open or when the panel has no button. |
+| A (right) or X (left) | Interact: press the button on the talk panel of the nearest character or place (start a dance battle with a rival or the boss, start DJ Zone's event, open Pizza Pat's fee page, open Stylist Sky's wardrobe, Visit a place); continue from a battle result. At the node with no block waiting, take the node key, or put it back if you carry it. Does nothing while a menu is open or when there is no button. |
+| Hand touch (either controller, no button) | While the hut's panel is open, touch the hut's big die to roll it (within 0.3 m of its surface; move 0.45 m away before the next roll). Touch the node key's hook to take the key, and touch it again to hang the key back. Both also have buttons (Roll, and "Take the node key" on the node panel). |
 | Thumbstick forward | Aim teleport (release to go). |
 | Thumbstick left or right | Snap turn. |
 | B or Y | Open the menu; if a menu is open, close it. |
@@ -111,9 +115,9 @@ With no controller tracked for 1.5 s (for example only hands are tracked) a pane
 |---|---|
 | W A S D or arrow keys | Move (3 m per second); in a battle, the four lanes (left, down, up, right) |
 | Mouse | Look. The mouse is captured when play starts and when you press Resume. If it is not captured, the first click captures it and builds nothing. If the browser refuses capture, hold the left button and drag (more than 6 pixels) to look, and a click works at once. |
-| Left click | Place a block, or press a button the crosshair or mouse points at (the wardrobe's buttons are in the world beside Stylist Sky, and are clicked the same way) |
+| Left click | Place a block, or press a button the crosshair or mouse points at (the wardrobe's and the places' buttons are on panels in the world, and are clicked the same way; the hut's die is rolled with its Roll button, there is no touch) |
 | Right click | Break a placed block |
-| E, Enter or Space | Interact: press the button on the nearest character's talk panel (battle, event, delivery, wardrobe); continue from a result |
+| E, Enter or Space | Interact: press the button on the nearest character's or place's talk panel (battle, event, delivery, wardrobe, Visit a place); continue from a result. At the node with no block waiting, take the node key or put it back |
 | 1 and 2 (also the numeric keypad) | Accept or reject the block at your node, while its panel is showing |
 | Esc or P | Open the menu; again to close it |
 | Backquote (`) | Show or hide the frame readout (during play; desktop only, in VR use `?debug=1`) |
@@ -144,8 +148,17 @@ All values are in `vr/src` as constants; the file is named where each lives.
 | Pointer ray at panels | up to 8 m | `UI_RAY`, `app/pointer.ts` |
 | A character's talk panel appears (the nearest one only) | within 4.5 m | `TALK_RANGE`, `app/cast.ts` |
 | The node's panel appears | within 3.2 m | `NODE_RANGE`, `app/nodeFeature.ts` |
-| The wardrobe panel closes when you walk away | beyond 4.5 m from Stylist Sky | `app/shopFeature.ts` |
-| Name labels | hidden beyond 30 m | `LABEL_RANGE`, `app/cast.ts` |
+| A talk panel already showing stays | up to 5.0 m (it appears at 4.5 m) | `TALK_KEEP`, `app/cast.ts` |
+| The wardrobe panel closes when you walk away | beyond 5.5 m from Stylist Sky (`TALK_RANGE` + 1) | `LEAVE_RANGE`, `app/shopFeature.ts` |
+| A place panel closes when you walk away | beyond 5.5 m from the place | `LEAVE_RANGE`, `app/placesFeature.ts` |
+| Name labels | hidden beyond 15 m | `LABEL_RANGE`, `app/cast.ts` |
+| Characters and keepers | not drawn beyond 40 m | `FIGURE_RANGE`, `app/cast.ts` |
+| The hut's die and the node key | drawn only within 15 m | `NEAR_DRAW`, `app/placesFeature.ts` |
+| The places (2D block corner, tile) | hut (1, 1) at tile 6, 6; chest (1, 2) at 6, 15; vault (5, 2) at 46, 15; kiosk (3, 4) at 26, 33; board (4, 4) at 36, 33; Cody (5, 4) at 46, 33 | `PLACES`, `game/places.ts` |
+| The hut, vault and board props | solid, 1.9 m tall, on their own tiles that nobody can build on | `PROP_HEIGHT`, `world/layout.ts` |
+| The hut's big die | a 0.36 m cube 0.72 m to the street side of the hut's centre and 1.04 m up (child's hand height); a hand within 0.3 m of its surface rolls it; it tumbles in place for 0.9 s | `DIE_SIZE`, `DIE_OFFSET`, `DIE_TOUCH`, `BigDie` |
+| The node key's hook | at the node's centre plus (-0.85, 0.95, +0.45) m (spawn side, child's hand height); a hand within 0.25 m takes the key | `KEY_HOOK`, `KEY_GRAB` |
+| The node key in the hand | off hand, 0.1 m in front of the grip and 0.03 m up | `holdKey`, `placesFeature.ts` |
 | DJ Zone's ring | centre (60 m, 37 m) on the plaza, radius 26.875 m shrinking to 4.6875 m over 45 s (the 2D 430 px to 75 px, 16 px per metre) | `vr/src/game/zone.ts` |
 | The event's allowance | counts as inside up to 1 m past the line; 3 s outside ends the run (2D: 1.5 s) | `ZONE_MARGIN`, `ZONE_GRACE` |
 | The event's dancers | six; keep 1.2 m from your head; wander at 1.4 m/s, leave at 2 m/s | `zoneDancers.ts` |
@@ -185,6 +198,7 @@ Panels (`vr/src/ui/panelSizes.ts`, `vr/src/app/placement.ts`, the feature that o
 | Name labels (also the mirror's) | 0.9 by 0.18 | 500 | 4 | 2.0 m above each character, turned towards the player, mipmapped, hidden beyond 30 m |
 | Node | 1.3 by 1.25 | 800 | 1.6 | 1.2 to 1.6 m from the player, 0.1 m below eye level, tilted to face the eye; when the player stands close to the machine it swings to the player's right so the machine does not block it |
 | Wardrobe and shop | 1.3 by 1.25 | 800 | 1.95 | Beside Stylist Sky like a talk panel but on the other side (0.7 m), switching to the free side if a building is in the way |
+| A place's panel | 1.4 by 1.3 | 800 | 1.95 | Beside a keeper like the wardrobe when the whole panel is in plain view; otherwise, and always beside a solid prop, 1.2 to 1.8 m from the eye and turned up to 120 degrees to the side until it is in plain view (C23) |
 | Menu pages (VR) | 1.5 by 1.2 | 800 | 1.6 | 1.6 m ahead, 0.15 m below the eyes, placed when opened |
 | Toast and "pick up your controllers" | 1.4 by 0.42 | 700 | 1.7 | 1.7 m ahead and 0.45 m below the eyes (the controllers panel 1.6 m ahead and 0.1 m below) |
 | Battle score board and result | 1.5 by 0.8 | 700 | 2.0 | 2 m ahead of the player, 0.3 m above eye height, tilted back 0.15 rad |
@@ -281,7 +295,7 @@ Point at the ground or a block and press the trigger to place a 1 m block; point
 - Saved blocks are checked against these rules when the game loads. Any that would now be refused are removed and handed back to your supply, and the start screen says some saved values were reset.
 - Each player has their own blocks and their own placed blocks; the city shows the current player's.
 
-## 9. DJ Zone's event, deliveries, the wardrobe and the players
+## 9. DJ Zone's event, deliveries, the wardrobe, the six places and the players
 
 ### DJ Zone's Shrinking Dance Floor
 
@@ -315,6 +329,28 @@ Talk to Stylist Sky and press her button to open a wardrobe panel beside her.
 - A brand-new player opens the creator when play begins.
 - The shop's messages ("Bought", "Not enough coins") appear on the wardrobe panel itself in VR, because a toast would cover it, and as a toast on desktop.
 
+### The six places
+
+Six small places stand in Downtown, each with one Bitcoin idea inside it and no lesson attached. A "?" sign floats above each (one instanced mesh; it does not move or blink). Walk within 4.5 m and the nearest place's talk panel shows its name with a "Visit" button (press it, or A, X or E). The place's own panel then opens; Close, walking beyond 5.5 m, taking off the headset or leaving play closes it, and nothing paid for is lost. While a place panel is open no battle, event or delivery can start, and none of them can open a place. The rules are the 2D game's, replayed step by step against the 2D code (76 scripted steps, see TESTING.md); the table at the end of this section lists where VR differs.
+
+| Place | Where (2D block corner) | Idea | What you do |
+|---|---|---|---|
+| Miner's hut | (1, 1) | Mining, difficulty and the halving | 12 rolls a day. A roll is a number from 1 to 100; at or under the target finds a block, which pays coins and sends a block to your node. The target starts at 30 and stays between 8 and 50: it gets 5 harder after a find within 2 rolls, and 5 easier after a find that took 6 or more rolls. A find pays 8 coins, 4 from chain height 20, 2 from 40 and 1 from 60; the halving festival message says what the hut pays from then on. In VR you touch the big die with a controller (or press Roll); on desktop you press Roll. The die tumbles in place for 0.9 s and the panel shows the number on a bar with the target. |
+| Buried chest (Digger Dee) | (1, 2) | Backups: whoever has the words has the coins | Digger Dee buries 20 coins under four words chosen from eight (each word is a picture tile that also says the word, so colour is never the only cue). She shows the four words once; when you press "I have them" the coins go in. To dig, point at the tiles in the same order (nothing is typed) and press Dig. Wrong words leave the chest shut. The chest belongs to the device: any player on this browser who knows the words can dig it up, and the panel warns "Anyone who knows them can take the chest." Giving up asks "are you sure" and loses the chest for good. |
+| Two-key vault | (5, 2) | Two of three keys | The 2D keys are you, a companion and your node standing in Downtown. In VR your node's key hangs on a hook at the node. Take it by touching it, with A or E at the node when no block waits, or with "Take the node key" on the node panel; it rides in your other hand (the HUD says "Carrying your node key" on desktop), and the goal line says "Bring your node key to the vault". At the vault turn your key and the node key, then open: 5 coins, once a day. The companion's lock says it is coming later. If the vault is already empty today the key goes back to the node. While you carry the key, rivals, Pizza Pat and DJ Zone say "Put your node key back first". |
+| Lightning kiosk (Snack Stan) | (3, 4) | Payment channels | The normal way costs 3 coins and a 1 coin fee and gives 5 blocks after a 3 second wait (a bar fills). A lane costs 12 coins and a 1 coin fee to open; each buy then takes 3 coins from the lane and gives 5 blocks at once with no fee and no wait; closing the lane gives back what is left minus 1 coin. A purchase that was paid is delivered even if you close the panel, switch player or reload the page. |
+| Notice board | (4, 4) | Signatures | Three notes, each with a stamp of nine squares; one stamp is forged (one square flipped compared with the real stamp shown beside them). Pick the fake: 2 coins, up to three times a day; after that, only praise. Stamps differ by shape (a crossed filled square or an empty outlined square), not only by colour. |
+| Copycat Cody | (5, 4) | Scams | He comes once a day, until answered, with one of three tricks: one doubles money (costs up to 10 coins if you say yes), one asks for the chest's secret words (costs the chest), one offers a prize if you pay first (costs up to 5 coins). Saying no is praised; the third no earns the title Scam Spotter, shown on the Goals page. He stays at his corner and is calm. The prize trick's line says "Only 10 seconds left!", as in 2D, but there is no real timer. |
+
+Comfort decisions for the places:
+
+- Nothing moves toward the player. The die tumbles where it is. Keys and the box are held by the hand, not the head (C11).
+- Panels are always in plain view and may stand up to 120 degrees to the side when the player is pressed against a prop (C23); every button is at least 3 degrees across (C24).
+- The die sits 1.04 m up and 0.72 m to the street side of the hut, and the key hook 0.95 m up on the node's spawn side, at a 140 cm child's hand height; unit tests check that an arm of 0.5 m reaches them from the nearest spot to stand. This is computed, not measured on people.
+- Goals show "Places tried: n of 6"; a place counts once you have really done something there: a roll, burying or digging up the chest, opening the vault, a kiosk purchase that is delivered, finding the fake stamp, or telling Cody no (saying yes to him does not count; neither does opening or closing a lane).
+- Daily limits (hut rolls, vault, board, Cody) count whole UTC days as in the 2D game. A clock set back counts as the latest day the player has seen, so a limit cannot be reset that way (`fun.maxDay`).
+- A "?" sign, label and figure far away are not drawn (labels beyond 15 m, figures beyond 40 m, the die and key beyond 15 m), to keep the draw calls low.
+
 ### Players
 
 Up to three players share one browser. The start screen shows three slots ("Who is playing?"): play as a player, create one in an empty slot (a random preset name and the slot's shirt colour), or delete one after a confirmation ("Delete X? All progress will be lost."). The same actions are in the menu under Switch player. In the menu you cannot delete the player you are playing; on the start screen you can delete any player after the confirmation. Each player has their own look, outfit, progress, best scores, blocks, placed blocks, node and settings; the language is shared. In VR a switched player is moved to the spawn behind a fade (C1, C3).
@@ -333,6 +369,16 @@ Up to three players share one browser. The start screen shows three slots ("Who 
 | Wardrobe feedback | Not compared | On the wardrobe panel itself in VR (a toast on desktop) | A toast would cover the panel in VR |
 | Crown moment | The 2D win screen | Confetti and a calm page | C22 |
 | Block rewards | 5 blocks for a delivery; none for a battle | The same | Kept as in 2D |
+| Hut roll | Press a button | Touch the big die or press Roll; the die tumbles in place for 0.9 s | A hands-on toy that never moves toward the player |
+| Chest: when the coins go | When the words appear (`play.html` takes the 20 coins at that moment) | When the player says "I have them" | Nothing is lost if the player leaves while the words show; the chest is never buried over one that appeared meanwhile |
+| Chest: words and giving up | Each of four slots is turned through the eight words; giving up is immediate | Picture tiles that also carry the word, picked in order by ray or mouse; giving up asks first; the warning says anyone who knows the words can take the chest | No cycling through slots; no accidental loss |
+| Vault: the node's key | The node counts as a key if it is in Downtown and not carried | The node's key hangs on a hook at the node; you fetch it and carry it to the vault, and it goes back after use | A physical, hands-on way to show the node is "present" |
+| Kiosk: a paid purchase | The 5 blocks arrive when the wait bar completes inside the open visit | Delivered even if you leave, switch player or reload | Money paid is never lost |
+| Board: after a pick | A right pick brings a new board; a wrong pick keeps the same one | Every pick brings a new board | A wrong guess cannot be followed by trying the other notes, so the stamps must be compared |
+| Board: stamps | Drawn squares | Filled and crossed versus outlined squares | C14: colour is never the only cue |
+| Cody: the prize trick | Shares the money-trick closing line | Its own closing line: a real prize never asks you to pay first | The shared line does not fit a prize trick |
+| Daily limits | The device clock | The device clock, but it cannot go back | A child cannot reset a daily limit by changing the clock |
+| Places and activities | One activity at a time | A place panel, a battle, the event and a delivery exclude each other | Keeps the player and the plaza free |
 
 ## 10. Start screen and safety notice
 
@@ -350,19 +396,19 @@ Why these: the first protects the player and others from hitting things while th
 
 In-VR extras: the pause menu (Resume, Settings, Language, Goals, Freeplay, Switch player, What's new, Exit VR), the break dialog ("Time for a break?" with the number of minutes; on a screen it says to look away from the screen) and the paused dialog. The start screen also warns when a save was reset, backed up, written by a newer version (nothing will be saved) or when saving failed; in play, a toast says when another tab has taken over saving.
 
-## 11. What is left out of 0.2.0, and why
+## 11. What is left out of 0.3.0, and why
 
 | Left out | Why |
 |---|---|
 | Driving and cars | Driving is the classic cause of VR sickness: the view moves and turns without matching body motion. It needs its own comfort design (a fixed cockpit frame, seated only, speed and turning limits, opt-in) and a device test before any code. See 0.6.0 in [ROADMAP.md](ROADMAP.md). It ships only if device testing shows it is comfortable. |
 | Districts two to ten and their songs | Scope. Downtown first, then a headset test, before more content. (The music step function already plays the 2D songs' melody lines, but no battle uses another song yet.) |
 | Block Academy | Needs a hands-on VR design (lessons as rooms, mini-games by hand) rather than a port of the flat screens. |
-| The six Downtown places (miner's hut, buried chest, vault, Lightning kiosk, notice board, Copycat Cody), the ferry, car tag, the build race | Scope. Captain Coral, Marshal Max, Professor Block and Foreman Flo stand in the city and say their activities come later. The places need hands-on designs (for example choosing secret words without typing). |
-| Companions, quests, seasons | Scope. |
+| The ferry, car tag, the build race and the Block Academy door | Scope. Captain Coral, Marshal Max, Professor Block and Foreman Flo stand in the city and say their activities come later. |
+| Companions, quests, seasons | Scope. The vault's companion lock says it is coming later. |
 | Online play (Nostr leaderboards, challenge codes, rooms, friend codes) | The app currently makes no network requests and its content security policy forbids them. Adding network access is a privacy and child-safety decision and needs the same parent gate as the 2D game. |
 | Hand tracking | The battle needs reliable timing within 0.08 s; hand tracking adds latency and jitter that have to be measured first. The app does not request the hand-tracking feature, so Touch controllers are required. |
 | Breaking the city's buildings | Not in the 2D game either; the city is the fixed background. |
 | Typed names | Players choose from 16 preset names, as in the 2D game. No free text. |
 | A volume setting | Not needed to test the first slices; audio levels are fixed. Listed for the accessibility phase. |
 | Sharing a save with the 2D game | The two saves are separate by design (different key, different format). |
-| Foreman Flo's straw hat | A Sunset Shore piece with no 3D model yet, so she wears nothing. |
+| Foreman Flo's and Digger Dee's straw hats | A Sunset Shore piece with no 3D model yet, so they wear nothing. |

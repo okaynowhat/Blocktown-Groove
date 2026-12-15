@@ -23,7 +23,17 @@ export const PANEL_SIZES = {
   lid: { widthM: 0.26, heightM: 0.13, pxPerM: 600, distanceM: 0.5 },
   // Read from up to hypot(NEAR_MAX, SHOP_SIDE, PANEL_DROP) = 1.94 m (placement.ts).
   shop: { widthM: 1.3, heightM: 1.25, pxPerM: 800, distanceM: 1.95 },
+  // A place's panel, placed like the wardrobe (on the open side, up to 1.94 m away).
+  place: { widthM: 1.4, heightM: 1.3, pxPerM: 800, distanceM: 1.95 },
 } as const satisfies Record<string, PanelSize>;
+
+/** Smallest button a pointer ray held by a child should have to hit: its smaller side, in degrees. */
+export const MIN_TARGET_DEG = 3;
+
+/** Angular size in degrees of a length in canvas pixels on a panel seen from its reading distance. */
+export function pxDegrees(px: number, size: PanelSize): number {
+  return (Math.atan2(px / size.pxPerM, size.distanceM) * 180) / Math.PI;
+}
 
 /** Smallest comfortable text: capital letters at least this many degrees tall (Meta suggests about 1). */
 export const MIN_TEXT_DEG = 0.9;

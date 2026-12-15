@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { COIN_CAP, SAVE_FORMAT, SAVE_KEY, START_BLOCKS, defaultSave, newProfile, parseSave, validateSave } from '../../src/save/schema';
 import { SaveStore, backupKeyFor, type KeyValueStorage } from '../../src/save/store';
+import { newPlaceState } from '../../src/game/places';
 
 class MemStorage implements KeyValueStorage {
   readonly map = new Map<string, string>();
@@ -46,7 +47,7 @@ describe('parseSave', () => {
     ['{"fmt":"1"}', 'shape'],
     ['{"fmt":0}', 'shape'],
     ['{"fmt":1.5}', 'shape'],
-    ['{"fmt":3}', 'newer'],
+    ['{"fmt":4}', 'newer'],
   ])('refuses %s as %s', (text, reason) => {
     expect(parseSave(text, 'en')).toEqual({ kind: 'unreadable', reason });
   });
@@ -65,9 +66,9 @@ describe('parseSave', () => {
   });
 
   it('fills missing fields with defaults without calling them damaged', () => {
-    const r = parseSave('{"fmt":2}', 'et');
+    const r = parseSave('{"fmt":3}', 'et');
     expect(r).toEqual({ kind: 'ok', data: defaultSave('et'), issues: [], migrated: false });
-    const p = parseSave('{"fmt":2,"slots":[{},null,null]}', 'et');
+    const p = parseSave('{"fmt":3,"slots":[{},null,null]}', 'et');
     expect(p.kind === 'ok' && p.data.slots[0]).toEqual(newProfile());
   });
 });
@@ -322,5 +323,68 @@ describe('review findings on saves (9)', () => {
     const backups = [...st.map.keys()].filter((k) => k.startsWith(`${SAVE_KEY}-backup-`));
     expect(backups.length).toBe(3);
     expect(backups.map((k) => st.map.get(k)).sort()).toEqual(['{broken 2', '{broken 3', '{broken 4']);
+  });
+});
+
+describe('format 3: places and the shared chest (0.3.0)', () => {
+  const real = readFileSync(fileURLToPath(new URL('../fixtures/save-0.2.0.json', import.meta.url)), 'utf8');
+
+  it('converts a real 0.2.0 save without loss, with no places played and no chest', () => {
+    const r = parseSave(real, 'en');
+    expect(r.kind).toBe('ok');
+    if (r.kind !== 'ok') return;
+    expect(r.migrated).toBe(true);
+    expect(r.issues).toEqual([]);
+    const old = JSON.parse(real) as { cur: number; lang: string; slots: (Record<string, unknown> | null)[] };
+    expect(r.data.fmt).toBe(3);
+    expect(r.data.lang).toBe(old.lang);
+    expect(r.data.cur).toBe(old.cur);
+    expect(r.data.chest).toBeNull();
+    old.slots.forEach((s, i) => {
+      if (!s) {
+        expect(r.data.slots[i]).toBeNull();
+        return;
+      }
+      const p = r.data.slots[i]!;
+      const { fun, ...rest } = p;
+      expect(rest).toEqual(s);
+      expect(fun).toEqual(newPlaceState());
+    });
+  });
+
+  it('backs up the 0.2.0 text once before writing format 3', () => {
+    const st = new MemStorage();
+    st.map.set(SAVE_KEY, real);
+    const a = new SaveStore(st, () => 5);
+    const r = a.load('en');
+    expect(r.migrated).toBe(true);
+    expect(st.map.get(backupKeyFor(5))).toBe(real);
+    expect(a.save(r.data)).toBe('saved');
+    const again = new SaveStore(st, () => 6).load('en');
+    expect(again.migrated).toBeFalsy();
+    expect(st.map.has(backupKeyFor(6))).toBe(false);
+  });
+
+  it('reads the chest, and drops a damaged one only after backing the text up', () => {
+    const good = { fmt: 3, chest: { w: [0, 7, 3, 3], c: 20 } };
+    expect(validateSave(good, 'en').data.chest).toEqual({ w: [0, 7, 3, 3], c: 20 });
+    expect(validateSave({ fmt: 3, chest: { w: [0, 7, 3, 3], c: 9e9 } }, 'en').data.chest?.c).toBe(COIN_CAP);
+    for (const bad of [{ w: [0, 8, 1, 1], c: 20 }, { w: [0, 1, 1], c: 20 }, { w: [0, 1, 1, 1], c: -1 }, 'x']) {
+      const r = validateSave({ fmt: 3, chest: bad }, 'en');
+      expect(r.data.chest).toBeNull();
+      expect(r.issues).toEqual(['chest']);
+    }
+    const st = new MemStorage();
+    const text = JSON.stringify({ fmt: 3, chest: { w: [9, 9, 9, 9], c: 20 } });
+    st.map.set(SAVE_KEY, text);
+    expect(new SaveStore(st, () => 8).load('en').backupKey).toBe(backupKeyFor(8));
+  });
+
+  it('clamps the place state to the 2D limits and resets wrong types', () => {
+    const fun = { mine: { day: 20000, left: 99, t: 3, n: 2 }, vault: 'x', lane: 40, notes: { day: 20000, n: 5 }, cody: -7, nos: 4, maxDay: 20001, paid: 2 };
+    const r = validateSave({ fmt: 3, slots: [{ fun }, null, null] }, 'en');
+    // The lane never holds more than the 12 coins it is opened with.
+    expect(r.data.slots[0]!.fun).toEqual({ mine: { day: 20000, left: 12, t: 8, n: 2 }, vault: -1, lane: 12, notes: { day: 20000, n: 5 }, cody: -1, nos: 4, tried: 0, maxDay: 20001, paid: 0 });
+    expect(r.issues).toEqual(['slots.0.fun.vault', 'slots.0.fun.cody', 'slots.0.fun.paid']);
   });
 });

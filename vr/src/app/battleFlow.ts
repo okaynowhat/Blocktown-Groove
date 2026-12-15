@@ -59,16 +59,20 @@ export class BattleFlow implements Feature {
       c.toast(c.t('noRoomToDance'), 4);
       return false;
     }
+    const who = this.cast.get(id);
+    const figure = who.figure;
+    // Every rival has a figure; only places can be without one.
+    if (!figure) return false;
     this.rival = rivalById(id);
     this.mode = mode;
-    this.who = this.cast.get(id);
-    this.who.busy = true;
+    this.who = who;
+    who.busy = true;
     c.modes.to('battle');
     if (!c.xr) {
       c.player.yaw = spot.yaw;
       c.player.pitch = 0;
     }
-    this.battle.start(this.rival, this.who.figure, c.head.x, c.head.z, spot.yaw, c.head.y, spot.track, c.xr ? 'xr' : 'desktop');
+    this.battle.start(this.rival, figure, c.head.x, c.head.z, spot.yaw, c.head.y, spot.track, c.xr ? 'xr' : 'desktop');
     return true;
   }
 

@@ -3,10 +3,15 @@ import { MAX_PENDING, type NodeState } from '../game/node';
 import { DISTRICT_ITEMS, SHOP_ITEMS, type DistrictItemId, type ItemId, type ShopItemId } from '../game/items';
 import { RIVALS, type RivalId } from '../game/rivals';
 import { HAIR_COLORS, NAMES, PANTS, SHIRTS, SKINS } from '../game/looks';
+import { CHEST, HUT, KIOSK, newPlaceState, type Chest, type PlaceState } from '../game/places';
 
-/** The key is kept from 0.1.0; format 2 (0.2.0) holds three player profiles. */
+/**
+ * The key is kept from 0.1.0. Format 2 (0.2.0) holds three player profiles; format 3 (0.3.0) adds
+ * each player's place state and the device's buried chest. The chest holds coins, so the format
+ * number goes up: an older version then leaves the save alone instead of dropping the chest.
+ */
 export const SAVE_KEY = 'blocktown-groove-vr-v1';
-export const SAVE_FORMAT = 2;
+export const SAVE_FORMAT = 3;
 export const PROFILE_SLOTS = 3;
 /** A new player's blocks, as the 2D game's newSlot() (play.html line 767). */
 export const START_BLOCKS = 10;
@@ -59,6 +64,8 @@ export interface Profile {
   node: NodeState;
   /** The "Downtown is complete" page has been shown (it waits for the next play if it was missed). */
   crownSeen: boolean;
+  /** The Downtown places: the hut's rolls, the vault, the Lightning lane, the board, Cody. */
+  fun: PlaceState;
 }
 
 export interface SaveData {
@@ -67,6 +74,8 @@ export interface SaveData {
   /** The slot played last. */
   cur: number;
   slots: (Profile | null)[];
+  /** The buried chest, shared by every player on this device (as the 2D store.chest). */
+  chest: Chest | null;
 }
 
 export function defaultSettings(): Settings {
@@ -95,11 +104,12 @@ export function newProfile(ni = 0, slot = 0): Profile {
     best: Object.fromEntries(RIVAL_IDS.map((k) => [k, 0])) as Record<RivalId, number>,
     node: { height: 0, pending: 0, rejected: 0 },
     crownSeen: false,
+    fun: newPlaceState(),
   };
 }
 
 export function defaultSave(lang: Lang): SaveData {
-  return { fmt: SAVE_FORMAT, lang, cur: 0, slots: [null, null, null] };
+  return { fmt: SAVE_FORMAT, lang, cur: 0, slots: [null, null, null], chest: null };
 }
 
 /** Problems found while reading a save. Each one names the field that was reset. */
@@ -216,6 +226,50 @@ function readLook(v: unknown, issues: Issue[], d: LookChoice): LookChoice {
   }), d);
 }
 
+/** Days are whole numbers from -1 (never) up; anything else is reset. */
+const isDay = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= -1 && x <= 10_000_000;
+
+/** The places' state of one player; out-of-range numbers are clamped to the 2D limits. */
+function readPlaces(v: unknown, issues: Issue[]): PlaceState {
+  const d = newPlaceState();
+  return sub(v, 'fun', issues, (o, s) => {
+    const mine = sub(o['mine'], 'mine', s, (m, ms) => ({
+      day: field(m, 'day', isDay, d.mine.day, ms),
+      left: Math.min(HUT.rolls, field(m, 'left', isWhole, d.mine.left, ms)),
+      t: Math.max(HUT.tMin, Math.min(HUT.tMax, field(m, 't', isWhole, d.mine.t, ms))),
+      n: clampCount(field(m, 'n', isWhole, d.mine.n, ms)),
+    }), d.mine);
+    const notes = sub(o['notes'], 'notes', s, (m, ms) => ({
+      day: field(m, 'day', isDay, d.notes.day, ms),
+      n: clampCount(field(m, 'n', isWhole, d.notes.n, ms)),
+    }), d.notes);
+    return {
+      mine,
+      vault: field(o, 'vault', isDay, d.vault, s),
+      // An open lane never holds more than the 12 coins it was opened with.
+      lane: Math.min(KIOSK.laneIn, field(o, 'lane', (x): x is number => typeof x === 'number' && Number.isInteger(x) && x >= -1, d.lane, s)),
+      notes,
+      cody: field(o, 'cody', isDay, d.cody, s),
+      nos: clampCount(field(o, 'nos', isWhole, d.nos, s)),
+      tried: field(o, 'tried', (x): x is number => count(x, 63), d.tried, s),
+      maxDay: field(o, 'maxDay', isDay, d.maxDay, s),
+      paid: field(o, 'paid', (x): x is number => count(x, 1), d.paid, s),
+    };
+  }, d);
+}
+
+/** The device's chest: four words (0 to 7) and its coins (clamped to the supply limit), or none. */
+function readChest(v: unknown, issues: Issue[]): Chest | null {
+  if (v === undefined || v === null) return null;
+  const word = (x: unknown): x is number => count(x, CHEST.choices - 1);
+  if (isRecord(v) && Array.isArray(v['w']) && v['w'].length === CHEST.words && v['w'].every(word) && isWhole(v['c'])) {
+    const w = v['w'] as number[];
+    return { w: [w[0] ?? 0, w[1] ?? 0, w[2] ?? 0, w[3] ?? 0], c: Math.min(COIN_CAP, v['c']) };
+  }
+  issues.push('chest');
+  return null;
+}
+
 /** Checks every field of one profile; a bad field falls back to its default and is listed. */
 export function validateProfile(raw: Record<string, unknown>, issues: Issue[]): Profile {
   const d = newProfile();
@@ -237,6 +291,7 @@ export function validateProfile(raw: Record<string, unknown>, issues: Issue[]): 
     node: readNode(raw['node'], issues),
     // Saves from before this field existed: a player who had beaten the boss has seen the page.
     crownSeen: field(raw, 'crownSeen', isBool, done.boss, issues),
+    fun: readPlaces(raw['fun'], issues),
   };
 }
 
@@ -261,7 +316,7 @@ export function validateSave(raw: Record<string, unknown>, fallbackLang: Lang): 
   } else if (rawSlots !== undefined) {
     issues.push('slots');
   }
-  return { data: { fmt: SAVE_FORMAT, lang, cur, slots }, issues };
+  return { data: { fmt: SAVE_FORMAT, lang, cur, slots, chest: readChest(raw['chest'], issues) }, issues };
 }
 
 /**
@@ -282,7 +337,7 @@ export function migrateV1(raw: Record<string, unknown>, fallbackLang: Lang): { d
   p.done.r1 = readFlags(raw['wins'], 'wins', ['r1'] as const, isCount, { r1: 0 }, issues).r1 > 0;
   p.best.r1 = clampCount(readFlags(raw['best'], 'best', ['r1'] as const, isWhole, { r1: 0 }, issues).r1);
   const lang = field(raw, 'lang', (x): x is Lang => oneOf(x, ['en', 'et'] as const), fallbackLang, issues);
-  return { data: { fmt: SAVE_FORMAT, lang, cur: 0, slots: [p, null, null] }, issues };
+  return { data: { fmt: SAVE_FORMAT, lang, cur: 0, slots: [p, null, null], chest: null }, issues };
 }
 
 export type ParseResult =
@@ -304,5 +359,7 @@ export function parseSave(text: string | null, fallbackLang: Lang): ParseResult 
   }
   if (raw['fmt'] > SAVE_FORMAT) return { kind: 'unreadable', reason: 'newer' };
   if (raw['fmt'] === 1) return { kind: 'ok', ...migrateV1(raw, fallbackLang), migrated: true };
-  return { kind: 'ok', ...validateSave(raw, fallbackLang), migrated: false };
+  // Format 2 (0.2.0) reads as format 3 with no places played and no chest; it counts as converted,
+  // so its original text is backed up and the new format is written once.
+  return { kind: 'ok', ...validateSave(raw, fallbackLang), migrated: raw['fmt'] < SAVE_FORMAT };
 }

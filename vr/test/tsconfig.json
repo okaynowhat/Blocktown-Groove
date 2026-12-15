@@ -10,6 +10,7 @@
     "../src",
     "unit",
     "e2e/*.ts",
-    "parity2d.d.mts"
+    "parity2d.d.mts",
+    "placeScenarios.d.mts"
   ]
 }

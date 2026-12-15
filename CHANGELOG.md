@@ -14,6 +14,8 @@ in [docs/FORMATS.md](docs/FORMATS.md).
   version and changelog ([vr/CHANGELOG.md](vr/CHANGELOG.md)).
 - VR 0.2.0 "Downtown complete": all four Downtown rivals, the DJ Zone event, deliveries on foot,
   the wardrobe and shop, and three players. Details are in the VR changelog.
+- VR 0.3.0 "Downtown places": the miner's hut, buried chest, two-key vault, Lightning kiosk,
+  notice board and Copycat Cody as hands-on games.
 
 ## [1.0.0-rc.13] - 2026-12-13
 

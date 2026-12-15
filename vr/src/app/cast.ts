@@ -1,4 +1,6 @@
-import { NPCS, RIVALS, spotToWorld, type Look, type NpcKind, type RivalId } from '../game/rivals';
+import { PLACES, type PlaceId } from '../game/places';
+import { NPCS, RIVALS, corner2d, spotToWorld, type Look, type NpcKind, type RivalId } from '../game/rivals';
+import type { StringKey } from '../i18n/strings';
 import type { ItemId } from '../game/items';
 import { Panel } from '../ui/panel';
 import { PANEL_SIZES } from '../ui/panelSizes';
@@ -9,17 +11,29 @@ import { paintLabel, paintTalk } from './worldPanels';
 
 /** Characters' talk panels appear within this distance (metres). */
 export const TALK_RANGE = 4.5;
-/** Name labels further away than this are hidden (they would only shimmer). */
-export const LABEL_RANGE = 30;
+/** A talk panel already showing stays up to this far, so it does not flicker at the edge. */
+export const TALK_KEEP = TALK_RANGE + 0.5;
+/** Figures further away than this are not drawn (they are under 2.5 degrees tall there). */
+export const FIGURE_RANGE = 40;
+/**
+ * Name labels further away than this are hidden. A label's letters are 0.9 degrees tall at 4 m and
+ * only a quarter of that at 15 m, where they cannot be read anyway; hiding them there also keeps
+ * the draw calls inside the budget now that the places add their own labels.
+ */
+export const LABEL_RANGE = 15;
 
-export type CharacterKey = RivalId | NpcKind;
+export type CharacterKey = RivalId | NpcKind | PlaceId;
 
 export interface Character {
   key: CharacterKey;
   name: string;
   home: { x: number; z: number };
-  figure: Figure;
+  /** The person standing there; null for a place without a keeper (a hut, a vault, a board). */
+  figure: Figure | null;
+  look: Look | null;
   label: Panel;
+  /** A place's label is its translated name (redrawn when the language changes). */
+  labelKey: StringKey | null;
   talk: Panel;
   /** Taken away for a battle or another activity: the cast does not move it. */
   busy: boolean;
@@ -50,23 +64,33 @@ export class Cast implements Feature {
   /** A character whose talk panel stays hidden (Sky while the wardrobe panel is open). */
   quietTalk: CharacterKey | null = null;
 
+  /** Whether a character is there now (Copycat Cody comes once a day). */
+  present: (c: Character) => boolean = () => true;
+  private labelLang = '';
+
   constructor(private readonly core: Core) {
-    for (const r of RIVALS) this.add(r.id, r.name, r.look, spotToWorld(r.at));
-    for (const n of NPCS) this.add(n.kind, n.name, n.look, spotToWorld(n.at));
+    for (const r of RIVALS) this.add(r.id, r.name, r.look, spotToWorld(r.at), null);
+    for (const n of NPCS) this.add(n.kind, n.name, n.look, spotToWorld(n.at), null);
+    for (const p of PLACES) {
+      const k = p.keeper;
+      this.add(p.id, k?.name ?? '', k?.look ?? null, spotToWorld(corner2d(...p.corner)), k ? null : PLACE_TITLE[p.id] ?? null);
+    }
   }
 
-  private add(key: CharacterKey, name: string, look: Look, home: { x: number; z: number }): void {
-    const figure = new Figure(look);
-    figure.group.position.set(home.x, 0, home.z);
+  private add(key: CharacterKey, name: string, look: Look | null, home: { x: number; z: number }, labelKey: StringKey | null): void {
+    const figure = look ? new Figure(look) : null;
+    figure?.group.position.set(home.x, 0, home.z);
     const L = PANEL_SIZES.label;
     const label = new Panel(L.widthM, L.heightM, L.pxPerM, { mipmaps: true });
-    label.draw((p) => paintLabel(p, name));
-    label.mesh.position.set(home.x, 2.0, home.z);
+    if (!labelKey) label.draw((p) => paintLabel(p, name));
+    // A place without a keeper has its sign and "?" marker below the label (placesFeature.ts).
+    label.mesh.position.set(home.x, figure ? 2.0 : 2.9, home.z);
     const T = PANEL_SIZES.sam;
     const talk = new Panel(T.widthM, T.heightM, T.pxPerM);
     talk.visible = false;
-    this.core.scene.add(figure.group, label.mesh, talk.mesh);
-    this.characters.push({ key, name, home, figure, label, talk, busy: false, stale: true });
+    this.core.scene.add(label.mesh, talk.mesh);
+    if (figure) this.core.scene.add(figure.group);
+    this.characters.push({ key, name, home, figure, look, label, labelKey, talk, busy: false, stale: true });
   }
 
   get(key: CharacterKey): Character {
@@ -85,10 +109,14 @@ export class Cast implements Feature {
    * is repainted now and the others when they are next shown (one canvas upload, not eleven).
    */
   refresh(): void {
+    const lang = this.core.save.lang;
     for (const c of this.characters) {
       c.stale = true;
-      c.figure.dress(lookOfFigure(c), this.wears(c));
+      if (c.figure && c.look) c.figure.dress(c.look, this.wears(c));
+      const key = c.labelKey;
+      if (key && lang !== this.labelLang) c.label.draw((p) => paintLabel(p, this.core.t(key)));
     }
+    this.labelLang = lang;
     if (this.shown) this.paintTalk(this.shown);
   }
 
@@ -110,20 +138,26 @@ export class Cast implements Feature {
   update(now: number, showTalk: boolean): void {
     const head = this.core.head;
     let best: Character | null = null;
-    let bestD = TALK_RANGE * TALK_RANGE;
+    let bestD = Infinity;
     for (const c of this.characters) {
       const d = (head.x - c.home.x) ** 2 + (head.z - c.home.z) ** 2;
-      if (!c.busy) {
-        c.figure.update(now);
-        c.figure.group.rotation.y = Math.atan2(head.x - c.home.x, head.z - c.home.z);
-        if (showTalk && d < bestD && c.key !== this.quietTalk) {
+      const here = this.present(c);
+      // Far figures are not drawn: at that distance they are a few pixels, and each is a draw call.
+      if (c.figure && !c.busy) c.figure.group.visible = here && d < FIGURE_RANGE * FIGURE_RANGE;
+      if (!c.busy && here) {
+        if (c.figure) {
+          c.figure.update(now);
+          c.figure.group.rotation.y = Math.atan2(head.x - c.home.x, head.z - c.home.z);
+        }
+        const reach = c === this.shown ? TALK_KEEP : TALK_RANGE;
+        if (showTalk && d < reach * reach && d < bestD && c.key !== this.quietTalk) {
           bestD = d;
           best = c;
         }
       }
       c.label.mesh.rotation.y = Math.atan2(head.x - c.home.x, head.z - c.home.z);
       // While the wardrobe is open its mirror's label is the only one, so none overlap it.
-      c.label.visible = !c.busy && d < LABEL_RANGE * LABEL_RANGE && this.quietTalk === null;
+      c.label.visible = !c.busy && here && d < LABEL_RANGE * LABEL_RANGE && this.quietTalk === null;
     }
     if (this.shown && this.shown !== best) this.shown.talk.visible = false;
     this.shown = best;
@@ -140,10 +174,12 @@ export class Cast implements Feature {
   /** Puts a character back where it lives (after a battle borrowed it). */
   sendHome(c: Character): void {
     c.busy = false;
-    c.figure.setPose('idle', 0);
-    c.figure.group.position.set(c.home.x, 0, c.home.z);
-    c.figure.group.rotation.set(0, 0, 0);
-    this.core.scene.add(c.figure.group);
+    const f = c.figure;
+    if (!f) return;
+    f.setPose('idle', 0);
+    f.group.position.set(c.home.x, 0, c.home.z);
+    f.group.rotation.set(0, 0, 0);
+    this.core.scene.add(f.group);
   }
 
   panels(out: Panel[]): void {
@@ -151,10 +187,5 @@ export class Cast implements Feature {
   }
 }
 
-function lookOfFigure(c: Character): Look {
-  const r = RIVALS.find((x) => x.id === c.key);
-  if (r) return r.look;
-  const n = NPCS.find((x) => x.kind === c.key);
-  if (!n) throw new Error(`no look for ${c.key}`);
-  return n.look;
-}
+/** The sign on a place without a keeper. */
+const PLACE_TITLE: Partial<Record<PlaceId, StringKey>> = { hut: 'spHut', vault: 'spVault', board: 'spBoard' };

@@ -1,3 +1,4 @@
+import { dayOf } from '../game/places';
 import { Scene, Vector3, WebGLRenderer, type Object3D } from 'three';
 import { AudioEngine } from '../audio/audio';
 import { DesktopControls } from '../desktop/controls';
@@ -92,6 +93,14 @@ export class Core {
 
   t(key: StringKey, ...args: (string | number)[]): string {
     return translate(this.save.lang, key, ...args);
+  }
+
+  /** The test hook can set the day (2D day numbers); null uses the clock. */
+  dayOverride: number | null = null;
+
+  /** Today, as the 2D today(): whole UTC days since 1970 (play.html line 2240). */
+  today(): number {
+    return this.dayOverride ?? dayOf(Date.now());
   }
 
   /** Is there a building, tree or other static obstacle at this point (metres)? */

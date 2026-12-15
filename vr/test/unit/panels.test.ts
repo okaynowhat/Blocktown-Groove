@@ -15,6 +15,7 @@ function fakeCtx(): RecordingContext {
     set font(v: string) { state.font = v; },
     measureText: (s: string) => ({ width: s.length * 0.6 * Number(/(\d+)px/.exec(state.font)?.[1] ?? 10) }),
     fillText: noop, clearRect: noop, fillRect: noop, beginPath: noop, moveTo: noop, arcTo: noop, closePath: noop, fill: noop, stroke: noop,
+    arc: noop, lineTo: noop, ellipse: noop, quadraticCurveTo: noop, strokeRect: noop,
     fillStyle: '', strokeStyle: '', lineWidth: 1,
   };
   return recordText(ctx as unknown as CanvasRenderingContext2D);

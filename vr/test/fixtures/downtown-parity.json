@@ -1759,5 +1759,2538 @@
   0.92,
   0.78,
   0.6
+ ],
+ "spots": [
+  {
+   "id": "hut",
+   "c": [
+    1,
+    1
+   ],
+   "kind": "box",
+   "name": null,
+   "look": null,
+   "items": null,
+   "any": false
+  },
+  {
+   "id": "chest",
+   "c": [
+    1,
+    2
+   ],
+   "kind": "guy",
+   "name": "Digger Dee",
+   "look": {
+    "skin": "#c68642",
+    "shirt": "#8a5a2b",
+    "pants": "#3a3d4d",
+    "hair": 1,
+    "hairc": "#f2f2f2"
+   },
+   "items": {
+    "straw": 1
+   },
+   "any": false
+  },
+  {
+   "id": "vault",
+   "c": [
+    5,
+    2
+   ],
+   "kind": "box",
+   "name": null,
+   "look": null,
+   "items": null,
+   "any": false
+  },
+  {
+   "id": "kiosk",
+   "c": [
+    3,
+    4
+   ],
+   "kind": "guy",
+   "name": "Snack Stan",
+   "look": {
+    "skin": "#ffdbac",
+    "shirt": "#ffd43b",
+    "pants": "#22252e",
+    "hair": 2,
+    "hairc": "#2b1b12"
+   },
+   "items": {
+    "party": 1
+   },
+   "any": false
+  },
+  {
+   "id": "board",
+   "c": [
+    4,
+    4
+   ],
+   "kind": "box",
+   "name": null,
+   "look": null,
+   "items": null,
+   "any": false
+  },
+  {
+   "id": "cody",
+   "c": [
+    5,
+    4
+   ],
+   "kind": "guy",
+   "name": "Copycat Cody",
+   "look": {
+    "skin": "#e0ac69",
+    "shirt": "#7c3aed",
+    "pants": "#111111",
+    "hair": 2,
+    "hairc": "#39ff88"
+   },
+   "items": {
+    "shades": 1,
+    "cape": 1
+   },
+   "any": true
+  }
+ ],
+ "placeRuns": [
+  {
+   "msg": null,
+   "coins": 0,
+   "blocks": 10,
+   "pending": 0,
+   "fun": {},
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "hutFound",
+    "args": [
+     6,
+     8
+    ]
+   },
+   "coins": 8,
+   "blocks": 10,
+   "pending": 1,
+   "fun": {
+    "mine": {
+     "day": 20000,
+     "left": 11,
+     "t": 25,
+     "n": 0
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "hutMiss",
+    "args": [
+     91
+    ]
+   },
+   "coins": 8,
+   "blocks": 10,
+   "pending": 1,
+   "fun": {
+    "mine": {
+     "day": 20000,
+     "left": 10,
+     "t": 25,
+     "n": 1
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "hutFound",
+    "args": [
+     11,
+     8
+    ]
+   },
+   "coins": 16,
+   "blocks": 10,
+   "pending": 2,
+   "fun": {
+    "mine": {
+     "day": 20000,
+     "left": 9,
+     "t": 20,
+     "n": 0
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "hutMiss",
+    "args": [
+     96
+    ]
+   },
+   "coins": 16,
+   "blocks": 10,
+   "pending": 2,
+   "fun": {
+    "mine": {
+     "day": 20000,
+     "left": 8,
+     "t": 20,
+     "n": 1
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "hutMiss",
+    "args": [
+     81
+    ]
+   },
+   "coins": 16,
+   "blocks": 10,
+   "pending": 2,
+   "fun": {
+    "mine": {
+     "day": 20000,
+     "left": 7,
+     "t": 20,
+     "n": 2
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "hutMiss",
+    "args": [
+     71
+    ]
+   },
+   "coins": 16,
+   "blocks": 10,
+   "pending": 2,
+   "fun": {
+    "mine": {
+     "day": 20000,
+     "left": 6,
+     "t": 20,
+     "n": 3
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "hutMiss",
+    "args": [
+     61
+    ]
+   },
+   "coins": 16,
+   "blocks": 10,
+   "pending": 2,
+   "fun": {
+    "mine": {
+     "day": 20000,
+     "left": 5,
+     "t": 20,
+     "n": 4
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "hutMiss",
+    "args": [
+     51
+    ]
+   },
+   "coins": 16,
+   "blocks": 10,
+   "pending": 2,
+   "fun": {
+    "mine": {
+     "day": 20000,
+     "left": 4,
+     "t": 20,
+     "n": 5
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "hutMiss",
+    "args": [
+     46
+    ]
+   },
+   "coins": 16,
+   "blocks": 10,
+   "pending": 2,
+   "fun": {
+    "mine": {
+     "day": 20000,
+     "left": 3,
+     "t": 20,
+     "n": 6
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "hutFound",
+    "args": [
+     13,
+     8
+    ]
+   },
+   "coins": 24,
+   "blocks": 10,
+   "pending": 3,
+   "fun": {
+    "mine": {
+     "day": 20000,
+     "left": 2,
+     "t": 25,
+     "n": 0
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 24,
+   "blocks": 10,
+   "pending": 3,
+   "fun": {
+    "mine": {
+     "day": 20000,
+     "left": 2,
+     "t": 25,
+     "n": 0
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "hutFound",
+    "args": [
+     1,
+     4
+    ]
+   },
+   "coins": 28,
+   "blocks": 10,
+   "pending": 4,
+   "fun": {
+    "mine": {
+     "day": 20000,
+     "left": 1,
+     "t": 20,
+     "n": 0
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "hutMiss",
+    "args": [
+     100
+    ]
+   },
+   "coins": 28,
+   "blocks": 10,
+   "pending": 4,
+   "fun": {
+    "mine": {
+     "day": 20000,
+     "left": 0,
+     "t": 20,
+     "n": 1
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "hutTired",
+    "args": []
+   },
+   "coins": 28,
+   "blocks": 10,
+   "pending": 4,
+   "fun": {
+    "mine": {
+     "day": 20000,
+     "left": 0,
+     "t": 20,
+     "n": 1
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 28,
+   "blocks": 10,
+   "pending": 4,
+   "fun": {
+    "mine": {
+     "day": 20000,
+     "left": 0,
+     "t": 20,
+     "n": 1
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "hutFound",
+    "args": [
+     2,
+     2
+    ]
+   },
+   "coins": 30,
+   "blocks": 10,
+   "pending": 5,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 11,
+     "t": 15,
+     "n": 0
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 30,
+   "blocks": 10,
+   "pending": 5,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 11,
+     "t": 15,
+     "n": 0
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "hutFound",
+    "args": [
+     3,
+     1
+    ]
+   },
+   "coins": 31,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 19,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "notEnough",
+    "args": []
+   },
+   "coins": 19,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 45,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 25,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    }
+   },
+   "chest": {
+    "w": [
+     0,
+     7,
+     4,
+     2
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "chestNo",
+    "args": []
+   },
+   "coins": 25,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    }
+   },
+   "chest": {
+    "w": [
+     0,
+     7,
+     4,
+     2
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "chestOk",
+    "args": [
+     20
+    ]
+   },
+   "coins": 45,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 25,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    }
+   },
+   "chest": {
+    "w": [
+     7,
+     0,
+     2,
+     6
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "chestGone",
+    "args": []
+   },
+   "coins": 25,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    }
+   },
+   "chest": null,
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 5,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    }
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "vaultNeed",
+    "args": []
+   },
+   "coins": 5,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    }
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "vaultOk",
+    "args": []
+   },
+   "coins": 10,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20000
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "vaultDone",
+    "args": []
+   },
+   "coins": 10,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20000
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "vaultOk",
+    "args": []
+   },
+   "coins": 15,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 3,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "notEnough",
+    "args": []
+   },
+   "coins": 3,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 30,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 26,
+   "blocks": 10,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "laneSlow",
+    "args": []
+   },
+   "coins": 26,
+   "blocks": 15,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "laneOpened",
+    "args": []
+   },
+   "coins": 13,
+   "blocks": 15,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": 12
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "laneFast",
+    "args": []
+   },
+   "coins": 13,
+   "blocks": 20,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": 9
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "laneFast",
+    "args": []
+   },
+   "coins": 13,
+   "blocks": 25,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": 6
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "laneFast",
+    "args": []
+   },
+   "coins": 13,
+   "blocks": 30,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": 3
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "laneFast",
+    "args": []
+   },
+   "coins": 13,
+   "blocks": 35,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": 0
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "laneEmpty",
+    "args": []
+   },
+   "coins": 13,
+   "blocks": 35,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": 0
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "laneClosed",
+    "args": []
+   },
+   "coins": 13,
+   "blocks": 35,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 12,
+   "blocks": 35,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "notEnough",
+    "args": []
+   },
+   "coins": 12,
+   "blocks": 35,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 13,
+   "blocks": 35,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "laneOpened",
+    "args": []
+   },
+   "coins": 0,
+   "blocks": 35,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": 12
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "laneFast",
+    "args": []
+   },
+   "coins": 0,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": 9
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "laneClosed",
+    "args": []
+   },
+   "coins": 8,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 8,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": {
+    "seed": 103,
+    "bad": 1,
+    "flip": 6
+   },
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "boardNo",
+    "args": []
+   },
+   "coins": 8,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20000,
+     "n": 0
+    }
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": {
+    "seed": 103,
+    "bad": 1,
+    "flip": 6
+   },
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "boardOk",
+    "args": []
+   },
+   "coins": 10,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20000,
+     "n": 1
+    }
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": {
+    "seed": 154,
+    "bad": 2,
+    "flip": 0
+   },
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "boardOk",
+    "args": []
+   },
+   "coins": 12,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20000,
+     "n": 2
+    }
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": {
+    "seed": 409,
+    "bad": 1,
+    "flip": 4
+   },
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "boardOk",
+    "args": []
+   },
+   "coins": 14,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20000,
+     "n": 3
+    }
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": {
+    "seed": 6,
+    "bad": 0,
+    "flip": 8
+   },
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "boardOk0",
+    "args": []
+   },
+   "coins": 14,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20000,
+     "n": 3
+    }
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": {
+    "seed": 307,
+    "bad": 1,
+    "flip": 5
+   },
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 14,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20000,
+     "n": 3
+    }
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": {
+    "seed": 256,
+    "bad": 0,
+    "flip": 0
+   },
+   "offer": null
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "boardOk",
+    "args": []
+   },
+   "coins": 16,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    }
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": {
+    "seed": 103,
+    "bad": 0,
+    "flip": 1
+   },
+   "offer": null
+  },
+  {
+   "msg": null,
+   "coins": 7,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    }
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": 0
+  },
+  {
+   "msg": null,
+   "coins": 7,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    }
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": 0
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "codyYesC",
+    "args": [
+     7
+    ]
+   },
+   "coins": 0,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20000
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": 0
+  },
+  {
+   "msg": null,
+   "coins": 0,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20000
+   },
+   "chest": {
+    "w": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "c": 20
+   },
+   "board": null,
+   "offer": 1
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "codyYesW",
+    "args": []
+   },
+   "coins": 0,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20001
+   },
+   "chest": null,
+   "board": null,
+   "offer": 1
+  },
+  {
+   "msg": null,
+   "coins": 40,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20001
+   },
+   "chest": null,
+   "board": null,
+   "offer": 1
+  },
+  {
+   "msg": null,
+   "coins": 40,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20001
+   },
+   "chest": null,
+   "board": null,
+   "offer": 2
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "codyYesC",
+    "args": [
+     5
+    ]
+   },
+   "coins": 35,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20002
+   },
+   "chest": null,
+   "board": null,
+   "offer": 2
+  },
+  {
+   "msg": null,
+   "coins": 35,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20002
+   },
+   "chest": null,
+   "board": null,
+   "offer": 1
+  },
+  {
+   "msg": {
+    "ok": false,
+    "key": "codyYesW0",
+    "args": []
+   },
+   "coins": 35,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20003
+   },
+   "chest": null,
+   "board": null,
+   "offer": 1
+  },
+  {
+   "msg": null,
+   "coins": 35,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20003
+   },
+   "chest": null,
+   "board": null,
+   "offer": 0
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "codyNoR",
+    "args": []
+   },
+   "coins": 35,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20004,
+    "nos": 1
+   },
+   "chest": null,
+   "board": null,
+   "offer": 0
+  },
+  {
+   "msg": null,
+   "coins": 35,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20004,
+    "nos": 1
+   },
+   "chest": null,
+   "board": null,
+   "offer": 0
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "codyNoR",
+    "args": []
+   },
+   "coins": 35,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20005,
+    "nos": 2
+   },
+   "chest": null,
+   "board": null,
+   "offer": 0
+  },
+  {
+   "msg": null,
+   "coins": 35,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20005,
+    "nos": 2
+   },
+   "chest": null,
+   "board": null,
+   "offer": 0
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "codyBadge",
+    "args": []
+   },
+   "coins": 35,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20006,
+    "nos": 3
+   },
+   "chest": null,
+   "board": null,
+   "offer": 0
+  },
+  {
+   "msg": null,
+   "coins": 35,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20006,
+    "nos": 3
+   },
+   "chest": null,
+   "board": null,
+   "offer": 0
+  },
+  {
+   "msg": {
+    "ok": true,
+    "key": "codyNoR",
+    "args": []
+   },
+   "coins": 35,
+   "blocks": 40,
+   "pending": 6,
+   "fun": {
+    "mine": {
+     "day": 20001,
+     "left": 10,
+     "t": 10,
+     "n": 0
+    },
+    "vault": 20001,
+    "lane": null,
+    "notes": {
+     "day": 20001,
+     "n": 1
+    },
+    "cody": 20007,
+    "nos": 4
+   },
+   "chest": null,
+   "board": null,
+   "offer": 0
+  }
+ ],
+ "stamps": [
+  {
+   "seed": 0,
+   "flip": -1,
+   "bits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "seed": 0,
+   "flip": 0,
+   "bits": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "seed": 0,
+   "flip": 4,
+   "bits": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "seed": 0,
+   "flip": 8,
+   "bits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "seed": 1,
+   "flip": -1,
+   "bits": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "seed": 1,
+   "flip": 0,
+   "bits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "seed": 1,
+   "flip": 4,
+   "bits": [
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "seed": 1,
+   "flip": 8,
+   "bits": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "seed": 103,
+   "flip": -1,
+   "bits": [
+    1,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "seed": 103,
+   "flip": 0,
+   "bits": [
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "seed": 103,
+   "flip": 4,
+   "bits": [
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "seed": 103,
+   "flip": 8,
+   "bits": [
+    1,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "seed": 256,
+   "flip": -1,
+   "bits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "seed": 256,
+   "flip": 0,
+   "bits": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "seed": 256,
+   "flip": 4,
+   "bits": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "seed": 256,
+   "flip": 8,
+   "bits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "seed": 509,
+   "flip": -1,
+   "bits": [
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "seed": 509,
+   "flip": 0,
+   "bits": [
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "seed": 509,
+   "flip": 4,
+   "bits": [
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "seed": 509,
+   "flip": 8,
+   "bits": [
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "seed": 510,
+   "flip": -1,
+   "bits": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "seed": 510,
+   "flip": 0,
+   "bits": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "seed": 510,
+   "flip": 4,
+   "bits": [
+    0,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "seed": 510,
+   "flip": 8,
+   "bits": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0
+   ]
+  }
  ]
 }

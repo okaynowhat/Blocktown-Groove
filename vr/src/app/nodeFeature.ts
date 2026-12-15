@@ -1,4 +1,5 @@
 import { makeRng } from '../core/rng';
+import { hutReward } from '../game/places';
 import { chainReward, decide, flawAfterChange, rollFlaw, type Flaw } from '../game/node';
 import type { StringKey } from '../i18n/strings';
 import { Panel } from '../ui/panel';
@@ -26,6 +27,8 @@ export class NodeFeature implements Feature {
   message: StringKey | null = null;
   private messageOk = true;
   shown = false;
+  /** Whether the node key for the vault can be taken now (set by the places). */
+  keyOffer: () => 'take' | 'back' | null = () => null;
   private readonly rng = makeRng(Date.now() & 0xffff);
   private readonly at: { x: number; z: number };
 
@@ -82,7 +85,7 @@ export class NodeFeature implements Feature {
     const h = p.node.height;
     const r = chainReward(h);
     p.blocks += r.blocks;
-    if (r.festival) this.core.toast(this.core.t('nodeFestival'), 6);
+    if (r.festival) this.core.toast(this.core.t('halvFest', hutReward(h)), 7);
     else if (r.milestone) this.core.toast(this.core.t('nodeMilestone', h), 4);
   }
 
@@ -92,7 +95,7 @@ export class NodeFeature implements Feature {
     const p = this.core.profile;
     this.machine.setWaiting(p.node.pending > 0);
     this.panel.draw((pt) => paintNode(pt, (k, ...a) => this.core.t(k, ...a), {
-      node: p.node, flaw: this.flaw, message: this.message, messageOk: this.messageOk,
+      node: p.node, flaw: this.flaw, message: this.message, messageOk: this.messageOk, key: this.keyOffer(),
     }));
   }
 

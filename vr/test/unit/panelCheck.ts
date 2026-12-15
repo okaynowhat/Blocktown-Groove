@@ -17,9 +17,11 @@ import { translate } from '../../src/i18n/i18n';
 import type { StringKey } from '../../src/i18n/strings';
 import { defaultSettings, newProfile, type Lang, type Profile } from '../../src/save/schema';
 import type { DialogModel } from '../../src/ui/dialog';
+import { paintPlace, type PlaceView } from '../../src/app/placePanels';
+import type { PlaceId, PlaceMsg } from '../../src/game/places';
 import { paintDialog } from '../../src/ui/dialog';
 import { Painter } from '../../src/ui/panel';
-import { MIN_TEXT_DEG, PANEL_SIZES, capDegrees, type PanelSize } from '../../src/ui/panelSizes';
+import { MIN_TARGET_DEG, MIN_TEXT_DEG, PANEL_SIZES, capDegrees, pxDegrees, type PanelSize } from '../../src/ui/panelSizes';
 
 export interface TextRec {
   text: string;
@@ -76,6 +78,10 @@ function check(name: string, size: PanelSize, makeCtx: (w: number, h: number) =>
   }
   const buttons = p.buttons.map((b) => ({ id: b.id, x0: b.x, x1: b.x + b.w, y0: b.y, y1: b.y + b.h }));
   for (const b of buttons) if (b.x0 < 0 || b.x1 > w || b.y0 < 0 || b.y1 > h) problems.push(`button ${b.id} runs off the panel`);
+  for (const b of buttons) {
+    const deg = pxDegrees(Math.min(b.x1 - b.x0, b.y1 - b.y0), size);
+    if (deg < MIN_TARGET_DEG) problems.push(`button ${b.id} is only ${deg.toFixed(1)} degrees`);
+  }
   for (let i = 0; i < buttons.length; i++) {
     for (let j = i + 1; j < buttons.length; j++) if (overlap(buttons[i]!, buttons[j]!)) problems.push(`buttons ${buttons[i]!.id} and ${buttons[j]!.id} overlap`);
   }
@@ -125,6 +131,36 @@ function shopView(t: T, tab: 'outfit' | 'shop', owned: boolean): ShopView {
       };
     }),
   };
+}
+
+const msgOf = (key: string, ...args: number[]): PlaceMsg => ({ ok: key.endsWith('Ok') || key.startsWith('lane'), key, args });
+
+/** Every place panel state, with its longest message. */
+function placeViews(): [string, PlaceId, PlaceView, PlaceMsg | null][] {
+  return [
+    ['hut fresh xr', 'hut', { kind: 'hut', target: 30, left: 12, pay: 8, roll: 0, hit: false, xr: true }, null],
+    ['hut found', 'hut', { kind: 'hut', target: 50, left: 0, pay: 8, roll: 100, hit: true, xr: true }, msgOf('hutFound', 100, 8)],
+    ['hut tired', 'hut', { kind: 'hut', target: 8, left: 0, pay: 1, roll: 0, hit: false, xr: false }, msgOf('hutTired')],
+    ['chest bury', 'chest', { kind: 'chest', mode: 'bury', canPay: false }, msgOf('notEnough')],
+    ['chest show', 'chest', { kind: 'chest', mode: 'show', words: [0, 7, 4, 6] }, null],
+    ['chest dig empty', 'chest', { kind: 'chest', mode: 'dig', entry: [] }, msgOf('chestNo')],
+    ['chest dig full', 'chest', { kind: 'chest', mode: 'dig', entry: [3, 5, 1, 2] }, msgOf('chestOk', 20)],
+    ['chest sure', 'chest', { kind: 'chest', mode: 'sure' }, null],
+    ['vault none', 'vault', { kind: 'vault', mine: false, node: false, carrying: false, opened: false }, msgOf('vaultNeedVr')],
+    ['vault both', 'vault', { kind: 'vault', mine: true, node: true, carrying: true, opened: true }, msgOf('vaultOk')],
+    ['vault done with key', 'vault', { kind: 'vault', mine: true, node: true, carrying: false, opened: true }, msgOf('vaultDoneKey')],
+    ['vault done', 'vault', { kind: 'vault', mine: true, node: false, carrying: true, opened: false }, msgOf('vaultDone')],
+    ['kiosk no lane', 'kiosk', { kind: 'kiosk', lane: -1, refund: 0, wait: 0 }, msgOf('laneEmpty')],
+    ['kiosk wait', 'kiosk', { kind: 'kiosk', lane: -1, refund: 0, wait: 0.5 }, null],
+    ['kiosk lane', 'kiosk', { kind: 'kiosk', lane: 12, refund: 11, wait: 0 }, msgOf('laneOpened')],
+    ['board fresh', 'board', { kind: 'board', real: [0, 1, 0, 1, 0, 1, 0, 1, 0], notes: [[0, 1, 0, 1, 0, 1, 0, 1, 0], [0, 1, 0, 1, 0, 1, 0, 1, 1], [0, 1, 0, 1, 0, 1, 0, 1, 0]] }, null],
+    ['board', 'board', { kind: 'board', real: [1, 0, 1, 0, 1, 0, 1, 0, 1], notes: [[1, 0, 1, 0, 1, 0, 1, 0, 1], [0, 0, 1, 0, 1, 0, 1, 0, 1], [1, 0, 1, 0, 1, 0, 1, 0, 1]] }, msgOf('boardOk')],
+    ...[0, 1, 2].map((o): [string, PlaceId, PlaceView, PlaceMsg | null] => [`cody offer ${o}`, 'cody', { kind: 'cody', offer: o, answered: false }, null]),
+    ['cody badge', 'cody', { kind: 'cody', offer: 0, answered: true }, msgOf('codyBadge')],
+    ['cody yes prize', 'cody', { kind: 'cody', offer: 2, answered: true }, msgOf('codyYesP', 5)],
+    ['chest taken', 'chest', { kind: 'chest', mode: 'dig', entry: [] }, msgOf('chestTaken')],
+    ['cody yes words', 'cody', { kind: 'cody', offer: 1, answered: true }, msgOf('codyYesW0')],
+  ];
 }
 
 /** Every 0.2.0 menu page, filled to its longest. */
@@ -182,7 +218,7 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
     for (const flaw of [null, 0, 1, 2, 3] as const) {
       for (const message of [null, 'nodeOopsGood', 'nodeRej2'] as const) {
         out.push(check(`${lang} node flaw ${flaw} ${message}`, S.node, makeCtx, (p) => paintNode(p, t, {
-          node: { height: 123, pending: 12, rejected: 4 }, flaw, message, messageOk: false,
+          node: { height: 123, pending: 12, rejected: 4 }, flaw, message, messageOk: false, key: flaw === null ? 'take' : 'back',
         })));
       }
     }
@@ -212,8 +248,11 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
         out.push(check(`${lang} shop ${tab} ${owned ? 'owned' : 'new'}`, S.shop, makeCtx, (p) => paintShop(p, t, shopView(t, tab, owned))));
       }
     }
+    for (const [name, id, view, msg] of placeViews()) {
+      out.push(check(`${lang} place ${name}`, S.place, makeCtx, (p) => paintPlace(p, t, id, view, msg)));
+    }
     for (const [name, page] of pages(t)) out.push(check(`${lang} page ${name}`, S.dialog, makeCtx, (p) => paintDialog(p, page)));
-    for (const k of ['needControllers', 'saveWarnOtherTab', 'saveWarnNewer', 'nodeFestival', 'noRoomToDance', 'noBlocks', 'saveWarnFail', 'zoneStart', 'zoneWin', 'zoneWin2', 'leftFloor', 'delivered', 'tooSlow', 'delStartVr', 'notEnough', 'king', 'kingP', 'districtDone', 'bought', 'welcomeBack'] as const) {
+    for (const k of ['needControllers', 'saveWarnOtherTab', 'saveWarnNewer', 'halvFest', 'carryKey', 'keyFirst', 'noRoomToDance', 'noBlocks', 'saveWarnFail', 'zoneStart', 'zoneWin', 'zoneWin2', 'leftFloor', 'delivered', 'tooSlow', 'delStartVr', 'notEnough', 'king', 'kingP', 'districtDone', 'bought', 'welcomeBack'] as const) {
       out.push(check(`${lang} message ${k}`, S.toast, makeCtx, (p) => paintMessage(p, t(k, LONG_PLAYER, 188, 60))));
     }
   }

@@ -63,9 +63,10 @@ export class DesktopHud {
     this.hints.hidden = !on;
   }
 
-  /** What the player carries (a pizza and its seconds), or nothing. */
-  setCarry(text: string | null): void {
+  /** What the player carries (a pizza and its seconds, or the node key), or nothing. */
+  setCarry(text: string | null, kind: 'pizza' | 'key' = 'pizza'): void {
     this.carry.hidden = text === null;
+    this.carry.classList.toggle('key', kind === 'key');
     if (text !== null && this.carry.textContent !== text) this.carry.textContent = text;
   }
 

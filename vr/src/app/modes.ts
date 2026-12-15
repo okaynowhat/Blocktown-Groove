@@ -12,7 +12,11 @@
  * Overlay: a menu page on top of play or a battle; it pauses the game (C9).
  */
 export type Mode = 'start' | 'play' | 'battle';
-export type Activity = 'none' | 'zone' | 'delivery';
+/**
+ * 'place': a place's panel is open (no battle, event or delivery meanwhile, and the other way
+ * round). 'key': the node key is being carried to the vault.
+ */
+export type Activity = 'none' | 'zone' | 'delivery' | 'place' | 'key';
 
 export const MODE_TRANSITIONS: Readonly<Record<Mode, readonly Mode[]>> = {
   start: ['play'],

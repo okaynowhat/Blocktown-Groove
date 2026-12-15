@@ -33,9 +33,9 @@ export function backupKeyFor(now: number): string {
   return `${BACKUP_PREFIX}${now}`;
 }
 
-/** A player slot was dropped or replaced while reading, so the original text must be kept. */
+/** A player slot or the chest was dropped or repaired while reading, so the original text must be kept. */
 function lostPlayers(issues: readonly string[]): boolean {
-  return issues.some((i) => i === 'slots' || i.startsWith('slots.'));
+  return issues.some((i) => i === 'slots' || i.startsWith('slots.') || i === 'chest');
 }
 
 /**

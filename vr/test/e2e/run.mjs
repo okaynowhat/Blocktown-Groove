@@ -9,6 +9,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { downtownTests } from './downtown.mjs';
+import { placesTests } from './places.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dist = join(root, 'dist');
@@ -274,7 +275,7 @@ async function desktopTest() {
   await shot(page, 'a6-after-reload');
 
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')));
-  check('save is versioned, with three player slots', stored.fmt === 2 && stored.slots.length === 3 && Array.isArray(stored.slots[stored.cur].placed));
+  check('save is versioned, with three player slots', stored.fmt === 3 && stored.slots.length === 3 && Array.isArray(stored.slots[stored.cur].placed));
 
   // A corrupt save is backed up, never overwritten silently. Close the game first so it
   // cannot save over the test data, then corrupt the save from a blank page on the same origin.
@@ -767,8 +768,9 @@ async function measure() {
   return s;
 }
 
-// E2E_ONLY=downtown runs only the 0.2.0 Downtown checks (quicker while working on them).
-const onlyDowntown = process.env.E2E_ONLY === 'downtown';
+// E2E_ONLY=downtown runs only the 0.2.0 and 0.3.0 checks, E2E_ONLY=places only the 0.3.0 ones.
+const only = process.env.E2E_ONLY;
+const onlyDowntown = only === 'downtown' || only === 'places';
 try {
   await buildIwer();
   if (!onlyDowntown) {
@@ -786,9 +788,9 @@ try {
       m.calls <= BUDGET.desktopDrawCalls && m.triangles <= BUDGET.desktopTriangles && m.cpuMs <= BUDGET.cpuMsPerFrame,
       `${m.calls} calls, ${m.triangles} triangles, cpu ${m.cpuMs.toFixed(2)} ms, frame ${m.frameMs.toFixed(1)} ms (software GL)`);
   }
-  await downtownTests({
-    newPage, play, snap, shot, check, sleep, waitFor, aim, press, vrDoneCreator, base, BUDGET, root, iwerBundle: () => iwerBundle,
-  });
+  const helpers = { newPage, play, snap, shot, check, sleep, waitFor, aim, press, vrDoneCreator, base, BUDGET, root, iwerBundle: () => iwerBundle };
+  if (only !== 'places') await downtownTests(helpers);
+  await placesTests(helpers);
 } catch (e) {
   check('e2e run finished', false, String(e?.stack ?? e));
 } finally {

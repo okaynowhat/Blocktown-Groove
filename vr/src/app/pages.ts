@@ -5,6 +5,7 @@
 import { generateChart } from '../game/chart';
 import { gradeOf } from '../game/judge';
 import { HAIR_COLORS, LOOK_PARTS, NAMES, PANTS, SHIRTS, SKINS, type LookPart } from '../game/looks';
+import { PLACES, isScamSpotter, triedCount } from '../game/places';
 import { RIVALS } from '../game/rivals';
 import { freeplayOpen } from '../game/story';
 import type { StringKey } from '../i18n/strings';
@@ -23,6 +24,8 @@ export function goalsPage(t: T, p: Profile, next: string): DialogModel {
     ...RIVALS.filter((r) => r.kind === 'rival').map((r) => mark(p.done[r.id], t('goalBeat', r.name))),
     mark(p.items.shoes, t('objDj')),
     mark(p.done.boss, t('objBoss')),
+    mark(triedCount(p.fun) === PLACES.length, t('placesTried', triedCount(p.fun))),
+    ...(isScamSpotter(p.fun) ? [mark(true, t('scamSpotter'))] : []),
     t('goalNext', next),
   ];
   return { title: t('goals'), lines, rows: [], buttons: [back(t)] };

@@ -46,6 +46,25 @@ export interface Delivery2d {
   blocks: number;
   byMax: number;
 }
+export interface Spot2d {
+  id: 'hut' | 'chest' | 'vault' | 'kiosk' | 'board' | 'cody';
+  c: [number, number];
+  kind: 'box' | 'guy';
+  name: string | null;
+  look: { skin: string; shirt: string; pants: string; hair: number; hairc: string } | null;
+  items: Record<string, number> | null;
+  any: boolean;
+}
+export interface PlaceRun2d {
+  msg: { ok: boolean; key: string; args: number[] } | null;
+  coins: number;
+  blocks: number;
+  pending: number;
+  fun: Record<string, unknown> | null;
+  chest: { w: [number, number, number, number]; c: number } | null;
+  board: { seed: number; bad: number; flip: number } | null;
+  offer: number | null;
+}
 export interface Snapshot {
   rows: string[];
   samChart: [number, number][];
@@ -65,6 +84,9 @@ export interface Snapshot {
   nodeTriggers: string[];
   freeplayNodeGrade: number;
   gradeCuts: number[];
+  spots: Spot2d[];
+  placeRuns: PlaceRun2d[];
+  stamps: { seed: number; flip: number; bits: number[] }[];
 }
 export interface Loaded extends Omit<Snapshot, 'rows' | 'samChart' | 'charts' | 'downtown' | 'palettes' | 'names' | 'itemColors' | 'shop' | 'dfee'> {
   L: Record<'en' | 'et', Record<string, string>>;

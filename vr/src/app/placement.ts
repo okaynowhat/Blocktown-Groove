@@ -137,3 +137,76 @@ export function boardNeedsMove(eye: Eye, headYaw: number, board: { x: number; z:
   off = Math.atan2(Math.sin(off), Math.cos(off));
   return Math.abs(off) > BOARD_MAX_ANGLE;
 }
+
+/** Points sampled along a sight line, so a thin solid cannot slip between two of them. */
+const SIGHT_STEPS = 16;
+
+/** Does the straight line from a to b (on the ground plan) cross anything solid? */
+function lineBlocked(ax: number, az: number, bx: number, bz: number, solid: (x: number, z: number) => boolean): boolean {
+  for (let i = 1; i <= SIGHT_STEPS; i++) {
+    const t = i / SIGHT_STEPS;
+    if (solid(ax + (bx - ax) * t, az + (bz - az) * t)) return true;
+  }
+  return false;
+}
+
+/**
+ * Whether the whole panel can be seen: its centre and both side edges are on open ground and the
+ * lines from the eye to them cross nothing solid. Solids are as tall as the panel, so this also
+ * covers its bottom row of buttons, for a child standing or seated.
+ */
+export function panelSeen(eye: Eye, p: Pose, halfWidth: number, solid: (x: number, z: number) => boolean): boolean {
+  const rx = Math.cos(p.yaw);
+  const rz = -Math.sin(p.yaw);
+  for (const s of SIDES) {
+    const x = p.x + rx * halfWidth * s;
+    const z = p.z + rz * halfWidth * s;
+    if (solid(x, z) || lineBlocked(eye.x, eye.z, x, z, solid)) return false;
+  }
+  return true;
+}
+const SIDES = [-1, 0, 1] as const;
+
+/** Distances (metres) and turns (radians, smallest first) tried for a panel beside a prop. */
+const PROP_DISTS = [1.4, 1.2, 1.6, 1.8] as const;
+// Up to 120 degrees: pressed against a prop, the panel stands beside the player rather than in it.
+const PROP_TURNS = [0, 0.26, -0.26, 0.52, -0.52, 0.79, -0.79, 1.05, -1.05, 1.31, -1.31, 1.57, -1.57, 1.83, -1.83, 2.09, -2.09] as const;
+
+/**
+ * A place's panel beside a solid prop (the hut, the vault, the board): at a reading distance from
+ * the eye, turned from the prop only as far as needed for the whole panel to be in plain view.
+ * Like the node's panel, it never stands in or behind the prop. Returns whether a clear pose was
+ * found (if none is, the widest turn to the right is used).
+ */
+export function propPose(eye: Eye, at: { x: number; z: number }, halfWidth: number, solid: (x: number, z: number) => boolean, out: Pose): boolean {
+  const base = Math.atan2(at.x - eye.x, at.z - eye.z);
+  for (const turn of PROP_TURNS) {
+    for (const dist of PROP_DISTS) {
+      const a = base - turn;
+      out.x = eye.x + Math.sin(a) * dist;
+      out.y = eye.y - PANEL_DROP;
+      out.z = eye.z + Math.cos(a) * dist;
+      face(out, eye);
+      if (panelSeen(eye, out, halfWidth, solid)) return true;
+    }
+  }
+  const a = base - Math.PI / 2;
+  out.x = eye.x + Math.sin(a) * PROP_DISTS[0];
+  out.y = eye.y - PANEL_DROP;
+  out.z = eye.z + Math.cos(a) * PROP_DISTS[0];
+  face(out, eye);
+  return false;
+}
+
+/**
+ * A place's panel: beside a keeper on the open side (like the wardrobe) when that is in plain
+ * view; otherwise, and always beside a solid prop, turned until it is (propPose).
+ */
+export function placePose(eye: Eye, at: { x: number; z: number }, halfWidth: number, keeper: boolean, solid: (x: number, z: number) => boolean, out: Pose): Pose {
+  if (keeper) {
+    openSidePose(eye, at, SHOP_SIDE, halfWidth, solid, out);
+    if (panelSeen(eye, out, halfWidth, solid)) return out;
+  }
+  propPose(eye, at, halfWidth, solid, out);
+  return out;
+}

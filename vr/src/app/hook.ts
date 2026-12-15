@@ -3,6 +3,7 @@ import { RIVALS } from '../game/rivals';
 import { nameOf } from '../save/profiles';
 import { tileCenter } from '../world/map';
 import type { Overlay } from './dialogs';
+import { panelSeen } from './placement';
 import type { Game } from './game';
 
 /**
@@ -34,6 +35,9 @@ export function buildHook(g: Game): Record<string, unknown> {
         hudUploads: battle.hudUploads,
         zone: g.zone.running ? { seconds: g.zone.secondsLeft, outside: g.zone.outside, radius: g.zone.radius } : null,
         delivery: g.delivery.running ? { dest: g.delivery.destination, seconds: g.delivery.secondsLeft, inHand: g.delivery.inHand } : null,
+        place: g.places.open, placeMsg: g.places.msg ? g.places.msg.key : null, carryingKey: g.places.carryingKey,
+        day: p ? g.places.day() : c.today(), fun: p ? JSON.parse(JSON.stringify(p.fun)) : null, chest: c.save.chest ? { c: c.save.chest.c } : null,
+        codyHere: g.places.codyIsHere(), dieTumbling: g.places.die.tumbling, placeInfo: g.places.testInfo,
         shopOpen: g.shop.isOpen, mirror: [...g.shop.mirror.wearing], confetti: g.story.confetti.running,
         carry: document.querySelector('.hud-carry:not([hidden])')?.textContent ?? null,
       };
@@ -95,6 +99,30 @@ export function buildHook(g: Game): Record<string, unknown> {
     },
     /** Shortens a running delivery's time (to test a late pizza without waiting). */
     deliverySeconds: (s: number) => g.delivery.setSecondsLeft(s),
+    /** Sets the day the places count with (2D day numbers), as if the clock had moved. */
+    setDay: (d: number) => {
+      c.dayOverride = d;
+      g.places.refresh();
+      g.node.redraw();
+      g.cast.refresh();
+    },
+    /** The chest's words, for testing digging with the right words only (never shown in the game). */
+    chestWords: () => (c.save.chest ? [...c.save.chest.w] : null),
+    /** The node key's hook in the VR reference space, so a test can reach for it with a controller. */
+    keyHookInRig: () => {
+      const v = c.player.rig.worldToLocal(g.places.keyHookWorld());
+      return { x: v.x, y: v.y, z: v.z };
+    },
+    /** Whether the open place panel is in plain view: nothing solid under or in front of it. */
+    placePanelSeen: () => {
+      const m = g.places.panel.mesh;
+      return panelSeen(c.head, { x: m.position.x, y: m.position.y, z: m.position.z, yaw: m.rotation.y, pitch: 0 }, g.places.panel.widthM / 2, c.solidAt);
+    },
+    /** The big die in the VR reference space, so a test can touch it with a controller. */
+    dieInRig: () => {
+      const v = c.player.rig.worldToLocal(g.places.die.mesh.position.clone());
+      return { x: v.x, y: v.y, z: v.z };
+    },
     /** Opens a menu page directly (for screenshots of every page). */
     open: (o: Overlay) => g.overlays.open(o),
     look: (yaw: number, pitch: number) => {

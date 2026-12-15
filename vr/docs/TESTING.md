@@ -1,18 +1,18 @@
 # Testing
 
-How Blocktown Groove VR 0.2.0 is tested, what that proves, and what it cannot prove. The last section is a checklist for the first session on a real Meta Quest.
+How Blocktown Groove VR 0.3.0 is tested, what that proves, and what it cannot prove. The last section is a checklist for the first session on a real Meta Quest.
 
-Read this first (it is true of 0.2.0 as it was of 0.1.0): everything automatic here runs on a desktop, in headless Chromium, and the VR part uses the IWER WebXR emulator (an emulated Quest 3 with Touch controllers). The app has never run on a real headset. A green test run says the logic and the code paths work. It says nothing about frame rate on a Quest 2, comfort, how far the pads are from a child's hands, how readable the text is, haptics, or audio delay. Those are what the device checklist is for.
+Read this first (it is true of 0.3.0 as it was of 0.1.0 and 0.2.0): everything automatic here runs on a desktop, in headless Chromium, and the VR part uses the IWER WebXR emulator (an emulated Quest 3 with Touch controllers). The app has never run on a real headset. A green test run says the logic and the code paths work. It says nothing about frame rate on a Quest 2, comfort, how far the pads are from a child's hands, how readable the text is, haptics, or audio delay. Those are what the device checklist is for.
 
 ## 1. The test pyramid
 
 | Layer | Command | Count today | Runs in CI | What it proves |
 |---|---|---|---|---|
 | Typecheck | `npm run typecheck` | whole app and tests | yes | Strict TypeScript compiles; every Estonian string exists |
-| Unit tests | `npm test` | 582 tests in 15 files | yes | Pure rules and data: timing, score, story, the event, deliveries, the shop, players, the mode machine, save, migration and two-tab handling, map, layout, collision, building, teleport arc, pad comfort and reach, panel placement, where a battle fits, strings, dialogs, panel layout |
-| Parity tests | part of `npm test` (`map`, `chart`, `fixture`, `content`) | 45 tests (some need `play.html`) | yes | The 3D city, the four charts, the characters, items, prices, palettes, event and delivery numbers, grade cuts and the music equal the 2D game's, through a committed snapshot and, when `play.html` is present, live |
-| End to end | `npm run e2e` | 133 checks | no | The built app loads and plays in a browser, desktop and emulated VR: the whole Downtown story, the event, deliveries, the shop, players, saves and a 0.1.0 migration; it stays within draw call, triangle, CPU and texture upload budgets and makes no outside requests |
-| Device checklist | by hand | 22 steps | no | Everything that depends on a real headset |
+| Unit tests | `npm test` | 738 tests in 16 files (reported by the build run) | yes | Pure rules and data: the six places, timing, score, story, the event, deliveries, the shop, players, the mode machine, save, migration and two-tab handling, map, layout, collision, building, teleport arc, pad comfort and reach, panel placement, where a battle fits, strings, dialogs, panel layout |
+| Parity tests | part of `npm test` (`map`, `chart`, `fixture`, `content`, `places`) | 45 tests plus the 76 scripted place steps and a few more in `places.test.ts` (the live ones need `play.html`) | yes | The 3D city, the four charts, the characters, items, prices, palettes, event and delivery numbers, grade cuts, the music and the six places' rules, step by step, equal the 2D game's, through a committed snapshot and, when `play.html` is present, live |
+| End to end | `npm run e2e` | 229 checks (reported by the build run) | no | The built app loads and plays in a browser, desktop and emulated VR: the whole Downtown story and the six places, the event, deliveries, the shop, players, saves and a 0.1.0 migration; it stays within draw call, triangle, CPU and texture upload budgets and makes no outside requests |
+| Device checklist | by hand | 28 steps | no | Everything that depends on a real headset |
 
 `npm run check` runs typecheck, unit tests and build. It is what CI runs.
 
@@ -22,7 +22,7 @@ Read this first (it is true of 0.2.0 as it was of 0.1.0): everything automatic h
 
 ## 3. Unit tests
 
-Vitest, in `vr/test/unit/`. No configuration file: defaults apply. The counts below were taken on 2026-12-14 and include these documents in the em dash scan.
+Vitest, in `vr/test/unit/`. No configuration file: defaults apply. The per-file counts below are those of the 0.2.0 run (2026-12-14) plus the new `places.test.ts`; the total of 738 for 0.3.0 was reported by the build run, and it also counts the new tests added to the save, panel, content and misc files (`save.test.ts` has the format 3 and 0.2.0 migration cases, `panels.test.ts` the new places panels), which I did not recount. The total includes these documents in the em dash scan.
 
 | File | Tests | What it covers |
 |---|---|---|
@@ -34,8 +34,10 @@ Vitest, in `vr/test/unit/`. No configuration file: defaults apply. The counts be
 | `map.test.ts` | 7 | Grid size, water all round, the same map on every run, off-map is water, landmark tiles, which tiles can be walked on, tile and metre conversion; plus the live parity test below |
 | `chart.test.ts` | 6 | The chart is deterministic, depends on the name length, sits on half beats inside the song in order, gets denser with density, is empty for zero length; plus the live parity test below |
 | `fixture.test.ts` | 3 | The grid and Sam's chart equal the committed snapshot of the 2D output, and the snapshot equals `play.html` when that file is present |
+| `places.test.ts`: "every scripted visit gives what the 2D game gives" (76 steps) | Each step of `vr/test/placeScenarios.mjs` (hut rolls and halving, the chest, the vault, the kiosk, the board, Cody) gives the same message, coins, blocks, node blocks, place state, chest, board and Cody's trick as the 2D code did. The 2D outcomes come from the committed snapshot (`placeRuns`, produced by `places2d()` in `vr/test/parity2d.mjs`), so this runs without `play.html`; regenerating the snapshot needs it |
 | `content.test.ts` | 40 | The Downtown data against the 2D game's snapshot: the four rivals in order with their ids, positions, looks and settings; the other characters; items, shop prices, icon colours, palettes and preset names; coin cap, start blocks, win coins, grade cuts; delivery fees and timings; the event's timings and reward; Downtown's song and (when `play.html` is present) every step of 8 bars of all ten 2D songs against the 2D `schedStep`; and strings shared with the 2D game reading as in 2D in both languages, except those listed as VR's own wording |
 | `downtown.test.ts` | 45 | The story order and gates (any order for rivals, the boss waits for four pieces), where characters stand, the event (ring, dancers' times, margin, grace, reward), deliveries (destinations, time, fee, payment, arrival, the walking pace needed), the shop and wardrobe, the look creator, players (create, keep apart, delete), the mode machine (only the written transitions; one activity at a time), reach and reading distance of the wardrobe and talk panels, the event board's placement and re-placement rule, the event dancers (free ground, 1.2 m from the head, turning aside), and no battle during an activity |
+| `places.test.ts` | about 92 | Where the six places stand (the 2D corners, in the 2D order), their keepers' looks and outfits, no shared tile; the notice board stamps against the 2D `stampOf` and a forged stamp differing in exactly one square; every one of the 76 scripted visits in `vr/test/placeScenarios.mjs` replayed through the VR rules and compared with what the 2D code did (message, coins, blocks, node blocks, place state, chest, board, Cody's trick); the rules at the edges (the hut's pay of 8, 4, 2, 1 and its target kept between 8 and 50, the chest, the lane refund, Cody once a day and the badge on the third no, whole UTC days); and reach and reading (the die at hand height, every place panel in plain view from every spot a body can stand including close range, the node key's hook within an arm of a 140 cm child, no flicker at the edge of the range, the props on their own reserved tiles) |
 | `arc.test.ts` | 4 | The teleport arc lands on open ground, is invalid where the player may not stand, stops at a wall, and gives up when pointed at the sky |
 | `dialogs.test.ts` | 9 | Exit VR on VR and "Back to the start screen" on desktop, the selected options, the paused and break texts, short option labels in VR with the explanation on its own line, the posture row hidden during a battle, the language page, each setting action, unknown settings ignored |
 | `review.test.ts` | 67 | Walking under blocks, getting out of a wall but not going deeper, the spawn is reserved, saved blocks that break the rules are dropped, pad angle and reach for a 140 cm child, panel placement for many eye heights, distances and directions, the pausable clock, chain rewards at 20, 40 and 60 and the milestones, and where a battle goes (facing direction, turning away from a wall, refusing when there is no room) |
@@ -47,13 +49,14 @@ Vitest, in `vr/test/unit/`. No configuration file: defaults apply. The counts be
 Two ways, both in `vr/test/unit/`:
 
 - Live: `vr/test/parity2d.mjs` (used by `parity.ts`) reads `play.html` from the repository root as text, cuts out the functions and tables it needs by matching braces, and runs them. Tests marked "live" compare the VR code with that fresh read.
-- Snapshot: `vr/test/fixtures/downtown-parity.json` holds what the 2D game says about Downtown (the grid, the four charts, characters, items, prices, palettes, event and delivery numbers, grade cuts, the ten songs), committed to the repository. `node scripts/make-parity-fixture.mjs` regenerates it from `play.html`.
+- Snapshot: `vr/test/fixtures/downtown-parity.json` holds what the 2D game says about Downtown (the grid, the four charts, characters, items, prices, palettes, event and delivery numbers, grade cuts, the ten songs, and the outcomes of the 76 scripted place visits, `placeRuns`), committed to the repository. `node scripts/make-parity-fixture.mjs` regenerates it from `play.html`.
 
 | Test | Proves |
 |---|---|
 | `map.test.ts`: "matches the 2D genDown tile for tile" (live) | All 2,640 tiles of Downtown are identical. Since the map depends on the random sequence, it also shows the random number generator is a faithful port. |
 | `chart.test.ts`: "matches the 2D genNotes note for note" (live) | Sam's chart (times and lanes) is identical |
 | `fixture.test.ts`: grid and Sam's chart against the snapshot, and the snapshot against `play.html` | The VR code still produces what the 2D game produced when the snapshot was made, even where `play.html` is absent, and the snapshot has not drifted |
+| `places.test.ts`: "every scripted visit gives what the 2D game gives" (76 steps) | Each step of `vr/test/placeScenarios.mjs` (hut rolls and halving, the chest, the vault, the kiosk, the board, Cody) gives the same message, coins, blocks, node blocks, place state, chest, board and Cody's trick as the 2D code did. The 2D outcomes come from the committed snapshot (`placeRuns`, produced by `places2d()` in `vr/test/parity2d.mjs`), so this runs without `play.html`; regenerating the snapshot needs it |
 | `content.test.ts` | Characters, rivals' settings and charts, items, prices, palettes, rule numbers, delivery and event numbers, Downtown's song and shared strings against the snapshot (45 tests in all, counting the above); with `play.html` present also every step of the ten songs against the 2D `schedStep` and the snapshot against a fresh read |
 
 If `play.html` is not found (for example after the app moves to its own repository), the live tests are skipped and `parity.ts` prints a notice; the tests against the snapshot still run, so the parity checks do not disappear silently. Keep the snapshot up to date when the 2D rules change. The step-for-step check of the music, and the check of strings shared with the 2D game, need `play.html` and are skipped without it. Other rules said to match the 2D game (timing windows, the groove meter steps, the win rule, the flaw rate of the node, the chain milestones) were checked by reading `play.html` when this document was written; no test compares them.
@@ -62,7 +65,7 @@ The building heights, tower splitting and all VR-only behaviour (the comfort cha
 
 ## 5. End-to-end tests
 
-`vr/test/e2e/run.mjs` (the original blocks and the shared helpers) and `vr/test/e2e/downtown.mjs` (the 0.2.0 checks), run with `npm run e2e` (which builds first). It starts a tiny static server on a random local port over `vr/dist`, launches headless Chromium with software rendering (`--use-angle=swiftshader`), and prints PASS or FAIL for each check; the process exits non-zero if any fails. The last run (2026-12-14) passed 133 of 133: 70 from the original blocks and 63 new. `E2E_ONLY=downtown npm run e2e` runs only the 63 new ones. It also writes screenshots to `vr/test-results/` (or `$E2E_OUT`), for people to look at; most are not asserted.
+`vr/test/e2e/run.mjs` (the original blocks and the shared helpers), `vr/test/e2e/downtown.mjs` (the 0.2.0 checks) and `vr/test/e2e/places.mjs` (the 0.3.0 checks), run with `npm run e2e` (which builds first). It starts a tiny static server on a random local port over `vr/dist`, launches headless Chromium with software rendering (`--use-angle=swiftshader`), and prints PASS or FAIL for each check; the process exits non-zero if any fails. The last run I made myself (2026-12-14, for 0.2.0) passed 133 of 133: 70 from the original blocks and 63 new. For 0.3.0 the build run reported 229 checks passing; I did not re-run the e2e for this document, so the new group below is described from reading `places.mjs`. `E2E_ONLY=downtown npm run e2e` runs only the 0.2.0 and 0.3.0 checks, and `E2E_ONLY=places` only the 0.3.0 ones. It also writes screenshots to `vr/test-results/` (or `$E2E_OUT`), for people to look at; most are not asserted.
 
 The budgets it enforces are in the `BUDGET` constant at the top of `run.mjs` (limits and measured values are in [ARCHITECTURE.md](ARCHITECTURE.md) section 6). Test pages watch for console errors, and the desktop page also checks for any request to an origin other than the test server.
 
@@ -94,7 +97,20 @@ The VR tests drive the emulator: the test moves an emulated controller onto a bu
 | Pages | 1 | Every new page and panel is shown in both languages without errors (screenshots) |
 | VR 0.2.0 | 13 | The first look creator is in front of the player at the spawn (1.6 m, straight ahead) and closes with the controller; battles against two rivals are won with the pads; the shop is used with the pointer (tab, then buy); the pizza box rides in the off hand with the seconds on its lid; a delivery within the VR budget (54 calls, 45,100 triangles measured) and walking to the marker delivers it; teleporting keeps up with the shrinking ring (7.3 m to 3.0 m from the centre); the event within the VR budget (30 calls, 43,808 triangles) and won; a new player is moved to the spawn behind a fade with the creator in front of them; no console errors |
 
-Not asserted, only photographed: the menu, the wrist panel with a raised controller, the battle and its result, and the new pages.
+### The 0.3.0 checks (about 96 checks; `vr/test/e2e/places.mjs`)
+
+Many run twice, in English and in Estonian (`L` in the file). They use `setDay(d)` to move the day and `chestWords()` to dig up a chest.
+
+| Group | What it proves |
+|---|---|
+| Migration of a real 0.2.0 save (`vr/test/fixtures/save-0.2.0.json`) | It becomes format 3 with every player kept and the original backed up once; the migrated player plays on with no console errors |
+| The hut and the chest on desktop | A found block pays 8 coins and goes to the node; 12 rolls a day, then the die rests and a 13th roll is refused; a new day brings new rolls; a clock set back counts as the latest day seen; burying shows the words before any coin is taken, then takes 20; wrong words leave the chest shut |
+| The chest across players and tabs | A second player who knows the words digs up the chest and gets its coins; Cancel keeps the chest; giving up loses it for good; a chest buried meanwhile in another tab is never buried over and no coins are taken |
+| The vault, the kiosk, the board and Cody | One key alone never opens the vault; the node key is taken at the node and carried (its own HUD icon and goal line), E at the node puts it back, a rival explains instead of fighting while it is carried; two keys open the vault for 5 coins once a day and the key goes back; no key is offered once the vault was opened today; the kiosk's normal way (3 coins and a fee, blocks after the wait), a lane (12 coins and a fee), buys from the lane with no fee, closing the lane (8 coins back), and closing during the wait still delivers; a real stamp is not the fake and a new board comes; the fake pays 2 coins three times a day, then only praise, and a new day pays again; no battle while a place panel is open and no place during a delivery; Cody: no sends him away for the day, he is gone until tomorrow, the third no earns Scam Spotter (shown on the Goals page in both languages), yes to the words trick loses the chest, yes to the doubling trick costs 10 coins, yes to the prize trick costs 5 coins with its own closing line; a place panel stays within the desktop draw call and triangle budget |
+| Leaving in the middle | Switching player during the kiosk wait delivers the blocks to the first player, once; reloading during the wait delivers them on the next play, once and not again; leaving while the chest words show buries nothing and takes no coins |
+| Emulated VR | Each of the six panels opened from close range is in plain view and 1.0 to 2.0 m away; touching the big die rolls it (it tumbles where it is) and the Roll button works too; the chest is dug up with the ray; a hand at the hook takes the node key and it is in the other hand; two keys open the vault; a place panel stays within the VR budget; a lane is opened and used with the ray; the forged stamp is picked with the ray; Cody is told no with the ray and stands more than 1.2 m from the head |
+
+Not asserted, only photographed: the menu, the wrist panel with a raised controller, the battle and its result, the new pages, and every place panel in both languages (the chest's give-up confirmation and the opened chest only in English).
 
 ## 6. The IWER emulator and its limits
 
@@ -162,11 +178,16 @@ Neither runs the e2e tests (they need a browser and Playwright), so the budgets 
 - How the event feels: the size of the 1 m margin and the 3 s grace time, how far the dancers keep away, how the countdown board jumps.
 - How the delivery time (twice the 2D time) feels on foot and with teleport.
 - The wardrobe panel and mirror in a headset, and the look creator after a player switch.
-- Foreman Flo's missing straw hat, the mirror standing partly in front of Stylist Sky, and the mirror falling off the screen in a very narrow desktop window.
+- Foreman Flo's and Digger Dee's missing straw hats, the mirror standing partly in front of Stylist Sky, and the mirror falling off the screen in a very narrow desktop window.
+- How the big die and the node key's hook feel to reach, standing and seated (only computed against an assumed 140 cm body), and how the key rides in the off hand next to the wrist panel.
+- Where a place panel stands when the player is pressed against the hut, the vault or the board, and whether a panel at up to 120 degrees to the side needs a head turn to read.
+- The readability of the chest's picture-word tiles and of the notice board's stamps in a headset, and how Cody looks and feels at his distance.
+- The feature modules in `vr/src/app` (`placesFeature.ts`, `placePanels.ts` and the others) are covered by the end-to-end checks, not by unit tests of their own; only the pure rules and placement maths are unit tested.
+- The chest's give-up confirmation and the opened chest in Estonian (screenshots are English only).
 
 ## 11. Device test checklist (first session on a real Quest)
 
-For a parent or helper: steps 1 to 18 take about 15 minutes and steps 19 to 22 (new in 0.2.0) about 6 more, so do them in a second sitting if the player is tired. You need a Meta Quest 2 or newer with Touch controllers, a clear play space, and Wi-Fi. Nobody has done this yet, so any result is new information and every failure is useful. Stop at once if the player feels dizzy, sick or tired; the notes at the end are still valuable.
+For a parent or helper: steps 1 to 18 take about 15 minutes, steps 19 to 22 (new in 0.2.0) about 6 more and steps 23 to 28 (new in 0.3.0) about 8 more, so do them in further sittings if the player is tired. You need a Meta Quest 2 or newer with Touch controllers, a clear play space, and Wi-Fi. Nobody has done this yet, so any result is new information and every failure is useful. Stop at once if the player feels dizzy, sick or tired; the notes at the end are still valuable.
 
 Address: https://okaynowhat.github.io/Blocktown-Groove/vr/
 
@@ -322,9 +343,46 @@ Keep "Sitting" for step 11 if the player will sit for the battle, or set it back
 - Pass: you are moved to the spawn behind a short fade (no sliding), the creator panel appears in front of you at a readable size, and its small arrows and colour buttons are easy to hit; the mirror figure stands beside the panel and shows each change; after Done the game continues. Switch back to the first player: their blocks, outfit and settings are as you left them.
 - If it fails, report: whether the creator was in front of you or behind, whether the fade was noticed, and what looked wrong in the creator or the mirror.
 
+### 23. The hut and the big die (1.5 min, new in 0.3.0)
+
+- [ ] Walk or teleport to the miner's hut (block corner (1, 1), at the north-west of the city) and press Visit, A or X. Read the panel. Reach out and touch the big die on the table, then press the Roll button once. Do it standing, then sitting if you can.
+- Pass: the panel is readable and in plain view beside you; the die is at about hand height and you reach it without stretching from where you stand; touching it rolls it once (it tumbles on the table and does not fly at you), and you feel a short buzz; a second touch needs you to move your hand away first; the number shows on the bar next to the target.
+- If it fails, report: whether the die was too high, too low or too far (standing and seated), whether touching it was easy or it rolled by accident, and whether the panel was hard to see.
+
+### 24. The chest and the picture tiles (1.5 min, new in 0.3.0)
+
+- [ ] Talk to Digger Dee (block corner (1, 2)), press Visit, bury the chest and read the four words shown. Press "I have them". Dig: point at the tiles in the same order and press Dig. Try wrong words once. Look at the give-up button but do not need to press it.
+- Pass: each word tile shows a picture and the word and is easy to tell from the others without relying on colour; the tiles are big enough to hit with the ray; the words are shown once and the coins are only taken when you press "I have them"; the right words open the chest for 20 coins.
+- If it fails, report: which tiles were hard to tell apart or to hit, and whether any text was too small.
+
+### 25. The node key and the vault (2 min, new in 0.3.0)
+
+- [ ] Walk to your node (4 m east of the start). Reach for the key on its hook at the node (a small gold key on the spawn side of the machine). Try touching it, or press A at the node when no block waits. Look at the key in your off hand, then raise your wrist as in step 6.
+- [ ] Carry it to the vault (block corner (5, 2)), press Visit, turn your key and the node key, then open the vault.
+- Pass: the hook is at a comfortable hand height and you reach it without stretching; the key rides in your off hand, is easy to see and does not hide the wrist panel; the goal says to bring the key to the vault; the vault opens for 5 coins and the key goes back to the node.
+- If it fails, report: whether the hook was too high, low or far, whether the key and the wrist panel got in each other's way, and whether the key was hard to see or the carrying felt odd.
+
+### 26. A panel when you stand close (1 min, new in 0.3.0)
+
+- [ ] Stand right against the hut, then the vault, then the notice board (block corner (4, 4)) and press Visit at each.
+- Pass: the panel stands beside you in plain view (never inside or behind the prop), at a comfortable distance, and you can read it and hit its buttons; if it stands well to your side, say how far you had to turn your head.
+- If it fails, report: which prop, where the panel was, and whether you had to turn your head or step back to read it.
+
+### 27. The kiosk and the notice board stamps (1.5 min, new in 0.3.0)
+
+- [ ] At the Lightning kiosk (Snack Stan, block corner (3, 4)) try the normal way and wait for the bar. At the notice board compare the real stamp with the three notes and pick the fake.
+- Pass: the 3 second wait is clear; the stamps are easy to compare (filled and crossed squares against empty ones) and the one different square is findable without colour; a new board comes after each pick.
+- If it fails, report: whether the stamps were too small or too similar to compare, and whether the kiosk text was readable.
+
+### 28. Copycat Cody (1 min, new in 0.3.0)
+
+- [ ] Find Cody (block corner (5, 4)) the first time he appears in a day, press Visit and answer no. Note how close he stands to you and how his lines and figure feel.
+- Pass: he stays at his corner at a comfortable distance, his lines are readable, the feeling is calm (the prize trick says it is quick, but nothing is timed), and the third no earns the Scam Spotter title on the Goals page.
+- If it fails, report: how close he stood, whether anything felt rushed or scary, and which line.
+
 ### Report
 
-Send back: the headset model, the Browser version, the player's age group and height, then for each step PASS or FAIL with one or two sentences. Say plainly if anyone felt unwell and at which step. Photos or short recordings of the wrist panel, the settings page and the battle are especially useful. Not covered by this checklist: the boss fight and the crown moment (they need the whole story first), the 20 minute break reminder, two tabs open at once, and long sessions.
+Send back: the headset model, the Browser version, the player's age group and height, then for each step PASS or FAIL with one or two sentences. Say plainly if anyone felt unwell and at which step. Photos or short recordings of the wrist panel, the settings page and the battle are especially useful. Not covered by this checklist: the boss fight and the crown moment, the chest's give-up and Cody's other tricks (they need the whole story first), the 20 minute break reminder, two tabs open at once, and long sessions.
 
 | Step | Result | Notes |
 |---|---|---|
@@ -350,3 +408,9 @@ Send back: the headset model, the Browser version, the player's age group and he
 | 20 A delivery | | |
 | 21 Wardrobe and mirror | | |
 | 22 Second player and creator | | |
+| 23 Hut and die | | |
+| 24 Chest and picture tiles | | |
+| 25 Node key and vault | | |
+| 26 Panel when close | | |
+| 27 Kiosk and stamps | | |
+| 28 Cody | | |

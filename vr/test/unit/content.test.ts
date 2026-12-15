@@ -167,13 +167,13 @@ const OWN_WORDING: Partial<Record<StringKey, string>> = {
   myNode: '"Your node" / "Sinu sõlm", as the 0.1.0 brief asks',
   youWin: 'Estonian: "Sina võitsid!" (stressed, as said to a child after a battle); English is the same',
   objDone: 'there are no cars in VR yet, so "drive" became "dance"',
+  hutP: 'English: one die, so "Roll the die!" (2D says "the dice")',
+  hutTired: 'English: one die, so "The die needs a rest."',
+  chestShow: 'adds that anyone who knows the words can take the chest',
+  news4: 'Estonian: the kiosk keeps its name, "Lightningi kiosk", as everywhere else',
+    vaultK2: 'VR has no way to carry the node itself, so its key is carried to the vault',
   wearing: 'Estonian in VR: "Kannad" (you wear it) fits every piece, not only clothes put on the body',
   wear: 'Estonian in VR: "Kanna", to match "Kannad"',
-  news1: 'What\'s new lists the VR 0.2.0 highlights, not the 2D ones',
-  news2: 'as news1',
-  news3: 'as news1',
-  news4: 'as news1',
-  news5: 'as news1',
 };
 
 describe('strings shared with the 2D game', () => {

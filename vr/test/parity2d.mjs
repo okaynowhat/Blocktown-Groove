@@ -3,6 +3,7 @@
 // result in test/fixtures/downtown-parity.json so the checks still run without play.html.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { run2d } from './placeScenarios.mjs';
 
 export const PLAY_PATH = fileURLToPath(new URL('../../play.html', import.meta.url));
 export const hasPlay = existsSync(PLAY_PATH);
@@ -57,6 +58,48 @@ function evalWith(expr, scope) {
   return new Function('scope', `with (scope) { return (${expr}); }`)(proxy);
 }
 
+/**
+ * The 2D game's six Downtown places (play.html lines 2236 to 2306), run in a sandbox: the real
+ * SPOTS table and its helpers, with stand-ins only for drawing, sound and the screen. Random numbers
+ * and the clock come from the caller, so scripted visits give the same results every time.
+ */
+export function places2d(src) {
+  const parts = [
+    'var sp=null,spSel=0,spMsg=null,spMsgOk=true;',
+    ...['isObj', 'isList', 'nni', 'inti', 'fun', 'today', 'num', 'chest', 'hutReward', 'say', 'closeSpot', 'mineSt', 'stampOf', 'boardNew', 'openSpot', 'fSlot'].map((n) => fn(src, n)),
+    `var SPOTS=${balanced(src, 'var SPOTS=', '[')};`,
+  ];
+  const randoms = [];
+  let now = 0;
+  const math = Object.create(Math);
+  math.random = () => {
+    if (!randoms.length) throw new Error('the 2D place asked for more random numbers than the script gave');
+    return randoms.shift();
+  };
+  const scope = {
+    save: null, store: { cur: 0, slots: [null, null, null] }, state: 'play', menuT: 0, P: {}, DI: 0, tour: false, visiting: false,
+    Math: math, Date: { now: () => now },
+    // Drawing is not looked at; the kiosk's wait finishes inside its draw function, so it is called.
+    ctx: new Proxy({}, { get: () => () => undefined, set: () => true }), rr: () => undefined, text: () => undefined, hz: () => undefined, W: 960,
+    tr: (k, ...a) => [k, ...a], sfx: () => undefined, persist: () => undefined, stat: () => undefined,
+    nodePend: (k) => { scope.save.node.pend = Math.min(12, scope.save.node.pend + k); },
+  };
+  const proxy = new Proxy(scope, { has: (t, k) => k in t });
+  // eslint-disable-next-line no-new-func
+  const api = new Function('scope', `with (scope) { ${parts.join('\n')}
+    return { SPOTS: SPOTS, openSpot: openSpot, fSlot: fSlot, stampOf: stampOf, hutReward: hutReward, chest: chest,
+      get sp() { return sp; }, get msg() { return spMsg; }, get msgOk() { return spMsgOk; }, clearMsg: function () { spMsg = null; } }; }`)(proxy);
+  // Added to the sandbox's own object, so its getters (sp, msg) stay live.
+  return Object.assign(api, {
+    scope,
+    random: (...r) => randoms.push(...r),
+    /** Forgets random numbers a step did not use (a roll refused for the day draws none). */
+    drain: () => { randoms.length = 0; },
+    setNow: (ms) => { now = ms; },
+    spot: (id) => api.SPOTS.find((s) => s.id === id),
+  });
+}
+
 export function load2d() {
   const src = readFileSync(PLAY_PATH, 'utf8');
   const T = 32;
@@ -86,8 +129,14 @@ export function load2d() {
     return out;
   };
 
+  const placesSim = places2d(src);
   return {
     src,
+    /** The six places: where they stand and who runs them (SPOTS), and the scripted visits' outcomes. */
+    spots: placesSim.SPOTS.map((p) => ({ id: p.id, c: p.c, kind: p.kind, name: p.name ?? null, look: p.look ?? null, items: p.items ?? null, any: !!p.any })),
+    placeRuns: run2d(placesSim),
+    stamps: [0, 1, 103, 256, 509, 510].flatMap((seed) => [-1, 0, 4, 8].map((flip) => ({ seed, flip, bits: placesSim.stampOf(seed, flip) }))),
+    placeSim: () => places2d(src),
     L,
     genDown: core.genDown,
     genNotes: core.genNotes,
@@ -172,5 +221,8 @@ export function snapshot(o) {
     nodeTriggers: o.nodeTriggers,
     freeplayNodeGrade: o.freeplayNodeGrade,
     gradeCuts: o.gradeCuts,
+    spots: o.spots,
+    placeRuns: o.placeRuns,
+    stamps: o.stamps,
   };
 }

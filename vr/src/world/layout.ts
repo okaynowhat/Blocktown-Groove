@@ -1,4 +1,5 @@
-import { NPCS, RIVALS, spotTile } from '../game/rivals';
+import { NPCS, RIVALS, spotTile, corner2d } from '../game/rivals';
+import { PLACES } from '../game/places';
 import {
   MAP_H, MAP_W, TILE, Tile, blockOf, buildingColorIndex, genDowntown, tileAt,
   type TileMap,
@@ -24,6 +25,8 @@ export interface Layout {
   buildings: BuildingBox[];
   trees: TilePos[];
   speakers: TilePos[];
+  /** The places without a keeper (the hut, the vault, the board): each a solid prop on its tile. */
+  props: TilePos[];
   /** Height in metres of anything solid standing on each tile (0 means open ground). */
   obstacle: Float32Array;
   spawn: TilePos;
@@ -36,6 +39,8 @@ export const FLOOR_HEIGHT = 3;
 export const TREE_HEIGHT = 4;
 export const SPEAKER_HEIGHT = 2.6;
 export const NODE_HEIGHT = 1.4;
+/** The place props are about this tall (the hut's table with its die, the vault, the board). */
+export const PROP_HEIGHT = 1.9;
 
 export function hash2(x: number, y: number): number {
   return (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) & 0x3fffffff;
@@ -53,15 +58,19 @@ export function buildLayout(): Layout {
   const node = { x: 32, y: 21 };
   // Every character's tile stays clear of blocks (they stand where the 2D game puts them).
   const people = [...RIVALS.map((r) => r.at), ...NPCS.map((n) => n.at)].map(spotTile);
+  // The places stand at the 2D corners too (play.html SPOTS).
+  const places = PLACES.map((p) => spotTile(corner2d(...p.corner)));
+  const props = PLACES.filter((p) => !p.keeper).map((p) => spotTile(corner2d(...p.corner)));
   const layout: Layout = {
     map,
     buildings,
     trees,
     speakers: [{ x: 27, y: 16 }, { x: 32, y: 16 }],
+    props,
     obstacle: new Float32Array(MAP_W * MAP_H),
     spawn,
     node,
-    reserved: [spawn, node, ...people],
+    reserved: [spawn, node, ...people, ...places],
   };
   fillObstacles(layout);
   return layout;
@@ -115,6 +124,7 @@ function fillObstacles(l: Layout): void {
   }
   for (const t of l.trees) l.obstacle[t.y * MAP_W + t.x] = TREE_HEIGHT;
   for (const s of l.speakers) l.obstacle[s.y * MAP_W + s.x] = SPEAKER_HEIGHT;
+  for (const s of l.props) l.obstacle[s.y * MAP_W + s.x] = PROP_HEIGHT;
   l.obstacle[l.node.y * MAP_W + l.node.x] = NODE_HEIGHT;
 }
 
