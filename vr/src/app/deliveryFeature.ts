@@ -3,8 +3,9 @@ import { makeRng, type Rng } from '../core/rng';
 import {
   ARRIVE_RADIUS, applyDelivered, deliveryTime, destinationWorld, payFee, pickDestination, type Destination,
 } from '../game/delivery';
-import { npcOf } from '../game/rivals';
+import { npcIn } from '../game/districts';
 import type { StringKey } from '../i18n/strings';
+import type { Spot2d } from '../game/rivals';
 import { Panel } from '../ui/panel';
 import { PANEL_SIZES } from '../ui/panelSizes';
 import type { Handedness } from '../xr/controllers';
@@ -16,7 +17,29 @@ import { feePage } from './pages';
 
 
 /**
- * Pizza Pat's deliveries on foot: choose a fee (more time), carry the box to the glowing marker
+ * Each district's words for its delivery: pizza Downtown, ice cream at the Shore, hot cocoa at the
+ * Harbour, a parcel in the Hills (the 2D job, hurry and too-slow lines; VR's own start, goal, carry
+ * and host lines).
+ */
+interface DeliveryText {
+  host: StringKey;
+  job: StringKey;
+  hurry: StringKey;
+  start: StringKey;
+  goal: StringKey;
+  goalVr: StringKey;
+  slow: StringKey;
+  carry: StringKey;
+}
+const TEXTS: readonly DeliveryText[] = [
+  { host: 'patTalk', job: 'prPizza', hurry: 'pizzaHurry', start: 'delStartVr', goal: 'objDelivery', goalVr: 'objDeliveryVr', slow: 'tooSlow', carry: 'carrying' },
+  { host: 'giaTalk', job: 'prPizza2', hurry: 'pizzaHurry2', start: 'delStartVr2', goal: 'objDelivery2', goalVr: 'objDeliveryVr2', slow: 'tooSlow2', carry: 'carrying2' },
+  { host: 'cocoTalk', job: 'prPizza3', hurry: 'pizzaHurry3', start: 'delStartVr3', goal: 'objDelivery3', goalVr: 'objDeliveryVr3', slow: 'tooSlow3', carry: 'carrying3' },
+  { host: 'zoeTalk', job: 'prPizza4', hurry: 'pizzaHurry4', start: 'delStartVr4', goal: 'objDelivery4', goalVr: 'objDeliveryVr4', slow: 'tooSlow4', carry: 'carrying4' },
+];
+
+/**
+ * Pizza Pat's deliveries on foot (and Gelato Gia's, Cocoa Coco's and Zap Zoe's in the other districts): choose a fee (more time), carry the box to the glowing marker
  * before the time runs out. In VR the box is held in the off hand and its lid shows the seconds;
  * on desktop the HUD says what you carry. A late pizza just pays nothing, with no alarm.
  */
@@ -73,12 +96,23 @@ export class DeliveryFeature implements Feature {
     return this.dest ? Math.max(0, Math.ceil(this.left)) : 0;
   }
 
+  /** The district's own wording. */
+  private get words(): DeliveryText {
+    return TEXTS[this.core.district.index] ?? TEXTS[0]!;
+  }
+
   talk(c: Character): Talk | null {
     if (c.key !== 'job') return null;
     const t = (k: StringKey) => this.core.t(k);
-    if (this.dest) return { text: t('pizzaHurry'), button: null };
+    const w = this.words;
+    if (this.dest) return { text: t(w.hurry), button: null };
     const busy = this.core.modes.activity !== 'none';
-    return { text: t('patTalk'), button: busy ? null : { id: 'delivery:open', label: t('prPizza') } };
+    return { text: t(w.host), button: busy ? null : { id: 'delivery:open', label: t(w.job) } };
+  }
+
+  /** The goal line during a delivery (VR shows no seconds there: the lid does). */
+  goal(): string {
+    return this.core.xr ? this.core.t(this.words.goalVr) : this.core.t(this.words.goal, this.secondsLeft);
   }
 
   action(id: string): boolean {
@@ -90,7 +124,12 @@ export class DeliveryFeature implements Feature {
     if (!m) return false;
     const fee = Number(m[1]);
     const p = this.core.profile;
-    // Check before taking the fee that a delivery can start at all.
+    // Check before taking the fee that a delivery can start at all: free hands, and a host here.
+    const pat = npcIn(this.core.district, 'job');
+    if (!pat || this.core.tour) {
+      this.overlays.resume();
+      return true;
+    }
     if (!this.core.modes.canBegin()) {
       this.overlays.resume();
       this.core.toast(this.core.t('busyNow'), 3);
@@ -102,21 +141,21 @@ export class DeliveryFeature implements Feature {
       return true;
     }
     this.overlays.resume();
-    this.start(fee);
+    this.start(fee, pat.at);
     return true;
   }
 
-  private start(fee: number): void {
+  private start(fee: number, from: Spot2d): void {
     if (!this.core.modes.begin('delivery')) return;
-    const pat = npcOf('job');
-    this.dest = pickDestination(this.rng, pat.at, this.core.layout.map);
+    const d = this.core.district;
+    this.dest = pickDestination(this.rng, from, this.core.layout.map, d.byMax);
     this.target = destinationWorld(this.dest);
-    this.left = deliveryTime(this.dest.dPx, fee);
+    this.left = deliveryTime(this.dest.dPx, fee, d.fast);
     this.marker.position.set(this.target.x, 0, this.target.z);
     this.marker.visible = true;
     this.shownSecond = -1;
     this.holdBox();
-    this.core.toast(this.core.t('delStartVr'), 4);
+    this.core.toast(this.core.t(this.words.start), 4);
     this.core.persist();
   }
 
@@ -153,7 +192,7 @@ export class DeliveryFeature implements Feature {
       return;
     }
     if (this.left <= 0) {
-      this.core.toast(this.core.t('tooSlow'), 3);
+      this.core.toast(this.core.t(this.words.slow), 3);
       this.stop();
       return;
     }
@@ -161,7 +200,7 @@ export class DeliveryFeature implements Feature {
     if (s !== this.shownSecond) {
       this.shownSecond = s;
       if (this.core.xr) this.lid.draw((p) => paintPizzaLid(p, String(s)));
-      this.core.hud.setCarry(this.core.t('carrying', s));
+      this.core.hud.setCarry(this.core.t(this.words.carry, s));
     }
   }
 
@@ -187,5 +226,9 @@ export class DeliveryFeature implements Feature {
 
   refresh(): void {
     this.shownSecond = -1;
+  }
+
+  district(): void {
+    this.reset();
   }
 }

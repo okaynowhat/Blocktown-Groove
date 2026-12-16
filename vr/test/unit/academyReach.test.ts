@@ -2,6 +2,7 @@
  * The academy in the headset: the board in plain view and readable from everywhere near Professor
  * Block, the GO button within a 140 cm child's reach, and pages short enough to read at a glance.
  */
+import { downtownLayout, npc } from './world';
 import { describe, expect, it } from 'vitest';
 import { GO_RELEASE, GO_TOUCH, ACADEMY_LEAVE } from '../../src/app/academyFeature';
 import { lessonKey } from '../../src/app/academyPanels';
@@ -13,14 +14,15 @@ import {
 } from '../../src/app/placement';
 import { COURSES, LESSONS_PER_COURSE } from '../../src/game/academy';
 import { CHILD, TIP_OFFSET } from '../../src/game/padLayout';
-import { npcOf, spotToWorld } from '../../src/game/rivals';
+import { spotToWorld } from '../../src/game/rivals';
+import { DOWNTOWN } from '../../src/game/districts';
 import { ACADEMY_EN, ACADEMY_ET } from '../../src/i18n/academyStrings';
 import { PANEL_SIZES } from '../../src/ui/panelSizes';
-import { buildLayout, obstacleAt } from '../../src/world/layout';
+import { obstacleAt } from '../../src/world/layout';
 
-const layout = buildLayout();
+const layout = downtownLayout();
 const solid = (x: number, z: number) => obstacleAt(layout, Math.floor(x / 2), Math.floor(z / 2)) > 0;
-const block = spotToWorld(npcOf('acad').at);
+const block = spotToWorld(npc(DOWNTOWN, 'acad').at);
 const half = PANEL_SIZES.board.widthM / 2;
 const deg = (r: number) => (r * 180) / Math.PI;
 /** Board layout: the bottom row's lowest edge, in metres below the board's top (academyPanels: foot line of up to two lines, 20 px gap, 92 px row). */

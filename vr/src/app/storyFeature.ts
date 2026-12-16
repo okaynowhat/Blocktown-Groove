@@ -1,5 +1,6 @@
 import { isRivalId, rivalById, spotToWorld, type RivalSpec } from '../game/rivals';
-import { EVENT_ITEM, rivalsBeaten, storyGate, storyStep } from '../game/story';
+import { rivalsBeaten, storyGate, storyStep } from '../game/story';
+import { DISTRICTS, DOWNTOWN, districtAt, npcIn, type DistrictSpec } from '../game/districts';
 import type { StringKey } from '../i18n/strings';
 import { ALL_LESSONS, totalDone } from '../game/academy';
 import { crownPage, freeplayPage, goalsPage, newsPage, type T } from './pages';
@@ -9,16 +10,26 @@ import type { Core, Feature } from './core';
 import type { Overlays } from './overlays';
 
 /** What each rival says before a battle (their own lines, not from the 2D game). */
-const TAUNT: Record<RivalSpec['id'], StringKey> = { r1: 'samTalk', r2: 'tinaTalk', r3: 'tonyTalk', boss: 'bossTalk' };
+const TAUNT: Record<RivalSpec['id'], StringKey> = {
+  r1: 'samTalk', r2: 'tinaTalk', r3: 'tonyTalk', boss: 'bossTalk',
+  s1: 'wesTalk', s2: 'lenaTalk', s3: 'solTalk', sboss: 'tideTalk',
+  f1: 'gretaTalk', f2: 'shaunTalk', f3: 'beaTalk', fboss: 'frostTalk',
+  h1: 'noraTalk', h2: 'moTalk', h3: 'fionaTalk', hboss: 'dameTalk',
+};
 /** Characters whose places come in later versions say so. */
-const LATER: Partial<Record<Character['key'], StringKey>> = { ferry: 'coralSoon', tag: 'maxSoon', race: 'floSoon' };
+const LATER: Partial<Record<Character['key'], StringKey>> = { tag: 'maxSoon', race: 'floSoon' };
+
 
 /**
- * Downtown's story: what characters say, the goal line, the Goals, Freeplay and What's new
- * pages, and the calm celebration when the crown is won.
+ * The story of the district on show: what characters say, the goal line, the Goals, Freeplay and
+ * What's new pages, and the calm celebration when a crown is won.
  */
 export class StoryFeature implements Feature {
   readonly confetti = new Confetti();
+  /** The district whose songs Freeplay shows (the district on show when the menu opens). */
+  freeTab = 0;
+  /** The district whose crown page shows next. */
+  private crownOf: DistrictSpec = DISTRICTS[0]!;
   /** Set by activities: their talk text and button while they are possible or running. */
   activityTalk: (c: Character) => Talk | null = () => null;
   /** Set by activities: the goal line while one runs. */
@@ -28,10 +39,10 @@ export class StoryFeature implements Feature {
   constructor(private readonly core: Core, private readonly overlays: Overlays, version: string) {
     core.scene.add(this.confetti.mesh);
     const t: T = (k, ...a) => core.t(k, ...a);
-    overlays.pages.goals = () => goalsPage(t, core.profile, this.goalText());
-    overlays.pages.freeplay = () => freeplayPage(t, core.profile, core.modes.activity !== 'none');
+    overlays.pages.goals = () => goalsPage(t, core.profile, core.district, this.goalText());
+    overlays.pages.freeplay = () => freeplayPage(t, core.profile, core.modes.activity !== 'none' || core.tour, this.freeTab);
     overlays.pages.news = () => newsPage(t, version);
-    overlays.pages.crown = () => crownPage(t);
+    overlays.pages.crown = () => crownPage(t, this.crownOf);
   }
 
   private t(k: StringKey, ...a: (string | number)[]): string {
@@ -42,13 +53,15 @@ export class StoryFeature implements Feature {
   talk(c: Character): Talk {
     const p = this.core.profile;
     const busy = this.core.modes.activity !== 'none';
+    // On a tour only Captain Coral talks (the 2D tour, play.html line 2358).
+    if (this.core.tour && c.key !== 'ferry') return { text: this.t('tourOnly'), button: null };
     const fromActivity = this.activityTalk(c);
     if (fromActivity) return fromActivity;
     if (isRivalId(c.key)) {
       const r = rivalById(c.key);
       const gate = storyGate(p, r);
       if (gate === 'already') return { text: r.kind === 'boss' ? this.t('bossDone', r.name) : this.t('already', r.name), button: null };
-      if (gate === 'needs') return { text: `${r.name}: ${this.t('bossNeed')}`, button: null };
+      if (gate === 'needs') return { text: `${r.name}: ${this.t(DISTRICTS[r.district]?.bossNeed ?? 'bossNeed')}`, button: null };
       return { text: this.t(TAUNT[r.id]), button: busy ? null : { id: `battle:story:${r.id}`, label: this.t('startBattle') } };
     }
     const later = LATER[c.key];
@@ -60,22 +73,37 @@ export class StoryFeature implements Feature {
     const a = this.activityGoal();
     if (a) return a;
     const p = this.core.profile;
-    const s = storyStep(p);
+    const d = this.core.district;
+    if (this.core.tour) return this.t('tourObj', this.t(d.name));
+    if (p.node.carry) return this.t('nodeCarryGoal');
+    const s = storyStep(p, d);
     if (s.kind === 'rivals') return this.t('objRivals', s.beaten);
-    if (s.kind === 'event') return this.t('objDj');
-    if (s.kind === 'boss') return this.t('objBoss');
-    if (p.node.pending > 0) return this.t('goalNode');
+    if (s.kind === 'event') return this.t(d.objEvent);
+    if (s.kind === 'boss') return this.t(d.objBoss);
+    if (p.node.pending > 0) {
+      return p.node.d === d.index ? this.t('goalNode') : this.t('goalNodeAway', this.t(districtAt(p.node.d).name));
+    }
+    if (s.kind === 'ferry') return this.t('objFerryTo', this.t(s.to.name));
     // After the story, the Block Academy until all 42 lessons are done (VR; the 2D objective ends here).
-    return totalDone(p.acad) < ALL_LESSONS ? this.t('acadGoalLine') : this.t('objDone');
+    // Where Professor Block does not teach (the Shore), the line says where he does: Downtown.
+    if (totalDone(p.acad) < ALL_LESSONS) {
+      return npcIn(d, 'acad') ? this.t('acadGoalLine') : this.t('acadGoalAway', this.t(DOWNTOWN.name));
+    }
+    return this.t('doneAll');
   }
 
   /** Changes whenever goalText would. */
   goalStamp(): number {
     // Asked every frame by the HUD, so it builds no objects (storyStep's order, as numbers).
     const p = this.core.profile;
-    const beaten = rivalsBeaten(p);
-    const step = beaten < 3 ? beaten : !p.items[EVENT_ITEM] ? 4 : !p.done.boss ? 5 : 6;
-    return step * 100000 + this.activityStamp() * 10 + (p.node.pending > 0 ? 1 : 0) + (totalDone(p.acad) < ALL_LESSONS ? 2 : 0);
+    const d = this.core.district;
+    const beaten = rivalsBeaten(p, d);
+    const step = beaten < 3 ? beaten : !p.items[d.eventItem] ? 4 : !p.done[d.bossId] ? 5 : 6;
+    let bosses = 0;
+    for (let i = 0; i < DISTRICTS.length; i++) if (p.done[DISTRICTS[i]!.bossId]) bosses |= 1 << i;
+    const flags = (p.node.pending > 0 ? 1 : 0) + (totalDone(p.acad) < ALL_LESSONS ? 2 : 0) + (p.node.carry ? 4 : 0)
+      + (this.core.tour ? 8 : 0) + bosses * 16 + p.node.d * 256;
+    return ((d.index * 10 + step) * 100000 + this.activityStamp()) * 1024 + flags;
   }
 
   /**
@@ -84,6 +112,7 @@ export class StoryFeature implements Feature {
    */
   afterWin(r: RivalSpec): void {
     if (r.kind !== 'boss') return;
+    this.crownOf = DISTRICTS[r.district] ?? this.crownOf;
     const at = spotToWorld(r.at);
     this.confetti.burst(at.x, at.z);
   }
@@ -96,8 +125,11 @@ export class StoryFeature implements Feature {
     const c = this.core;
     if (!c.hasProfile || c.modes.mode !== 'play' || c.overlay) return false;
     const p = c.profile;
-    if (!p.done.boss || p.crownSeen) return false;
-    p.crownSeen = true;
+    // The crown of the district on show (a crown missed elsewhere shows when that district is next played).
+    const d = c.district;
+    if (c.tour || !p.done[d.bossId] || p.crownSeen[d.id]) return false;
+    p.crownSeen[d.id] = true;
+    this.crownOf = d;
     c.persist();
     this.overlays.open('crown');
     return true;
@@ -107,7 +139,22 @@ export class StoryFeature implements Feature {
     this.confetti.update(dt);
   }
 
+  /** Freeplay's ◀ ▶ step through the districts (the page is shown again at once). */
+  action(id: string): boolean {
+    const m = /^free:tab:(-1|1)$/.exec(id);
+    if (!m) return false;
+    this.freeTab = (this.freeTab + Number(m[1]) + DISTRICTS.length) % DISTRICTS.length;
+    this.overlays.show();
+    return true;
+  }
+
   reset(): void {
     this.confetti.mesh.visible = false;
   }
+
+  district(): void {
+    this.confetti.mesh.visible = false;
+    this.freeTab = this.core.district.index;
+  }
+
 }

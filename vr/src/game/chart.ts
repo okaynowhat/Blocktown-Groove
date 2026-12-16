@@ -17,11 +17,14 @@ export interface ChartSpec {
   name: string;
   dens: number;
   len: number;
+  /** Chance of a second arrow on an on-beat note, in another lane (Sunset Shore on; play.html line 981). */
+  dbl?: number;
 }
 
 /**
  * The 2D game's chart generator: seeded by the rival's name length, notes on half beats,
- * on-beat notes more likely than off-beat ones, and lanes rarely repeat.
+ * on-beat notes more likely than off-beat ones, and lanes rarely repeat. With `dbl`, some on-beat
+ * notes get a second arrow at the same moment in another lane.
  */
 export function generateChart(spec: ChartSpec): Note[] {
   const rnd = makeRng(spec.name.length * 131 + 7);
@@ -36,7 +39,25 @@ export function generateChart(spec: ChartSpec): Note[] {
       } while (lane === last && rnd() < 0.6);
       last = lane;
       notes.push({ t: (k * BEAT) / 2, lane: lane as Lane });
+      if (spec.dbl && k % 2 === 0 && rnd() < spec.dbl) notes.push({ t: (k * BEAT) / 2, lane: ((lane + 1 + Math.floor(rnd() * 3)) % 4) as Lane });
     }
   }
   return notes;
+}
+
+/** Lightning Hills: the arrows' speed for a combo, up to 1.6 times (b.n.adj, play.html line 3231). */
+export function adjSpeed(combo: number): number {
+  return 1 + Math.min(combo, 30) / 50;
+}
+
+/** How long (seconds) the arrows take to settle at a new speed. */
+export const ADJ_EASE = 0.3;
+
+/**
+ * The speed shown moves towards the combo's speed over about ADJ_EASE seconds. 2D changes it at
+ * once, so a miss after a long combo makes every arrow jump about a third nearer; easing keeps
+ * the track calm. Notes still reach the pads on their beat (their place is (t - now) x speed).
+ */
+export function easeSpeed(shown: number, target: number, dt: number): number {
+  return target + (shown - target) * Math.exp(-dt / ADJ_EASE);
 }

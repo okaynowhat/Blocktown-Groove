@@ -1,18 +1,19 @@
+import { downtownLayout, staticFn } from './world';
 import { describe, expect, it } from 'vitest';
 import { BlockGrid, placeRefusal, rebuildPlaced, type Cell } from '../../src/world/blocks';
-import { buildLayout } from '../../src/world/layout';
+
 import { tileCenter } from '../../src/world/map';
-import { boxBlocked, moveWithCollision, nearestFree, penetration, staticBlocked } from '../../src/world/walk';
+import { boxBlocked, moveWithCollision, nearestFree, penetration } from '../../src/world/walk';
 import { CHILD, TIP_OFFSET, TOUCH_RADIUS, VR_PADS, gripReach, lookDownDeg } from '../../src/game/padLayout';
 import { NEAR_MAX, NEAR_MIN, NODE_HALF, NODE_MAX, NODE_MIN, NODE_TOP, nearPose, nodePose, type Pose } from '../../src/app/placement';
 import { PausableClock } from '../../src/audio/clock';
 import { FESTIVAL_BLOCKS, chainReward } from '../../src/game/node';
 import { RIVAL_GAP, TRACK_MIN, clearAhead, findBattleSpot } from '../../src/game/battleSpot';
 import { BODY_RADIUS } from '../../src/app/player';
-import { RIVALS, spotToWorld } from '../../src/game/rivals';
+import { DOWNTOWN_RIVALS as RIVALS, spotToWorld } from '../../src/game/rivals';
 
-const layout = buildLayout();
-const statics = staticBlocked(layout);
+const layout = downtownLayout();
+const statics = staticFn(layout);
 const far = { x: 10, z: 10 };
 
 describe('walking under blocks (H1)', () => {

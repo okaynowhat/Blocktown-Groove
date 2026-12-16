@@ -146,6 +146,26 @@ export function academy2d(src) {
     sounds: () => sounds.splice(0) });
 }
 
+/**
+ * The 2D event starters (startHunt, startLanterns, startTx), run on a district's real map with
+ * scripted random numbers, so where VR puts the shells, lanterns and payments can be compared.
+ */
+export function hunts2d(src, tiles, name, randoms) {
+  const T = 32;
+  const q = [...randoms];
+  const math = Object.create(Math);
+  math.random = () => (q.length ? q.shift() : 0.5);
+  const scope = {
+    Math: math, T, MW: 60, MH: 44, hunt: null, toast: () => undefined, tr: (k) => k,
+    tget: (x, y) => (x < 0 || y < 0 || x >= 60 || y >= 44 ? 3 : tiles[y * 60 + x]),
+    corner: (bx, by) => ({ x: (10 * bx - 4) * T + 16, y: (9 * by - 3) * T + 16 }),
+  };
+  const proxy = new Proxy(scope, { has: (t, k) => k in t });
+  // eslint-disable-next-line no-new-func
+  new Function('scope', `with (scope) { ${fn(src, name)}; ${name}(); }`)(proxy);
+  return scope.hunt.shells.map((s) => [s.x, s.y]);
+}
+
 export function load2d() {
   const src = readFileSync(PLAY_PATH, 'utf8');
   const T = 32;
@@ -153,9 +173,13 @@ export function load2d() {
   const core = new Function(`var MW=60,MH=44,BPM=112,BEAT=60/BPM;
     ${fn(src, 'RNG')}
     ${fn(src, 'genDown')}
+    ${fn(src, 'genShore')}
+    ${fn(src, 'genFrost')}
+    ${fn(src, 'genHills')}
     ${fn(src, 'genNotes')}
-    return { genDown: genDown, genNotes: genNotes, BEAT: BEAT };`)();
-  const dist = evalWith(balanced(src, 'var DIST=[', '['), { T, corner });
+    return { genDown: genDown, genShore: genShore, genFrost: genFrost, genHills: genHills, genNotes: genNotes, BEAT: BEAT };`)();
+  const tpos = (tx, ty) => ({ x: tx * T + 16, y: ty * T + 16 });
+  const dist = evalWith(balanced(src, 'var DIST=[', '['), { T, corner, tpos });
   const down = dist[0];
   const npcs = [];
   down.npcs((type, name, pos, look, o) => npcs.push({ type, name, px: pos.x, py: pos.y, look, o }));
@@ -174,6 +198,38 @@ export function load2d() {
     f(step, 0);
     return out;
   };
+
+  const gens = [core.genDown, core.genShore, core.genFrost, core.genHills];
+  // Districts one to four (DIST[0] to DIST[3]): everything 0.5.0 ports, read as data.
+  const districts = dist.slice(0, 4).map((d, i) => {
+    const people = [];
+    d.npcs((type, name, pos, look, o) => people.push({ type, name, px: pos.x, py: pos.y, look, o }));
+    const { gen, npcs: _n, ...rest } = d;
+    return { ...rest, index: i, tiles: gens[i](), npcs: people };
+  });
+  // The event of each of those districts (startHunt, startLanterns, startTx), with its numbers.
+  const hunt = (name) => {
+    const body = fn(src, name);
+    const m = /hunt=\{t:(\d+),t0:\d+,total:(\d+),(?:\w+:1,)?shells:sh,item:'(\w+)',obj:'(\w+)',win:'(\w+)',win2:'(\w+)',fail:'(\w+)'\};toast\(tr\('(\w+)'\)/.exec(body);
+    if (!m) throw new Error(`hunt numbers not found in ${name}`);
+    const spots = /spots=(\[\[[\d,\[\]]+\]\])/.exec(body);
+    return { fn: name, t: +m[1], total: +m[2], item: m[3], obj: m[4], win: m[5], win2: m[6], fail: m[7], start: m[8], spots: spots ? JSON.parse(spots[1]) : null };
+  };
+  const hunts = {
+    shore: { ...hunt('startHunt'), rule: num(src, /while\(sh\.length<(\d+)&&g<(\d+)\)\{g\+\+;x=(\d+)\+Math\.floor\(Math\.random\(\)\*(\d+)\);y=(\d+)\+Math\.floor\(Math\.random\(\)\*(\d+)\);if\(tget\(x,y\)===(11)\)/) },
+    frost: hunt('startLanterns'),
+    hills: { ...hunt('startTx'), rule: num(/function startTx\(\)\{[^}]*\}/.exec(src)?.[0] ?? '', /while\(sh\.length<(\d+)&&g<(\d+)\)\{g\+\+;x=(\d+)\+Math\.floor\(Math\.random\(\)\*(\d+)\);y=(\d+)\+Math\.floor\(Math\.random\(\)\*(\d+)\);if\(tget\(x,y\)===(6)\)/) },
+    // Walking within this many 2D pixels of a shell, lantern or payment collects it; a win pays these coins.
+    radius: num(src, /if\(\(b\.x-P\.x\)\*\(b\.x-P\.x\)\+\(b\.y-P\.y\)\*\(b\.y-P\.y\)<(\d+)\*\d+\)\{if\(hunt\.fee\)/)[0],
+    coins: num(src, /else toast\(tr\(b\.win2\),4\);\s*save\.coins\+=(\d+);/)[0],
+  };
+  // Where the 2D game puts each event's things for a few scripted random sequences.
+  const seq = (seed) => Array.from({ length: 6000 }, (_, k) => ((Math.sin(seed * 9301 + k * 49297) + 1) / 2) % 1);
+  hunts.runs = [1, 2, 3].flatMap((seed) => [['shore', 'startHunt', 1], ['frost', 'startLanterns', 2], ['hills', 'startTx', 3]].map(([id, f, i]) => ({
+    id, seed, spots: hunts2d(src, gens[i](), f, seq(seed)),
+  })));
+  const solid = Object.keys(evalWith(balanced(src, 'var SOLID=', '{'), {})).map(Number);
+  const mini = evalWith(balanced(src, 'var MINI=', '{'), {});
 
   const placesSim = places2d(src);
   const acad = academy2d(src);
@@ -200,6 +256,14 @@ export function load2d() {
     placeSim: () => places2d(src),
     L,
     genDown: core.genDown,
+    genShore: core.genShore,
+    genFrost: core.genFrost,
+    genHills: core.genHills,
+    districts,
+    hunts,
+    solid,
+    mini,
+    distOpenRule: /function distOpen\(i\)\{return i===0\|\|!!save\.done\[DIST\[i-1\]\.bossId\];\}/.test(src),
     genNotes: core.genNotes,
     BEAT: core.BEAT,
     down,
@@ -286,5 +350,19 @@ export function snapshot(o) {
     placeRuns: o.placeRuns,
     stamps: o.stamps,
     academy: o.academy,
+    /** Districts one to four, for 0.5.0: maps row by row, people, songs, palettes, items, keys and flags. */
+    districts: o.districts.map((d) => {
+      const charts2 = {};
+      for (const n of d.npcs) {
+        if (n.type === 'rival' || n.type === 'boss') charts2[n.o.id] = half(o.genNotes({ name: n.name, dens: n.o.dens, len: n.o.len, dbl: n.o.dbl }));
+      }
+      const { tiles, ...rest } = d;
+      return { ...rest, rows: Array.from({ length: 44 }, (_, y) => tiles.slice(y * 60, y * 60 + 60).map((t) => String.fromCharCode(48 + t)).join('')), charts: charts2 };
+    }),
+    hunts: o.hunts,
+    solid: o.solid,
+    mini: o.mini,
+    distOpenRule: o.distOpenRule,
+    districtItemColors: Object.fromEntries(o.districts.flatMap((d) => d.items).concat(['stormcape']).map((k) => [k, o.ICOL[k]])),
   };
 }

@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { COIN_CAP, SAVE_FORMAT, SAVE_KEY, START_BLOCKS, defaultSave, newProfile, parseSave, validateSave } from '../../src/save/schema';
 import { SaveStore, backupKeyFor, type KeyValueStorage } from '../../src/save/store';
 import { newPlaceState } from '../../src/game/places';
+import { DOWNTOWN, districtAt } from '../../src/game/districts';
+import { NODE_HOME, buildLayout, nodeTileFree, type Layout } from '../../src/world/layout';
+import { MAP_H, MAP_W, Tile, tileAt } from '../../src/world/map';
 
 class MemStorage implements KeyValueStorage {
   readonly map = new Map<string, string>();
@@ -47,7 +50,7 @@ describe('parseSave', () => {
     ['{"fmt":"1"}', 'shape'],
     ['{"fmt":0}', 'shape'],
     ['{"fmt":1.5}', 'shape'],
-    ['{"fmt":5}', 'newer'],
+    ['{"fmt":6}', 'newer'],
   ])('refuses %s as %s', (text, reason) => {
     expect(parseSave(text, 'en')).toEqual({ kind: 'unreadable', reason });
   });
@@ -56,7 +59,8 @@ describe('parseSave', () => {
     const s = withPlayer('et');
     const p = s.slots[0]!;
     p.coins = 40;
-    p.placed = [[1, 0, 2], [1, 1, 2]];
+    p.placed.down = [[1, 0, 2], [1, 1, 2]];
+    p.placed.frost = [[3, 0, 3]];
     p.items.cap = true;
     p.settings.move = 'smooth';
     s.slots[2] = newProfile(5, 2);
@@ -66,9 +70,9 @@ describe('parseSave', () => {
   });
 
   it('fills missing fields with defaults without calling them damaged', () => {
-    const r = parseSave('{"fmt":4}', 'et');
+    const r = parseSave('{"fmt":5}', 'et');
     expect(r).toEqual({ kind: 'ok', data: defaultSave('et'), issues: [], migrated: false });
-    const p = parseSave('{"fmt":4,"slots":[{},null,null]}', 'et');
+    const p = parseSave('{"fmt":5,"slots":[{},null,null]}', 'et');
     expect(p.kind === 'ok' && p.data.slots[0]).toEqual(newProfile());
   });
 });
@@ -93,7 +97,7 @@ describe('validateSave field checks', () => {
     expect(p.items.cap).toBe(false);
     expect(p.done.r1).toBe(true);
     expect(p.best.r1).toBe(0);
-    expect(p.node).toEqual({ height: 3, pending: 0, rejected: 0 });
+    expect(p.node).toEqual({ ...newProfile().node, height: 3 });
     expect(issues.sort()).toEqual([
       'cur', 'lang', 'slots.0.best', 'slots.0.blocks', 'slots.0.coins', 'slots.0.items.cap', 'slots.0.node.pending', 'slots.0.node.rejected', 'slots.0.settings.turn', 'slots.0.settings.vignette',
     ]);
@@ -101,7 +105,7 @@ describe('validateSave field checks', () => {
 
   it('drops bad, out-of-range and duplicate placed blocks but keeps good ones', () => {
     const { data, issues } = one({ placed: [[1, 0, 1], [1, 0, 1], [-1, 0, 0], [0, 99, 0], [0, 0], 'x', [0.5, 0, 0], [119, 7, 87]] });
-    expect(data.slots[0]!.placed).toEqual([[1, 0, 1], [119, 7, 87]]);
+    expect(data.slots[0]!.placed.down).toEqual([[1, 0, 1], [119, 7, 87]]);
     expect(issues).toEqual(['slots.0.placed']);
   });
 
@@ -128,6 +132,19 @@ describe('validateSave field checks', () => {
   });
 });
 
+/**
+ * Everything an older save's player had is still there in format 5: the same values, with the
+ * placed blocks now Downtown's and the crown page now Downtown's; anything new has its default.
+ */
+function expectKept(old: Record<string, unknown>, p: Record<string, unknown>): void {
+  for (const [k, v] of Object.entries(old)) {
+    if (k === 'placed') expect((p.placed as Record<string, unknown>).down).toEqual(v);
+    else if (k === 'crownSeen') expect((p.crownSeen as Record<string, unknown>).down).toBe(v);
+    else if (v && typeof v === 'object' && !Array.isArray(v)) expect(p[k]).toMatchObject(v);
+    else expect(p[k]).toEqual(v);
+  }
+}
+
 describe('migrating a 0.1.0 save (format 1)', () => {
   const real = readFileSync(fileURLToPath(new URL('../fixtures/save-0.1.0.json', import.meta.url)), 'utf8').trim();
 
@@ -145,8 +162,8 @@ describe('migrating a 0.1.0 save (format 1)', () => {
     expect(p.settings).toEqual(old.settings);
     expect(p.coins).toBe(old.coins);
     expect(p.blocks).toBe(old.blocks);
-    expect(p.placed).toEqual(old.placed);
-    expect(p.node).toEqual(old.node);
+    expect(p.placed.down).toEqual(old.placed);
+    expect(p.node).toMatchObject(old.node);
     expect(p.items.cap).toBe(old.items.neonCap);
     expect(p.done.r1).toBe(old.wins.r1 > 0);
     expect(p.best.r1).toBe(old.best.r1);
@@ -296,10 +313,10 @@ describe('review findings on saves (9)', () => {
       delete (x.slots[0] as Record<string, unknown>)['crownSeen'];
       return x;
     };
-    expect(validateSave(noField({ done }), 'en').data.slots[0]!.crownSeen).toBe(true);
-    expect(validateSave(noField({}), 'en').data.slots[0]!.crownSeen).toBe(false);
-    expect(validateSave(raw({ done, crownSeen: false }), 'en').data.slots[0]!.crownSeen).toBe(false);
-    expect(newProfile().crownSeen).toBe(false);
+    expect(validateSave(noField({ done }), 'en').data.slots[0]!.crownSeen.down).toBe(true);
+    expect(validateSave(noField({}), 'en').data.slots[0]!.crownSeen.down).toBe(false);
+    expect(validateSave(raw({ done, crownSeen: false }), 'en').data.slots[0]!.crownSeen.down).toBe(false);
+    expect(newProfile().crownSeen).toEqual({ down: false, shore: false, frost: false, hills: false });
   });
 
   it('backs up the text when a player slot had to be dropped or repaired', () => {
@@ -346,13 +363,12 @@ describe('format 3: places and the shared chest (0.3.0)', () => {
         return;
       }
       const p = r.data.slots[i]!;
-      const { fun, acad, owned, wear, ...rest } = p;
-      const { owned: oldOwned, wear: oldWear, ...oldRest } = s as { owned: Record<string, boolean>; wear: Record<string, boolean> };
-      expect(rest).toEqual(oldRest);
-      expect(wear).toEqual({ ...oldWear, hoodie: true, gown: true, medal: true, sash: true, laurel: true, starcape: true });
-      expect(owned).toEqual({ ...oldOwned, hoodie: false, gown: false, medal: false, sash: false, laurel: false, starcape: false });
-      expect(fun).toEqual(newPlaceState());
-      expect(acad).toEqual([0, 0, 0, 0, 0, 0]);
+      expectKept(s, p as unknown as Record<string, unknown>);
+      expect(p.wear).toMatchObject({ hoodie: true, gown: true, medal: true, sash: true, laurel: true, starcape: true });
+      expect(p.owned).toMatchObject({ hoodie: false, gown: false, medal: false, sash: false, laurel: false, starcape: false });
+      expect(p.fun).toEqual(newPlaceState());
+      expect(p.acad).toEqual([0, 0, 0, 0, 0, 0]);
+      expect(p.d).toBe(0);
     });
   });
 
@@ -405,7 +421,7 @@ describe('format 4: Block Academy progress (0.4.0)', () => {
     expect(r.migrated).toBe(true);
     expect(r.issues).toEqual([]);
     const old = JSON.parse(real) as { cur: number; lang: string; chest: unknown; slots: (Record<string, unknown> | null)[] };
-    expect(r.data.fmt).toBe(4);
+    expect(r.data.fmt).toBe(SAVE_FORMAT);
     expect(r.data.lang).toBe(old.lang);
     expect(r.data.cur).toBe(old.cur);
     expect(r.data.chest).toEqual(old.chest ?? null);
@@ -414,16 +430,15 @@ describe('format 4: Block Academy progress (0.4.0)', () => {
         expect(r.data.slots[i]).toBeNull();
         return;
       }
-      const { acad, owned, wear, ...rest } = r.data.slots[i]!;
-      const { owned: oldOwned, wear: oldWear, ...oldRest } = s as { owned: Record<string, boolean>; wear: Record<string, boolean> };
-      expect(rest).toEqual(oldRest);
-      expect(owned).toEqual({ ...oldOwned, ...ACAD_OFF });
-      expect(wear).toEqual({ ...oldWear, ...ACAD_ON });
-      expect(acad).toEqual([0, 0, 0, 0, 0, 0]);
+      const p = r.data.slots[i]!;
+      expectKept(s, p as unknown as Record<string, unknown>);
+      expect(p.owned).toMatchObject(ACAD_OFF);
+      expect(p.wear).toMatchObject(ACAD_ON);
+      expect(p.acad).toEqual([0, 0, 0, 0, 0, 0]);
     });
   });
 
-  it('backs up the 0.3.0 text once before writing format 4', () => {
+  it('backs up the 0.3.0 text once before writing format 5', () => {
     const st = new MemStorage();
     st.map.set(SAVE_KEY, real);
     const a = new SaveStore(st, () => 5);
@@ -431,7 +446,7 @@ describe('format 4: Block Academy progress (0.4.0)', () => {
     expect(r.migrated).toBe(true);
     expect(st.map.get(backupKeyFor(5))).toBe(real);
     expect(a.save(r.data)).toBe('saved');
-    expect((JSON.parse(st.map.get(SAVE_KEY)!) as { fmt: number }).fmt).toBe(4);
+    expect((JSON.parse(st.map.get(SAVE_KEY)!) as { fmt: number }).fmt).toBe(SAVE_FORMAT);
     const again = new SaveStore(st, () => 6).load('en');
     expect(again.migrated).toBeFalsy();
     expect(st.map.has(backupKeyFor(6))).toBe(false);
@@ -481,10 +496,129 @@ describe('format 4: a finished course always owns its piece (finding 7)', () => 
     const p = newProfile(0, 0);
     p.acad = [127, 126, 127, 0, 0, 0];
     p.owned.sash = true;
-    const r = validateSave({ fmt: 4, slots: [p, null, null] }, 'en');
+    const r = validateSave({ fmt: 5, slots: [p, null, null] }, 'en');
     const q = r.data.slots[0]!;
     expect([q.owned.hoodie, q.owned.gown, q.owned.medal, q.owned.sash, q.owned.laurel]).toEqual([true, false, true, true, false]);
     expect(q.coins).toBe(p.coins);
     expect(r.issues).toEqual([]);
+  });
+});
+
+describe('format 5: districts (0.5.0)', () => {
+  const real = readFileSync(fileURLToPath(new URL('../fixtures/save-0.4.0.json', import.meta.url)), 'utf8');
+
+  it('converts a real 0.4.0 save without loss: its blocks are Downtown\'s, it plays in Downtown, its node stands at home', () => {
+    const r = parseSave(real, 'en');
+    expect(r.kind).toBe('ok');
+    if (r.kind !== 'ok') return;
+    expect(r.migrated).toBe(true);
+    expect(r.issues).toEqual([]);
+    expect(r.data.fmt).toBe(5);
+    const old = JSON.parse(real) as { cur: number; lang: string; slots: (Record<string, unknown> | null)[] };
+    old.slots.forEach((s, i) => {
+      if (!s) {
+        expect(r.data.slots[i]).toBeNull();
+        return;
+      }
+      const p = r.data.slots[i]!;
+      expectKept(s, p as unknown as Record<string, unknown>);
+      expect(p.placed.down.length).toBeGreaterThan(0);
+      expect([p.placed.shore, p.placed.frost, p.placed.hills]).toEqual([[], [], []]);
+      expect(p.d).toBe(0);
+      expect(p.node).toMatchObject({ d: 0, x: 32, y: 21, carry: false });
+      expect(p.items).toMatchObject({ straw: false, sandals: false, beanie: false, skates: false, miner: false, blockcrown: false });
+      expect(p.done).toMatchObject({ s1: false, sboss: false, f1: false, fboss: false, h1: false, hboss: false });
+      expect(p.crownSeen).toEqual({ down: false, shore: false, frost: false, hills: false });
+    });
+  });
+
+  it('backs up the 0.4.0 text once before writing format 5', () => {
+    const st = new MemStorage();
+    st.map.set(SAVE_KEY, real);
+    const a = new SaveStore(st, () => 5);
+    const r = a.load('en');
+    expect(r.migrated).toBe(true);
+    expect(st.map.get(backupKeyFor(5))).toBe(real);
+    expect(a.save(r.data)).toBe('saved');
+    expect((JSON.parse(st.map.get(SAVE_KEY)!) as { fmt: number }).fmt).toBe(5);
+    const again = new SaveStore(st, () => 6).load('en');
+    expect(again.migrated).toBeFalsy();
+    expect(st.map.has(backupKeyFor(6))).toBe(false);
+  });
+
+  it('keeps blocks per district and the district played in, if it is open', () => {
+    const p = newProfile(0, 0);
+    p.done.boss = true;
+    p.d = 1;
+    p.placed.shore = [[10, 0, 60]];
+    p.crownSeen.down = true;
+    const r = validateSave({ fmt: 5, slots: [p, null, null] }, 'en');
+    expect(r.issues).toEqual([]);
+    expect(r.data.slots[0]).toEqual(p);
+  });
+
+  it('sends a player in a district that is not open back to Downtown, and says so', () => {
+    const p = { ...newProfile(0, 0), d: 3 };
+    const r = validateSave({ fmt: 5, slots: [p, null, null] }, 'en');
+    expect(r.data.slots[0]!.d).toBe(0);
+    expect(r.issues).toEqual(['slots.0.d']);
+    expect(validateSave({ fmt: 5, slots: [{ ...p, d: 9 }, null, null] }, 'en').issues).toEqual(['slots.0.d']);
+  });
+
+  it('checks placed blocks district by district, and the node\'s place as a whole', () => {
+    const r = validateSave({ fmt: 5, slots: [{ placed: { down: [[1, 0, 1]], shore: 'x', frost: [[1, 0, 1], [1, 0, 1]] } }, null, null] }, 'en');
+    expect(r.data.slots[0]!.placed).toEqual({ down: [[1, 0, 1]], shore: [], frost: [[1, 0, 1]], hills: [] });
+    expect(r.issues).toEqual(['slots.0.placed.shore', 'slots.0.placed.frost']);
+    expect(validateSave({ fmt: 5, slots: [{ placed: [] }, null, null] }, 'en').issues).toEqual(['slots.0.placed']);
+    const n = validateSave({ fmt: 5, slots: [{ node: { height: 2, pending: 1, rejected: 0, d: 2, x: 99, y: 5, carry: true } }, null, null] }, 'en');
+    // A place read only in part is no place: the node goes back home, still carried as saved.
+    expect(n.data.slots[0]!.node).toEqual({ height: 2, pending: 1, rejected: 0, d: 0, x: 32, y: 21, carry: true });
+    expect(n.issues).toEqual(['slots.0.node.x']);
+  });
+
+  describe('the node\'s saved spot (review 0.5.0, finding 1)', () => {
+    const down = buildLayout(DOWNTOWN, null);
+    const shore = buildLayout(districtAt(1), null);
+    const find = (l: Layout, ok: (t: number, x: number, y: number) => boolean): { x: number; y: number } => {
+      for (let y = 1; y < MAP_H - 1; y++) for (let x = 1; x < MAP_W - 1; x++) if (ok(tileAt(l.map, x, y), x, y)) return { x, y };
+      throw new Error('no such tile');
+    };
+    const free = (l: Layout) => (_t: number, x: number, y: number) => nodeTileFree(l, x, y) && !(x === NODE_HOME.x && y === NODE_HOME.y);
+    const load = (node: object, done: object = {}) =>
+      validateSave({ fmt: 5, slots: [{ done, node: { height: 4, pending: 1, rejected: 0, carry: false, ...node } }, null, null] }, 'en');
+    const home = { height: 4, pending: 1, rejected: 0, d: 0, x: NODE_HOME.x, y: NODE_HOME.y, carry: false };
+
+    it('home itself is a spot where the node can stand', () => {
+      expect(nodeTileFree(down, NODE_HOME.x, NODE_HOME.y)).toBe(true);
+    });
+    it('keeps a free spot in an open district', () => {
+      const at = find(shore, free(shore));
+      const r = load({ d: 1, ...at }, { boss: true });
+      expect(r.data.slots[0]!.node).toEqual({ ...home, d: 1, ...at });
+      expect(r.issues).toEqual([]);
+    });
+    const cases: [string, () => { d: number; x: number; y: number }, object][] = [
+      ['in a district not open yet', () => ({ d: 1, ...find(shore, free(shore)) }), {}],
+      ['on water', () => ({ d: 1, ...find(shore, (t) => t === Tile.Water) }), { boss: true }],
+      ['on a building', () => ({ d: 0, ...find(down, (t) => t === Tile.Building) }), {}],
+      ['on a tree', () => ({ d: 0, ...find(down, (t) => t === Tile.Tree) }), {}],
+      ['on a place\'s prop', () => ({ d: 0, ...down.props[0]! }), {}],
+      ['on the spawn (kept clear)', () => ({ d: 0, ...down.spawn }), {}],
+      ['on the ferry landing (kept clear)', () => ({ d: 0, ...DOWNTOWN.ferrySpawn }), {}],
+      ['where a character stands', () => ({ d: 0, ...down.reserved[2]! }), {}],
+    ];
+    for (const [name, spot, done] of cases) {
+      it(`sends a node ${name} home, and says so`, () => {
+        const r = load(spot(), done);
+        expect(r.data.slots[0]!.node).toEqual(home);
+        expect(r.issues).toEqual(['slots.0.node.tile']);
+      });
+    }
+  });
+
+  it('records the crown pages per district; an old single flag is Downtown\'s', () => {
+    const r = validateSave({ fmt: 4, slots: [{ crownSeen: true, done: { boss: true, sboss: true } }, null, null] }, 'en');
+    expect(r.data.slots[0]!.crownSeen).toEqual({ down: true, shore: true, frost: false, hills: false });
+    expect(validateSave({ fmt: 5, slots: [{ crownSeen: { down: 1 } }, null, null] }, 'en').issues).toEqual(['slots.0.crownSeen.down']);
   });
 });

@@ -1,4 +1,4 @@
-import { MAP_H, MAP_W, TILE, Tile, tileAt, worldToTile } from './map';
+import { MAP_H, MAP_W, TILE, Tile, isWalkableTile, tileAt, worldToTile } from './map';
 import { obstacleAt, type Layout } from './layout';
 
 /** Placed blocks are 1 metre cubes on their own grid: two cells per tile each way. */
@@ -92,7 +92,7 @@ export function placeRefusal(ctx: PlaceContext, x: number, y: number, z: number)
   const tx = worldToTile(x * CELL);
   const ty = worldToTile(z * CELL);
   const t = tileAt(ctx.layout.map, tx, ty);
-  if (t === Tile.Water || t === Tile.Stage || obstacleAt(ctx.layout, tx, ty) > 0) return 'ground';
+  if (!isWalkableTile(t) || t === Tile.Stage || obstacleAt(ctx.layout, tx, ty) > 0) return 'ground';
   if (ctx.reserved.some((r) => r.x === tx && r.y === ty)) return 'reserved';
   if (y < 2 && overlapsPlayer(ctx.player, x, z)) return 'player';
   if (y > 0 && !ctx.grid.hasNeighbour(x, y, z)) return 'floating';

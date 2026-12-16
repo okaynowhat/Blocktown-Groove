@@ -500,7 +500,7 @@ export async function academyTests(h) {
     await context.close();
   }
 
-  // ---------- a real 0.3.0 save becomes format 4 without loss ----------
+  // ---------- a real 0.3.0 save becomes format 5 without loss ----------
   async function migrateTest() {
     const { readFileSync } = await import('node:fs');
     const { join } = await import('node:path');
@@ -511,8 +511,8 @@ export async function academyTests(h) {
     const st = await page.evaluate(() => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')));
     const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('-backup-')));
     const o = JSON.parse(old);
-    check('a real 0.3.0 save becomes format 4, every player kept, and the original is backed up once',
-      st.fmt === 4 && st.slots[0].coins === o.slots[0].coins && JSON.stringify(st.slots[0].fun) === JSON.stringify(o.slots[0].fun)
+    check('a real 0.3.0 save becomes format 5, every player kept, and the original is backed up once',
+      st.fmt === 5 && st.slots[0].coins === o.slots[0].coins && JSON.stringify(st.slots[0].fun) === JSON.stringify(o.slots[0].fun)
       && st.slots[0].acad.every((x) => x === 0) && keys.length === 1 && (await page.evaluate((k) => localStorage.getItem(k), keys[0])) === old);
     await play(page);
     check('the migrated player plays on', (await snap(page)).coins === o.slots[0].coins && errors.length === 0, errors.slice(0, 2).join(' | '));

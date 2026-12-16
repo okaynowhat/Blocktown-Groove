@@ -1,5 +1,7 @@
 /** Desktop overlay: corner stats, control hints, crosshair, toasts and the debug readout. */
 export interface HudStats {
+  /** The district on show (and whether it is a tour). */
+  district: string;
   coins: string;
   blocks: string;
   chain: string;
@@ -44,11 +46,11 @@ export class DesktopHud {
   }
 
   setStats(s: HudStats): void {
-    const key = `${s.coins}|${s.blocks}|${s.chain}|${s.goal}|${s.cap}`;
+    const key = `${s.district}|${s.coins}|${s.blocks}|${s.chain}|${s.goal}|${s.cap}`;
     if (key === this.last) return;
     this.last = key;
     this.stats.replaceChildren(
-      line(s.coins), line(s.blocks), line(s.chain), line(s.goal, 'goal'), line(s.cap, s.capOwned ? 'cap owned' : 'cap'),
+      line(s.district, 'district'), line(s.coins), line(s.blocks), line(s.chain), line(s.goal, 'goal'), line(s.cap, s.capOwned ? 'cap owned' : 'cap'),
     );
   }
 

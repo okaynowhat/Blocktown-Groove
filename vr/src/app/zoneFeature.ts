@@ -83,7 +83,8 @@ export class ZoneFeature implements Feature {
 
   /** DJ Zone's panel: start the event, or say how it is going. */
   talk(c: Character): Talk | null {
-    if (c.key !== 'event') return null;
+    // DJ Zone and the dance floor are Downtown's (the other districts' events are hunts).
+    if (c.key !== 'event' || this.core.district.index !== 0) return null;
     if (this.run) return { text: this.core.t('objZone', this.run.secondsLeft), button: null };
     const busy = this.core.modes.activity !== 'none';
     return { text: this.core.t('djTalk'), button: busy ? null : { id: 'zone:start', label: this.core.t('prDj') } };
@@ -209,6 +210,10 @@ export class ZoneFeature implements Feature {
     this.run = null;
     this.group.visible = false;
     if (this.core.modes.activity === 'zone') this.core.modes.end();
+  }
+
+  district(): void {
+    this.reset();
   }
 
   reset(): void {

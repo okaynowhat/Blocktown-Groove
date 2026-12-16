@@ -1,18 +1,18 @@
 # Testing
 
-How Blocktown Groove VR 0.4.0 is tested, what that proves, and what it cannot prove. The last section is a checklist for the first session on a real Meta Quest.
+How Blocktown Groove VR 0.5.0 is tested, what that proves, and what it cannot prove. The last section is a checklist for the first session on a real Meta Quest.
 
-Read this first (it is true of 0.4.0 as it was of every earlier release): everything automatic here runs on a desktop, in headless Chromium, and the VR part uses the IWER WebXR emulator (an emulated Quest 3 with Touch controllers). The app has never run on a real headset. A green test run says the logic and the code paths work. It says nothing about frame rate on a Quest 2, comfort, how far the pads are from a child's hands, how readable the text is, haptics, or audio delay. Those are what the device checklist is for.
+Read this first (it is true of 0.5.0 as it was of every earlier release): everything automatic here runs on a desktop, in headless Chromium, and the VR part uses the IWER WebXR emulator (an emulated Quest 3 with Touch controllers). The app has never run on a real headset. A green test run says the logic and the code paths work. It says nothing about frame rate on a Quest 2, comfort, how far the pads are from a child's hands, how readable the text is, haptics, or audio delay. Those are what the device checklist is for.
 
 ## 1. The test pyramid
 
 | Layer | Command | Count today | Runs in CI | What it proves |
 |---|---|---|---|---|
 | Typecheck | `npm run typecheck` | whole app and tests | yes | Strict TypeScript compiles; every Estonian string exists |
-| Unit tests | `npm test` | 1,922 tests in 18 files (reported by the build run) | yes | Pure rules and data: the Block Academy (its rules, unlocks and rewards, the lesson text, the board's and the GO table's placement), the six places, timing, score, story, the event, deliveries, the shop, players, the mode machine, save, migration and two-tab handling, map, layout, collision, building, teleport arc, pad comfort and reach, panel placement, where a battle fits, strings, dialogs, panel layout |
+| Unit tests | `npm test` | 2,165 tests in 20 files (reported by the build run; 1,922 in 18 files for 0.4.0) | yes | Pure rules and data: the four districts (maps, characters, story numbers, the events on foot, the strings copied from 2D), the Block Academy (its rules, unlocks and rewards, the lesson text, the board's and the GO table's placement), the six places, timing, score, story, the event, deliveries, the shop, players, the mode machine, save, migration and two-tab handling, map, layout, collision, building, teleport arc, pad comfort and reach, panel placement, where a battle fits, strings, dialogs, panel layout |
 | Parity tests | part of `npm test` (`map`, `chart`, `fixture`, `content`, `places`) | 45 tests plus the 76 scripted place steps, the 411 scripted academy steps and a few dozen more in `places.test.ts` and `academy.test.ts` (the live ones need `play.html`) | yes | The 3D city, the four charts, the characters, items, prices, palettes, event and delivery numbers, grade cuts, the music, the six places' rules and the Block Academy's rules and sounds, step by step, equal the 2D game's, through a committed snapshot and, when `play.html` is present, live |
-| End to end | `npm run e2e` | 281 checks (reported by the build run) | no | The built app loads and plays in a browser, desktop and emulated VR: the whole Downtown story, the six places and a Block Academy course, the event, deliveries, the shop, players, saves and a 0.1.0 migration; it stays within draw call, triangle, CPU and texture upload budgets and makes no outside requests |
-| Device checklist | by hand | 34 steps | no | Everything that depends on a real headset |
+| End to end | `npm run e2e` | 384 checks (reported by the build run; 281 for 0.4.0). The whole run takes about 30 minutes | no | The built app loads and plays in a browser, desktop and emulated VR: the whole Downtown story, the six places and a Block Academy course, the event, deliveries, the shop, players, saves, a 0.1.0 migration and a 0.4.0 migration, and the story, event and delivery of each new district, travel, tours and the node carried; it stays within draw call, triangle, CPU and texture upload budgets and makes no outside requests |
+| Device checklist | by hand | 41 steps | no | Everything that depends on a real headset |
 
 `npm run check` runs typecheck, unit tests and build. It is what CI runs.
 
@@ -35,11 +35,13 @@ Vitest, in `vr/test/unit/`. No configuration file: defaults apply. The per-file 
 | `chart.test.ts` | 6 | The chart is deterministic, depends on the name length, sits on half beats inside the song in order, gets denser with density, is empty for zero length; plus the live parity test below |
 | `fixture.test.ts` | 3 | The grid and Sam's chart equal the committed snapshot of the 2D output, and the snapshot equals `play.html` when that file is present |
 | `places.test.ts`: "every scripted visit gives what the 2D game gives" (76 steps) | Each step of `vr/test/placeScenarios.mjs` (hut rolls and halving, the chest, the vault, the kiosk, the board, Cody) gives the same message, coins, blocks, node blocks, place state, chest, board and Cody's trick as the 2D code did. The 2D outcomes come from the committed snapshot (`placeRuns`, produced by `places2d()` in `vr/test/parity2d.mjs`), so this runs without `play.html`; regenerating the snapshot needs it |
-| `content.test.ts` | 40 | The Downtown data against the 2D game's snapshot: the four rivals in order with their ids, positions, looks and settings; the other characters; items, shop prices, icon colours, palettes and preset names; coin cap, start blocks, win coins, grade cuts; delivery fees and timings; the event's timings and reward; Downtown's song and (when `play.html` is present) every step of 8 bars of all ten 2D songs against the 2D `schedStep`; and strings shared with the 2D game reading as in 2D in both languages, except those listed as VR's own wording |
+| `content.test.ts` (and `world.ts`, a helper for the district tests) | 40 | The Downtown data against the 2D game's snapshot: the four rivals in order with their ids, positions, looks and settings; the other characters; items, shop prices, icon colours, palettes and preset names; coin cap, start blocks, win coins, grade cuts; delivery fees and timings; the event's timings and reward; Downtown's song and (when `play.html` is present) every step of 8 bars of all ten 2D songs against the 2D `schedStep`; and strings shared with the 2D game reading as in 2D in both languages, except those listed as VR's own wording |
 | `downtown.test.ts` | 45 | The story order and gates (any order for rivals, the boss waits for four pieces), where characters stand, the event (ring, dancers' times, margin, grace, reward), deliveries (destinations, time, fee, payment, arrival, the walking pace needed), the shop and wardrobe, the look creator, players (create, keep apart, delete), the mode machine (only the written transitions; one activity at a time), reach and reading distance of the wardrobe and talk panels, the event board's placement and re-placement rule, the event dancers (free ground, 1.2 m from the head, turning aside), and no battle during an activity |
 | `places.test.ts` | about 92 | Where the six places stand (the 2D corners, in the 2D order), their keepers' looks and outfits, no shared tile; the notice board stamps against the 2D `stampOf` and a forged stamp differing in exactly one square; every one of the 76 scripted visits in `vr/test/placeScenarios.mjs` replayed through the VR rules and compared with what the 2D code did (message, coins, blocks, node blocks, place state, chest, board, Cody's trick); the rules at the edges (the hut's pay of 8, 4, 2, 1 and its target kept between 8 and 50, the chest, the lane refund, Cody once a day and the badge on the third no, whole UTC days); and reach and reading (the die at hand height, every place panel in plain view from every spot a body can stand including close range, the node key's hook within an arm of a 140 cm child, no flicker at the edge of the range, the props on their own reserved tiles) |
 | `academy.test.ts` | about 430 | The academy's data against the 2D game's (courses, answers and mini-games; the scam and fingerprint lists, with the fingerprints checked against SHA-256 from `node:crypto`); every lesson string and academy text equals the 2D one in both languages (a digest in the snapshot, and key by key against `play.html` when it is present); every lesson has its title, three story pages, a question, three answers and an explanation, and courses 2 to 6 a note for grown-ups; every one of the 411 scripted academy sessions in `vr/test/academyScenarios.mjs` replayed through `vr/src/game/academy.ts` and compared with what the 2D code did (step, wrong flag, sound, coins, lesson bits, pieces, mini-game state); the rules at the edges (course 1 open, the next course opening when the one before is finished, a lesson paid once and a piece once, the player's fee in the 2D queue); and the VR additions (the page before goes back one story page only; reading again keeps the mini-game, stores and pays nothing; one sound per press) |
 | `academyReach.test.ts` | about 12 | The board stands beside Professor Block in plain view from every standing spot, 1.6 to 1.9 m away, with Block beside it and not behind or in it; its bottom row stays above the GO table standing or seated (140 cm child); it is placed again only after the eye has moved 0.6 m; it does not close at the edge of where Professor Block offers it; every spot the table may take is within easy reach of a 140 cm child and not far below the eye; it is never put where a pointing hand is, nor in a wall; there is no table when nothing is open; a seated child's table is no lower than 0.6 m; no lesson page is longer than 50 words, and story pages no longer than 45, in either language |
+| `districts.test.ts` | not counted separately (many tests are run once per district) | The four districts against the 2D game: ids, names, spawns, flags and palettes in 2D order; each map tile for tile; everyone's place, look and outfit; Professor Block where 2D has him (not at Sunset Shore); a district opens with the previous crown and the boss wants four pieces; every piece's icon colour; the solid tile set; `districtStrings.ts` lists exactly the generator's keys and (with `play.html`) is word for word the 2D text in both languages; the spawn, the ferry landing and everyone's tile are open ground; Stylist Sky's mirror and Professor Block's board find a clear place in every district; arriving by ferry the player faces the longest clear way of eight, at least 6 m open; the places per district (the 2D `spotOn`) |
+| `hunt.test.ts` | 8 test blocks (some run per district) | The events' times, counts, pieces and texts; spots drawn exactly where 2D draws them for the same random numbers; collecting within 1.75 m, winning and losing on time; the piece once, 15 coins every time and a node block; every run can be walked at 1.5 m/s in the VR time, collecting the nearest first, round the player's blocks and the node; no spot on a block, the node or a kept-clear tile; the lantern tiles kept clear of blocks; the Hills' short 2D delivery clock made walkable and deliveries walkable in every district |
 | `arc.test.ts` | 4 | The teleport arc lands on open ground, is invalid where the player may not stand, stops at a wall, and gives up when pointed at the sky |
 | `dialogs.test.ts` | 9 | Exit VR on VR and "Back to the start screen" on desktop, the selected options, the paused and break texts, short option labels in VR with the explanation on its own line, the posture row hidden during a battle, the language page, each setting action, unknown settings ignored |
 | `review.test.ts` | 67 | Walking under blocks, getting out of a wall but not going deeper, the spawn is reserved, saved blocks that break the rules are dropped, pad angle and reach for a 140 cm child, panel placement for many eye heights, distances and directions, the pausable clock, chain rewards at 20, 40 and 60 and the milestones, and where a battle goes (facing direction, turning away from a wall, refusing when there is no room) |
@@ -67,7 +69,7 @@ The building heights, tower splitting and all VR-only behaviour (the comfort cha
 
 ## 5. End-to-end tests
 
-`vr/test/e2e/run.mjs` (the original blocks and the shared helpers), `vr/test/e2e/downtown.mjs` (the 0.2.0 checks) `vr/test/e2e/places.mjs` (the 0.3.0 checks) and `vr/test/e2e/academy.mjs` (the 0.4.0 checks), run with `npm run e2e` (which builds first). It starts a tiny static server on a random local port over `vr/dist`, launches headless Chromium with software rendering (`--use-angle=swiftshader`), and prints PASS or FAIL for each check; the process exits non-zero if any fails. The last run I made myself (2026-12-14, for 0.2.0) passed 133 of 133: 70 from the original blocks and 63 new. For 0.3.0 the build run reported 229 checks passing; I did not re-run the e2e for this document, so the new group below is described from reading `places.mjs`. `E2E_ONLY=downtown npm run e2e` runs the checks from 0.2.0 on, `E2E_ONLY=places` those from 0.3.0 on, and `E2E_ONLY=academy` only the 0.4.0 ones. It also writes screenshots to `vr/test-results/` (or `$E2E_OUT`), for people to look at; most are not asserted.
+`vr/test/e2e/run.mjs` (the original blocks and the shared helpers), `vr/test/e2e/downtown.mjs` (the 0.2.0 checks) `vr/test/e2e/places.mjs` (the 0.3.0 checks) `vr/test/e2e/academy.mjs` (the 0.4.0 checks) and `vr/test/e2e/districts.mjs` (the 0.5.0 checks), run with `npm run e2e` (which builds first). It starts a tiny static server on a random local port over `vr/dist`, launches headless Chromium with software rendering (`--use-angle=swiftshader`), and prints PASS or FAIL for each check; the process exits non-zero if any fails. The last run I made myself (2026-12-14, for 0.2.0) passed 133 of 133: 70 from the original blocks and 63 new. For 0.3.0 the build run reported 229 checks passing; I did not re-run the e2e for this document, so the new group below is described from reading `places.mjs`. `E2E_ONLY=downtown npm run e2e` runs the checks from 0.2.0 on, `E2E_ONLY=places` those from 0.3.0 on, `E2E_ONLY=academy` those from 0.4.0 on and `E2E_ONLY=districts` only the 0.5.0 ones. For 0.5.0 the build run reported 384 checks passing (103 more than the 281 of 0.4.0, from that difference); a whole run now takes about 30 minutes, so use `E2E_ONLY=districts` while working on districts, and `E2E_PART=migrate`, `travel`, `story`, `panels`, `vr` or `vrTour` to run one part of those (parts run in the order migrate, travel, story, panels, vr, vrTour). I did not re-run the e2e for this document. It also writes screenshots to `vr/test-results/` (or `$E2E_OUT`), for people to look at; most are not asserted.
 
 The budgets it enforces are in the `BUDGET` constant at the top of `run.mjs` (limits and measured values are in [ARCHITECTURE.md](ARCHITECTURE.md) section 6). Test pages watch for console errors, and the desktop page also checks for any request to an origin other than the test server.
 
@@ -126,6 +128,19 @@ For 0.4.0 the build run reported 281 checks passing, which is 52 more than the 2
 | Emulated VR | The board opens in plain view at reading distance (0.9 to 2.0 m); it stays where it is while the head moves and turns; starting a lesson with a hand where the table goes does not press GO and the plate is put clear of the hand; with the other hand resting by the plate the main hand still presses GO each time; a lesson puts the GO table within reach; a lesson with the table stays within the VR budget; the fee lesson is played with the hand on GO (at least five presses by hand) and the Lightning lesson with the ray on GO; headset off pauses and the lesson is still on its page after; leaving VR mid-lesson closes the board and keeps the progress; no console errors |
 | Migration | A real 0.3.0 save (`vr/test/fixtures/save-0.3.0.json`) becomes format 4 with every player kept and the original backed up once; the migrated player plays on |
 
+### The 0.5.0 checks (about 103 more checks; `vr/test/e2e/districts.mjs`)
+
+Six parts (the names are the `E2E_PART` values). All in headless Chromium; `vr` and `vrTour` use the emulator.
+
+| Part | What it proves |
+|---|---|
+| `migrate` | A real 0.4.0 save (`vr/test/fixtures/save-0.4.0.json`) becomes format 5: its blocks are Downtown's, the player plays in Downtown with their block, and the original is backed up once. A 0.4.0 block on the Downtown ferry landing is given back once and the start screen says the save was repaired |
+| `story` (desktop) | For each of Sunset Shore, Frosty Harbour and Lightning Hills: travel arrives at the landing, saves the district and Coral is there; the arrival view is within the desktop budget; the boss will not dance without the district's four pieces; the three rivals are beaten; the event stays within the budget, runs out of time calmly with nothing paid, and winning it gives the piece (worn) and 15 coins; a delivery on time pays 10 coins and 5 blocks; the boss is beaten and gives the crown; the crown page is shown once and remembered. Also: a player who has won Downtown is told to take the ferry to Sunset Shore; Freeplay plays a Downtown song in the Hills with no coins; the Goals page names the district and counts four of four crowns; no console errors |
+| `travel` (desktop) | A locked district can be toured: shown but not saved as the player's district; rivals only say it is a tour; no battle starts, nothing is built, no delivery starts and no fee is taken; the guide brings a touring player home; Coral offers no travel during a delivery; the node can be picked up, is not put down on a tour (a short line says why), is put down in Sunset Shore on the tile ahead and saved with its district; back in Downtown it is not there and its key cannot be taken for the vault; the Goals page says where it stands; a block waiting at a node in another district names the district; the goal after Downtown and the Shore is the ferry to Frosty Harbour; in the Shore the academy goal says Professor Block is in Downtown; ten round trips leave no more geometries or textures than before; no console errors |
+| `panels` (English, then Estonian) | Each district from its spawn is within the desktop budget in both languages, and the new panels (the guide, the events, the node carrying) are photographed; no console errors |
+| `vr` (emulated) | Travel to each district and back: the "Sailing" panel is placed once and stays put while the head turns, on view about 1.5 s; no teleport is aimed or made during a trip and the view stays dark until the swap; the new district's textures are sent in the dark (at most 3 late uploads); the player arrives at the landing; the trip fades to black with the panel and fades in at the landing. In each district: the scene is within 60 draw calls and 80,000 triangles, a battle is within them and is won by touching the pads, the event is within them and is won on foot, a delivery is carried in the off hand and delivered. The headset off during a trip pauses it in the light before anything changes, and after resuming the trip goes on and arrives; another tab's progress during a trip calls it off (the player stays in their own district, in the light); leaving VR during a trip calls it off and nothing changed; no console errors |
+| `vrTour` (emulated) | A locked district is toured in VR and not saved; a player switch during a trip starts the new player in their own district (Downtown), not on the tour; no console errors |
+
 Not asserted, only photographed: the menu, the wrist panel with a raised controller, the battle and its result, the new pages, and every place panel in both languages (the chest's give-up confirmation and the opened chest only in English).
 
 ## 6. The IWER emulator and its limits
@@ -163,6 +178,8 @@ npm run build          # writes dist/
 npm run check          # all three of the above, what CI runs
 npm run e2e            # builds, then runs the browser checks; screenshots in test-results/
 E2E_OUT=/tmp/shots npm run e2e   # send screenshots somewhere else
+E2E_ONLY=districts npm run e2e   # only the 0.5.0 checks (the others: downtown, places, academy)
+E2E_PART=travel E2E_ONLY=districts npm run e2e   # one part: migrate, travel, story, panels, vr, vrTour
 ```
 
 Run one unit test file with `npx vitest run test/unit/judge.test.ts`. `test-results/` and `dist/` are ignored by git and by the em dash scan, so `npm run check` passes after an e2e run.
@@ -201,10 +218,18 @@ Neither runs the e2e tests (they need a browser and Playwright), so the budgets 
 - The feature modules in `vr/src/app` (`placesFeature.ts`, `academyFeature.ts`, the panel painters and the others) are covered by the end-to-end checks, not by unit tests of their own; only the pure rules and placement maths are unit tested.
 - The Block Academy in a headset: the board's comfort at 1.75 m, its sharpness at 0.75 texture scale, a frame hitch on a page turn on a Quest 2 (about 2.8 MB uploaded each time), the GO plate's reach standing and seated and that it never presses itself, the table's height when seated, how long a real lesson takes a child against the estimate, and how Estonian pages read.
 - The chest's give-up confirmation and the opened chest in Estonian (screenshots are English only).
+- Travel in a headset: how the fade, the 1.4 s dark hold and the "Sailing" panel feel, whether a trip could make anyone uneasy, and whether the player knows where they are on arrival.
+- The guide panel's height: it is 1.8 m tall and its bottom row is about 28 degrees below the eye at the panel's farthest placement (about 1.95 m) and lower when you stand close; whether that needs too much head tilt is unchecked.
+- The three events at a real walking pace and seated (the times are computed for 1.5 m/s; nobody has walked them in a headset), how far a thing is seen, and how the beams read.
+- The Lightning Hills speed-up and Frosty Harbour's drifting snow in a headset (whether the snow is calm enough, whether the eased speed-up is readable).
+- Frame rate in the heaviest new scene, a Frosty Harbour battle (56 of the 60 draw calls the test allows in software rendering), and any hitch at a district swap on a Quest 2.
+- The Estonian of VR's own strings (the Sailing panel, the node carrying, the events' goal lines, the tour lines): the author's own translation, not read by a native speaker. The strings copied from the 2D game are the 2D game's.
+- One end-to-end check, the notice board one, failed intermittently in an earlier release and has not recurred; its cause is not known.
+- The feature modules `travelFeature.ts`, `huntFeature.ts` and `guidePanels.ts` have no unit tests of their own; the end-to-end `districts.mjs` covers them.
 
 ## 11. Device test checklist (first session on a real Quest)
 
-For a parent or helper: steps 1 to 18 take about 15 minutes, steps 19 to 22 (new in 0.2.0) about 6 more and steps 23 to 28 (new in 0.3.0) about 8 more and steps 29 to 34 (new in 0.4.0) about 9 more, so do them in further sittings if the player is tired. You need a Meta Quest 2 or newer with Touch controllers, a clear play space, and Wi-Fi. Nobody has done this yet, so any result is new information and every failure is useful. Stop at once if the player feels dizzy, sick or tired; the notes at the end are still valuable.
+For a parent or helper: steps 1 to 18 take about 15 minutes, steps 19 to 22 (new in 0.2.0) about 6 more and steps 23 to 28 (new in 0.3.0) about 8 more and steps 29 to 34 (new in 0.4.0) about 9 more and steps 35 to 41 (new in 0.5.0) about 17 more, so do them in further sittings if the player is tired. Steps 35 and 36 can be done on a tour of a district that is not open yet. Steps 37 to 41 need the story played up to the district they use (Sunset Shore needs Downtown's boss beaten, Frosty Harbour the Shore's, Lightning Hills Frosty Harbour's); the app has no shortcut, so plan those for a later sitting. You need a Meta Quest 2 or newer with Touch controllers, a clear play space, and Wi-Fi. Nobody has done this yet, so any result is new information and every failure is useful. Stop at once if the player feels dizzy, sick or tired; the notes at the end are still valuable.
 
 Address: https://okaynowhat.github.io/Blocktown-Groove/vr/
 
@@ -433,6 +458,49 @@ Keep "Sitting" for step 11 if the player will sit for the battle, or set it back
 - Pass: after the headset comes back a "Paused" panel is in front of you and Resume returns to the same page; walking away closes the board; opening it again starts the lesson from its first page; passing a lesson still pays 15 coins once.
 - If it fails, report: where the lesson was after Resume, and whether anything was lost or paid twice.
 
+### 35. The fade and the "Sailing" panel (2 min, new in 0.5.0)
+
+- [ ] Talk to Captain Coral at the ferry in Downtown, point at a district's card (Take a tour is fine if the district is not open) and pull the trigger. Watch the whole trip, then look around where you arrive. Do it standing, then sitting, with Teleport as the move setting.
+- Pass: the view fades to black, a calm "Sailing" line is in front of you and stays where it was put when you turn your head (it is not stuck to your face), the view comes back after about one and a half seconds, and you stand at the landing facing open ground with a toast naming the district. Nothing moves you while it is dark, no walking or teleport works during the trip, and nobody feels uneasy.
+- If it fails, report: whether the fade was too quick, too long or too dark-light, whether the panel followed your head or was hard to read, whether anything moved or flashed, whether you faced a wall on arrival, and any unease.
+- Also try: take the headset off during a trip. Pass: the "Paused" panel is in front of you in the light, Resume goes on with the trip.
+
+### 36. The guide panel's height (1.5 min, new in 0.5.0)
+
+- [ ] Open Captain Coral's guide standing, then sitting, and stand close to him and then a step further away. Read each card and find its button.
+- Pass: you can read all four cards, including the small map and "n of 5", and press the lowest buttons (Close, and the cards' buttons) without tilting your head much or leaning; the panel is not too big for your view.
+- If it fails, report: standing or seated, how far you stood from Coral, which part was hard to see or press, and whether you had to tilt your head down.
+
+### 37. The shell hunt at walking pace (2.5 min, new in 0.5.0)
+
+- [ ] In Sunset Shore talk to Lifeguard Lulu and start the shell hunt. Walk (smooth walking) or teleport to the shells; do it standing, and once more seated if you can.
+- Pass: the shells and their faint beams are easy to see from a distance, walking past one collects it, the goal line counts them down, and you finish without hurrying (about 175 seconds are allowed for 10 shells); running out of time (try it once by standing still) ends the run calmly with nothing taken away.
+- If it fails, report: how many shells were collected and how long it took, whether a shell was hard to see or collect, whether the time felt too short or too long, and whether the player felt rushed.
+
+### 38. The lantern run at walking pace (2.5 min, new in 0.5.0)
+
+- [ ] In Frosty Harbour talk to Keeper Kai and start the lantern run, and walk to the lanterns. Standing, then seated if you can.
+- Pass: the lanterns and beams are easy to see in the snowy street, walking past one lights it, you can reach all eight without squeezing between your own blocks or the node, and 225 seconds feels like plenty.
+- If it fails, report: how many lanterns, how long it took, whether any lantern was hard to see or reach, and the feeling of the pace.
+
+### 39. The payment rush at walking pace (2.5 min, new in 0.5.0)
+
+- [ ] In Lightning Hills talk to Miner Mila and start the payment rush, and walk to the payments. Standing, then seated if you can.
+- Pass: the payments and beams are easy to see, walking past one collects it, and 276 seconds for 10 payments feels calm rather than long and empty.
+- If it fails, report: how many payments, how long it took, whether the time felt too short or too long, and whether anything was hard to see.
+
+### 40. The Lightning Hills speed-up (2 min, new in 0.5.0)
+
+- [ ] Dance one of the Hills rivals (for example Nonce Nora). Build a combo of 20 or more, then miss on purpose once.
+- Pass: the arrows get faster as the combo grows (up to 1.6 times at a combo of 30), they stay readable and reachable, and after a miss they slow down smoothly over a moment instead of jumping nearer; the double arrows are fair to reach with both hands.
+- If it fails, report: the combo at which it became too fast, whether the slowdown after a miss felt sudden, and whether you could still reach the pads.
+
+### 41. A Frosty Harbour battle: snow and frame rate (2 min, new in 0.5.0)
+
+- [ ] Add `?debug=1` to the address, enter VR, and dance Glide Greta or Baron Frost in Frosty Harbour. Watch the first number on the wrist panel (milliseconds per frame, 13.9 is 72 Hz) before the song and during it, and watch the snow.
+- Pass: the frame time stays at or close to the headset's refresh interval (13.9 ms for 72 Hz; the Frost battle is the heaviest new scene), no visible stutter; the snow drifts beside the track now and then without covering any arrow or pad and without any flash.
+- If it fails, report: the frame time before and during the battle, how many draw calls and triangles the wrist panel shows, whether the snow was distracting, and any dropped frames you felt.
+
 ### Report
 
 Send back: the headset model, the Browser version, the player's age group and height, then for each step PASS or FAIL with one or two sentences. Say plainly if anyone felt unwell and at which step. Photos or short recordings of the wrist panel, the settings page and the battle are especially useful. Not covered by this checklist: the boss fight and the crown moment, the chest's give-up and Cody's other tricks (they need the whole story first), the 20 minute break reminder, two tabs open at once, and long sessions.
@@ -473,3 +541,10 @@ Send back: the headset model, the Browser version, the player's age group and he
 | 32 A lesson timed | | |
 | 33 Estonian pages | | |
 | 34 Leaving a lesson | | |
+| 35 Fade and Sailing panel | | |
+| 36 Guide panel height | | |
+| 37 Shell hunt | | |
+| 38 Lantern run | | |
+| 39 Payment rush | | |
+| 40 Hills speed-up | | |
+| 41 Frost battle: snow and frame rate | | |

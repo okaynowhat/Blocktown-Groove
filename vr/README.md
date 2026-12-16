@@ -1,6 +1,6 @@
 # Blocktown Groove VR
 
-Version 0.4.0 (alpha), "Block Academy". A 3D WebXR version of [Blocktown Groove](../README.md) for Meta Quest headsets
+Version 0.5.0 (alpha), "Districts two to four". A 3D WebXR version of [Blocktown Groove](../README.md) for Meta Quest headsets
 (Quest 2, 3, 3S and Pro) in the Meta Quest Browser, with a keyboard and mouse fallback on any desktop browser.
 
 You arrive in Downtown, the same blocky city as the 2D game (built from the same map rules), and play its
@@ -10,8 +10,13 @@ on foot for Pizza Pat, buy and wear outfit pieces from Stylist Sky, check the bl
 node, and place and break blocks anywhere on open ground. Six places each hold a small game with a
 Bitcoin idea in it: the miner's hut, the buried chest, the two-key vault, the Lightning kiosk, the notice
 board and Copycat Cody. Professor Block runs the Block Academy: six courses of seven short lessons each
-about how money and Bitcoin work, with the 2D game's text, questions and mini-games. Up to three players
-can share one browser.
+about how money and Bitcoin work, with the 2D game's text, questions and mini-games.
+
+Winning a district's crown opens the next one: Sunset Shore, Frosty Harbour and Lightning Hills, each
+built from its own 2D map rules, with three new rivals and a boss, its own song, an event played on foot
+(a shell hunt, a lantern run, a payment rush) and its own delivery job. Captain Coral's district guide is
+how you travel: the view fades out and in, and you never ride anything. A district that is not open yet
+can be looked round on a tour. Up to three players can share one browser.
 
 Everything is in this folder. The app is plain static files: no server code, no network requests, no
 analytics and nothing loaded from other sites. Progress is saved in the browser (`localStorage`).
@@ -71,7 +76,16 @@ dependency). It writes screenshots to `test-results/` (or to the folder in `E2E_
   frame, at most 400 kB of texture uploads per judged note in a battle, and none while hovering buttons.
   The draw call and triangle budgets are also checked during the event and a delivery.
 
-`E2E_ONLY=academy npm run e2e` runs only the 0.4.0 checks: a whole course on desktop with a wrong answer
+`E2E_ONLY=districts npm run e2e` runs only the 0.5.0 checks: a real 0.4.0 save converted
+(`test/fixtures/save-0.4.0.json`); each new district's whole story on desktop (three rivals, the event lost
+and won, a delivery, the boss and its crown page); Freeplay of a song from another district; a tour of a
+locked district (no battles, no building); travel refused during a delivery; the node carried to Sunset
+Shore and put down; ten round trips with no growth in what the renderer holds; each district from its
+spawn and the new panels in both languages; and in emulated VR the trip to each district and back (the
+fade and its panel, the headset taken off and VR left during a trip), a battle with both hands, the event
+and a delivery in each district, a tour and a player switch during a trip, with the budgets in each.
+
+`E2E_ONLY=academy npm run e2e` runs the checks from 0.4.0 on: a whole course on desktop with a wrong answer
 on every question, locked courses and lessons, leaving a lesson (Back, walking away, reloading) and
 starting it again, course 2 opening after course 1, a replayed lesson paying nothing, the board blocking
 battles and deliveries and the other way round, switching player, another tab, every mini-game played and
@@ -105,7 +119,9 @@ with `?debug=1`, on `localhost` or on `file://` pages.
 | Dance | Touch the coloured square with either controller when its arrow reaches it. |
 | Menu | B or Y, or the Menu button on your wrist panel. |
 | Wrist panel | Look at the inside of your other wrist: coins, blocks, chain height, goal and how many outfit pieces you have. |
-| Pizza | During a delivery the box rides in your other hand, with the seconds left on its lid. |
+| Pizza | During a delivery the box rides in your other hand, with the seconds left on its lid (the same box for ice cream, cocoa and parcels). |
+| Travel | Talk to Captain Coral (A or X), then point at a district's card in his guide and pull the trigger: Travel here, or Take a tour of a district that is not open yet. |
+| Your node | On the node's panel, Carry the node: a small copy rides in your other hand. Press A or X where you want it to stand (in any open district) and it is set down on the free tile ahead. |
 | Academy | Point at the board and pull the trigger to choose courses, lessons and answers. Touch the big round orange GO button on the small table in front of you (or point at Next or GO on the board, or press A or X) to turn pages and play the mini-games. "Page before" and "Read again" are on the board. |
 
 Hand tracking is not supported yet: if only hands are tracked, a panel asks the player to pick up the controllers.
@@ -122,6 +138,8 @@ Hand tracking is not supported yet: if only hands are tracked, a panel asks the 
 | Dance | Arrow keys (or W A S D) |
 | Accept / reject the block at your node | 1 / 2 (or click the buttons) |
 | Academy | Click the board's buttons; E (or Enter or Space) also presses Next or GO |
+| Travel | E at Captain Coral, then click a district's card in his guide (turn the mouse towards it) |
+| Carry and put down your node | Carry the node on its panel; E where it should stand |
 | Menu (pause) | Esc or P, or the Menu button |
 
 The menu has Resume, Settings, Language, Goals, Freeplay, Switch player, What's new and (in VR) Exit VR.
@@ -142,14 +160,30 @@ The menu has Resume, Settings, Language, Goals, Freeplay, Switch player, What's 
 - DJ Zone's event moves the circle, never you: keep up by walking or teleporting. You count as inside up
   to 1 m past the line and may be outside for 3 seconds (the 2D game allows 1.5). Nothing darkens or
   tints the view; the board and the goal line say "Step back inside the circle!".
-- Deliveries are on foot, so the time limit is twice the 2D one. A late pizza simply pays nothing, with
-  no alarm.
+- Deliveries are on foot, so the time limit is twice the 2D one (2.6 times in Lightning Hills, whose 2D
+  clock is shorter): no delivery needs more than 1.5 m/s of walking. A late delivery simply pays nothing,
+  with no alarm.
+- Travel between districts is a fade to black and back: the district changes only while the view is
+  dark, behind a calm "Sailing to ..." panel that is placed once in front of you and stays there (about
+  1.5 s on view), and you arrive at the ferry's landing facing a clear way. Nothing moves you, and no
+  teleport or walking works during the trip. If a menu opens or the headset comes off during the trip,
+  the view comes back and the trip waits; leaving VR, switching player or another tab's progress calls
+  it off.
+- The other districts' events are walked, with plenty of time (3.5, 3 and 4.6 times the 2D time:
+  every run can be walked at 1.5 m/s, even round the player's own blocks and the node). Things to collect stand still with a faint beam above them;
+  walking past collects them. Running out of time just ends the run.
+- Frosty Harbour's icy streets look frosted but never slide you, and its snow gusts never cover the
+  arrows: a few flakes drift past beside the track now and then, fading in and out over two seconds.
+- Lightning Hills' arrows speed up with your combo (as in 2D, up to 1.6 times); only the arrows move.
+  Unlike 2D, a change of speed eases in over about 0.3 s, so a miss after a long combo does not make
+  every arrow jump nearer at once.
 - The safety notice says: Meta Quest is for ages 10 and up; players aged 10 to 12 need an account set up
   by a parent.
 
 ## Story and rewards
 
-All numbers are the 2D game's and are checked against it (see `test/unit/content.test.ts`).
+All numbers are the 2D game's and are checked against it (see `test/unit/content.test.ts` and
+`test/unit/districts.test.ts`).
 
 | Rival | Where | Win gives |
 |---|---|---|
@@ -159,13 +193,32 @@ All numbers are the 2D game's and are checked against it (see `test/unit/content
 | DJ Zone's Shrinking Dance Floor | the plaza | Gold Shoes the first time, 15 coins every time, a node block |
 | The Groovemaster (needs cap, shades, jacket and shoes) | the plaza | Groove Crown, 20 coins, a node block |
 
+Each other district has the same shape (DIST[1] to DIST[3] in the 2D game): three rivals who each give a
+piece and 20 coins, an event that gives the fourth piece the first time and 15 coins every time, and a
+boss who dances once you own those four and gives the district's crown, which opens the next district.
+
+| District | Rivals (piece) | Event (piece) | Boss (crown) | Twist |
+|---|---|---|---|---|
+| Sunset Shore | Wavy Wes (Straw Hat), Limbo Lena (Flower Garland), Sunny Sol (Palm Shirt) | Lifeguard Lulu's shell hunt: 10 shells on the beach (Wave Sandals) | Queen Tide on the pier stage (Shell Crown) | Double arrows |
+| Frosty Harbour | Glide Greta (Bobble Hat), Shiver Shaun (Stripy Scarf), Blizzard Bea (Puffer Parka) | Keeper Kai's lantern run: 8 lanterns (Ice Skates) | Baron Frost on the ice rink (Frost Crown) | Double arrows, calm snow |
+| Lightning Hills | Nonce Nora (Miner Helmet), Mempool Mo (Key Necklace), Fee Fiona (Lightning Vest) | Miner Mila's payment rush: 10 payments (Node Boots) | Dame Difficulty on the block stage (Block Crown) | Double arrows, arrows speed up |
+
+Each district plays its own 2D song, in the city and in its battles. The delivery job is Gelato Gia's ice
+cream at the Shore, Cocoa Coco's hot cocoa at the Harbour and Zap Zoe's parcels in the Hills. Professor
+Block teaches in Frosty Harbour and Lightning Hills too (the 2D Shore has no Professor Block); Stylist
+Sky is in every district and her wardrobe has a tab for each district's pieces; DJ Zone and the six places
+are Downtown's, except Copycat Cody, who also visits Frosty Harbour and Lightning Hills (as in 2D).
+
 A beaten rival does not battle again in the story; their song is then in Freeplay (best scores and grades
 per song; no coins, a node block for grade B or better). A delivery pays 10 coins and 5 blocks on time,
 and a node block. The fee buys time: no fee (normal time), 2 coins (30 percent more), 5 coins (60 percent
 more). The shop sells Headphones (30), Hero Cape (50), Jet Backpack (40), Party Hat (25) and Robot Visor (60);
 anything you have can be switched on and off. Coins stop at 21 million.
 
-A new player starts with 10 building blocks. Breaking a placed block gives it back. Checking blocks at the
+Freeplay shows one district's songs at a time (◀ ▶ switch); any beaten song can be played anywhere, the
+rival comes along for it, and it is played to the song of the district you are in (as in 2D).
+
+A new player starts with 10 building blocks. Each district keeps its own placed blocks. Breaking a placed block gives it back. Checking blocks at the
 node pays nothing, but at chain heights 20, 40 and 60 you get 10 blocks. Blocks cannot be placed on the
 spawn, the node, the places or where characters stand.
 
@@ -242,41 +295,46 @@ src/
   app/                  game.ts (the coordinator and frame loop), modes.ts (the state machine), core.ts
                         (shared services), one module per feature: building, locomotion, cast (characters),
                         battleFlow, nodeFeature, storyFeature, zoneFeature, deliveryFeature, shopFeature,
-                        profilesFeature, placesFeature, academyFeature, overlays (menus), huds, pointer, saving;
-                        pages.ts and dialogs.ts (menu pages as data), worldPanels.ts, placePanels.ts and
-                        academyPanels.ts (panel painters), placement.ts (panel poses)
-  world/                map generation (map.ts, same rules as the 2D game), city layout, collision,
+                        profilesFeature, placesFeature, academyFeature, travelFeature (Captain Coral's guide
+                        and the fade between districts), huntFeature (the other districts' events), overlays
+                        (menus), huds, pointer, saving; pages.ts and dialogs.ts (menu pages as data),
+                        worldPanels.ts, placePanels.ts, academyPanels.ts and guidePanels.ts (panel painters),
+                        placement.ts (panel poses)
+  world/                map generation (map.ts: the four districts' 2D rules), city layout, collision,
                         placed-block grid and ray, meshing, sky, figures with outfits, node, confetti,
                         the places' props, signs, die and key
-  game/                 rivals and characters as data, story, the six places (places.ts, zoneDancers.ts), chart generator, judging and grades, songs,
-                        the event, deliveries, items and shop, looks, node rules, progress, the academy's
-                        lessons and mini-games (academy.ts), battle (3D)
+  game/                 the districts as data (districts.ts), rivals and characters, story, the six places
+                        (places.ts, zoneDancers.ts), chart generator, judging and grades, songs, the events
+                        (zone.ts, hunt.ts), deliveries, items and shop, looks, node rules, progress, the
+                        academy's lessons and mini-games (academy.ts), battle (3D)
   audio/                Web Audio synth and the pausable game clock
   xr/                   session start, controllers, teleport arc maths and visuals, comfort vignette and fade
   desktop/              keyboard and mouse
   ui/                   canvas-texture panels, dialogs, start screen, desktop HUD
-  i18n/                 every visible string in English and Estonian (academyStrings.ts is generated)
+  i18n/                 every visible string in English and Estonian (academyStrings.ts and
+                        districtStrings.ts are generated from the 2D game)
   save/                 save format (players, validation, migration), player slots, safe storage
 test/unit/              vitest tests for the pure logic, parity with ../play.html, and panel layouts
-test/fixtures/          downtown-parity.json (the 2D game's Downtown and academy data and rules) and real
-                        0.1.0, 0.2.0 and 0.3.0 saves
-test/parity2d.mjs       reads the 2D game's data and rules out of ../play.html, and runs its places and
-                        academy in a sandbox
+test/fixtures/          downtown-parity.json (the 2D game's data and rules for districts one to four and
+                        the academy) and real 0.1.0, 0.2.0, 0.3.0 and 0.4.0 saves
+test/parity2d.mjs       reads the 2D game's data and rules out of ../play.html, and runs its places,
+                        academy and event starters in a sandbox
 test/placeScenarios.mjs scripted visits to the places, replayed through the 2D and the VR rules
 test/academyScenarios.mjs  scripted lessons of every course, replayed through the 2D and the VR rules
-test/e2e/               headless Chromium checks (run.mjs, downtown.mjs, places.mjs, academy.mjs) and the
-                        IWER emulator entry
+test/e2e/               headless Chromium checks (run.mjs, downtown.mjs, places.mjs, academy.mjs,
+                        districts.mjs) and the IWER emulator entry
 scripts/                build.mjs (esbuild build and dev server), make-parity-fixture.mjs,
-                        make-academy-strings.mjs
+                        make-academy-strings.mjs, make-district-strings.mjs
 ```
 
 ## Save data
 
-`localStorage` key `blocktown-groove-vr-v1`, JSON with `fmt: 4`: the language, the current player, three
-player slots and the buried chest (shared by every player on the device). Each player has a preset name and look, their own settings, coins, blocks, placed blocks,
+`localStorage` key `blocktown-groove-vr-v1`, JSON with `fmt: 5`: the language, the current player, three
+player slots and the buried chest (shared by every player on the device). Each player has a preset name and look, their own settings, coins, blocks, the district they play in (where in it is not saved: play starts at its spawn), placed blocks per district,
 outfit pieces (won, bought and worn), beaten rivals, best scores per song, node state and the places'
-state (the hut's rolls today, the vault, the Lightning lane, the board, Cody) and the academy lessons
-passed (one number per course, a bit per lesson). Every field is
+state (the hut's rolls today, the vault, the Lightning lane, the board, Cody), the academy lessons
+passed (one number per course, a bit per lesson), where their node stands (district and tile) or that
+they carry it, and which districts' crown pages they have seen. Every field is
 type checked on load; a field with a bad value goes back to its default and the player is told; coins
 are clamped to 21 million. Placed blocks that the building rules would not allow (inside buildings, on
 reserved tiles, floating) are dropped and returned to the block supply.
@@ -286,6 +344,15 @@ reserved tiles, floating) are dropped and returned to the block supply.
   newest), and the same text is never backed up twice.
 - A finished course always owns its piece: if the progress says a course is finished but the piece is
   missing, the piece is filled in on load (nothing is paid and nothing is taken away).
+- A 0.4.0 save (`fmt: 4`) is converted to format 5: its placed blocks become Downtown's, the player is
+  in Downtown, the node stands at its first place, the crown page flag becomes Downtown's. Its original
+  is backed up first and the new format is written once. Format 5 is a new number because the placed
+  blocks change shape (a list per district), which 0.4.0 would reset; it leaves a format 5 save alone.
+  A saved district that is not open to the player (it could only come from an edited save) is Downtown.
+  A node saved in a district not open to the player, or on a tile where it cannot stand (water, a
+  building, a plant or prop, a tile kept clear for someone), goes back to its first place in Downtown.
+  A block on what is now the ferry's landing in Downtown is given back, and the start screen says the
+  save was repaired.
 - A 0.3.0 save (`fmt: 3`) is converted to format 4 with no lessons passed; its original is backed up
   first and the new format is written once. Format 4 is a new number because 0.3.0 would drop the
   academy progress and pieces it does not know and save over them; it leaves a format 4 save alone.
@@ -299,7 +366,7 @@ reserved tiles, floating) are dropped and returned to the block supply.
   `blocktown-groove-vr-v1-backup-<time>`, then the converted save is written once.
 - Data that is not readable JSON is first copied to a backup key in the same way; if even the copy fails,
   the game does not save at all and says so.
-- A save from a newer version of the game (`fmt` above 4) is never touched: the game runs without saving
+- A save from a newer version of the game (`fmt` above 5) is never touched: the game runs without saving
   and tells the player.
 - The game remembers the exact save it last read or wrote. If another tab has saved since, it does not
   write over it: a tab with nothing unsaved takes over the newer progress (keeping its own current
@@ -321,16 +388,20 @@ This is an alpha. What has and has not been checked:
   time per frame); in emulated VR (both eyes) 32 draw calls and about 44,100 triangles. The heaviest
   scene in VR is a delivery with the box in hand (48 draw calls, about 44,800 triangles); a battle is 46,
   a place panel open 34, the Shrinking Dance Floor 34, a lesson with the GO table in reach 20 (about
-  43,100 triangles). The bundle is 840 KiB (742 KiB in 0.3.0; the academy's text in two languages is most
-  of the growth). The academy board's canvas is 893 x 788 pixels (laid out at 1190 x 1050), so a page
+  43,100 triangles). Per district, from the spawn on desktop: Downtown 9 calls and about 21,800
+  triangles, Sunset Shore 4 and 15,700, Frosty Harbour 9 and 20,700, Lightning Hills 9 and 19,700; the
+  heaviest VR scene in a new district is a Frosty Harbour battle (56 draw calls, about 43,000 triangles,
+  about 55 MB of canvas textures in the scene). Changing district (freeing the old city and building the
+  new one) took 7 to 22 ms (the new textures are sent to the GPU while the view is dark, about 8 ms more); ten round trips leave no geometry or texture behind. The bundle is 891 KiB
+  (840 KiB in 0.4.0). The academy board's canvas is 893 x 788 pixels (laid out at 1190 x 1050), so a page
   turn uploads at most 2.8 MB, and an action that changes nothing on the board uploads nothing.
 - The academy's board and GO table were checked only in the emulator and with layout maths: the reading
   distance, the 1.0 degree letter size, and the GO button's reach for a 140 cm child need a real headset.
-- One district (Downtown), without its cars. Captain Coral, Marshal Max and Foreman Flo stand where the
-  2D map puts them and say their activities come later. All six academy courses are at Professor Block's
-  Downtown spot, which is also how 2D works (every district's Professor Block opens the same academy).
+- Four districts of the 2D game's ten (Downtown, Sunset Shore, Frosty Harbour, Lightning Hills), without
+  their cars. The guide shows these four and says more come later. Marshal Max and Foreman Flo stand
+  where the 2D map puts them and say their activities come later. Every Professor Block opens the same
+  academy, as in 2D.
   Other districts, quests and online play from the 2D game are not here either.
-- Foreman Flo's straw hat (a Sunset Shore piece) is not modelled.
 - Only placed blocks can be broken; the city's buildings cannot.
 - Hand tracking is not supported: the game needs Touch controllers in VR (it says so when only hands are tracked).
 - The save is separate from the 2D game's save; progress is not shared.

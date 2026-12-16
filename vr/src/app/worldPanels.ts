@@ -37,6 +37,7 @@ export function paintNode(p: Painter, t: T, v: NodeView): void {
   if (v.flaw === null || v.node.pending <= 0) {
     y = p.text(t('nodeIdle'), p.w / 2, y + 20, 40, UI.text, 'center', w) + 10;
     p.text(t('nodePays'), p.w / 2, y, 32, UI.soft, 'center', w);
+    carryButton(p, t, v.key, p.h - 280);
     keyButton(p, t, v.key, p.h - 150);
     return;
   }
@@ -49,10 +50,21 @@ export function paintNode(p: Painter, t: T, v: NodeView): void {
   p.text(t('nodeLink', f.linksTo), p.w / 2, boxY + 135, 40, UI.text, 'center');
   p.text(t(f.signed ? 'nodeSigned' : 'nodeUnsigned'), p.w / 2, boxY + 190, 40, UI.text, 'center');
   p.text(t('nodeRule'), p.w / 2, boxY + 268, 30, UI.soft, 'center', w);
-  keyButton(p, t, v.key, p.h - 280);
+  keyButton(p, t, v.key, p.h - 410);
+  carryButton(p, t, v.key, p.h - 280);
   const bw = (w - 30) / 2;
   p.button('node:accept', t('accept'), pad, p.h - 150, bw, 110, 'primary');
   p.button('node:reject', t('reject'), pad + bw + 30, p.h - 150, bw, 110);
+}
+
+/**
+ * Carrying the node to another spot or district (the 2D nodeAct(2), play.html line 2168). Not
+ * while its key is away at the vault: the key hangs on the node.
+ */
+function carryButton(p: Painter, t: T, key: NodeView['key'], y: number): void {
+  if (key === 'back') return;
+  const pad = 50;
+  p.button('node:carry', t('nodeCarryB'), pad, y, p.w - pad * 2, 110);
 }
 
 /** The node key's button: always offered while it can be taken or is being carried. */
@@ -130,29 +142,33 @@ export interface ShopRow {
   enabled: boolean;
 }
 
+/** The wardrobe's tabs: one per district (its five pieces), the shop, and the academy's pieces (the 2D wItems tabs). */
+export const SHOP_TABS = ['down', 'shore', 'frost', 'hills', 'shop', 'academy'] as const;
+export type ShopTab = (typeof SHOP_TABS)[number];
+const TAB_LABEL: Record<ShopTab, StringKey> = { down: 'dDown', shore: 'dShore', frost: 'dFrost', hills: 'dHills', shop: 'tabShop', academy: 'tabAcademy' };
+
 export interface ShopView {
   title: string;
   coins: string;
-  tab: 'outfit' | 'shop' | 'academy';
+  tab: ShopTab;
   rows: ShopRow[];
 }
 
-/** Stylist Sky's wardrobe: two tabs, five pieces each, and Change look / Close. */
+/** Stylist Sky's wardrobe: six tabs in two rows, up to six pieces each, and Change look / Close. */
 export function paintShop(p: Painter, t: T, v: ShopView): void {
   p.background();
   const pad = 50;
   p.text(v.title, p.w / 2, 24, 56, UI.accent, 'center');
   // The coins line, or a short message after a choice (up to two lines).
   p.text(v.coins, p.w / 2, 92, 38, UI.text, 'center', p.w - 80);
-  const tabs: readonly ['outfit' | 'shop' | 'academy', StringKey][] = [['outfit', 'tabOutfit'], ['shop', 'tabShop'], ['academy', 'tabAcademy']];
-  const tw = (p.w - pad * 2 - 20 * (tabs.length - 1)) / tabs.length;
-  tabs.forEach(([id, key], i) => p.button(`shop:tab:${id}`, t(key), pad + i * (tw + 20), 190, tw, 90, v.tab === id ? 'selected' : 'normal'));
-  let y = 300;
+  const tw = (p.w - pad * 2 - 20 * 2) / 3;
+  SHOP_TABS.forEach((id, i) => p.button(`shop:tab:${id}`, t(TAB_LABEL[id]), pad + (i % 3) * (tw + 20), 190 + Math.floor(i / 3) * 100, tw, 90, v.tab === id ? 'selected' : 'normal'));
+  let y = 400;
   for (const r of v.rows) {
     p.text(r.name, pad, y + 6, 40);
     if (r.status) p.text(r.status, pad, y + 52, 36, r.statusOk ? UI.good : UI.soft);
-    // A locked piece's button is short, leaving its line about how to get it room to fit.
-    const bw = r.enabled || !r.status ? 420 : 360;
+    // A locked piece's button is short when a line below the name says how to get it, and wide when the button says it.
+    const bw = r.enabled ? 420 : r.status ? 360 : 560;
     p.button(r.id, r.label, p.w - pad - bw, y, bw, 96, 'normal', r.enabled ? {} : { disabled: true });
     y += 112;
   }

@@ -6,13 +6,13 @@
 import { describe, expect, it } from 'vitest';
 import { BEAT, generateChart } from '../../src/game/chart';
 import { FEES, DELIVERY_2D } from '../../src/game/delivery';
-import { ALL_ITEMS, DISTRICT_ITEMS, ITEM_COLORS, SHOP_ITEMS } from '../../src/game/items';
+import { ALL_ITEMS, DISTRICT_ITEMS, DOWNTOWN_ITEMS, ITEM_COLORS, SHOP_ITEMS } from '../../src/game/items';
 import { maxScore, gradeOf } from '../../src/game/judge';
 import { HAIR_COLORS, NAMES, PANTS, SHIRTS, SKINS } from '../../src/game/looks';
 import { FREEPLAY_NODE_GRADE, WIN_COINS } from '../../src/game/progress';
-import { BOSS_NEEDS, NPCS, RIVALS, type Look } from '../../src/game/rivals';
-import { DOWNTOWN_SONG, stepVoices, type SongPattern, type Voice } from '../../src/game/song';
-import { EVENT_ITEM } from '../../src/game/story';
+import { DOWNTOWN_NPCS as NPCS, DOWNTOWN_RIVALS as RIVALS, type Look } from '../../src/game/rivals';
+import { DOWNTOWN, bossNeeds } from '../../src/game/districts';
+import { stepVoices, type SongPattern, type Voice } from '../../src/game/song';
 import { ZONE_2D } from '../../src/game/zone';
 import { en, et, type StringKey } from '../../src/i18n/strings';
 import { COIN_CAP, START_BLOCKS } from '../../src/save/schema';
@@ -60,7 +60,7 @@ describe('Downtown rivals (DIST[0].npcs)', () => {
   });
 
   it('the boss needs the first four Downtown pieces (has4)', () => {
-    expect(BOSS_NEEDS).toEqual(fixture.downtown.items.slice(0, 4));
+    expect(bossNeeds(DOWNTOWN)).toEqual(fixture.downtown.items.slice(0, 4));
   });
 });
 
@@ -75,22 +75,24 @@ describe('other Downtown characters', () => {
     const o = npc2d(name);
     expect(n.at).toEqual({ px: o.px, py: o.py });
     expect(n.look).toEqual(look2d(o.look));
-    // Foreman Flo's straw hat belongs to Sunset Shore and has no model yet (the only gap).
-    const worn2d = Object.keys(o.o.items ?? {}).filter((k) => k !== 'straw');
+    const worn2d = Object.keys(o.o.items ?? {});
     expect([...n.wears].sort()).toEqual(worn2d.sort());
   });
 });
 
 describe('items, shop and creator', () => {
   it('Downtown pieces, event piece and shop prices are the 2D ones', () => {
-    expect(DISTRICT_ITEMS).toEqual(fixture.downtown.items);
-    expect(EVENT_ITEM).toBe(fixture.downtown.eventItem);
-    expect(EVENT_ITEM).toBe(fixture.zone.item);
+    expect(DOWNTOWN_ITEMS).toEqual(fixture.downtown.items);
+    expect(DISTRICT_ITEMS.slice(0, 5)).toEqual(fixture.downtown.items);
+    expect(DOWNTOWN.eventItem).toBe(fixture.downtown.eventItem);
+    expect(DOWNTOWN.eventItem).toBe(fixture.zone.item);
     expect(SHOP_ITEMS.map((s) => [s.id, s.price])).toEqual(fixture.shop);
   });
 
   it('item colours are the 2D icon colours', () => {
-    expect(Object.fromEntries(ALL_ITEMS.map((k) => [k, ITEM_COLORS[k]]))).toEqual(fixture.itemColors);
+    const keys = Object.keys(fixture.itemColors) as (keyof typeof ITEM_COLORS)[];
+    expect(Object.fromEntries(keys.map((k) => [k, ITEM_COLORS[k]]))).toEqual(fixture.itemColors);
+    expect(ALL_ITEMS.filter((k) => !keys.includes(k)).every((k) => fixture.districtItemColors[k] === ITEM_COLORS[k])).toBe(true);
   });
 
   it('palettes and preset names are the 2D creator\'s', () => {
@@ -132,7 +134,7 @@ describe('rule numbers', () => {
 
 describe('songs', () => {
   it('Downtown\'s song is the 2D one, and every Downtown rival dances to it', () => {
-    expect(DOWNTOWN_SONG).toEqual(fixture.downtown.song);
+    expect(DOWNTOWN.song).toEqual(fixture.downtown.song);
   });
 
   const voices = (song: SongPattern) => {
@@ -166,7 +168,6 @@ const OWN_WORDING: Partial<Record<StringKey, string>> = {
   grade: 'the result board shows the grade with the word',
   myNode: '"Your node" / "Sinu sõlm", as the 0.1.0 brief asks',
   youWin: 'Estonian: "Sina võitsid!" (stressed, as said to a child after a battle); English is the same',
-  objDone: 'there are no cars in VR yet, so "drive" became "dance"',
   hutP: 'English: one die, so "Roll the die!" (2D says "the dice")',
   hutTired: 'English: one die, so "The die needs a rest."',
   chestShow: 'adds that anyone who knows the words can take the chest',

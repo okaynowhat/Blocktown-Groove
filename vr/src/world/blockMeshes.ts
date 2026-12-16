@@ -5,7 +5,7 @@ import { GeometryBuilder } from '../render/geometry';
 import { blockyMaterial } from '../render/materials';
 import { CELL, MAX_PLACED, type BlockGrid } from './blocks';
 import { hash2 } from './layout';
-import { BUILDING_COLORS } from './palette';
+import { BLOCK_COLORS } from './palette';
 
 const m4 = new Matrix4();
 const col = new Color();
@@ -36,7 +36,7 @@ export class BlockMeshes {
     const cells = grid.cells();
     cells.forEach(([x, y, z], i) => {
       this.mesh.setMatrixAt(i, m4.makeTranslation(x * CELL, y * CELL, z * CELL));
-      this.mesh.setColorAt(i, col.set(BUILDING_COLORS[hash2(x, z + y * 977) % BUILDING_COLORS.length] ?? '#ffffff'));
+      this.mesh.setColorAt(i, col.set(BLOCK_COLORS[hash2(x, z + y * 977) % BLOCK_COLORS.length] ?? '#ffffff'));
     });
     this.mesh.count = cells.length;
     this.mesh.instanceMatrix.needsUpdate = true;

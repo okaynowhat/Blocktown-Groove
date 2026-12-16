@@ -5,7 +5,8 @@ import type { Lane } from '../game/chart';
 import type { Judgement } from '../game/judge';
 import { DESKTOP_PADS, TIP_OFFSET, VR_PADS } from '../game/padLayout';
 import { applyBattleResult, type BattleMode } from '../game/progress';
-import { rivalById, type RivalId, type RivalSpec } from '../game/rivals';
+import { isRivalId, rivalById, rivalWears, type RivalId, type RivalSpec } from '../game/rivals';
+import { Figure } from '../world/figure';
 import type { Handedness } from '../xr/controllers';
 import type { Panel } from '../ui/panel';
 import { ITEM_NAME } from '../i18n/itemNames';
@@ -24,6 +25,8 @@ export class BattleFlow implements Feature {
   readonly battle: Battle;
   private rival: RivalSpec | null = null;
   private who: Character | null = null;
+  /** A rival from another district, met only for a Freeplay song: their figure is made for the battle and freed after it. */
+  private guest: Figure | null = null;
   private mode: BattleMode = 'story';
   /** Called when a battle ends with its result applied (for the story and the HUD). */
   onResult: (rival: RivalSpec, mode: BattleMode, r: BattleResult) => void = () => undefined;
@@ -59,14 +62,17 @@ export class BattleFlow implements Feature {
       c.toast(c.t('noRoomToDance'), 4);
       return false;
     }
-    const who = this.cast.get(id);
-    const figure = who.figure;
-    // Every rival has a figure; only places can be without one.
+    const rival = rivalById(id);
+    // In the story only the district's own rivals dance; Freeplay plays any beaten song anywhere, as
+    // the 2D Freeplay does, and a rival from another district comes along just for the song.
+    const who = this.cast.find(id);
+    if (!who && mode === 'story') return false;
+    const figure = who?.figure ?? this.makeGuest(rival);
     if (!figure) return false;
-    this.rival = rivalById(id);
+    this.rival = rival;
     this.mode = mode;
     this.who = who;
-    who.busy = true;
+    if (who) who.busy = true;
     c.modes.to('battle');
     if (!c.xr) {
       c.player.yaw = spot.yaw;
@@ -82,7 +88,7 @@ export class BattleFlow implements Feature {
       touchHands[1] = this.tip('right', tipR);
       this.battle.touch(touchHands, this.onPadHit);
     }
-    const figure = this.who?.figure;
+    const figure = this.who?.figure ?? this.guest;
     if (!figure) return;
     const result = this.battle.update(dt, figure);
     if (result) this.finish(result);
@@ -120,6 +126,8 @@ export class BattleFlow implements Feature {
     if (!this.battle.active) return;
     this.battle.close();
     if (this.who) this.cast.sendHome(this.who);
+    this.guest?.dispose();
+    this.guest = null;
     this.who = null;
     this.rival = null;
     if (this.core.modes.mode === 'battle') this.core.modes.to('play');
@@ -129,6 +137,13 @@ export class BattleFlow implements Feature {
 
   reset(): void {
     this.close();
+  }
+
+  /** A rival's figure for a Freeplay song in another district, dressed as when you meet them. */
+  private makeGuest(r: RivalSpec): Figure {
+    this.guest = new Figure(r.look, rivalWears(r, this.core.profile.done[r.id]));
+    this.core.scene.add(this.guest.group);
+    return this.guest;
   }
 
   panels(out: Panel[]): void {
@@ -144,9 +159,10 @@ export class BattleFlow implements Feature {
       this.close();
       return true;
     }
-    const m = /^battle:(story|free):(r1|r2|r3|boss)$/.exec(id);
-    if (!m) return false;
-    this.start(m[2] as RivalId, m[1] as BattleMode);
+    const m = /^battle:(story|free):(\w+)$/.exec(id);
+    const rid = m?.[2];
+    if (!m || !rid || !isRivalId(rid)) return false;
+    this.start(rid, m[1] as BattleMode);
     return true;
   }
 }

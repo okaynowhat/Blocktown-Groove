@@ -3,7 +3,7 @@
  *
  * Mode: where the player is.
  *  - start:  the flat start screen (nothing in the world is played).
- *  - play:   walking around Downtown; an activity may be running.
+ *  - play:   walking around a district; an activity may be running.
  *  - battle: a dance battle (nothing moves the player, C13).
  *
  * Activity: a timed job running during play, at most one at a time (as in the 2D game, which
@@ -13,10 +13,13 @@
  */
 export type Mode = 'start' | 'play' | 'battle';
 /**
- * 'place': a place's panel is open (no battle, event or delivery meanwhile, and the other way
- * round). 'key': the node key is being carried to the vault. 'lesson': the Block Academy board is open.
+ * 'zone': DJ Zone's dance floor (Downtown). 'hunt': another district's event (the shell hunt, the
+ * lantern run, the payment rush). 'place': a place's panel is open (no battle, event or delivery
+ * meanwhile, and the other way round). 'key': the node key is being carried to the vault.
+ * 'lesson': the Block Academy board is open. 'guide': Captain Coral's district guide is open.
+ * 'travel': the view is fading to another district (nothing starts until it has arrived).
  */
-export type Activity = 'none' | 'zone' | 'delivery' | 'place' | 'key' | 'lesson';
+export type Activity = 'none' | 'zone' | 'hunt' | 'delivery' | 'place' | 'key' | 'lesson' | 'guide' | 'travel';
 
 export const MODE_TRANSITIONS: Readonly<Record<Mode, readonly Mode[]>> = {
   start: ['play'],

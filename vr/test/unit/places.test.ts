@@ -3,13 +3,14 @@
  * and every scripted visit in test/placeScenarios.mjs replayed through the VR rules and compared,
  * step by step, with what the 2D code did (stored in the committed fixture).
  */
+import { downtownLayout } from './world';
 import { describe, expect, it } from 'vitest';
 import {
   BOARD, CHEST, HUT, PLACES, buryChest, chestWords, closeLane, codyHere, codyNo, codyYes, dayOf, dieFace, digChest, finishSlowBuy,
   hutReward, hutRoll, isScamSpotter, placeById, laneBuy, laneRefund, newBoard, newPlaceState, openLane, openVault, pickNote, startSlowBuy, stampOf,
   type Board, type Chest, type PlaceMsg, type PlaceState, type PlaceWallet,
 } from '../../src/game/places';
-import { spotTile, spotToWorld, corner2d, NPCS, RIVALS } from '../../src/game/rivals';
+import { spotTile, spotToWorld, corner2d, DOWNTOWN_NPCS as NPCS, DOWNTOWN_RIVALS as RIVALS } from '../../src/game/rivals';
 import { STEPS } from '../placeScenarios.mjs';
 import { fixture } from './parity';
 import { BODY_RADIUS } from '../../src/app/player';
@@ -19,7 +20,7 @@ import { LEAVE_RANGE as SHOP_LEAVE_RANGE } from '../../src/app/shopFeature';
 import { TALK_KEEP, TALK_RANGE } from '../../src/app/cast';
 import { CHILD, TIP_OFFSET } from '../../src/game/padLayout';
 import { PANEL_SIZES } from '../../src/ui/panelSizes';
-import { PROP_HEIGHT, buildLayout, obstacleAt } from '../../src/world/layout';
+import { PROP_HEIGHT, obstacleAt } from '../../src/world/layout';
 import { DIE_OFFSET, DIE_SIZE } from '../../src/world/placeProps';
 
 const longHex = (c: string) => (c.length === 4 ? `#${c[1]}${c[1]}${c[2]}${c[2]}${c[3]}${c[3]}` : c).toLowerCase();
@@ -200,7 +201,7 @@ describe('places: rules at the edges', () => {
 });
 
 describe('places: reach and reading (C11, C12, 140 cm child)', () => {
-  const layout = buildLayout();
+  const layout = downtownLayout();
   const solid = (x: number, z: number) => obstacleAt(layout, Math.floor(x / 2), Math.floor(z / 2)) > 0;
   const out = (): Pose => ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0 });
 

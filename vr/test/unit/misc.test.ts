@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DOWNTOWN } from '../../src/game/districts';
 import { ACADEMY_EN } from '../../src/i18n/academyStrings';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,7 +9,7 @@ import { en, et } from '../../src/i18n/strings';
 import { applyBattleResult, WIN_COINS } from '../../src/game/progress';
 import { COIN_CAP, newProfile } from '../../src/save/schema';
 import { rivalById } from '../../src/game/rivals';
-import { DOWNTOWN_SONG, stepVoices, type Voice } from '../../src/game/song';
+import { stepVoices, type Voice } from '../../src/game/song';
 import { makeRng } from '../../src/core/rng';
 
 const srcDir = fileURLToPath(new URL('../../src/', import.meta.url));
@@ -130,15 +131,15 @@ describe('progress', () => {
 describe('song pattern', () => {
   it('plays a kick on every beat and a snare on beats 2 and 4', () => {
     const out: Voice[] = [];
-    const kicks = [0, 4, 8, 12].map((s) => stepVoices(DOWNTOWN_SONG, s, out).some((v) => v.kind === 'tone' && v.f0 === 150));
+    const kicks = [0, 4, 8, 12].map((s) => stepVoices(DOWNTOWN.song, s, out).some((v) => v.kind === 'tone' && v.f0 === 150));
     expect(kicks).toEqual([true, true, true, true]);
-    expect(stepVoices(DOWNTOWN_SONG, 4, out).some((v) => v.kind === 'noise' && v.highpass === 1500)).toBe(true);
-    expect(stepVoices(DOWNTOWN_SONG, 1, out)).toEqual([]);
+    expect(stepVoices(DOWNTOWN.song, 4, out).some((v) => v.kind === 'noise' && v.highpass === 1500)).toBe(true);
+    expect(stepVoices(DOWNTOWN.song, 1, out)).toEqual([]);
   });
 
   it('follows the bar roots for the bass', () => {
     const out: Voice[] = [];
-    const bass = stepVoices(DOWNTOWN_SONG, 32, out).find((v) => v.kind === 'tone' && v.wave === 'sawtooth');
+    const bass = stepVoices(DOWNTOWN.song, 32, out).find((v) => v.kind === 'tone' && v.wave === 'sawtooth');
     expect(bass && bass.kind === 'tone' ? bass.f0 : 0).toBeCloseTo(110);
   });
 });

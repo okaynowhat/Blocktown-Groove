@@ -6,6 +6,7 @@ import { GeometryBuilder } from '../render/geometry';
 import { blockyMaterial } from '../render/materials';
 import type { NoteState } from './judge';
 import { DESKTOP_PADS, VR_PADS } from './padLayout';
+import { BEAT } from './chart';
 
 /** Lane colours (left, down, up, right); arrows also differ in direction, so colour is never the only cue. */
 export const LANE_COLORS = ['#ff6fb5', '#4dabf7', '#51cf66', '#ffd43b'] as const;
@@ -91,12 +92,20 @@ export class BattleView {
   private readonly markMat = new MeshBasicMaterial({ vertexColors: true, fog: false });
   private readonly base = LANE_COLORS.map((c) => new Color(c).multiplyScalar(0.55));
   private readonly bright = LANE_COLORS.map((c) => new Color(c).lerp(new Color('#ffffff'), 0.5));
+  /**
+   * Frosty Harbour's snow gusts, made calm: the 2D game covers the arrows with a white flash on
+   * beats 10 to 14 of every 16 (play.html line 3252). Here a few flakes drift past beside the
+   * track over those beats, fading in and out over two seconds, and never cover an arrow or a
+   * pad (C8: no flashing; the arrows stay readable).
+   */
+  private snow: Mesh | null = null;
+  private readonly snowMat = new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, fog: false });
 
   constructor() {
     this.group.visible = false;
   }
 
-  build(layout: PadLayout, noteCount: number): void {
+  build(layout: PadLayout, noteCount: number, gust = false): void {
     this.clear();
     this.layout = layout;
     this.padObjs = new Group();
@@ -128,6 +137,26 @@ export class BattleView {
       this.arrows.setColorAt(i, c.set(LANE_COLORS[0]));
     }
     this.group.add(this.arrows);
+    if (gust) this.buildSnow(layout);
+  }
+
+  /** Flakes in two bands outside the outermost lanes, from the pads to the far end of the track. */
+  private buildSnow(layout: PadLayout): void {
+    const xs = layout.pads.map((p) => p.x);
+    const edge = Math.max(...xs.map(Math.abs)) + layout.padSize / 2 + 0.35;
+    const y0 = (layout.pads[0]?.y ?? 1) - 0.4;
+    const z0 = layout.pads[0]?.z ?? -0.4;
+    const g = new GeometryBuilder();
+    for (let i = 0; i < 48; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const x = side * (edge + ((i * 37) % 70) / 100);
+      const y = y0 + ((i * 53) % 160) / 100;
+      const z = z0 - ((i * 29) % 100) / 100 * layout.trackLength;
+      const r = 0.025 + (i % 3) * 0.01;
+      g.box(x - r, y - r, z - r, x + r, y + r, z + r, '#ffffff', []);
+    }
+    this.snow = new Mesh(g.build(), this.snowMat);
+    this.group.add(this.snow);
   }
 
   private buildRails(layout: PadLayout): Mesh {
@@ -154,6 +183,13 @@ export class BattleView {
     const a = this.arrows;
     const l = this.layout;
     if (!a || !l) return;
+    if (this.snow) {
+      const beat = (((t / BEAT) % 16) + 16) % 16;
+      // Rises and falls smoothly over beats 10 to 14 (about two seconds), drifting slowly down and sideways.
+      this.snowMat.opacity = beat >= 10 && beat < 14 ? 0.75 * Math.sin(((beat - 10) / 4) * Math.PI) : 0;
+      this.snow.visible = this.snowMat.opacity > 0.01;
+      this.snow.position.set(0.12 * Math.sin(t * 0.7), -((t * 0.15) % 0.3), 0);
+    }
     for (let i = 0; i < notes.length; i++) {
       const n = notes[i]!;
       const ahead = (n.t - t) * speed;
@@ -193,6 +229,8 @@ export class BattleView {
       this.arrows.dispose();
     }
     this.rails?.geometry.dispose();
+    this.snow?.geometry.dispose();
+    this.snow = null;
     this.markGeo?.dispose();
     this.padObjs?.traverse((o) => { if (o instanceof Mesh && o.geometry !== this.markGeo) o.geometry.dispose(); });
     this.group.clear();

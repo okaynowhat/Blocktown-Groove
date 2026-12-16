@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { makeRng } from '../../src/core/rng';
 import { BAD_REWARD, GOOD_REWARD, MAX_PENDING, addPending, blockFacts, decide, flawAfterChange, rollFlaw, type NodeState } from '../../src/game/node';
 
-const fresh = (over: Partial<NodeState> = {}): NodeState => ({ height: 0, pending: 1, rejected: 0, ...over });
+const fresh = (over: Partial<NodeState> = {}): NodeState => ({ height: 0, pending: 1, rejected: 0, d: 0, x: 32, y: 21, carry: false, ...over });
 
 describe('node block facts', () => {
   it('shows an honest block truthfully', () => {
@@ -25,14 +25,14 @@ describe('node decisions', () => {
   it('accepts an honest block: the chain grows and nothing is paid', () => {
     const n = fresh();
     expect(decide(n, 0, true)).toBe('accepted');
-    expect(n).toEqual({ height: 1, pending: 0, rejected: 0 });
+    expect(n).toMatchObject({ height: 1, pending: 0, rejected: 0 });
   });
 
   it('rejects a broken block without growing the chain', () => {
     for (const f of [1, 2, 3] as const) {
       const n = fresh();
       expect(decide(n, f, false)).toBe('rejected');
-      expect(n).toEqual({ height: 0, pending: 0, rejected: 1 });
+      expect(n).toMatchObject({ height: 0, pending: 0, rejected: 1 });
     }
   });
 

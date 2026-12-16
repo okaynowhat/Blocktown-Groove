@@ -1,11 +1,12 @@
+import { downtownLayout, staticFn } from './world';
 import { describe, expect, it } from 'vitest';
 import { MAP_W, TILE, Tile, tileAt } from '../../src/world/map';
-import { buildLayout, obstacleAt } from '../../src/world/layout';
-import { RIVALS, spotToWorld } from '../../src/game/rivals';
-import { boxBlocked, moveWithCollision, staticBlocked } from '../../src/world/walk';
+import { obstacleAt } from '../../src/world/layout';
+import { DOWNTOWN_RIVALS as RIVALS, spotToWorld } from '../../src/game/rivals';
+import { boxBlocked, moveWithCollision } from '../../src/world/walk';
 
 describe('city layout', () => {
-  const l = buildLayout();
+  const l = downtownLayout();
 
   it('covers every building tile with exactly one tower of 2 to 5 floors', () => {
     const cover = new Uint8Array(l.map.length);
@@ -29,7 +30,7 @@ describe('city layout', () => {
   });
 
   it('marks trees, speakers and the node as obstacles and leaves the spawn clear', () => {
-    for (const t of l.trees) expect(obstacleAt(l, t.x, t.y)).toBeGreaterThan(0);
+    for (const t of l.plants) expect(obstacleAt(l, t.x, t.y)).toBeGreaterThan(0);
     expect(obstacleAt(l, l.node.x, l.node.y)).toBeGreaterThan(0);
     expect(obstacleAt(l, l.spawn.x, l.spawn.y)).toBe(0);
     expect(obstacleAt(l, -1, 0)).toBe(Infinity);
@@ -37,8 +38,8 @@ describe('city layout', () => {
 });
 
 describe('walking and collision', () => {
-  const l = buildLayout();
-  const blocked = staticBlocked(l);
+  const l = downtownLayout();
+  const blocked = staticFn(l);
 
   it('blocks water, buildings and the node, but not the spawn or Sam\'s corner', () => {
     expect(blocked(1, 1)).toBe(true);

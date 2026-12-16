@@ -18,7 +18,8 @@ import { makeRng, type Rng } from '../core/rng';
 import {
   COURSES, LessonRun, firstOpenCourse, lessonOpen, totalDone, courseLocked, type Rewards,
 } from '../game/academy';
-import { npcOf, spotToWorld } from '../game/rivals';
+import { spotToWorld } from '../game/rivals';
+import { npcIn } from '../game/districts';
 import type { StringKey } from '../i18n/strings';
 import { GeometryBuilder } from '../render/geometry';
 import { blockyMaterial } from '../render/materials';
@@ -54,7 +55,8 @@ export class AcademyFeature implements Feature {
   /** The small table with the GO button, placed in front of the player when a lesson starts. */
   readonly table = new Group();
   private readonly plate: Mesh;
-  private readonly at: { x: number; z: number };
+  /** Where Professor Block stands in the district on show (Frosty Harbour and Lightning Hills have him too; the Shore does not). */
+  private at = { x: 0, z: 0 };
   private rng: Rng = makeRng(Date.now() & 0xffff);
   open = false;
   course = 0;
@@ -75,7 +77,7 @@ export class AcademyFeature implements Feature {
     private readonly core: Core,
     private readonly cast: Cast,
   ) {
-    this.at = spotToWorld(npcOf('acad').at);
+    this.district();
     const g = new GeometryBuilder();
     g.box(-TABLE_HALF.x, -0.06, -TABLE_HALF.z, TABLE_HALF.x, 0, TABLE_HALF.z, '#5c3a21');
     g.box(-0.04, -1.2, -0.04, 0.04, -0.06, 0.04, '#3a2416');
@@ -304,6 +306,13 @@ export class AcademyFeature implements Feature {
   /** For the hook and the goal line: lessons passed in all. */
   get lessonsPassed(): number {
     return this.core.hasProfile ? totalDone(this.core.profile.acad) : 0;
+  }
+
+  /** Another district: the board closes, and Professor Block stands somewhere else (if he is there at all). */
+  district(): void {
+    this.close();
+    const block = npcIn(this.core.district, 'acad');
+    if (block) Object.assign(this.at, spotToWorld(block.at));
   }
 
   refresh(): void {

@@ -7,26 +7,35 @@ import { COLORS } from './palette';
 const SKY_RADIUS = 420;
 
 /** Gradient sky dome plus a few blocky clouds. Follows the player so it never gets closer. */
-export function buildSky(): Group {
+export function buildSky(look: { skyTop: string; skyHorizon: string }): Group {
   const group = new Group();
   group.name = 'sky';
   const geo = new SphereGeometry(SKY_RADIUS, 24, 12);
-  const pos = geo.getAttribute('position');
-  const colors = new Float32Array(pos.count * 3);
-  const top = new Color(COLORS.skyTop);
-  const horizon = new Color(COLORS.skyHorizon);
+  geo.setAttribute('color', new BufferAttribute(new Float32Array(geo.getAttribute('position').count * 3), 3));
+  const dome = new Mesh(geo, new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false, depthWrite: false }));
+  dome.name = 'dome';
+  dome.renderOrder = -1;
+  group.add(dome);
+  group.add(buildClouds());
+  paintSky(group, look);
+  return group;
+}
+
+/** Recolours the dome for a district (in place: nothing is allocated on the GPU again but the colours). */
+export function paintSky(sky: Group, look: { skyTop: string; skyHorizon: string }): void {
+  const dome = sky.getObjectByName('dome') as Mesh | undefined;
+  if (!dome) return;
+  const pos = dome.geometry.getAttribute('position');
+  const col = dome.geometry.getAttribute('color') as BufferAttribute;
+  const top = new Color(look.skyTop);
+  const horizon = new Color(look.skyHorizon);
   const c = new Color();
   for (let i = 0; i < pos.count; i++) {
     const h = Math.max(0, pos.getY(i) / SKY_RADIUS);
     c.copy(horizon).lerp(top, Math.pow(h, 0.6));
-    colors.set([c.r, c.g, c.b], i * 3);
+    col.setXYZ(i, c.r, c.g, c.b);
   }
-  geo.setAttribute('color', new BufferAttribute(colors, 3));
-  const dome = new Mesh(geo, new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false, depthWrite: false }));
-  dome.renderOrder = -1;
-  group.add(dome);
-  group.add(buildClouds());
-  return group;
+  col.needsUpdate = true;
 }
 
 function buildClouds(): Mesh {

@@ -1,7 +1,7 @@
-import { PLACES, type PlaceId } from '../game/places';
-import { NPCS, RIVALS, corner2d, spotToWorld, type Look, type NpcKind, type RivalId } from '../game/rivals';
+import { placesIn, type PlaceId } from '../game/places';
+import { corner2d, spotToWorld, type Look, type NpcKind, type RivalId } from '../game/rivals';
 import type { StringKey } from '../i18n/strings';
-import type { ItemId } from '../game/items';
+import type { WornId } from '../game/items';
 import { Panel } from '../ui/panel';
 import { PANEL_SIZES } from '../ui/panelSizes';
 import { Figure } from '../world/figure';
@@ -50,7 +50,8 @@ export interface Talk {
 const pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
 
 /**
- * Every Downtown character as data: their figure, name label and talk panel. Only the nearest
+ * Every character of the district on show: their figure, name label and talk panel, built when
+ * the district is shown and freed when it is left. Only the nearest
  * character within TALK_RANGE shows its panel, placed at reading distance (C11). What a panel
  * says comes from the features through `talk`.
  */
@@ -59,7 +60,7 @@ export class Cast implements Feature {
   /** Decides what a character says now (set by the game from its features). */
   talk: (c: Character) => Talk = (c) => ({ text: c.name, button: null });
   /** Decides what a character wears now. */
-  wears: (c: Character) => readonly ItemId[] = () => [];
+  wears: (c: Character) => readonly WornId[] = () => [];
   private shown: Character | null = null;
   /** A character whose talk panel stays hidden (Sky while the wardrobe panel is open). */
   quietTalk: CharacterKey | null = null;
@@ -69,12 +70,38 @@ export class Cast implements Feature {
   private labelLang = '';
 
   constructor(private readonly core: Core) {
-    for (const r of RIVALS) this.add(r.id, r.name, r.look, spotToWorld(r.at), null);
-    for (const n of NPCS) this.add(n.kind, n.name, n.look, spotToWorld(n.at), null);
-    for (const p of PLACES) {
+    this.build();
+  }
+
+  /** The characters of the district on show. */
+  private build(): void {
+    const d = this.core.district;
+    for (const r of d.rivals) this.add(r.id, r.name, r.look, spotToWorld(r.at), null);
+    for (const n of d.npcs) this.add(n.kind, n.name, n.look, spotToWorld(n.at), null);
+    for (const p of placesIn(d.index)) {
       const k = p.keeper;
       this.add(p.id, k?.name ?? '', k?.look ?? null, spotToWorld(corner2d(...p.corner)), k ? null : PLACE_TITLE[p.id] ?? null);
     }
+  }
+
+  /** Another district: the old characters are freed and the new ones built (their outfits follow at refresh). */
+  district(): void {
+    for (const c of this.characters) {
+      c.figure?.dispose();
+      c.label.dispose();
+      c.talk.dispose();
+    }
+    this.characters.length = 0;
+    this.shown = null;
+    this.quietTalk = null;
+    this.labelLang = '';
+    this.build();
+    this.refresh();
+  }
+
+  /** The character of this kind in the district on show, if there is one. */
+  find(key: CharacterKey): Character | null {
+    return this.characters.find((x) => x.key === key) ?? null;
   }
 
   private add(key: CharacterKey, name: string, look: Look | null, home: { x: number; z: number }, labelKey: StringKey | null): void {

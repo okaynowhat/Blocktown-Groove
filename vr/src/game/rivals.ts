@@ -1,9 +1,10 @@
 /**
- * Downtown's characters as data, from the 2D game's DIST[0] (play.html lines 251 to 270):
- * names, where they stand, their looks, what they wear, and for rivals the battle settings and
- * the piece they give. Checked against play.html by test/unit/content.test.ts.
+ * The characters of districts one to four as data, from the 2D game's DIST[0] to DIST[3]
+ * (play.html lines 251 to 323): names, where they stand, their looks, what they wear, and for
+ * rivals the battle settings and the piece they give. Checked against play.html by
+ * test/unit/content.test.ts and test/unit/districts.test.ts.
  */
-import type { DistrictItemId, ItemId } from './items';
+import type { DistrictItemId, WornId } from './items';
 
 export interface Look {
   skin: string;
@@ -25,6 +26,11 @@ export function corner2d(bx: number, by: number): Spot2d {
   return { px: (10 * bx - 4) * 32 + 16, py: (9 * by - 3) * 32 + 16 };
 }
 
+/** The 2D game's tpos(tx, ty) (play.html line 107): the centre of a tile. */
+export function tpos2d(tx: number, ty: number): Spot2d {
+  return { px: tx * 32 + 16, py: ty * 32 + 16 };
+}
+
 export function spotToWorld(s: Spot2d): { x: number; z: number } {
   return { x: s.px / 16, z: s.py / 16 };
 }
@@ -33,30 +39,73 @@ export function spotTile(s: Spot2d): { x: number; y: number } {
   return { x: Math.floor(s.px / 32), y: Math.floor(s.py / 32) };
 }
 
-export type RivalId = 'r1' | 'r2' | 'r3' | 'boss';
+export type RivalId =
+  | 'r1' | 'r2' | 'r3' | 'boss'
+  | 's1' | 's2' | 's3' | 'sboss'
+  | 'f1' | 'f2' | 'f3' | 'fboss'
+  | 'h1' | 'h2' | 'h3' | 'hboss';
 
 export interface RivalSpec {
   id: RivalId;
   kind: 'rival' | 'boss';
   name: string;
+  /** The district they live in (0 Downtown, 1 Sunset Shore, 2 Frosty Harbour, 3 Lightning Hills). */
+  district: number;
   at: Spot2d;
   look: Look;
   diff: number;
   dens: number;
   len: number;
+  /** Chance of a second arrow on a beat (the 2D dbl; 0 for none). */
+  dbl: number;
+  /** Snow gusts in the 2D battle (Frosty Harbour). VR keeps their rhythm but never flashes (see BattleView). */
+  gust: boolean;
+  /** Arrows speed up with the combo (the 2D adj, Lightning Hills). */
+  adj: boolean;
   /** The outfit piece a win gives. */
   item: DistrictItemId;
   /** What the character wears while you meet them. */
-  wears: readonly ItemId[];
+  wears: readonly WornId[];
 }
 
-export const RIVALS: readonly RivalSpec[] = [
+type RivalRow = Omit<RivalSpec, 'district' | 'dbl' | 'gust' | 'adj'> & Partial<Pick<RivalSpec, 'dbl' | 'gust' | 'adj'>>;
+const inDistrict = (district: number, rows: readonly RivalRow[]): RivalSpec[] =>
+  rows.map((r) => ({ dbl: 0, gust: false, adj: false, ...r, district }));
+
+/** Downtown (play.html lines 259 to 262). The boss stands on the plaza: { x: 30 * T, y: 18 * T + 16 }. */
+export const DOWNTOWN_RIVALS: readonly RivalSpec[] = inDistrict(0, [
   { id: 'r1', kind: 'rival', name: 'Sideways Sam', at: corner2d(2, 2), look: { skin: '#c68642', shirt: '#2a9d8f', pants: '#333333', hair: 1, hairColor: '#2b1b12' }, diff: 1, dens: 0.5, len: 24, item: 'cap', wears: [] },
   { id: 'r2', kind: 'rival', name: 'Twirl Tina', at: corner2d(5, 1), look: { skin: '#ffdbac', shirt: '#e76f51', pants: '#555533', hair: 3, hairColor: '#d9a441' }, diff: 1.25, dens: 0.62, len: 28, item: 'shades', wears: [] },
   { id: 'r3', kind: 'rival', name: 'Tiptoe Tony', at: corner2d(1, 4), look: { skin: '#8d5524', shirt: '#9b5de5', pants: '#222222', hair: 2, hairColor: '#2b1b12' }, diff: 1.5, dens: 0.72, len: 32, item: 'jacket', wears: [] },
-  // The boss stands on the plaza: { x: 30 * T, y: 18 * T + 16 } in play.html line 262.
   { id: 'boss', kind: 'boss', name: 'The Groovemaster', at: { px: 960, py: 592 }, look: { skin: '#e0ac69', shirt: '#22252e', pants: '#111111', hair: 2, hairColor: '#b06cff' }, diff: 1.8, dens: 0.85, len: 40, item: 'crown', wears: ['shades', 'cape'] },
-];
+]);
+
+/** Sunset Shore (play.html lines 279 to 282): double arrows. Sunny Sol stands on the beach (tpos(44, 28)), Queen Tide on the pier stage. */
+export const SHORE_RIVALS: readonly RivalSpec[] = inDistrict(1, [
+  { id: 's1', kind: 'rival', name: 'Wavy Wes', at: corner2d(1, 1), look: { skin: '#e0ac69', shirt: '#4dabf7', pants: '#f2f2f2', hair: 3, hairColor: '#d9a441' }, diff: 1.5, dens: 0.6, len: 28, dbl: 0.12, item: 'straw', wears: [] },
+  { id: 's2', kind: 'rival', name: 'Limbo Lena', at: corner2d(5, 2), look: { skin: '#8d5524', shirt: '#ff6fb5', pants: '#6a2c70', hair: 2, hairColor: '#2b1b12' }, diff: 1.65, dens: 0.68, len: 32, dbl: 0.18, item: 'lei', wears: [] },
+  { id: 's3', kind: 'rival', name: 'Sunny Sol', at: tpos2d(44, 28), look: { skin: '#ffdbac', shirt: '#ffd43b', pants: '#e4572e', hair: 1, hairColor: '#c0392b' }, diff: 1.8, dens: 0.76, len: 32, dbl: 0.22, item: 'palm', wears: [] },
+  { id: 'sboss', kind: 'boss', name: 'Queen Tide', at: { px: 992, py: 1216 }, look: { skin: '#c68642', shirt: '#1f5f8b', pants: '#12a39a', hair: 3, hairColor: '#4dabf7' }, diff: 2, dens: 0.85, len: 44, dbl: 0.28, item: 'shell', wears: ['lei', 'visor'] },
+]);
+
+/** Frosty Harbour (play.html lines 296 to 299): snow gusts. Baron Frost dances on the ice rink. */
+export const FROST_RIVALS: readonly RivalSpec[] = inDistrict(2, [
+  { id: 'f1', kind: 'rival', name: 'Glide Greta', at: corner2d(1, 1), look: { skin: '#ffdbac', shirt: '#4dabf7', pants: '#22252e', hair: 3, hairColor: '#f2f2f2' }, diff: 2, dens: 0.66, len: 32, dbl: 0.14, gust: true, item: 'beanie', wears: [] },
+  { id: 'f2', kind: 'rival', name: 'Shiver Shaun', at: corner2d(4, 3), look: { skin: '#c68642', shirt: '#f2f2f2', pants: '#1f5f8b', hair: 1, hairColor: '#2b1b12' }, diff: 2.1, dens: 0.74, len: 36, dbl: 0.18, gust: true, item: 'scarf', wears: [] },
+  { id: 'f3', kind: 'rival', name: 'Blizzard Bea', at: corner2d(2, 4), look: { skin: '#8d5524', shirt: '#b06cff', pants: '#f2f2f2', hair: 2, hairColor: '#4dabf7' }, diff: 2.2, dens: 0.8, len: 36, dbl: 0.24, gust: true, item: 'parka', wears: [] },
+  { id: 'fboss', kind: 'boss', name: 'Baron Frost', at: { px: 960, py: 592 }, look: { skin: '#e0ac69', shirt: '#1f3a6e', pants: '#111111', hair: 2, hairColor: '#f2f2f2' }, diff: 2.4, dens: 0.88, len: 48, dbl: 0.3, gust: true, item: 'icecrown', wears: ['stormcape', 'scarf'] },
+]);
+
+/** Lightning Hills (play.html lines 314 to 317): arrows speed up with the combo. */
+export const HILLS_RIVALS: readonly RivalSpec[] = inDistrict(3, [
+  { id: 'h1', kind: 'rival', name: 'Nonce Nora', at: corner2d(1, 1), look: { skin: '#ffdbac', shirt: '#f7931a', pants: '#22252e', hair: 2, hairColor: '#2b1b12' }, diff: 2.4, dens: 0.76, len: 36, dbl: 0.2, adj: true, item: 'miner', wears: [] },
+  { id: 'h2', kind: 'rival', name: 'Mempool Mo', at: corner2d(5, 1), look: { skin: '#8d5524', shirt: '#5c6078', pants: '#f7931a', hair: 1, hairColor: '#f2f2f2' }, diff: 2.5, dens: 0.82, len: 40, dbl: 0.24, adj: true, item: 'keyneck', wears: [] },
+  { id: 'h3', kind: 'rival', name: 'Fee Fiona', at: corner2d(2, 4), look: { skin: '#e0ac69', shirt: '#ffd43b', pants: '#3a3d4d', hair: 3, hairColor: '#c0392b' }, diff: 2.6, dens: 0.86, len: 40, dbl: 0.28, adj: true, item: 'vest', wears: [] },
+  { id: 'hboss', kind: 'boss', name: 'Dame Difficulty', at: { px: 960, py: 592 }, look: { skin: '#c68642', shirt: '#22252e', pants: '#111111', hair: 3, hairColor: '#f7931a' }, diff: 2.8, dens: 0.9, len: 52, dbl: 0.32, adj: true, item: 'blockcrown', wears: ['vest', 'keyneck'] },
+]);
+
+/** Every rival and boss, district by district, in the 2D order. */
+export const RIVALS: readonly RivalSpec[] = [...DOWNTOWN_RIVALS, ...SHORE_RIVALS, ...FROST_RIVALS, ...HILLS_RIVALS];
 
 export const SIDEWAYS_SAM: RivalSpec = RIVALS[0]!;
 
@@ -67,7 +116,7 @@ export function rivalById(id: RivalId): RivalSpec {
 }
 
 /** What a character wears now: an unbeaten rival shows the piece you can win (play.html line 2817). */
-export function rivalWears(r: RivalSpec, beaten: boolean): readonly ItemId[] {
+export function rivalWears(r: RivalSpec, beaten: boolean): readonly WornId[] {
   return r.kind === 'rival' && !beaten ? [r.item] : r.wears;
 }
 
@@ -78,31 +127,52 @@ export interface NpcSpec {
   name: string;
   at: Spot2d;
   look: Look;
-  wears: readonly ItemId[];
+  wears: readonly WornId[];
 }
+
+const SKY_LOOK: Look = { skin: '#e0ac69', shirt: '#b06cff', pants: '#222222', hair: 3, hairColor: '#ff6fb5' };
+const CORAL_LOOK: Look = { skin: '#c68642', shirt: '#f2f2f2', pants: '#1f5f8b', hair: 1, hairColor: '#f2f2f2' };
+const BLOCK_LOOK: Look = { skin: '#e0ac69', shirt: '#f7931a', pants: '#22252e', hair: 1, hairColor: '#f2f2f2' };
 
 /**
- * The other Downtown characters. Foreman Flo wears a straw hat in 2D, a Sunset Shore piece that
- * has no 3D model yet, so she wears nothing here.
+ * Downtown's other characters (play.html lines 263 to 269). Foreman Flo wears a straw hat in 2D;
+ * the hat is modelled since 0.5.0, so she wears it here too.
  */
-export const NPCS: readonly NpcSpec[] = [
+export const DOWNTOWN_NPCS: readonly NpcSpec[] = [
   { kind: 'event', name: 'DJ Zone', at: corner2d(3, 2), look: { skin: '#c68642', shirt: '#ffee00', pants: '#0066cc', hair: 0, hairColor: '#111111' }, wears: ['phones'] },
   { kind: 'job', name: 'Pizza Pat', at: corner2d(4, 3), look: { skin: '#ffdbac', shirt: '#ffffff', pants: '#cc2222', hair: 1, hairColor: '#c0392b' }, wears: [] },
-  { kind: 'shop', name: 'Stylist Sky', at: corner2d(3, 3), look: { skin: '#e0ac69', shirt: '#b06cff', pants: '#222222', hair: 3, hairColor: '#ff6fb5' }, wears: ['party'] },
-  { kind: 'ferry', name: 'Captain Coral', at: corner2d(5, 3), look: { skin: '#c68642', shirt: '#f2f2f2', pants: '#1f5f8b', hair: 1, hairColor: '#f2f2f2' }, wears: ['cap'] },
+  { kind: 'shop', name: 'Stylist Sky', at: corner2d(3, 3), look: SKY_LOOK, wears: ['party'] },
+  { kind: 'ferry', name: 'Captain Coral', at: corner2d(5, 3), look: CORAL_LOOK, wears: ['cap'] },
   { kind: 'tag', name: 'Marshal Max', at: corner2d(4, 2), look: { skin: '#8d5524', shirt: '#22252e', pants: '#f2f2f2', hair: 1, hairColor: '#111111' }, wears: ['visor'] },
-  { kind: 'acad', name: 'Professor Block', at: corner2d(2, 1), look: { skin: '#e0ac69', shirt: '#f7931a', pants: '#22252e', hair: 1, hairColor: '#f2f2f2' }, wears: ['shades'] },
-  { kind: 'race', name: 'Foreman Flo', at: corner2d(2, 3), look: { skin: '#ffdbac', shirt: '#ffd43b', pants: '#5b4636', hair: 3, hairColor: '#6b3e1e' }, wears: [] },
+  { kind: 'acad', name: 'Professor Block', at: corner2d(2, 1), look: BLOCK_LOOK, wears: ['shades'] },
+  { kind: 'race', name: 'Foreman Flo', at: corner2d(2, 3), look: { skin: '#ffdbac', shirt: '#ffd43b', pants: '#5b4636', hair: 3, hairColor: '#6b3e1e' }, wears: ['straw'] },
 ];
 
-export function npcOf(kind: NpcKind): NpcSpec {
-  const n = NPCS.find((x) => x.kind === kind);
-  if (!n) throw new Error(`no ${kind}`);
-  return n;
-}
+/** Sunset Shore (play.html lines 283 to 286). The 2D Shore has no Professor Block. Captain Coral waits at the end of the boardwalk. */
+export const SHORE_NPCS: readonly NpcSpec[] = [
+  { kind: 'event', name: 'Lifeguard Lulu', at: tpos2d(20, 26), look: { skin: '#ffdbac', shirt: '#e4572e', pants: '#e4572e', hair: 3, hairColor: '#6b3e1e' }, wears: ['straw'] },
+  { kind: 'job', name: 'Gelato Gia', at: corner2d(3, 2), look: { skin: '#e0ac69', shirt: '#ffc9a3', pants: '#f2f2f2', hair: 2, hairColor: '#ff6fb5' }, wears: [] },
+  { kind: 'shop', name: 'Stylist Sky', at: corner2d(4, 1), look: SKY_LOOK, wears: ['party'] },
+  { kind: 'ferry', name: 'Captain Coral', at: { px: 224, py: 1104 }, look: CORAL_LOOK, wears: ['cap'] },
+];
 
-/** The pieces the player must own before the boss will dance (has4, play.html line 2346). */
-export const BOSS_NEEDS: readonly ItemId[] = ['cap', 'shades', 'jacket', 'shoes'];
+/** Frosty Harbour (play.html lines 300 to 304). Captain Coral stands on the north pier. */
+export const FROST_NPCS: readonly NpcSpec[] = [
+  { kind: 'event', name: 'Keeper Kai', at: corner2d(5, 2), look: { skin: '#ffdbac', shirt: '#ffd43b', pants: '#5b4636', hair: 1, hairColor: '#6b3e1e' }, wears: ['beanie'] },
+  { kind: 'job', name: 'Cocoa Coco', at: corner2d(3, 3), look: { skin: '#8d5524', shirt: '#c8693a', pants: '#f2f2f2', hair: 3, hairColor: '#2b1b12' }, wears: ['scarf'] },
+  { kind: 'shop', name: 'Stylist Sky', at: corner2d(4, 1), look: SKY_LOOK, wears: ['party'] },
+  { kind: 'ferry', name: 'Captain Coral', at: { px: 1760, py: 448 }, look: CORAL_LOOK, wears: ['cap'] },
+  { kind: 'acad', name: 'Professor Block', at: corner2d(2, 2), look: BLOCK_LOOK, wears: ['shades'] },
+];
+
+/** Lightning Hills (play.html lines 318 to 322). */
+export const HILLS_NPCS: readonly NpcSpec[] = [
+  { kind: 'event', name: 'Miner Mila', at: corner2d(1, 3), look: { skin: '#ffdbac', shirt: '#3a3d4d', pants: '#5b4636', hair: 1, hairColor: '#6b3e1e' }, wears: ['miner'] },
+  { kind: 'job', name: 'Zap Zoe', at: corner2d(4, 3), look: { skin: '#8d5524', shirt: '#ffd43b', pants: '#22252e', hair: 2, hairColor: '#b06cff' }, wears: ['vest'] },
+  { kind: 'shop', name: 'Stylist Sky', at: corner2d(4, 1), look: SKY_LOOK, wears: ['party'] },
+  { kind: 'ferry', name: 'Captain Coral', at: corner2d(5, 3), look: CORAL_LOOK, wears: ['cap'] },
+  { kind: 'acad', name: 'Professor Block', at: corner2d(2, 2), look: BLOCK_LOOK, wears: ['shades'] },
+];
 
 export function isRivalId(v: string): v is RivalId {
   return RIVALS.some((r) => r.id === v);

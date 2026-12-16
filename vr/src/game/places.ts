@@ -40,6 +40,15 @@ export const PLACES: readonly PlaceSpec[] = [
   { id: 'cody', corner: [5, 4], keeper: { name: 'Copycat Cody', look: { skin: '#e0ac69', shirt: '#7c3aed', pants: '#111111', hair: 2, hairColor: '#39ff88' }, wears: ['shades', 'cape'] } },
 ];
 
+/**
+ * The places a district has: all six in Downtown, only Copycat Cody elsewhere, and not even him at
+ * Sunset Shore (spotOn, play.html line 2309: s.any spots appear where DI !== 1, the rest where DI === 0).
+ */
+export function placesIn(district: number): readonly PlaceSpec[] {
+  if (district === 0) return PLACES;
+  return district === 1 ? [] : PLACES.filter((p) => p.id === 'cody');
+}
+
 export function placeById(id: PlaceId): PlaceSpec {
   const p = PLACES.find((x) => x.id === id);
   if (!p) throw new Error(`no place ${id}`);

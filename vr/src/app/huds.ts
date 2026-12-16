@@ -112,6 +112,7 @@ export class Huds implements Feature {
     const p = c.profile;
     const debugTick = c.xr && c.debugVisible && c.stats.frames % 30 === 0;
     // A cheap numeric fingerprint of everything shown, so strings are only built when it changes.
+    // The goal stamp changes with the district and a tour too, so the district line needs no extra term.
     const key = (((((p.coins * 31 + p.blocks) * 31 + p.node.height) * 31 + p.node.pending) * 31 + this.goalStamp()) * 4
       + (c.save.lang === 'et' ? 1 : 0)) * 32 + piecesOwned(p);
     if (key === this.key && !debugTick) return;
@@ -119,8 +120,10 @@ export class Huds implements Feature {
     const goal = c.t('goal', this.goalText());
     const pieces = piecesOwned(p);
     const cap = c.t('piecesN', pieces);
+    const district = c.t(c.district.name);
     if (!c.xr) {
       c.hud.setStats({
+        district,
         coins: c.t('coins', p.coins), blocks: c.t('blocks', p.blocks), chain: c.t('chain', p.node.height),
         goal, cap, capOwned: pieces > 0,
       });
@@ -128,7 +131,7 @@ export class Huds implements Feature {
     }
     const debug = c.debugVisible ? `${c.stats.frameMs.toFixed(1)} ms  ${c.stats.calls} calls  ${c.stats.triangles} tris` : null;
     this.wrist.draw((pt) => paintWrist(pt, (k, ...a) => c.t(k, ...a), {
-      lines: [c.t('coins', p.coins), c.t('blocks', p.blocks), c.t('chain', p.node.height)],
+      lines: [district, c.t('coins', p.coins), c.t('blocks', p.blocks), c.t('chain', p.node.height)],
       goal, cap, capOwned: pieces > 0, debug,
     }));
   }

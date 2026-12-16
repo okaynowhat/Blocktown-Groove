@@ -2,6 +2,9 @@ import { GRID_X, GRID_Y, GRID_Z, MAX_PLACED } from '../world/blocks';
 import { MAX_PENDING, type NodeState } from '../game/node';
 import { ACADEMY_PIECES, DISTRICT_ITEMS, OWNED_ITEMS, type DistrictItemId, type ItemId, type OwnedItemId } from '../game/items';
 import { RIVALS, type RivalId } from '../game/rivals';
+import { DISTRICTS, DISTRICT_IDS, districtAt, districtOpen, type DistrictId } from '../game/districts';
+import { NODE_HOME, buildLayout, nodeTileFree } from '../world/layout';
+import { MAP_H, MAP_W } from '../world/map';
 import { HAIR_COLORS, NAMES, PANTS, SHIRTS, SKINS } from '../game/looks';
 import { CHEST, HUT, KIOSK, newPlaceState, type Chest, type PlaceState } from '../game/places';
 
@@ -16,7 +19,14 @@ export const SAVE_KEY = 'blocktown-groove-vr-v1';
  * are worth something (coins earned, pieces worn), and 0.3.0 would silently drop both and save
  * over them, so the number goes up again: 0.3.0 then leaves a format 4 save alone.
  */
-export const SAVE_FORMAT = 4;
+/**
+ * Format 5 (0.5.0) adds districts: the district each player is in, their placed blocks per
+ * district (the 2D game keeps its builds per district too, s.mods[d]), where their node stands
+ * and whether they carry it, the "district complete" page per district, and the new districts'
+ * pieces and rivals. Placed blocks change shape (a list per district instead of one list), which
+ * 0.4.0 would reset, so the number goes up: 0.4.0 then leaves a format 5 save alone.
+ */
+export const SAVE_FORMAT = 5;
 export const PROFILE_SLOTS = 3;
 /** A new player's blocks, as the 2D game's newSlot() (play.html line 767). */
 export const START_BLOCKS = 10;
@@ -55,8 +65,11 @@ export interface Profile {
   settings: Settings;
   coins: number;
   blocks: number;
-  placed: [number, number, number][];
-  /** Downtown pieces won in the city. */
+  /** The district played in (0 to 3). Where in it is not saved: play starts at its spawn. */
+  d: number;
+  /** Blocks placed, per district. */
+  placed: Record<DistrictId, [number, number, number][]>;
+  /** Pieces won in the districts. */
   items: Record<DistrictItemId, boolean>;
   /** Shop items bought. */
   owned: Record<OwnedItemId, boolean>;
@@ -67,8 +80,8 @@ export interface Profile {
   /** Best score per rival's song. */
   best: Record<RivalId, number>;
   node: NodeState;
-  /** The "Downtown is complete" page has been shown (it waits for the next play if it was missed). */
-  crownSeen: boolean;
+  /** Each district's "complete" page has been shown (it waits for the next play if it was missed). */
+  crownSeen: Record<DistrictId, boolean>;
   /** The Downtown places: the hut's rolls, the vault, the Lightning lane, the board, Cody. */
   fun: PlaceState;
   /** Block Academy: for each of the six courses, one bit per lesson passed (0 to 127). */
@@ -102,17 +115,23 @@ export function newProfile(ni = 0, slot = 0): Profile {
     settings: defaultSettings(),
     coins: 0,
     blocks: START_BLOCKS,
-    placed: [],
+    d: 0,
+    placed: { down: [], shore: [], frost: [], hills: [] },
     items: flags(DISTRICT_ITEMS, false),
     owned: flags(OWNED_ITEMS, false),
     wear: flags(ALL_IDS, true),
     done: flags(RIVAL_IDS, false),
     best: Object.fromEntries(RIVAL_IDS.map((k) => [k, 0])) as Record<RivalId, number>,
-    node: { height: 0, pending: 0, rejected: 0 },
-    crownSeen: false,
+    node: newNode(),
+    crownSeen: flags(DISTRICT_IDS, false),
     fun: newPlaceState(),
     acad: [0, 0, 0, 0, 0, 0],
   };
+}
+
+/** A node standing at its first place in Downtown, with nothing checked yet. */
+export function newNode(): NodeState {
+  return { height: 0, pending: 0, rejected: 0, d: NODE_HOME.district, x: NODE_HOME.x, y: NODE_HOME.y, carry: false };
 }
 
 export function defaultSave(lang: Lang): SaveData {
@@ -172,10 +191,10 @@ function readSettings(v: unknown, issues: Issue[]): Settings {
   }), d);
 }
 
-function readPlaced(v: unknown, issues: Issue[]): [number, number, number][] {
+function readPlaced(v: unknown, name: string, issues: Issue[]): [number, number, number][] {
   if (v === undefined) return [];
   if (!Array.isArray(v)) {
-    issues.push('placed');
+    issues.push(name);
     return [];
   }
   const seen = new Set<string>();
@@ -192,17 +211,54 @@ function readPlaced(v: unknown, issues: Issue[]): [number, number, number][] {
     seen.add(key);
     out.push([c[0], c[1], c[2]]);
   }
-  if (dropped) issues.push('placed');
+  if (dropped) issues.push(name);
   return out;
 }
 
-function readNode(v: unknown, issues: Issue[]): NodeState {
-  const d: NodeState = { height: 0, pending: 0, rejected: 0 };
-  return sub(v, 'node', issues, (o, s) => ({
-    height: clampCount(field(o, 'height', isWhole, 0, s)),
-    pending: field(o, 'pending', (x): x is number => count(x, MAX_PENDING), 0, s),
-    rejected: field(o, 'rejected', isCount, 0, s),
-  }), d);
+function readNode(v: unknown, done: Readonly<Partial<Record<RivalId, boolean>>>, issues: Issue[]): NodeState {
+  const d = newNode();
+  return sub(v, 'node', issues, (o, s) => {
+    const n: NodeState = {
+      height: clampCount(field(o, 'height', isWhole, 0, s)),
+      pending: field(o, 'pending', (x): x is number => count(x, MAX_PENDING), 0, s),
+      rejected: field(o, 'rejected', isCount, 0, s),
+      d: field(o, 'd', (x): x is number => count(x, DISTRICTS.length - 1), d.d, s),
+      // Inside the water border; whether the tile is free is checked when the district is built.
+      x: field(o, 'x', (x): x is number => count(x, MAP_W - 2) && x >= 1, d.x, s),
+      y: field(o, 'y', (x): x is number => count(x, MAP_H - 2) && x >= 1, d.y, s),
+      carry: field(o, 'carry', isBool, d.carry, s),
+    };
+    // A position read only in part is no position, and a node in a district not open yet or on a
+    // tile where it cannot stand could never be reached: back to the first place.
+    const partial = s.some((k) => k === 'd' || k === 'x' || k === 'y');
+    if (partial || !nodePlaceOk(n, done)) {
+      if (!partial) s.push('tile');
+      Object.assign(n, { d: d.d, x: d.x, y: d.y });
+    }
+    return n;
+  }, d);
+}
+
+/** Is the node's saved spot one where it can stand, in a district open to the player? */
+function nodePlaceOk(n: NodeState, done: Readonly<Partial<Record<RivalId, boolean>>>): boolean {
+  if (!districtOpen(done, n.d)) return false;
+  return nodeTileFree(buildLayout(districtAt(n.d), null), n.x, n.y);
+}
+
+/** Placed blocks per district (format 5), or the one list of earlier formats, which were all in Downtown. */
+function readPlacedAll(v: unknown, fmt: number, issues: Issue[]): Record<DistrictId, [number, number, number][]> {
+  const out: Record<DistrictId, [number, number, number][]> = { down: [], shore: [], frost: [], hills: [] };
+  if (fmt < 5) {
+    out.down = readPlaced(v, 'placed', issues);
+    return out;
+  }
+  if (v === undefined) return out;
+  if (!isRecord(v)) {
+    issues.push('placed');
+    return out;
+  }
+  for (const id of DISTRICT_IDS) out[id] = readPlaced(v[id], `placed.${id}`, issues);
+  return out;
 }
 
 function readFlags<K extends string, T>(v: unknown, name: string, keys: readonly K[], ok: (x: unknown) => x is T, d: Record<K, T>, issues: Issue[]): Record<K, T> {
@@ -297,7 +353,7 @@ function readChest(v: unknown, issues: Issue[]): Chest | null {
 }
 
 /** Checks every field of one profile; a bad field falls back to its default and is listed. */
-export function validateProfile(raw: Record<string, unknown>, issues: Issue[]): Profile {
+export function validateProfile(raw: Record<string, unknown>, issues: Issue[], fmt = SAVE_FORMAT): Profile {
   const d = newProfile();
   const done = readFlags(raw['done'], 'done', RIVAL_IDS, isBool, d.done, issues);
   const best = readFlags(raw['best'], 'best', RIVAL_IDS, isWhole, d.best, issues);
@@ -315,23 +371,42 @@ export function validateProfile(raw: Record<string, unknown>, issues: Issue[]): 
     settings: readSettings(raw['settings'], issues),
     coins: readCoins(raw, issues),
     blocks: clampCount(field(raw, 'blocks', isWhole, d.blocks, issues)),
-    placed: readPlaced(raw['placed'], issues),
+    d: readDistrict(raw, done, issues),
+    placed: readPlacedAll(raw['placed'], fmt, issues),
     items: readFlags(raw['items'], 'items', DISTRICT_ITEMS, isBool, d.items, issues),
     owned,
     wear: readFlags(raw['wear'], 'wear', ALL_IDS, isBool, d.wear, issues),
     done,
     best,
-    node: readNode(raw['node'], issues),
-    // Saves from before this field existed: a player who had beaten the boss has seen the page.
-    crownSeen: field(raw, 'crownSeen', isBool, done.boss, issues),
+    node: readNode(raw['node'], done, issues),
+    crownSeen: readCrowns(raw['crownSeen'], done, issues),
     fun: readPlaces(raw['fun'], issues),
     acad,
   };
 }
 
+/** The district played in: one that exists and is open to this player (a closed one is Downtown). */
+function readDistrict(raw: Record<string, unknown>, done: Record<RivalId, boolean>, issues: Issue[]): number {
+  const v = field(raw, 'd', (x): x is number => count(x, DISTRICTS.length - 1), 0, issues);
+  if (districtOpen(done, v)) return v;
+  issues.push('d');
+  return 0;
+}
+
+/**
+ * Which "district complete" pages were shown. Earlier formats had one flag for Downtown; a page
+ * not yet recorded counts as seen when that district's boss was already beaten (as 0.2.0 did).
+ */
+function readCrowns(v: unknown, done: Record<RivalId, boolean>, issues: Issue[]): Record<DistrictId, boolean> {
+  const d = Object.fromEntries(DISTRICTS.map((x) => [x.id, done[x.bossId]])) as Record<DistrictId, boolean>;
+  if (typeof v === 'boolean') return { ...d, down: v };
+  return readFlags(v, 'crownSeen', DISTRICT_IDS, isBool, d, issues);
+}
+
 /** Format 2: the language, the current slot and three profiles (each may be empty). */
 export function validateSave(raw: Record<string, unknown>, fallbackLang: Lang): { data: SaveData; issues: Issue[] } {
   const issues: Issue[] = [];
+  const fmt = typeof raw['fmt'] === 'number' ? raw['fmt'] : SAVE_FORMAT;
   const lang = field(raw, 'lang', (x): x is Lang => oneOf(x, ['en', 'et'] as const), fallbackLang, issues);
   const cur = field(raw, 'cur', (x): x is number => count(x, PROFILE_SLOTS - 1), 0, issues);
   const slots: (Profile | null)[] = [null, null, null];
@@ -344,7 +419,7 @@ export function validateSave(raw: Record<string, unknown>, fallbackLang: Lang): 
         return;
       }
       const inner: Issue[] = [];
-      slots[i] = validateProfile(s, inner);
+      slots[i] = validateProfile(s, inner, fmt);
       for (const k of inner) issues.push(`slots.${i}.${k}`);
     });
   } else if (rawSlots !== undefined) {
@@ -365,8 +440,8 @@ export function migrateV1(raw: Record<string, unknown>, fallbackLang: Lang): { d
   p.coins = readCoins(raw, issues);
   // 0.1.0 started players with 20 blocks; keep whatever they had.
   p.blocks = clampCount(field(raw, 'blocks', isWhole, 20, issues));
-  p.placed = readPlaced(raw['placed'], issues);
-  p.node = readNode(raw['node'], issues);
+  p.placed.down = readPlaced(raw['placed'], 'placed', issues);
+  p.node = readNode(raw['node'], {}, issues);
   p.items.cap = readFlags(raw['items'], 'items', ['neonCap'] as const, isBool, { neonCap: false }, issues).neonCap;
   p.done.r1 = readFlags(raw['wins'], 'wins', ['r1'] as const, isCount, { r1: 0 }, issues).r1 > 0;
   p.best.r1 = clampCount(readFlags(raw['best'], 'best', ['r1'] as const, isWhole, { r1: 0 }, issues).r1);

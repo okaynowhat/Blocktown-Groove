@@ -12,7 +12,7 @@
 import { Vector3, type Group } from 'three';
 import { makeRng, type Rng } from '../core/rng';
 import {
-  CHEST, KIOSK, PLACES, buryChest, chestWords, closeLane, codyHere, codyNo, codyYes, dieFace, digChest, finishSlowBuy, hutReward, hutRoll,
+  CHEST, KIOSK, PLACES, placesIn, buryChest, chestWords, closeLane, codyHere, codyNo, codyYes, dieFace, digChest, finishSlowBuy, hutReward, hutRoll,
   isPlaceId, laneBuy, markTried, laneRefund, mineToday, newBoard, openLane, openVault, pickNote, placeById, startSlowBuy, stampOf,
   type Board, type PlaceId, type PlaceMsg, type PlaceWallet,
 } from '../game/places';
@@ -86,19 +86,49 @@ export class PlacesFeature implements Feature {
   /** The node key is being carried (from the node to the vault). */
   carryingKey = false;
   /** The node, where its key hangs. */
-  private readonly nodeAt: { x: number; z: number };
+  private readonly nodeAt = { x: 0, z: 0 };
 
   constructor(private readonly core: Core, private readonly cast: Cast) {
     for (const p of PLACES) this.at.set(p.id, spotToWorld(corner2d(...p.corner)));
     const hut = this.where('hut');
     this.die = new BigDie(hut.x + DIE_OFFSET.x, hut.z + DIE_OFFSET.z);
     this.signs = new PlaceSigns(PLACES.map((p) => ({ id: p.id, ...this.where(p.id), keeper: p.keeper !== null })));
-    this.nodeAt = { x: core.layout.node.x * 2 + 1, z: core.layout.node.y * 2 + 1 };
-    // The key hangs on the node machine's street-facing side.
-    this.keyAtNode.position.set(this.nodeAt.x + KEY_HOOK.x, KEY_HOOK.y, this.nodeAt.z + KEY_HOOK.z);
     this.keyInHand.visible = false;
     this.panel.visible = false;
     core.scene.add(this.die.mesh, this.signs.mesh, this.keyAtNode, this.panel.mesh);
+    this.district();
+  }
+
+  /** The places of the district on show (all six in Downtown, Cody alone in most others). */
+  private readonly here = new Set<PlaceId>();
+
+  /**
+   * Another district: only its places are there (spotOn), and the node key hangs at the node,
+   * wherever the player has put it, but only in Downtown (the 2D keysOf counts the node key only
+   * when the node stands in Downtown, play.html line 2272).
+   */
+  district(): void {
+    this.close();
+    this.here.clear();
+    for (const p of placesIn(this.core.district.index)) this.here.add(p.id);
+    for (const p of PLACES) this.signs.show(p.id, this.here.has(p.id));
+    this.nodeMoved();
+  }
+
+  /** The node stands somewhere else now: its key's hook goes with it, on a side with open ground. */
+  nodeMoved(): void {
+    const node = this.core.layout.node;
+    if (!node) return;
+    Object.assign(this.nodeAt, { x: node.x * 2 + 1, z: node.y * 2 + 1 });
+    // The street-facing side at the node's first place; elsewhere the first of the four sides that is open.
+    const sides = [[KEY_HOOK.x, KEY_HOOK.z], [-KEY_HOOK.x, KEY_HOOK.z], [KEY_HOOK.x, -KEY_HOOK.z], [-KEY_HOOK.x, -KEY_HOOK.z]] as const;
+    const side = sides.find(([dx, dz]) => !this.core.solidAt(this.nodeAt.x + dx * 1.6, this.nodeAt.z + dz * 1.6)) ?? sides[0];
+    this.keyAtNode.position.set(this.nodeAt.x + side[0], KEY_HOOK.y, this.nodeAt.z + side[1]);
+  }
+
+  /** Is the node key's hook in this district (Downtown, with the node standing in it)? */
+  private get hookHere(): boolean {
+    return this.core.district.index === 0 && this.core.layout.node !== null && !this.core.tour;
   }
 
   private where(id: PlaceId): { x: number; z: number } {
@@ -200,7 +230,7 @@ export class PlacesFeature implements Feature {
   /** The node key can be taken when the vault has not been opened today and nothing else runs. */
   keyAvailable(): boolean {
     const c = this.core;
-    return c.hasProfile && !this.carryingKey && c.modes.activity === 'none' && c.profile.fun.vault !== this.day();
+    return c.hasProfile && this.hookHere && !this.carryingKey && c.modes.activity === 'none' && c.profile.fun.vault !== this.day();
   }
 
   /** What the node panel offers for the key: take it, put it back, or nothing. */
@@ -245,7 +275,8 @@ export class PlacesFeature implements Feature {
     const parts = id.split(':');
     if (parts[1] === 'open') {
       const p = parts[2] ?? '';
-      if (isPlaceId(p)) this.openPlace(p);
+      // Only a place of the district on show, and never on a tour (spotOn).
+      if (isPlaceId(p) && this.here.has(p) && !this.core.tour) this.openPlace(p);
       return true;
     }
     if (parts[1] === 'close') {
@@ -423,10 +454,10 @@ export class PlacesFeature implements Feature {
   update(dt: number): void {
     const c = this.core;
     this.die.update(dt);
-    const showKey = c.hasProfile && c.profile.fun.vault !== this.day() && !this.carryingKey;
+    const showKey = c.hasProfile && this.hookHere && c.profile.fun.vault !== this.day() && !this.carryingKey;
     // In VR a hand at the hook takes the key, and brings it back there; it must move away in between.
     if (c.xr && c.hasProfile && c.modes.mode === 'play') {
-      const d = this.nearestHand(this.keyAtNode.position);
+      const d = this.hookHere || this.carryingKey ? this.nearestHand(this.keyAtNode.position) : Infinity;
       if (d > KEY_GRAB + 0.2) this.keyArmed = true;
       else if (d < KEY_GRAB && this.keyArmed) {
         if (this.carryingKey) this.putKeyBack();
@@ -435,8 +466,8 @@ export class PlacesFeature implements Feature {
     }
     // Small things far away are not drawn (each would cost a draw call for a few pixels).
     this.keyAtNode.visible = showKey && near(c.head, this.keyAtNode.position, NEAR_DRAW);
-    this.die.mesh.visible = this.die.tumbling || near(c.head, this.die.mesh.position, NEAR_DRAW);
-    this.signs.show('cody', this.codyIsHere());
+    this.die.mesh.visible = this.here.has('hut') && (this.die.tumbling || near(c.head, this.die.mesh.position, NEAR_DRAW));
+    this.signs.show('cody', this.here.has('cody') && this.codyIsHere());
     this.holdKey();
     const id = this.open;
     if (!id) return;

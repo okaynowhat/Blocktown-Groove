@@ -1,6 +1,7 @@
 import { BEAT } from '../game/chart';
 import { PausableClock } from './clock';
-import { DOWNTOWN_SONG, stepVoices, type Voice } from '../game/song';
+import { stepVoices, type SongPattern, type Voice } from '../game/song';
+import { DOWNTOWN } from '../game/districts';
 
 const STEP = BEAT / 4;
 const BAR = BEAT * 4;
@@ -11,12 +12,15 @@ export type Sfx = 'hit' | 'miss' | 'coin' | 'block' | 'win' | 'click';
 export type MusicLevel = 'city' | 'battle';
 
 /**
- * Web Audio synth and game clock. Music is the 2D game's Downtown groove, synthesised live.
+ * Web Audio synth and game clock. Music is the 2D game's groove of the district on show (the 2D
+ * schedStep plays D.song, in the city and in battles alike), synthesised live.
  * While the audio clock runs, it is the battle clock too, so arrows stay in time with the beat;
  * if audio never starts (blocked or missing), a pausable performance clock is used instead.
  */
 export class AudioEngine {
   private ac: AudioContext | null = null;
+  /** The song of the district on show (set when a district is shown). */
+  song: SongPattern = DOWNTOWN.song;
   private master: GainNode | null = null;
   private music: GainNode | null = null;
   private noiseBuf: AudioBuffer | null = null;
@@ -125,7 +129,7 @@ export class AudioEngine {
     if (this.musicT0 + this.nextStep * STEP < now - 0.1) this.nextStep = Math.ceil((now - this.musicT0) / STEP);
     while (this.musicT0 + this.nextStep * STEP < now + LOOKAHEAD) {
       const t = this.clock.toRaw(this.musicT0 + this.nextStep * STEP);
-      for (const v of stepVoices(DOWNTOWN_SONG, this.nextStep, this.voices)) this.play(v, t, this.music);
+      for (const v of stepVoices(this.song, this.nextStep, this.voices)) this.play(v, t, this.music);
       this.nextStep++;
     }
   }

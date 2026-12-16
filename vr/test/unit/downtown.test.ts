@@ -1,5 +1,7 @@
 /** The 0.2.0 Downtown rules: story, the Shrinking Dance Floor, deliveries, the shop, players and modes. */
+import { downtownLayout } from './world';
 import { describe, expect, it } from 'vitest';
+import { DISTRICTS, DOWNTOWN } from '../../src/game/districts';
 import { ModeMachine } from '../../src/app/modes';
 import { freeplayPage, type T } from '../../src/app/pages';
 import { DANCER_SPACE, WANDER_SPEED, leaveStep, pickDancerSpot, stepDancer } from '../../src/game/zoneDancers';
@@ -12,7 +14,7 @@ import { ALL_ITEMS, isItemId, priceOf } from '../../src/game/items';
 import { NAMES, PART_SIZES, lookOf, stepName, stepPart } from '../../src/game/looks';
 import { MAX_PENDING } from '../../src/game/node';
 import { applyBattleResult } from '../../src/game/progress';
-import { NPCS, RIVALS, corner2d, rivalById, rivalWears, spotTile, spotToWorld } from '../../src/game/rivals';
+import { DOWNTOWN_NPCS as NPCS, DOWNTOWN_RIVALS as RIVALS, corner2d, rivalById, rivalWears, spotTile, spotToWorld } from '../../src/game/rivals';
 import { shopAct } from '../../src/game/shop';
 import { bossReady, freeplayOpen, piecesOwned, storyGate, storyStep, wornItems } from '../../src/game/story';
 import {
@@ -21,7 +23,7 @@ import {
 import { chooseProfile, createProfile, deleteProfile, nameOf } from '../../src/save/profiles';
 import { COIN_CAP, defaultSave, newProfile, type Profile } from '../../src/save/schema';
 import { PANEL_SIZES } from '../../src/ui/panelSizes';
-import { buildLayout, obstacleAt } from '../../src/world/layout';
+import { obstacleAt } from '../../src/world/layout';
 import { Tile, genDowntown, tileAt } from '../../src/world/map';
 
 const win = (p: Profile, id: 'r1' | 'r2' | 'r3' | 'boss') => applyBattleResult(p, rivalById(id), 'story', true, 1000, 'A');
@@ -29,17 +31,34 @@ const win = (p: Profile, id: 'r1' | 'r2' | 'r3' | 'boss') => applyBattleResult(p
 describe('story', () => {
   it('goes rivals, then the event, then the boss, then done', () => {
     const p = newProfile();
-    expect(storyStep(p)).toEqual({ kind: 'rivals', beaten: 0 });
+    expect(storyStep(p, DOWNTOWN)).toEqual({ kind: 'rivals', beaten: 0 });
     win(p, 'r2');
-    expect(storyStep(p)).toEqual({ kind: 'rivals', beaten: 1 });
+    expect(storyStep(p, DOWNTOWN)).toEqual({ kind: 'rivals', beaten: 1 });
     win(p, 'r1');
     win(p, 'r3');
-    expect(storyStep(p)).toEqual({ kind: 'event' });
+    expect(storyStep(p, DOWNTOWN)).toEqual({ kind: 'event' });
     applyZoneWin(p);
-    expect(storyStep(p)).toEqual({ kind: 'boss' });
+    expect(storyStep(p, DOWNTOWN)).toEqual({ kind: 'boss' });
     win(p, 'boss');
-    expect(storyStep(p)).toEqual({ kind: 'done' });
+    // Then the ferry to Sunset Shore, the next district (objFerryTo).
+    expect(storyStep(p, DOWNTOWN)).toEqual({ kind: 'ferry', to: DISTRICTS[1] });
     expect(p.items.crown).toBe(true);
+  });
+
+  it('after a district is won, points to the first district whose boss is not beaten; done only with all four (review 0.5.0, finding 2)', () => {
+    const p = newProfile();
+    for (const d of DISTRICTS) for (const r of d.rivals) p.done[r.id] = true;
+    for (const d of DISTRICTS) for (const k of d.items) p.items[k] = true;
+    // Downtown and Sunset Shore won, Frosty Harbour and Lightning Hills not: both point to Frosty Harbour.
+    p.done.fboss = false;
+    p.done.hboss = false;
+    expect(storyStep(p, DISTRICTS[0]!)).toEqual({ kind: 'ferry', to: DISTRICTS[2] });
+    expect(storyStep(p, DISTRICTS[1]!)).toEqual({ kind: 'ferry', to: DISTRICTS[2] });
+    // Frosty Harbour won too: everyone points to Lightning Hills, never "all four" yet.
+    p.done.fboss = true;
+    for (const d of DISTRICTS.slice(0, 3)) expect(storyStep(p, d)).toEqual({ kind: 'ferry', to: DISTRICTS[3] });
+    p.done.hboss = true;
+    for (const d of DISTRICTS) expect(storyStep(p, d)).toEqual({ kind: 'done' });
   });
 
   it('lets rivals be beaten in any order, but only once in the story', () => {
@@ -56,9 +75,9 @@ describe('story', () => {
     const boss = rivalById('boss');
     expect(storyGate(p, boss)).toBe('needs');
     p.items.cap = p.items.shades = p.items.jacket = true;
-    expect(bossReady(p)).toBe(false);
+    expect(bossReady(p, DOWNTOWN)).toBe(false);
     p.items.shoes = true;
-    expect(bossReady(p)).toBe(true);
+    expect(bossReady(p, DOWNTOWN)).toBe(true);
     // Taking a piece off does not matter: owning it does.
     p.wear.cap = false;
     expect(storyGate(p, boss)).toBe('ok');
@@ -253,9 +272,10 @@ describe('wardrobe and shop', () => {
   });
 
   it('knows every item and its price', () => {
-    expect(ALL_ITEMS.length).toBe(16);
+    expect(ALL_ITEMS.length).toBe(31);
     expect(isItemId('visor')).toBe(true);
-    expect(isItemId('straw')).toBe(false);
+    expect(isItemId('straw')).toBe(true);
+    expect(isItemId('stormcape')).toBe(false);
     expect(isItemId(3)).toBe(false);
     expect(priceOf('visor')).toBe(60);
     expect(priceOf('cap')).toBeNull();
@@ -376,7 +396,7 @@ describe('reach and reading distance of the 0.2.0 panels (C-rules, 140 cm child)
   });
 
   it('talk panels and the wardrobe always have an open side from wherever the player can talk', () => {
-    const layout = buildLayout();
+    const layout = downtownLayout();
     const solid = (x: number, z: number) => obstacleAt(layout, Math.floor(x / 2), Math.floor(z / 2)) > 0;
     const cases: [string, { x: number; z: number }, number, number][] = [
       ...[...RIVALS, ...NPCS].map((c): [string, { x: number; z: number }, number, number] => [c.name, spotToWorld(c.at), TALK_SIDE, PANEL_SIZES.sam.widthM / 2]),
@@ -453,7 +473,7 @@ describe('reach and reading distance of the 0.2.0 panels (C-rules, 140 cm child)
 });
 
 describe('DJ Zone dancers (review 5)', () => {
-  const layout = buildLayout();
+  const layout = downtownLayout();
   const solid = (x: number, z: number) => obstacleAt(layout, Math.floor(x / 2), Math.floor(z / 2)) > 0;
 
   it('stand only on free ground and never near the player', () => {
@@ -513,10 +533,12 @@ describe('activities and battles (review 3, 7)', () => {
     const p = newProfile();
     p.done.r1 = true;
     const t: T = (k) => k;
-    const busy = freeplayPage(t, p, true);
+    const busy = freeplayPage(t, p, true, 0);
     expect(busy.lines).toEqual(['busyNow']);
-    expect(busy.rows.every((r) => r.options.every((o) => o.disabled))).toBe(true);
-    expect(freeplayPage(t, p, false).rows[0]!.options[0]!.disabled).toBe(false);
+    // The first row only switches districts; the songs below it are all off.
+    expect(busy.rows.slice(1).every((r) => r.options.every((o) => o.disabled))).toBe(true);
+    expect(freeplayPage(t, p, false, 0).rows[1]!.options[0]!.disabled).toBe(false);
+    expect(freeplayPage(t, p, false, 2).rows.slice(1).map((r) => r.label)).toEqual(['notYet', 'notYet', 'notYet', 'notYet']);
   });
 });
 

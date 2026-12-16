@@ -14,7 +14,7 @@ export const PANEL_SIZES = {
   dialog: { widthM: 1.5, heightM: 1.2, pxPerM: 800, distanceM: 1.6 },
   // Read from up to hypot(NEAR_MAX, TALK_SIDE, PANEL_DROP) = 1.91 m (placement.ts).
   sam: { widthM: 1.1, heightM: 0.62, pxPerM: 700, distanceM: 1.95 },
-  node: { widthM: 1.3, heightM: 1.25, pxPerM: 800, distanceM: 1.6 },
+  node: { widthM: 1.3, heightM: 1.4, pxPerM: 800, distanceM: 1.6 },
   wrist: { widthM: 0.24, heightM: 0.2, pxPerM: 2600, distanceM: 0.45 },
   battle: { widthM: 1.5, heightM: 0.8, pxPerM: 700, distanceM: 2.0 },
   toast: { widthM: 1.4, heightM: 0.42, pxPerM: 700, distanceM: 1.7 },
@@ -22,13 +22,15 @@ export const PANEL_SIZES = {
   zone: { widthM: 1.0, heightM: 0.4, pxPerM: 500, distanceM: 2.5 },
   lid: { widthM: 0.26, heightM: 0.13, pxPerM: 600, distanceM: 0.5 },
   // Read from up to hypot(NEAR_MAX, SHOP_SIDE, PANEL_DROP) = 1.94 m (placement.ts).
-  // Tall enough for the academy tab's six pieces.
-  shop: { widthM: 1.3, heightM: 1.4, pxPerM: 800, distanceM: 1.95 },
+  // Tall enough for two rows of tabs and the academy tab's six pieces.
+  shop: { widthM: 1.5, heightM: 1.55, pxPerM: 800, distanceM: 1.95 },
   // The Block Academy board: placed 1.6 to 1.9 m from the eye (CLASS_DISTS) and 0.1 m below it, so
   // read from at most hypot(1.9, 0.1) plus a step of the player's: 1.95 m.
   board: { widthM: 1.7, heightM: 1.5, pxPerM: 700, distanceM: 1.95 },
   // A place's panel, placed like the wardrobe (on the open side, up to 1.94 m away).
   place: { widthM: 1.4, heightM: 1.3, pxPerM: 800, distanceM: 1.95 },
+  // Captain Coral's district guide, placed like a place's panel beside him (up to 1.95 m away).
+  guide: { widthM: 1.7, heightM: 1.8, pxPerM: 700, distanceM: 1.95 },
 } as const satisfies Record<string, PanelSize>;
 
 /**

@@ -9,15 +9,22 @@ export const BUILD_REACH = 6;
 
 const blockHit = emptyHit();
 
-/** Placing and breaking blocks: the grid of the current player, its meshes and the build ray. */
+/**
+ * Placing and breaking blocks: the grid of the current player in the district on show, its meshes
+ * and the build ray. Each district keeps its own blocks, as the 2D game keeps s.mods per district.
+ */
 export class Building implements Feature {
   readonly meshes = new BlockMeshes();
   private readonly target: [number, number, number] = [0, 0, 0];
   private readonly placeCtx: PlaceContext;
   private readonly rayWorld;
+  /** Whose blocks, and which district's, the grid holds now (null before any are loaded). */
+  private loadedFor: { profile: object; district: string } | null = null;
+  private droppedCount = 0;
 
   constructor(private readonly core: Core) {
     this.placeCtx = { layout: core.layout, grid: core.grid, player: core.head, reserved: core.layout.reserved };
+    this.syncContext();
     this.rayWorld = {
       hasBlock: (x: number, y: number, z: number) => core.grid.has(x, y, z),
       obstacle: (tx: number, ty: number) => core.obstacle(tx, ty),
@@ -28,29 +35,53 @@ export class Building implements Feature {
   /**
    * Fills the grid from the current player's save, keeping only blocks the placement rules
    * allow. Blocks that had to go are given back to the player's supply, once: the cleaned list
-   * is written back to the save at once. Returns how many.
+   * is written back to the save at once; takeDropped() says how many.
    */
-  adoptPlaced(): number {
+  adoptPlaced(): void {
+    this.syncContext();
     if (!this.core.hasProfile) {
+      this.loadedFor = null;
       this.core.grid.clear();
       this.meshes.sync(this.core.grid);
-      return 0;
+      return;
     }
-    const { grid, dropped } = rebuildPlaced(this.core.layout, this.core.profile.placed, this.core.layout.reserved);
+    const { grid, dropped } = rebuildPlaced(this.core.layout, this.core.profile.placed[this.core.district.id], this.core.layout.reserved);
     this.core.grid.clear();
     for (const [x, y, z] of grid.cells()) this.core.grid.add(x, y, z);
     this.core.profile.blocks += dropped;
+    this.droppedCount += dropped;
+    this.loadedFor = { profile: this.core.profile, district: this.core.district.id };
     if (dropped > 0) {
       this.writeBack();
       this.core.persist();
     }
     this.meshes.sync(this.core.grid);
-    return dropped;
   }
 
-  /** Copies the grid into the current player's save. */
+  /** How many blocks adoption has given back since this was last asked (the boot warning). */
+  takeDropped(): number {
+    const n = this.droppedCount;
+    this.droppedCount = 0;
+    return n;
+  }
+
+  /** Copies the grid into the current player's save, for the district on show. */
   writeBack(): void {
-    if (this.core.hasProfile) this.core.profile.placed = this.core.grid.cells().map(([x, y, z]) => [x, y, z]);
+    const c = this.core;
+    // Only the blocks this grid was loaded with go back, to the same player and district.
+    if (!c.hasProfile || this.loadedFor?.profile !== c.profile || this.loadedFor.district !== c.district.id) return;
+    c.profile.placed[c.district.id] = c.grid.cells().map(([x, y, z]) => [x, y, z]);
+  }
+
+  /** The placement rules follow the district on show (its layout and the tiles kept clear in it). */
+  private syncContext(): void {
+    this.placeCtx.layout = this.core.layout;
+    this.placeCtx.reserved = this.core.layout.reserved;
+  }
+
+  /** Another district is on show: its own blocks are loaded (the blocks of the one left were written back before). */
+  district(): void {
+    this.adoptPlaced();
   }
 
   reset(): void {

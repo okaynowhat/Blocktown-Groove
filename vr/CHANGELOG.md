@@ -4,6 +4,76 @@ All notable changes to Blocktown Groove VR are recorded here. This app has its o
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-16
+
+"Districts two to four": Sunset Shore, Frosty Harbour and Lightning Hills, reached by Captain Coral's district guide. Like the releases before it, it has not been run on a real headset; everything VR was tested only in headless Chromium and the IWER emulator (see Known limits).
+
+### Added
+
+Districts
+- Three more districts, built from the 2D game's own map rules (`genShore`, `genFrost`, `genHills` in `vr/src/world/map.ts`), each with its own sky, fog, ground colours, spawn, Captain Coral landing, song and characters. The districts are data (`vr/src/game/districts.ts`): one list of four entries that the layout, the cast, the story, the save and the guide all read. Only one district's city mesh exists at a time; the old one is freed when you travel (ten round trips leave no geometry or texture behind in the renderer's counts).
+- A district opens when the previous district's boss is beaten (the "crown"): Sunset Shore after Downtown, Frosty Harbour after the Shore, Lightning Hills after Frosty Harbour. Each district has three rivals (a piece and 20 coins each), an event (the fourth piece the first time, 15 coins every time), a boss who dances once the four pieces are owned (the crown), its own delivery job, Stylist Sky, Marshal Max and Foreman Flo where the 2D map puts them, and Captain Coral at the ferry. Professor Block is in Downtown, Frosty Harbour and Lightning Hills (the 2D Shore has none), and the goal line says where he is.
+- The goal line points to the first district whose boss is not beaten yet, and says all four are ruled only when they are. A "district complete" page is shown once per district and remembered.
+- Songs: each district plays its own 2D song in the city and in its battles. Freeplay has a tab per district (the songs you have beaten, played to the song of the district you are in as in 2D); a song from another district brings its rival along as a guest figure.
+
+Travel
+- Captain Coral's guide: a panel (1.7 m by 1.8 m) with one card per district (a small map, "n of 5" pieces won, and Travel here, Here or Take a tour) and a line that more districts come later. Open it by talking to Coral (A, X or E); it closes if you walk more than 5.5 m away, and it opens only when no other activity is running.
+- In VR travel is a fade, not a ride: the view fades to black, stays dark for 1.4 seconds behind a calm "Sailing" panel that is drawn once and placed once in front of you (it does not follow your head), the district is swapped while it is dark, and the view fades in at Coral's landing, facing the clearest of the eight compass directions (at least 6 m open on all three new districts). On desktop the trip is immediate.
+- Nothing moves you during a trip: walking and teleport are off, any teleport that was aimed is cancelled first, and no activity can start (the new `travel` activity). Taking the headset off or opening the menu brings the view back and the trip waits; leaving VR, switching player, or another browser tab changing the player calls the trip off and you stay in your own district. On arrival the unlock is checked again, and a district that is no longer open is only toured.
+- The new district's textures are sent to the graphics card while the view is dark (`uploadShown`), so the first lit frame does not stall on them. Swapping a district took 7 to 22 ms in the emulator.
+- Tours: a district that is not open can be looked round. There are no battles, events, deliveries or building, the node cannot be put down, and nothing is saved (your saved district stays the one you were in). Coral brings you home from a tour.
+
+Events on foot (`vr/src/game/hunt.ts`, `vr/src/app/huntFeature.ts`)
+- Sunset Shore: Lifeguard Lulu's shell hunt (10 shells on the sand, piece Wave Sandals). Frosty Harbour: Keeper Kai's lantern run (8 lanterns, Ice Skates). Lightning Hills: Miner Mila's payment rush (10 payments, Node Boots).
+- The 2D times are multiplied so that every run can be walked at 1.5 m/s along streets: shells 50 s by 3.5 (175 s), lanterns 75 s by 3 (225 s), payments 60 s by 4.6 (276 s). Things to collect stand still with a faint beam above them and are collected by walking within 1.75 m (the 2D 28 pixels). Shells and payments vanish; lanterns stay lit. The things are one instanced mesh each.
+- Spots are chosen as in 2D but skip your placed blocks, the node, solid tiles and the tiles kept clear (people, places, the spawn and the ferry landing); the lantern tiles are kept clear of blocks. Running out of time ends the run calmly and pays nothing.
+- Deliveries in every district (ice cream at the Shore, cocoa at the Harbour, parcels in the Hills). The time is twice the 2D one on foot, and 2.6 times in Lightning Hills, whose 2D clock is shorter. All use the one box model.
+
+Battles
+- The twists of the 2D bosses and rivals: double arrows (all three districts) and, in Lightning Hills, arrows that speed up with the combo (up to 1.6 times). All four Frosty Harbour dancers have the snow twist (see Deviations).
+- Chart making, pad layout, judging and scoring are unchanged from earlier versions.
+
+The node and places
+- The node can be carried: its panel has a Carry button, a small copy rides in your other hand, and A, X or E puts it down on the free tile about 2 m ahead in any open district (not on a tour). Where it stands is saved per district and tile (`node.d`, `x`, `y`, `carry`). The vault key counts only when the node stands in Downtown and is not carried.
+- Places follow the 2D rule: Downtown has all six, Sunset Shore none, Frosty Harbour and Lightning Hills only Copycat Cody. DJ Zone's event is Downtown's only.
+- Stylist Sky's wardrobe has a tab for each district's pieces (outfit pieces now counted out of 31), and the new pieces are drawn on the figure.
+
+Tools and tests
+- `scripts/make-district-strings.mjs` generates `src/i18n/districtStrings.ts` from `play.html`; the parity fixture covers all four districts; `test/unit/districts.test.ts`, `test/unit/hunt.test.ts` and `test/e2e/districts.mjs` are new; `E2E_ONLY=districts` runs only the 0.5.0 checks and `E2E_PART=migrate|travel|story|panels|vr|vrTour` one part of them. The build run reported 2,165 unit tests and 384 end-to-end checks (not re-run for this document); the whole end-to-end run takes about 30 minutes.
+
+### Changed
+
+- Save format 5: `placed` is a record of four lists (`down`, `shore`, `frost`, `hills`) instead of one list, and each player gains `d` (the district played in), `crownSeen` (one flag per district, replacing the single flag) and the node's `d`, `x`, `y` and `carry`. A format 1 to 4 save is converted with everything kept, after its original text is copied to a backup once; the old blocks become Downtown's. A 0.4.0 build reads format 5 as newer and leaves it alone.
+- A node position that is not open to the player or not a free tile is sent home to its first place in Downtown and listed as the issue `node.tile`.
+- The Downtown ferry landing tile is now reserved. A 0.4.0 block that stood on it is given back to your supply, and the start screen says the save was repaired.
+- The guide, the goals and the wardrobe now speak of four districts and "more later"; "car" wording from the 2D texts is replaced in VR, which has no cars.
+- Bundle size: 891 KiB (840 KiB in 0.4.0).
+
+### Fixed
+
+- None recorded for this release.
+
+### Deviations from the 2D game
+
+- In Lightning Hills the arrow speed-up eases in over about 0.3 seconds instead of changing at once, so a miss after a long combo does not make every arrow jump nearer.
+- Frosty Harbour's snow gusts, which flash white over the arrows in 2D, are replaced by a few flakes drifting past beside the track for about 2 seconds at a time. The city's snow overlay is not ported. Ice is only a look: nothing slides you.
+- The goal line names the first unwon district for the ferry and says all four are ruled only when they are; the 2D text can say all is done while a later crown is unwon.
+- Professor Block is in Downtown, Frosty Harbour and Lightning Hills, as in 2D (no Professor Block in the Shore), and Copycat Cody follows the 2D rule.
+- Events are long enough to walk, travel is a fade, and during events and deliveries the goal line shows the count and no seconds in VR (the desktop view shows seconds).
+- Frosty Harbour's card in the guide has VR's own text, and the guide shows four districts plus "more later".
+
+### Known limits
+
+- **Never run on a real headset.** Only headless desktop Chromium and the IWER WebXR emulator (an emulated Quest 3) were used. Frame rate on Quest 2 (target 72 fps) is unverified. The heaviest VR scene measured was a Frosty Harbour battle at 56 of the 60 draw calls the end-to-end budget allows (about 43,000 triangles), in software rendering, which says little about a Quest.
+- The Estonian text of VR's own strings (the Sailing panel, the node carrying, the events' goal lines, the tour lines) is the author's own translation and has not been read by a native speaker. The strings copied from the 2D game are the 2D game's own.
+- The guide panel is tall (1.8 m). Its bottom row sits about 28 degrees below eye level at the panel's farthest distance and lower when you stand close; whether that is comfortable on a headset is unchecked.
+- One end-to-end check, the notice board one ("a real stamp is not the fake, and a new board comes"), failed intermittently in an earlier release; it has not recurred and its cause is still not known.
+- Four districts of the 2D game's ten, without their cars. Not in this version: the other six districts and their songs, cars and driving, companions, quests, seasons and all online play.
+- Touch controllers are required in VR. Hand tracking is not supported.
+- Only placed blocks can be broken, not the city's buildings. The save is separate from the 2D game's save.
+- On desktop only keyboard and mouse are supported, and browsers do not offer VR on `file://` pages.
+- Texts are drawn with the system font. How it looks on the headset's font is unverified.
+
 ## [0.4.0] - 2026-12-15
 
 "Block Academy": Professor Block's open-air classroom in Downtown, with all six courses of the 2D game's academy. Like the releases before it, it has not been run on a real headset; everything VR was tested only in headless Chromium and the IWER emulator (see Known limits).

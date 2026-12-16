@@ -1,7 +1,7 @@
 import { Group, Vector3 } from 'three';
 import type { AudioEngine } from '../audio/audio';
 import type { Figure } from '../world/figure';
-import { LANE_NAMES, generateChart, type Lane } from './chart';
+import { LANE_NAMES, adjSpeed, easeSpeed, generateChart, type Lane } from './chart';
 import {
   battleEndTime, gradeOf, isWin, newBattleScore, pressLane, sweepMisses, type BattleScore, type Grade, type Judgement,
 } from './judge';
@@ -34,6 +34,18 @@ type Phase = 'off' | 'playing' | 'result';
 const local = new Vector3();
 
 /**
+ * The 2D hints for a rival's twists, shown before the first arrow (play.html lines 3247 to 3254):
+ * double arrows, snow (VR's calm wording) and arrows that speed up.
+ */
+export function twistHints(r: RivalSpec): StringKey[] {
+  const out: StringKey[] = [];
+  if (r.dbl > 0) out.push('dblHint');
+  if (r.gust) out.push('gustHintVr');
+  if (r.adj) out.push('adjHint');
+  return out;
+}
+
+/**
  * One dance battle against a rival: owns the chart, the judge state, the 3D track
  * and the score panel, and reports the result when the song ends.
  */
@@ -49,6 +61,11 @@ export class Battle {
   private t0 = 0;
   private end = 0;
   private speed = 1;
+  /** Arrows speed up with the combo (Lightning Hills); `fast` is the eased factor shown. */
+  private adj = false;
+  private fast = 1;
+  /** The extra lines the battle's hint shows for this rival's twists. */
+  private twists: StringKey[] = [];
   private feedback: Judgement | null = null;
   private feedbackAt = -10;
   private rivalNext = 0;
@@ -94,7 +111,9 @@ export class Battle {
     this.layout = padLayout(mode, headY, trackLength);
     this.speed = trackLength / LEAD;
     this.end = battleEndTime(chart);
-    this.view.build(this.layout, chart.length);
+    this.view.build(this.layout, chart.length, rival.gust);
+    this.adj = rival.adj;
+    this.fast = 1;
     this.view.colorArrows(this.score.notes);
     this.group.position.set(x, 0, z);
     this.group.rotation.set(0, yaw, 0);
@@ -116,7 +135,8 @@ export class Battle {
     this.result = null;
     this.audio.setMusic('battle');
     for (const h of this.inside) h.fill(false);
-    this.hud.prepare((k, ...a) => this.text.t(k, ...a), mode === 'xr');
+    this.twists = twistHints(rival);
+    this.hud.prepare((k, ...a) => this.text.t(k, ...a), mode === 'xr', this.twists);
   }
 
   /** Pad centres in world space (for the test hook). */
@@ -175,7 +195,9 @@ export class Battle {
       this.setFeedback('miss');
     }
     this.danceRival(t, figure);
-    this.view.update(this.score.notes, t, this.speed, dt);
+    // Lightning Hills: the arrows speed up with the combo, eased (see easeSpeed).
+    if (this.adj) this.fast = easeSpeed(this.fast, adjSpeed(this.score.combo), dt);
+    this.view.update(this.score.notes, t, this.speed * this.fast, dt);
     this.updateHud(t);
     if (t <= this.end) return null;
     return this.finish();
@@ -219,7 +241,7 @@ export class Battle {
   /** Redraws whatever the panel shows (after a language change). */
   refresh(): void {
     if (this.phase === 'result') this.drawResult();
-    else if (this.phase === 'playing') this.hud.prepare((k, ...a) => this.text.t(k, ...a), this.mode === 'xr');
+    else if (this.phase === 'playing') this.hud.prepare((k, ...a) => this.text.t(k, ...a), this.mode === 'xr', this.twists);
   }
 
   /** Ends the battle and hands the rival figure back to the caller. */

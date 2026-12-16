@@ -1,44 +1,55 @@
 /**
- * Downtown's story as rules, mirroring the 2D game: beat the three rivals, win DJ Zone's event
- * (the gold shoes), then the boss will dance once you own the four pieces (has4, play.html line
- * 2346), and beating the boss wins the crown. The objective order is the 2D objective()
- * (play.html lines 2756 to 2762). Pure functions of a profile.
+ * Each district's story as rules, mirroring the 2D game: beat its three rivals, win its event
+ * (Downtown's dance floor, the Shore's shell hunt, the Harbour's lantern run, the Hills' payment
+ * rush), then its boss will dance once you own its first four pieces (has4, play.html line
+ * 2346), and beating the boss wins its crown and opens the next district (distOpen, line 1873).
+ * The objective order is the 2D objective() (play.html lines 2756 to 2765). Pure functions of a
+ * profile.
  */
 import { DISTRICT_ITEMS, OWNED_ITEMS, isDistrictItem, type ItemId } from './items';
-import { BOSS_NEEDS, RIVALS, type RivalSpec } from './rivals';
+import { DISTRICTS, bossNeeds, type DistrictSpec } from './districts';
+import type { RivalSpec } from './rivals';
 import type { Profile } from '../save/schema';
 
 export type StoryStep =
   | { kind: 'rivals'; beaten: number }
   | { kind: 'event' }
   | { kind: 'boss' }
+  /** This district is won and another is not: take Captain Coral's ferry to the first such one (objFerryTo). */
+  | { kind: 'ferry'; to: DistrictSpec }
   | { kind: 'done' };
-
-/** The item DJ Zone's event gives (DIST[0].eventItem, play.html line 254). */
-export const EVENT_ITEM = 'shoes' as const;
 
 export function has(p: Profile, k: ItemId): boolean {
   return isDistrictItem(k) ? p.items[k] : p.owned[k];
 }
 
-/** Rivals (not the boss) beaten in the story. Loops, not filters: the HUD asks every frame. */
-export function rivalsBeaten(p: Profile): number {
+/** Rivals (not the boss) of a district beaten in the story. Loops, not filters: the HUD asks every frame. */
+export function rivalsBeaten(p: Profile, d: DistrictSpec): number {
   let n = 0;
-  for (const r of RIVALS) if (r.kind === 'rival' && p.done[r.id]) n++;
+  for (const r of d.rivals) if (r.kind === 'rival' && p.done[r.id]) n++;
   return n;
 }
 
-export function storyStep(p: Profile): StoryStep {
-  const beaten = rivalsBeaten(p);
+/**
+ * The story in a district, as the 2D objective() (play.html lines 2756 to 2765): its three rivals,
+ * its event's piece, its boss, then the ferry to the first district whose boss is not beaten,
+ * and nothing left to do only once all four bosses are beaten.
+ */
+export function storyStep(p: Profile, d: DistrictSpec): StoryStep {
+  const beaten = rivalsBeaten(p, d);
   if (beaten < 3) return { kind: 'rivals', beaten };
-  if (!p.items[EVENT_ITEM]) return { kind: 'event' };
-  if (!p.done.boss) return { kind: 'boss' };
+  if (!p.items[d.eventItem]) return { kind: 'event' };
+  if (!p.done[d.bossId]) return { kind: 'boss' };
+  // 2D looks only at the next district, so it can say all is done with a later crown unwon:
+  // VR points to the first district whose boss is not beaten yet.
+  const next = DISTRICTS.find((x) => !p.done[x.bossId]);
+  if (next) return { kind: 'ferry', to: next };
   return { kind: 'done' };
 }
 
-/** The boss dances only with all four pieces owned. */
-export function bossReady(p: Profile): boolean {
-  return BOSS_NEEDS.every((k) => has(p, k));
+/** The boss dances only with the district's first four pieces owned (has4, play.html line 2346). */
+export function bossReady(p: Profile, d: DistrictSpec): boolean {
+  return bossNeeds(d).every((k) => has(p, k));
 }
 
 export type BattleGate = 'ok' | 'already' | 'needs';
@@ -46,7 +57,7 @@ export type BattleGate = 'ok' | 'already' | 'needs';
 /** Can a story battle start? A beaten rival or boss only dances again in freeplay (as in 2D). */
 export function storyGate(p: Profile, r: RivalSpec): BattleGate {
   if (p.done[r.id]) return 'already';
-  if (r.kind === 'boss' && !bossReady(p)) return 'needs';
+  if (r.kind === 'boss' && !bossReady(p, DISTRICTS[r.district] ?? DISTRICTS[0]!)) return 'needs';
   return 'ok';
 }
 
@@ -63,7 +74,7 @@ export function wornItems(p: Profile): ItemId[] {
   return out;
 }
 
-/** How many of the sixteen pieces (five won in the city, five bought, six from the academy) the player has. */
+/** How many of the 31 pieces (twenty won in the districts, five bought, six from the academy) the player has. */
 export function piecesOwned(p: Profile): number {
   let n = 0;
   for (const k of DISTRICT_ITEMS) if (p.items[k]) n++;

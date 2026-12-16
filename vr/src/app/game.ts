@@ -1,17 +1,17 @@
-import { Color, Fog, type Object3D } from 'three';
+import { Color, Fog, type Group, type Mesh, type MeshBasicMaterial } from 'three';
 import type { DesktopAction } from '../desktop/controls';
 import { isPlaceId, placeById } from '../game/places';
-import type { ItemId } from '../game/items';
-import { isRivalId, npcOf, rivalById, rivalWears } from '../game/rivals';
+import type { WornId } from '../game/items';
+import { isRivalId, rivalById, rivalWears } from '../game/rivals';
+import { districtOpen, npcIn } from '../game/districts';
 import { newProfile, type Lang, type Settings } from '../save/schema';
 import type { LoadResult, SaveStore } from '../save/store';
 import type { Panel } from '../ui/panel';
 import { StartScreen } from '../ui/startScreen';
 import { buildCityMesh } from '../world/cityMesh';
 import { tileCenter } from '../world/map';
-import { COLORS } from '../world/palette';
-import { buildSky } from '../world/sky';
-import { nearestFree } from '../world/walk';
+import { buildSky, paintSky } from '../world/sky';
+import { clearestYaw, nearestFree } from '../world/walk';
 import { Button } from '../xr/controllers';
 import { startVr, vrSupported } from '../xr/session';
 import { BattleFlow } from './battleFlow';
@@ -34,6 +34,8 @@ import { ShopFeature } from './shopFeature';
 import { StoryFeature } from './storyFeature';
 import { ZoneFeature } from './zoneFeature';
 import { DeliveryFeature } from './deliveryFeature';
+import { TRAVEL_HOLD, TravelFeature } from './travelFeature';
+import { HuntFeature } from './huntFeature';
 import { nameOf } from '../save/profiles';
 
 /** Everything the game needs at startup that comes from the page. */
@@ -71,10 +73,22 @@ export class Game {
   readonly profiles: ProfilesFeature;
   readonly places: PlacesFeature;
   readonly academy: AcademyFeature;
+  readonly travel: TravelFeature;
+  readonly hunt: HuntFeature;
   /** The slot of a player created this session who still chooses their look when play begins. */
   private lookPendingSlot: number | null = null;
   private readonly start: StartScreen;
-  private readonly sky: Object3D;
+  private readonly sky: Group;
+  /** The district's city mesh (one draw call), replaced when another district is shown. */
+  private city: Mesh;
+  /** A trip to another district, waiting for the view to go dark (VR), and how long it has been dark. */
+  private trip: { index: number; tour: boolean; dark: number } | null = null;
+  /** Where the player arrives when placed: the district's spawn (play starts) or the ferry's landing (travel). */
+  private arrival: 'spawn' | 'ferry' = 'spawn';
+  /** How long the last district swap took (milliseconds), for the test hook. */
+  lastSwapMs = 0;
+  /** How long sending the new district's textures to the GPU took on the last arrival (milliseconds). */
+  lastUploadMs = 0;
   private readonly features: Feature[];
   private session: XRSession | null = null;
   private vrStarting = false;
@@ -104,19 +118,24 @@ export class Game {
     this.profiles = new ProfilesFeature(c, this.overlays);
     this.places = new PlacesFeature(c, this.cast);
     this.academy = new AcademyFeature(c, this.cast);
+    this.travel = new TravelFeature(c, this.cast);
+    this.hunt = new HuntFeature(c);
     this.pointer = new Pointer(c, this.building, (out) => this.collectPanels(out), (id) => this.action(id),
-      () => c.modes.mode === 'play' && !c.overlay && !this.locomotion.aimHand && c.modes.activity !== 'lesson');
+      () => c.modes.mode === 'play' && !c.overlay && !this.locomotion.aimHand && c.modes.activity !== 'lesson' && !c.tour);
     this.features = [
       this.overlays, this.huds, this.building, this.locomotion, this.cast, this.node, this.battles,
-      this.story, this.zone, this.delivery, this.shop, this.profiles, this.places, this.academy,
+      this.story, this.zone, this.delivery, this.shop, this.profiles, this.places, this.academy, this.travel, this.hunt,
     ];
 
-    const sky = new Color(COLORS.skyHorizon);
+    const look = c.district.look;
+    const sky = new Color(look.skyHorizon);
     c.scene.background = sky;
-    c.scene.fog = new Fog(sky, 45, 190);
-    this.sky = buildSky();
-    c.scene.add(this.sky, buildCityMesh(c.layout), c.player.rig);
+    c.scene.fog = new Fog(sky, look.fogNear, look.fogFar);
+    this.sky = buildSky(look);
+    this.city = buildCityMesh(c.layout, c.district);
+    c.scene.add(this.sky, this.city, c.player.rig);
     this.wire();
+    this.travel.go = (i, tour) => this.goTo(i, tour);
     this.start = new StartScreen(env.startRoot, {
       t: (k, ...a) => c.t(k, ...a),
       lang: () => c.save.lang,
@@ -131,7 +150,10 @@ export class Game {
       playOnScreen: () => this.playOnScreen(),
     }, env.version);
     c.hud.visible = false;
-    const dropped = this.building.adoptPlaced();
+    // Showing the district may already adopt the placed blocks; either way, count what was dropped.
+    this.showPlayersDistrict();
+    this.building.adoptPlaced();
+    const dropped = this.building.takeDropped();
     this.start.setWarning(this.saving.loadWarning(env.load, dropped));
     // A converted older save is written back at once (its original is already in a backup key),
     // so the conversion and its backup happen only once.
@@ -163,7 +185,7 @@ export class Game {
     this.cast.wears = (ch) => this.wearsFor(ch);
     this.huds.goalText = () => this.story.goalText();
     this.huds.goalStamp = () => this.story.goalStamp();
-    this.story.activityTalk = (ch) => this.zone.talk(ch) ?? this.delivery.talk(ch) ?? this.shop.talk(ch) ?? this.places.talk(ch) ?? this.academy.talk(ch);
+    this.story.activityTalk = (ch) => this.zone.talk(ch) ?? this.hunt.talk(ch) ?? this.delivery.talk(ch) ?? this.shop.talk(ch) ?? this.places.talk(ch) ?? this.academy.talk(ch) ?? this.travel.talk(ch);
     this.cast.present = (ch) => ch.key !== 'cody' || this.places.codyIsHere();
     this.places.onChanged = () => this.progressChanged();
     this.academy.onChanged = () => this.progressChanged();
@@ -176,7 +198,8 @@ export class Game {
       return (this.zone.running ? 1000 + (this.zone.outside ? 100 : 0) + (xr ? 0 : this.zone.secondsLeft) : 0)
         + (this.delivery.running ? 2000 + (xr ? 0 : this.delivery.secondsLeft) : 0)
         // The lesson count is in the goal line, and passing a lesson at the coin cap changes nothing else.
-        + (c.modes.activity === 'lesson' ? 3000 + this.academy.lessonsPassed : 0);
+        + (c.modes.activity === 'lesson' ? 3000 + this.academy.lessonsPassed : 0)
+        + (this.hunt.running ? 4000 + this.hunt.count * 100 + (xr ? 0 : this.hunt.secondsLeft) : 0);
     };
     // No battles (story or freeplay) while the event or a delivery runs.
     this.battles.canStart = () => c.modes.activity === 'none';
@@ -199,6 +222,8 @@ export class Game {
     };
     this.zone.onEnd = () => this.progressChanged();
     this.delivery.onEnd = () => this.progressChanged();
+    this.hunt.onEnd = () => this.progressChanged();
+    this.node.onMoved = () => this.places.nodeMoved();
     this.profiles.onSwitch = (slot, created) => this.switchProfile(slot, created);
   }
 
@@ -207,7 +232,8 @@ export class Game {
     const c = this.core;
     if (this.zone.running && this.zone.outside) return c.t('zoneBackIn');
     if (this.zone.running) return c.xr ? c.t('objZoneVr') : c.t('objZone', this.zone.secondsLeft);
-    if (this.delivery.running) return c.xr ? c.t('objDeliveryVr') : c.t('objDelivery', this.delivery.secondsLeft);
+    if (this.delivery.running) return this.delivery.goal();
+    if (this.hunt.running) return this.hunt.goal();
     if (c.modes.activity === 'key') return c.t('keyGoal');
     if (c.modes.activity === 'lesson') return c.t('acadGoal', this.academy.lessonsPassed);
     return null;
@@ -230,11 +256,11 @@ export class Game {
     return this.story.talk(ch);
   }
 
-  private wearsFor(ch: Character): readonly ItemId[] {
+  private wearsFor(ch: Character): readonly WornId[] {
     if (!this.core.hasProfile) return [];
     if (isRivalId(ch.key)) return rivalWears(rivalById(ch.key), this.core.profile.done[ch.key]);
     if (isPlaceId(ch.key)) return placeById(ch.key).keeper?.wears ?? [];
-    return npcOf(ch.key).wears;
+    return npcIn(this.core.district, ch.key)?.wears ?? [];
   }
 
 
@@ -279,6 +305,7 @@ export class Game {
   }
 
   /** Makes sure the current slot has a player (a fresh game starts with one). */
+  /** Makes a fresh player in the chosen slot if it is empty, and shows Downtown with their node. */
   private ensureProfile(): void {
     const c = this.core;
     if (c.save.slots[c.save.cur]) return;
@@ -286,6 +313,7 @@ export class Game {
     // A brand-new player chooses their look when play begins.
     this.lookPendingSlot = c.save.cur;
     this.building.adoptPlaced();
+    this.showPlayersDistrict();
   }
 
   private beginPlay(): void {
@@ -355,6 +383,8 @@ export class Game {
     // The start screen first, so nothing that resets below opens a page (such as the crown page).
     if (c.modes.mode !== 'start') c.modes.to('start');
     this.respawn = 'none';
+    // A trip that had not arrived is called off: the player stays where they were.
+    this.trip = null;
     for (const f of this.features) f.reset?.();
     this.pointer.reset();
     c.hud.visible = false;
@@ -400,6 +430,8 @@ export class Game {
     const c = this.core;
     // Save the current player before the current slot changes (the save writes the grid back).
     this.saving.flush();
+    // A trip that had not arrived is called off; the next player goes to their own district.
+    this.trip = null;
     for (const f of this.features) if (f !== this.overlays) f.reset?.();
     if (created) {
       if (!this.profiles.create(slot)) return;
@@ -449,6 +481,18 @@ export class Game {
   private profileChanged(): void {
     // The start screen always has a player to offer (a fresh one if the last was deleted).
     if (this.core.modes.mode === 'start') this.ensureProfile();
+    // A trip on its way is called off: the district it was going to may not be open to this
+    // player (another tab's progress), and they start in their own district.
+    const tripCut = this.trip !== null;
+    if (tripCut) {
+      this.trip = null;
+      this.travel.reset();
+    }
+    // Each player is in their own district; another tab's progress may be in another one too.
+    if ((this.showPlayersDistrict() || tripCut) && this.core.modes.mode === 'play') {
+      if (this.core.xr) this.respawn = 'fade';
+      else this.placeAtSpawn();
+    }
     this.building.adoptPlaced();
     this.node.reset();
     this.refreshTexts();
@@ -467,17 +511,126 @@ export class Game {
 
   // ---------- spawn ----------
 
-  /** Where the player starts: the spawn tile, or the nearest free spot if something blocks it. */
+  // ---------- districts ----------
+
+  /**
+   * Shows another district: the blocks of the one left are written back, then its layout, city
+   * mesh (the old geometry is freed), sky and fog, and everything the features keep per district
+   * are rebuilt. Where the player stands is set afterwards (placeAtSpawn or placeXrAtSpawn).
+   */
+  showDistrict(index: number, tour: boolean): void {
+    const c = this.core;
+    const t0 = performance.now();
+    this.building.writeBack();
+    c.setDistrict(index, tour);
+    this.city.removeFromParent();
+    this.city.geometry.dispose();
+    this.city = buildCityMesh(c.layout, c.district);
+    c.scene.add(this.city);
+    const look = c.district.look;
+    paintSky(this.sky, look);
+    (c.scene.background as Color).set(look.skyHorizon);
+    const fog = c.scene.fog as Fog;
+    fog.color.set(look.skyHorizon);
+    fog.near = look.fogNear;
+    fog.far = look.fogFar;
+    c.audio.song = c.district.song;
+    for (const f of this.features) f.district?.();
+    this.lastSwapMs = performance.now() - t0;
+  }
+
+  /**
+   * Sends the textures of everything on view to the GPU now, while the view is dark, rather than
+   * on the first frame of the fade-in (the new district's panels and labels are new canvases).
+   */
+  private uploadShown(): void {
+    const r = this.core.renderer;
+    this.core.scene.traverseVisible((o) => {
+      const m = (o as Mesh).material;
+      if (!m) return;
+      for (const one of Array.isArray(m) ? m : [m]) {
+        const map = (one as MeshBasicMaterial).map;
+        if (map) r.initTexture(map);
+      }
+    });
+  }
+
+  /**
+   * Goes to another district (or tours one that is not open). On desktop at once; in VR the view
+   * fades out, the swap happens while it is dark behind the "Sailing to" panel, and it fades in
+   * at the ferry's landing. Nothing starts meanwhile (the 'travel' activity).
+   */
+  goTo(index: number, tour: boolean): void {
+    const c = this.core;
+    if (!c.modes.begin('travel')) return;
+    if (!c.xr) {
+      this.arrive(index, tour);
+      this.placeAtSpawn();
+      return;
+    }
+    // No teleport or walking carries over into the trip: a jump landing in the dark would fade
+    // the view in early, and one landing after the swap would use the old district's ground.
+    this.locomotion.reset();
+    this.trip = { index, tour, dark: 0 };
+    this.respawn = 'fade';
+    this.travel.showSailing(index);
+  }
+
+  /** The swap itself: the district, the ferry's landing, the save, and a calm welcome. */
+  private arrive(index: number, tour: boolean): void {
+    const c = this.core;
+    // Asked again on arrival: a district not open (any more) to this player is only toured.
+    if (!tour && !districtOpen(c.profile.done, index)) tour = true;
+    this.showDistrict(index, tour);
+    this.arrival = 'ferry';
+    if (!tour) c.profile.d = index;
+    if (c.modes.activity === 'travel') c.modes.end();
+    c.persist();
+    this.progressChanged();
+    c.toast(tour ? c.t('tourObj', c.t(c.district.name)) : c.t('arrived', c.t(c.district.name)), 4);
+    const t0 = performance.now();
+    this.uploadShown();
+    this.lastUploadMs = performance.now() - t0;
+  }
+
+  /** Shows the player's own district (after loading, or after another player was chosen). Returns whether it changed. */
+  private showPlayersDistrict(): boolean {
+    const c = this.core;
+    const d = c.hasProfile ? c.profile.d : 0;
+    this.arrival = 'spawn';
+    const moved = d !== c.district.index || c.tour;
+    // In the same district it is built again only when the node stands elsewhere (another player's,
+    // or moved in another tab): rebuilding closes open panels, so it is not done for nothing.
+    if (moved || !this.nodeShownRight()) this.showDistrict(d, false);
+    return moved;
+  }
+
+  /** Does the layout show the player's node where it stands (or not at all when it is elsewhere)? */
+  private nodeShownRight(): boolean {
+    const c = this.core;
+    const n = c.hasProfile ? c.profile.node : null;
+    const want = n && !n.carry && n.d === c.district.index ? n : null;
+    const has = c.layout.node;
+    return want === null ? has === null : has !== null && has.x === want.x && has.y === want.y;
+  }
+
+  /** Where the player starts: the spawn or ferry tile, or the nearest free spot if something blocks it. */
   private spawnPoint(): { x: number; z: number } {
     const c = this.core;
-    const s = tileCenter(c.layout.spawn.x, c.layout.spawn.y);
+    const tile = this.arrival === 'ferry' ? c.district.ferrySpawn : c.layout.spawn;
+    const s = tileCenter(tile.x, tile.y);
     return nearestFree(c.blocked, s.x, s.z, BODY_RADIUS) ?? s;
   }
 
-  /** The player starts facing Sideways Sam, where the story begins. */
+  /**
+   * The player starts facing a clear way: in Downtown towards Sideways Sam, where the story
+   * begins; elsewhere along the longest free line of the eight directions (never into a wall).
+   */
   private spawnYaw(s: { x: number; z: number }): number {
-    const r = this.cast.get('r1').home;
-    return Math.atan2(-(r.x - s.x), -(r.z - s.z));
+    const c = this.core;
+    const sam = this.cast.find('r1');
+    if (sam && c.district.index === 0) return Math.atan2(-(sam.home.x - s.x), -(sam.home.z - s.z));
+    return clearestYaw(c.blocked, s.x, s.z);
   }
 
   private placeAtSpawn(): void {
@@ -489,12 +642,30 @@ export class Game {
     p.applyDesktopLook();
   }
 
-  private updateRespawn(): void {
+  private updateRespawn(dt: number): void {
     if (this.respawn === 'none') return;
-    const comfort = this.core.comfort;
+    const c = this.core;
+    const comfort = c.comfort;
+    const trip = this.trip;
+    // A menu during a trip (the headset off, B pressed): the view comes back for it, and the trip waits.
+    if (trip && c.overlay) {
+      comfort.fadeIn();
+      trip.dark = 0;
+      this.travel.hideSailing();
+      return;
+    }
     if (this.respawn === 'fade' && !comfort.dark) {
       comfort.fadeOut();
+      if (trip) this.travel.showSailing(trip.index);
       return;
+    }
+    if (trip) {
+      // Dark: hold a moment so the panel can be read, then swap while nothing else is seen.
+      trip.dark += dt;
+      if (trip.dark < TRAVEL_HOLD) return;
+      this.trip = null;
+      this.arrive(trip.index, trip.tour);
+      this.travel.hideSailing();
     }
     const faded = this.respawn === 'fade';
     this.respawn = 'none';
@@ -549,7 +720,7 @@ export class Game {
     if (c.xr) {
       c.player.rig.updateMatrixWorld();
       c.renderer.xr.updateCamera(c.player.camera);
-      this.updateRespawn();
+      this.updateRespawn(dt);
       c.controllers.update();
     } else {
       c.player.applyDesktopLook();
@@ -563,9 +734,11 @@ export class Game {
       this.shop.update(time / 1000);
       this.places.update(dt);
       this.academy.update(dt);
+      this.travel.update();
       this.story.update(dt);
     }
     this.delivery.syncBox();
+    this.node.syncCarried(this.delivery.inHand || this.places.carryingKey);
     this.sky.position.set(c.head.x, 0, c.head.z);
     c.comfort.update(dt, this.locomotion.smoothAmount, c.hasProfile ? c.profile.settings.vignette : true, this.locomotion.headInside());
     this.huds.update(dt);
@@ -585,15 +758,16 @@ export class Game {
     }
     if (!c.xr) c.hud.setHintsVisible(c.modes.mode === 'play' && !this.cast.near && !this.node.shown && c.modes.activity === 'none');
     this.pointer.update();
-    this.locomotion.updateTeleport();
+    if (c.modes.activity !== 'travel') this.locomotion.updateTeleport();
   }
 
   private updateCity(dt: number): void {
-    this.locomotion.move(dt);
+    if (this.core.modes.activity !== 'travel') this.locomotion.move(dt);
     this.core.player.headPosition(this.core.head);
     this.node.update(true);
     this.zone.update(dt, this.lastTime / 1000);
     this.delivery.update(dt);
+    this.hunt.update(dt);
   }
 
   private xrGlobalInput(): void {
@@ -656,6 +830,11 @@ export class Game {
       if (talk.button) this.action(talk.button.id);
       return;
     }
+    // Carrying the node: the same key puts it down on the free tile ahead (the 2D nodeGo).
+    if (this.node.carrying) {
+      this.node.putDown();
+      return;
+    }
     // At the node with no block waiting, the same key (E, or A in VR) takes the node key or puts
     // it back. With a block waiting it does nothing here: that is a choice for Accept or Reject.
     if (!this.node.shown || this.node.canDecide()) return;
@@ -673,8 +852,11 @@ export class Game {
   }
 
   /** Panels by name, for the test hook (tests aim controllers at their buttons). */
-  panelByName(name: 'vrDialog' | 'wrist' | 'node' | 'sam' | 'battle' | 'shop' | 'talk' | 'place' | 'board'): Panel {
-    const near = this.cast.near ?? this.cast.get('r1');
-    return { vrDialog: this.overlays.vrPanel, wrist: this.huds.wrist, node: this.node.panel, sam: this.cast.get('r1').talk, battle: this.battles.battle.panel, shop: this.shop.panel, talk: near.talk, place: this.places.panel, board: this.academy.board }[name];
+  panelByName(name: 'vrDialog' | 'wrist' | 'node' | 'sam' | 'battle' | 'shop' | 'talk' | 'place' | 'board' | 'guide'): Panel {
+    // Every district has rivals, and the first character is always its first rival.
+    const first = this.cast.characters[0]!;
+    const near = this.cast.near ?? first;
+    const sam = this.cast.find('r1') ?? first;
+    return { vrDialog: this.overlays.vrPanel, wrist: this.huds.wrist, node: this.node.panel, sam: sam.talk, battle: this.battles.battle.panel, shop: this.shop.panel, talk: near.talk, place: this.places.panel, board: this.academy.board, guide: this.travel.panel }[name];
   }
 }

@@ -1,9 +1,10 @@
+import { downtownLayout } from './world';
 import { describe, expect, it } from 'vitest';
 import { BlockGrid, GRID_X, GRID_Y, GRID_Z, MAX_PLACED, breakWithFallout, placeRefusal, type PlaceContext } from '../../src/world/blocks';
-import { buildLayout } from '../../src/world/layout';
+
 import { castBlockRay, emptyHit, type RayWorld } from '../../src/world/raycast';
 
-const layout = buildLayout();
+const layout = downtownLayout();
 // The spawn tile (30, 21) is pavement; its cells are 60..61 by 42..43.
 const ctx = (grid = new BlockGrid()): PlaceContext => ({ layout, grid, player: { x: 0, z: 0 }, reserved: [layout.node] });
 

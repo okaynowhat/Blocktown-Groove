@@ -7,7 +7,7 @@ import { generateChart } from '../game/chart';
 import { gradeOf } from '../game/judge';
 import { HAIR_COLORS, LOOK_PARTS, NAMES, PANTS, SHIRTS, SKINS, type LookPart } from '../game/looks';
 import { PLACES, isScamSpotter, triedCount } from '../game/places';
-import { RIVALS } from '../game/rivals';
+import { DISTRICTS, type DistrictSpec } from '../game/districts';
 import { freeplayOpen } from '../game/story';
 import type { StringKey } from '../i18n/strings';
 import type { Profile } from '../save/schema';
@@ -19,33 +19,50 @@ export type T = (key: StringKey, ...args: (string | number)[]) => string;
 const back = (t: T) => ({ id: 'nav:back', label: t('back'), primary: true });
 const mark = (done: boolean, text: string) => `${done ? '✓' : '○'} ${text}`;
 
-/** The story so far, ticked off, and what comes next. */
-export function goalsPage(t: T, p: Profile, next: string): DialogModel {
+const DONE_LINE: readonly StringKey[] = ['districtDone', 'districtDone2', 'districtDone3', 'districtDone4'];
+
+/**
+ * The story of the district on show, ticked off (its name in the title), how many district
+ * crowns are won, the places and the academy, and what comes next.
+ */
+export function goalsPage(t: T, p: Profile, d: DistrictSpec, next: string): DialogModel {
+  const crowns = DISTRICTS.filter((x) => p.done[x.bossId]).length;
   const lines = [
-    ...RIVALS.filter((r) => r.kind === 'rival').map((r) => mark(p.done[r.id], t('goalBeat', r.name))),
-    mark(p.items.shoes, t('objDj')),
-    mark(p.done.boss, t('objBoss')),
+    ...d.rivals.filter((r) => r.kind === 'rival').map((r) => mark(p.done[r.id], t('goalBeat', r.name))),
+    mark(p.items[d.eventItem], t(d.objEvent)),
+    mark(p.done[d.bossId], t(d.objBoss)),
+    mark(crowns === DISTRICTS.length, t('crownsWon', crowns, DISTRICTS.length)),
+    // Where the node stands, when it is in another district (it was carried there).
+    ...(!p.node.carry && p.node.d !== d.index ? [t('nodeAway', t(DISTRICTS[p.node.d]?.name ?? 'dDown'))] : []),
     mark(triedCount(p.fun) === PLACES.length, t('placesTried', triedCount(p.fun))),
     mark(totalDone(p.acad) === ALL_LESSONS, t('acadGoal', totalDone(p.acad))),
     ...(isScamSpotter(p.fun) ? [mark(true, t('scamSpotter'))] : []),
     t('goalNext', next),
   ];
-  return { title: t('goals'), lines, rows: [], buttons: [back(t)] };
+  return { title: `${t('goals')}: ${t(d.name)}`, lines, rows: [], buttons: [back(t)] };
 }
 
 /**
- * Each rival's song: playable once beaten, with the best score and its grade. While the event or
- * a delivery runs (`busy`) no song can start, and a line says why.
+ * Each rival's song, one district at a time (◀ ▶ switch districts, as the 2D Freeplay's arrows
+ * switch charts): playable once beaten, with the best score and its grade. While an activity
+ * runs or on a tour (`busy`) no song can start, and a line says why.
  */
-export function freeplayPage(t: T, p: Profile, busy: boolean): DialogModel {
-  const rows = RIVALS.map((r) => {
+export function freeplayPage(t: T, p: Profile, busy: boolean, tab: number): DialogModel {
+  const d = DISTRICTS[tab] ?? DISTRICTS[0]!;
+  const rows: DialogRow[] = [{
+    label: t(d.name),
+    options: [
+      { id: 'free:tab:-1', label: '◀', selected: false },
+      { id: 'free:tab:1', label: '▶', selected: false },
+    ],
+  }, ...d.rivals.map((r) => {
     const open = freeplayOpen(p, r) && !busy;
     const best = p.best[r.id];
     return {
       label: freeplayOpen(p, r) ? t('bestLine', r.name, best, gradeOf(best, generateChart(r).length)) : t('notYet', r.name),
       options: [{ id: `battle:free:${r.id}`, label: t('playAs'), selected: false, disabled: !open }],
     };
-  });
+  })];
   return { title: t('freeplay'), lines: busy ? [t('busyNow')] : [], rows, buttons: [back(t)] };
 }
 
@@ -69,9 +86,9 @@ export function feePage(t: T): DialogModel {
   };
 }
 
-/** Downtown complete: the calm crown moment after beating the boss (the 2D 'win' screen). */
-export function crownPage(t: T): DialogModel {
-  return { title: t('king'), lines: [t('kingP'), t('districtDone')], rows: [], buttons: [{ id: 'menu:resume', label: t('continue'), primary: true }] };
+/** A district complete: the calm crown moment after beating its boss (the 2D 'win' screen, DIST[i].winT and winP). */
+export function crownPage(t: T, d: DistrictSpec): DialogModel {
+  return { title: t(d.winT), lines: [t(d.winP), t(DONE_LINE[d.index] ?? 'districtDone')], rows: [], buttons: [{ id: 'menu:resume', label: t('continue'), primary: true }] };
 }
 
 export function profilesPage(t: T, slots: readonly SlotSummary[]): DialogModel {

@@ -11,6 +11,8 @@ import { DesktopHud } from '../ui/hud';
 import type { Panel } from '../ui/panel';
 import { BlockGrid } from '../world/blocks';
 import { buildLayout, obstacleAt, type Layout } from '../world/layout';
+import { huntKeptClear } from '../game/hunt';
+import { DOWNTOWN, districtAt, type DistrictSpec } from '../game/districts';
 import { worldToTile } from '../world/map';
 import { staticBlocked, type BlockedFn } from '../world/walk';
 import { Comfort } from '../xr/comfort';
@@ -33,6 +35,8 @@ export interface Feature {
   refresh?(): void;
   /** Clears anything in progress: play is ending or another player was chosen. */
   reset?(): void;
+  /** The district changed (travel, a tour, or another player): rebuild what belongs to it. */
+  district?(): void;
 }
 
 /** What every feature shares: the renderer, the scene, the player, input, the save and helpers. */
@@ -42,7 +46,12 @@ export class Core {
   readonly player: Player;
   readonly audio = new AudioEngine();
   readonly stats = new FrameStats();
-  readonly layout: Layout = buildLayout();
+  /** The district on show, and its layout. Both change only in setDistrict (travel, a tour, a player switch). */
+  district: DistrictSpec = DOWNTOWN;
+  layout: Layout = buildLayout(DOWNTOWN, null);
+  /** Looking round a district that is not open yet (the 2D tour): no rivals, events, academy, building or jobs. */
+  tour = false;
+  /** The placed blocks of the district on show. */
   readonly grid = new BlockGrid();
   readonly blocked: BlockedFn;
   readonly controllers: Controllers;
@@ -71,13 +80,25 @@ export class Core {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.xr.enabled = true;
     this.player = new Player(window.innerWidth / window.innerHeight);
-    const statics = staticBlocked(this.layout);
-    this.blocked = (x, z) => statics(x, z) || this.grid.blocksWalkAt(x, z);
+    this.blocked = (x, z) => staticBlocked(this.layout, x, z) || this.grid.blocksWalkAt(x, z);
     this.controllers = new Controllers(this.renderer, this.player.rig);
     this.comfort = new Comfort(this.player.camera);
     this.desktop = new DesktopControls(canvas);
     this.hud = new DesktopHud(hudRoot);
     this.htmlDialog = new HtmlDialog(dialogRoot);
+  }
+
+  /**
+   * Shows another district: its layout (with the player's node if it stands there). The features
+   * rebuild what belongs to it through Feature.district().
+   */
+  setDistrict(index: number, tour: boolean): void {
+    this.district = districtAt(index);
+    this.tour = tour;
+    const n = this.hasProfile ? this.profile.node : null;
+    this.layout = buildLayout(this.district, n && !n.carry && n.d === this.district.index ? { x: n.x, y: n.y } : null);
+    // The lanterns stand at fixed 2D spots: no block may hide one.
+    this.layout.reserved.push(...huntKeptClear(index));
   }
 
   /** The player being played. There is always one while the game is played. */

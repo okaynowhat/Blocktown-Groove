@@ -5,7 +5,7 @@ export interface Npc2d {
   px: number;
   py: number;
   look: { skin: string; shirt: string; pants: string; hair: number; hairc: string };
-  o: { id?: string; item?: string; diff?: number; dens?: number; len?: number; items?: Record<string, number> };
+  o: { id?: string; item?: string; diff?: number; dens?: number; len?: number; dbl?: number; gust?: number; adj?: number; items?: Record<string, number> };
 }
 export interface Song2d {
   bass: number[];
@@ -73,7 +73,58 @@ export interface AcademyRun2d {
   owned: string[];
   done: number[];
 }
+/** One of the districts one to four (DIST[0] to DIST[3]) as the fixture stores it. */
+export interface District2d {
+  id: string;
+  index: number;
+  nameK: string;
+  spawn: [number, number];
+  ferrySpawn: [number, number];
+  sfx: string;
+  slip?: number;
+  fast?: number;
+  bld: string[];
+  grass: string;
+  items: string[];
+  rids: string[];
+  bossId: string;
+  eventItem: string;
+  objEvent: string;
+  prEvent: string;
+  objBoss: string;
+  bossNeed: string;
+  winT: string;
+  winP: string;
+  byMax: number;
+  cars: [number, number][];
+  song: Song2d;
+  npcs: Npc2d[];
+  /** The map, one string per row: each tile is the character with code 48 + tile. */
+  rows: string[];
+  charts: Record<string, [number, number][]>;
+}
+export interface Hunt2d {
+  fn: string;
+  t: number;
+  total: number;
+  item: string;
+  obj: string;
+  win: string;
+  win2: string;
+  fail: string;
+  start: string;
+  spots: [number, number][] | null;
+  /** For random spots: count, tries, x0, x range, y0, y range, the tile they must be on. */
+  rule?: number[];
+}
+export function hunts2d(src: string, tiles: number[], name: string, randoms: number[]): [number, number][];
 export interface Snapshot {
+  districts: District2d[];
+  hunts: { shore: Hunt2d; frost: Hunt2d; hills: Hunt2d; radius: number; coins: number; runs: { id: string; seed: number; spots: [number, number][] }[] };
+  solid: number[];
+  mini: Record<string, string>;
+  distOpenRule: boolean;
+  districtItemColors: Record<string, string>;
   rows: string[];
   samChart: [number, number][];
   charts: Record<string, [number, number][]>;
@@ -105,10 +156,14 @@ export interface Snapshot {
     stringsDigest: string;
   };
 }
-export interface Loaded extends Omit<Snapshot, 'rows' | 'samChart' | 'charts' | 'downtown' | 'palettes' | 'names' | 'itemColors' | 'shop' | 'dfee'> {
+export interface Loaded extends Omit<Snapshot, 'rows' | 'samChart' | 'charts' | 'downtown' | 'palettes' | 'names' | 'itemColors' | 'shop' | 'dfee' | 'districts' | 'districtItemColors'> {
+  districts: (Omit<District2d, 'rows' | 'charts'> & { tiles: number[] })[];
+  genShore(): number[];
+  genFrost(): number[];
+  genHills(): number[];
   L: Record<'en' | 'et', Record<string, string>>;
   genDown(): number[];
-  genNotes(n: { name: string; dens: number; len: number }): { t: number; lane: number }[];
+  genNotes(n: { name: string; dens: number; len: number; dbl?: number }): { t: number; lane: number }[];
   BEAT: number;
   npcs: Npc2d[];
   SHOP: [string, number][];

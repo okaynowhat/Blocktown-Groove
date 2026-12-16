@@ -13,6 +13,12 @@ export interface NodeState {
   height: number;
   pending: number;
   rejected: number;
+  /** Where the node stands: its district and tile (the 2D node.d, x and y, play.html line 2149). */
+  d: number;
+  x: number;
+  y: number;
+  /** The player is carrying it (the 2D node.carry): it stands nowhere and checks nothing until put down. */
+  carry: boolean;
 }
 
 export interface BlockFacts {

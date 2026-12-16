@@ -1,6 +1,6 @@
 import { Color, DoubleSide, DynamicDrawUsage, InstancedMesh, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from 'three';
 import { makeRng } from '../core/rng';
-import { BUILDING_COLORS } from './palette';
+import { BLOCK_COLORS } from './palette';
 
 const COUNT = 120;
 const SECONDS = 10;
@@ -27,7 +27,7 @@ export class Confetti {
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     this.mesh.frustumCulled = false;
     const c = new Color();
-    for (let i = 0; i < COUNT; i++) this.mesh.setColorAt(i, c.set(BUILDING_COLORS[i % BUILDING_COLORS.length] ?? '#ffffff'));
+    for (let i = 0; i < COUNT; i++) this.mesh.setColorAt(i, c.set(BLOCK_COLORS[i % BLOCK_COLORS.length] ?? '#ffffff'));
     this.mesh.visible = false;
   }
 

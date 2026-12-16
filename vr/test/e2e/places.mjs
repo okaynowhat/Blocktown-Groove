@@ -77,7 +77,7 @@ export async function placesTests(h) {
     await sleep(300);
   };
 
-  // ---------- a real 0.2.0 save becomes format 4 without loss ----------
+  // ---------- a real 0.2.0 save becomes format 5 without loss ----------
   async function migrateTest() {
     const old = readFileSync(join(h.root, 'test/fixtures/save-0.2.0.json'), 'utf8').trim();
     const { context, page, errors } = await newPage(undefined, { noPointerLock: true });
@@ -86,8 +86,8 @@ export async function placesTests(h) {
     const st = await stored(page);
     const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('-backup-')));
     const o = JSON.parse(old);
-    check('a real 0.2.0 save becomes format 4, every player kept, and the original is backed up once',
-      st.fmt === 4 && st.chest === null && st.slots.length === 3 && st.slots[0].coins === o.slots[0].coins && st.slots[1].ni === o.slots[1].ni
+    check('a real 0.2.0 save becomes format 5, every player kept, and the original is backed up once',
+      st.fmt === 5 && st.chest === null && st.slots.length === 3 && st.slots[0].coins === o.slots[0].coins && st.slots[1].ni === o.slots[1].ni
       && keys.length === 1 && (await page.evaluate((k) => localStorage.getItem(k), keys[0])) === old);
     await play(page);
     check('the migrated player plays on', (await snap(page)).coins === o.slots[0].coins && errors.length === 0, errors.slice(0, 2).join(' | '));

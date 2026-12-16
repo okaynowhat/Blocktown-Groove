@@ -1,8 +1,9 @@
 /**
  * Songs as data, and the 2D game's step function schedStep() (play.html lines 64 to 77) that
  * turns a song into sounds. Steps are sixteenth notes. Every district song in the 2D game has
- * this shape; Downtown's has no melody line (it plays chord stabs instead), the others do.
- * test/unit/content.test.ts runs this against the 2D function for all ten 2D songs.
+ * this shape; Downtown's has no melody line (it plays chord stabs instead), the others do. The
+ * songs themselves are in game/districts.ts; test/unit/content.test.ts runs this against the 2D
+ * function for all ten 2D songs.
  */
 export interface SongPattern {
   /** Bass offsets in semitones from the bar's root, -1 for rest. */
@@ -13,14 +14,6 @@ export interface SongPattern {
   /** Melody offsets in semitones above the octave of the root, -1 for rest; null for none. */
   mel: readonly number[] | null;
 }
-
-/** Downtown's song (DIST[0].song, play.html line 258). Every Downtown rival dances to it, as in 2D. */
-export const DOWNTOWN_SONG: SongPattern = {
-  bass: [0, -1, -1, 0, -1, -1, 12, -1, 0, -1, 10, 12, -1, -1, 7, -1],
-  roots: [82.4, 82.4, 110, 82.4, 82.4, 82.4, 98, 110],
-  kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
-  mel: null,
-};
 
 const CHORD = [4, 4.8, 6] as const;
 

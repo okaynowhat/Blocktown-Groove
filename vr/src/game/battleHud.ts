@@ -32,7 +32,7 @@ export class BattleHud {
   private readonly words: Record<'perfect' | 'good' | 'miss', Panel> = {
     perfect: new Panel(1.3, 0.24, PPM), good: new Panel(1.3, 0.24, PPM), miss: new Panel(1.3, 0.24, PPM),
   };
-  private readonly hint = new Panel(1.3, 0.3, PPM);
+  private readonly hint = new Panel(1.3, 0.42, PPM);
   private readonly meterParts = new Group();
   private readonly fillMat = new MeshBasicMaterial({ color: UI.good, fog: false, toneMapped: false });
   private readonly fill: Mesh;
@@ -45,7 +45,7 @@ export class BattleHud {
     this.place(this.score.mesh, -0.42, 0.3);
     this.place(this.combo.mesh, 0.45, 0.3);
     for (const w of Object.values(this.words)) this.place(w.mesh, 0, -0.06);
-    this.place(this.hint.mesh, 0, -0.08);
+    this.place(this.hint.mesh, 0, -0.12);
     const track = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ color: '#0b0916', fog: false, toneMapped: false }));
     track.scale.set(METER_W, METER_H, 1);
     track.position.set(METER_LEFT + METER_W / 2, METER_Y, FRONT);
@@ -73,7 +73,7 @@ export class BattleHud {
   }
 
   /** Draws the static parts in the current language. Called at the start and on a language change. */
-  prepare(t: T, xr: boolean): void {
+  prepare(t: T, xr: boolean, twists: readonly StringKey[] = []): void {
     this.board.draw((p) => {
       p.background();
       p.text(t('groove'), 40, 130, 44, UI.soft);
@@ -89,7 +89,9 @@ export class BattleHud {
     this.hint.draw((p) => {
       p.ctx.fillStyle = UI.bg;
       p.ctx.fillRect(0, 0, p.w, p.h);
-      p.text(t(xr ? 'battleHintVr' : 'battleHintDesktop'), p.w / 2, 20, 48, UI.text, 'center', p.w - 40);
+      let y = p.text(t(xr ? 'battleHintVr' : 'battleHintDesktop'), p.w / 2, 14, twists.length ? 40 : 48, UI.text, 'center', p.w - 40);
+      // This rival's twists (double arrows, snow, faster arrows), as the 2D hints before the first arrow.
+      for (const k of twists) y = p.text(t(k), p.w / 2, y + 4, 34, UI.accent, 'center', p.w - 40);
     });
     this.shownScore = -1;
     this.shownCombo = -1;

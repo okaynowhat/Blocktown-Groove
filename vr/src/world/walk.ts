@@ -4,13 +4,11 @@ import { obstacleAt, type Layout } from './layout';
 /** Answers "is the ground at this point blocked?" for a point in metres. */
 export type BlockedFn = (x: number, z: number) => boolean;
 
-/** Static blockers: water, buildings, trees and props. */
-export function staticBlocked(layout: Layout): BlockedFn {
-  return (x, z) => {
-    const tx = worldToTile(x);
-    const ty = worldToTile(z);
-    return !isWalkableTile(tileAt(layout.map, tx, ty)) || obstacleAt(layout, tx, ty) > 0;
-  };
+/** Static blockers: water, buildings, plants and props. */
+export function staticBlocked(layout: Layout, x: number, z: number): boolean {
+  const tx = worldToTile(x);
+  const ty = worldToTile(z);
+  return !isWalkableTile(tileAt(layout.map, tx, ty)) || obstacleAt(layout, tx, ty) > 0;
 }
 
 /** True when a square of half-size r centred at (x, z) touches anything blocked. */
@@ -73,4 +71,26 @@ export function nearestFree(blocked: BlockedFn, x: number, z: number, r: number,
     if (best) return best;
   }
   return null;
+}
+
+/** How far (metres, up to `max`) one can walk from (x, z) along a yaw before something blocks the way. */
+export function clearLine(blocked: BlockedFn, x: number, z: number, yaw: number, max = 20): number {
+  let len = 0;
+  while (len < max && !blocked(x - Math.sin(yaw) * (len + 0.5), z - Math.cos(yaw) * (len + 0.5))) len += 0.5;
+  return len;
+}
+
+/** Of the eight compass directions, the one with the longest clear way from (x, z) (the first, on a tie). */
+export function clearestYaw(blocked: BlockedFn, x: number, z: number): number {
+  let best = 0;
+  let bestLen = -1;
+  for (let i = 0; i < 8; i++) {
+    const yaw = (i * Math.PI) / 4;
+    const len = clearLine(blocked, x, z, yaw);
+    if (len > bestLen) {
+      bestLen = len;
+      best = yaw;
+    }
+  }
+  return best;
 }

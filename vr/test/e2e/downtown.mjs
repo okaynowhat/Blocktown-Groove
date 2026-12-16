@@ -379,15 +379,15 @@ export async function downtownTests(h) {
     const st = await stored(page);
     const keys = await page.evaluate(() => Object.keys(localStorage));
     const backup = keys.find((k) => k.startsWith('blocktown-groove-vr-v1-backup-'));
-    check('the migrated save is format 4 with the 0.1.0 settings, and the original is kept as a backup',
-      st.fmt === 4 && st.slots[0].settings.move === 'smooth' && st.slots[0].settings.hand === 'left' && !!backup
+    check('the migrated save is format 5 with the 0.1.0 settings, and the original is kept as a backup',
+      st.fmt === 5 && st.slots[0].settings.move === 'smooth' && st.slots[0].settings.hand === 'left' && !!backup
       && (await page.evaluate((k) => localStorage.getItem(k), backup)) === old && !!h1,
       JSON.stringify({ fmt: st.fmt, settings: st.slots[0].settings, keys }));
     await shot(page, 'f2-migrated-play');
     await page.reload();
     await page.waitForSelector('.slots');
     const backups = (await page.evaluate(() => Object.keys(localStorage))).filter((k) => k.startsWith('blocktown-groove-vr-v1-backup-'));
-    check('the conversion happens once: a reload makes no second backup', backups.length === 1 && (await stored(page)).fmt === 4, `${backups.length} backups`);
+    check('the conversion happens once: a reload makes no second backup', backups.length === 1 && (await stored(page)).fmt === 5, `${backups.length} backups`);
     check('no console errors (migration)', errors.length === 0, errors.slice(0, 3).join(' | '));
     await context.close();
   }
@@ -471,7 +471,7 @@ export async function downtownTests(h) {
     await page.waitForSelector('.slots');
     await play(page);
     const r1 = await snap(page);
-    check('a dropped block is refunded once and the cleaned list is saved (review 1)', st1.slots[0].placed.length === 0 && st1.slots[0].blocks === 11 && r1.blocks === 11 && r1.placed === 0,
+    check('a dropped block is refunded once and the cleaned list is saved (review 1)', st1.slots[0].placed.down.length === 0 && st1.slots[0].blocks === 11 && r1.blocks === 11 && r1.placed === 0,
       `stored ${st1.slots[0].blocks}, now ${r1.blocks}`);
 
     // 8. A crown page that was earned but not seen shows the next time the player plays.
@@ -484,7 +484,7 @@ export async function downtownTests(h) {
     await sleep(400);
     await page.reload();
     await play(page);
-    check('it is not shown again', (await snap(page)).overlay === null && (await stored(page)).slots[0].crownSeen === true);
+    check('it is not shown again', (await snap(page)).overlay === null && (await stored(page)).slots[0].crownSeen.down === true);
 
     // 3 and 7. During a delivery: no battle from a talk panel or Freeplay; no fee taken for nothing.
     await warpTalk(page, 'job');

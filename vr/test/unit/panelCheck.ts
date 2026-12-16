@@ -8,10 +8,13 @@ import { overlayDialog, type Overlay } from '../../src/app/dialogs';
 import { confirmDeletePage, creatorPage, crownPage, feePage, freeplayPage, goalsPage, newsPage, profilesPage, type T } from '../../src/app/pages';
 import {
   paintLabel, paintMessage, paintNode, paintPizzaLid, paintResult, paintShop, paintTalk, paintWrist, paintZoneBoard, type ShopView,
+  SHOP_TABS, type ShopTab,
 } from '../../src/app/worldPanels';
 import { ACADEMY_PIECES, DISTRICT_ITEMS, SHOP_ITEMS, priceOf, type ItemId } from '../../src/game/items';
 import { NAMES } from '../../src/game/looks';
 import { RIVALS } from '../../src/game/rivals';
+import { DISTRICTS } from '../../src/game/districts';
+import { paintGuide } from '../../src/app/guidePanels';
 import { ITEM_NAME } from '../../src/i18n/itemNames';
 import { translate } from '../../src/i18n/i18n';
 import type { StringKey } from '../../src/i18n/strings';
@@ -124,8 +127,11 @@ function fullProfile(): Profile {
 
 const LOCK_ACAD = ['lockAcad', 'lockAcad2', 'lockAcad3', 'lockAcad4', 'lockAcad5', 'lockAcad6'] as const;
 
-function shopView(t: T, tab: 'outfit' | 'shop' | 'academy', owned: boolean): ShopView {
-  const ids: readonly ItemId[] = tab === 'outfit' ? DISTRICT_ITEMS : tab === 'shop' ? SHOP_ITEMS.map((s) => s.id) : ACADEMY_PIECES;
+const LOCKED = ['locked', 'locked2', 'locked3', 'locked4'] as const;
+
+function shopView(t: T, tab: ShopTab, owned: boolean): ShopView {
+  const district = DISTRICTS.find((d) => d.id === tab);
+  const ids: readonly ItemId[] = district ? district.items : tab === 'shop' ? SHOP_ITEMS.map((s) => s.id) : ACADEMY_PIECES;
   return {
     title: t('wardrobe'), coins: t('coins', 21000000), tab,
     rows: ids.map((k, i) => {
@@ -133,7 +139,7 @@ function shopView(t: T, tab: 'outfit' | 'shop' | 'academy', owned: boolean): Sho
       const acad = tab === 'academy';
       return {
         id: `shop:item:${k}`, name: t(ITEM_NAME[k]), status: owned ? t('wearing') : acad ? t(LOCK_ACAD[i] ?? 'lockAcad') : '', statusOk: owned,
-        label: owned ? t('takeOff') : acad ? t('learnIt') : price === null ? t('locked') : t('buyFor', price), enabled: owned || price !== null,
+        label: owned ? t('takeOff') : acad ? t('learnIt') : price === null ? t(LOCKED[district?.index ?? 0] ?? 'locked') : t('buyFor', price), enabled: owned || price !== null,
       };
     }),
   };
@@ -244,13 +250,17 @@ function pages(t: T): [string, DialogModel][] {
     { slot: 2, name: null, pieces: 0, coins: 0, current: false },
   ];
   return [
-    ['goals fresh', goalsPage(t, fresh, t('objRivals', 0))],
-    ['goals done', goalsPage(t, full, t('objDone'))],
-    ['freeplay fresh', freeplayPage(t, fresh, false)],
-    ['freeplay done', freeplayPage(t, full, false)],
-    ['freeplay busy', freeplayPage(t, full, true)],
+    ...DISTRICTS.flatMap((d): [string, DialogModel][] => [
+      [`goals fresh ${d.id}`, goalsPage(t, fresh, d, t('objRivals', 0))],
+      [`goals done ${d.id}`, goalsPage(t, full, d, t('objFerryTo', t('dFrost')))],
+      [`crown ${d.id}`, crownPage(t, d)],
+    ]),
+    ...DISTRICTS.flatMap((d): [string, DialogModel][] => [
+      [`freeplay fresh ${d.id}`, freeplayPage(t, fresh, false, d.index)],
+      [`freeplay done ${d.id}`, freeplayPage(t, full, false, d.index)],
+      [`freeplay busy ${d.id}`, freeplayPage(t, full, true, d.index)],
+    ]),
     ['news', newsPage(t, '0.2.0')],
-    ['crown', crownPage(t)],
     ['fee', feePage(t)],
     ['profiles', profilesPage(t, slots)],
     ['confirm delete', confirmDeletePage(t, LONG_PLAYER)],
@@ -282,11 +292,21 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
     const talks: readonly (readonly [StringKey, StringKey | null])[] = [
       ['samTalk', 'startBattle'], ['tinaTalk', 'startBattle'], ['tonyTalk', 'startBattle'], ['bossTalk', 'startBattle'],
       ['djTalk', 'prDj'], ['patTalk', 'prPizza'], ['skyTalk', 'prShop'], ['pizzaHurry', null], ['bossNeed', null],
-      ['coralSoon', null], ['maxSoon', null], ['acadT', 'prAcad'], ['floSoon', null],
+      ['coralTalk', 'prGuide'], ['maxSoon', null], ['acadT', 'prAcad'], ['floSoon', null],
+      ['wesTalk', 'startBattle'], ['lenaTalk', 'startBattle'], ['solTalk', 'startBattle'], ['tideTalk', 'startBattle'],
+      ['gretaTalk', 'startBattle'], ['shaunTalk', 'startBattle'], ['beaTalk', 'startBattle'], ['frostTalk', 'startBattle'],
+      ['noraTalk', 'startBattle'], ['moTalk', 'startBattle'], ['fionaTalk', 'startBattle'], ['dameTalk', 'startBattle'],
+      ['luluTalk', 'prGuard'], ['kaiTalk', 'prKeeper'], ['milaTalk', 'prMila'],
+      ['giaTalk', 'prPizza2'], ['cocoTalk', 'prPizza3'], ['zoeTalk', 'prPizza4'],
+      ['pizzaHurry2', null], ['pizzaHurry3', null], ['pizzaHurry4', null], ['tourOnly', null],
+      ['bossNeed2', null], ['bossNeed3', null], ['bossNeed4', null],
     ];
     for (const [k, b] of talks) {
       out.push(check(`${lang} talk ${k}`, S.sam, makeCtx, (p) => paintTalk(p, t(k, LONG_NAME), b ? { id: 'x', label: t(b) } : null)));
     }
+    // While something else runs, a host says so after their line (Coral, the event hosts).
+    out.push(check(`${lang} talk coral busy`, S.sam, makeCtx, (p) => paintTalk(p, `${t('coralTalk')} ${t('busyNow')}`, null)));
+    out.push(check(`${lang} talk hunt running`, S.sam, makeCtx, (p) => paintTalk(p, `${t('milaTalk')} ${t('objTxVr', 9)}`, null)));
     for (const k of ['already', 'bossDone'] as const) {
       out.push(check(`${lang} talk ${k}`, S.sam, makeCtx, (p) => paintTalk(p, t(k, LONG_NAME), null)));
     }
@@ -296,15 +316,36 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
     for (const flaw of [null, 0, 1, 2, 3] as const) {
       for (const message of [null, 'nodeOopsGood', 'nodeRej2'] as const) {
         out.push(check(`${lang} node flaw ${flaw} ${message}`, S.node, makeCtx, (p) => paintNode(p, t, {
-          node: { height: 123, pending: 12, rejected: 4 }, flaw, message, messageOk: false, key: flaw === null ? 'take' : 'back',
+          node: { height: 123, pending: 12, rejected: 4, d: 0, x: 32, y: 21, carry: false }, flaw, message, messageOk: false, key: flaw === null ? 'take' : 'back',
+        })));
+      }
+      // The carry button shows whenever the key is home, beside the key button or alone.
+      for (const key of ['take', null] as const) {
+        out.push(check(`${lang} node carry ${flaw} ${key}`, S.node, makeCtx, (p) => paintNode(p, t, {
+          node: { height: 123, pending: 12, rejected: 4, d: 0, x: 32, y: 21, carry: false }, flaw, message: 'nodeRej2', messageOk: false, key,
         })));
       }
     }
-    for (const g of ['objZoneVr', 'objDeliveryVr', 'objBoss', 'objDj', 'objDone'] as const) {
-      out.push(check(`${lang} wrist ${g}`, S.wrist, makeCtx, (p) => paintWrist(p, t, {
-        lines: [t('coins', 21000000), t('blocks', 999), t('chain', 123)], goal: t('goal', t(g)), cap: t('piecesN', 5), capOwned: true, debug: null,
+    const goals: readonly string[] = [
+      ...(['objZoneVr', 'objDeliveryVr', 'objBoss', 'objDj', 'doneAll', 'acadGoalAway', 'goalNodeAway', 'nodeCarryGoal', 'objBoss2', 'objBoss3', 'objBoss4', 'objGuard', 'objKeeper', 'objMila', 'objDeliveryVr2', 'objDeliveryVr3', 'objDeliveryVr4'] as const).map((k) => t(k)),
+      t('objFerryTo', t('dHills')), t('tourObj', t('dFrost')), t('objHuntVr', 10), t('objLanVr', 8), t('objTxVr', 10),
+    ];
+    for (const [i, g] of goals.entries()) {
+      out.push(check(`${lang} wrist ${i}`, S.wrist, makeCtx, (p) => paintWrist(p, t, {
+        lines: [t('dHills'), t('coins', 21000000), t('blocks', 999), t('chain', 123)], goal: t('goal', g), cap: t('piecesN', 31), capOwned: true, debug: null,
       })));
     }
+    // Captain Coral's guide: every card state, with the longest lines.
+    const maps = DISTRICTS.map((d) => d.gen());
+    for (const here of [0, 3]) {
+      out.push(check(`${lang} guide here ${here}`, S.guide, makeCtx, (p) => paintGuide(p, t, {
+        cards: DISTRICTS.map((d, i) => ({
+          name: d.name, about: (['g0vr', 'g1', 'g2vr', 'g3'] as const)[i] ?? 'g1', map: maps[i]!, won: i === 3 ? 0 : 5,
+          state: i === here ? 'here' : i <= 1 ? 'go' : 'locked', lockItem: i > 0 ? ITEM_NAME[DISTRICTS[i - 1]!.items[4]] : null,
+        })),
+      })));
+    }
+    for (const d of DISTRICTS) out.push(check(`${lang} sailing ${d.id}`, S.toast, makeCtx, (p) => paintMessage(p, t('travelling', t(d.name)))));
     for (const won of [true, false]) {
       out.push(check(`${lang} result ${won}`, S.battle, makeCtx, (p) => paintResult(p, t, {
         won, rival: LONG_NAME, score: 12345, grade: 'S',
@@ -321,7 +362,7 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
     for (const k of ['notEnough', 'bought', 'locked'] as const) {
       out.push(check(`${lang} shop note ${k}`, S.shop, makeCtx, (p) => paintShop(p, t, { ...shopView(t, 'shop', false), coins: t(k, t('i_phones')) })));
     }
-    for (const tab of ['outfit', 'shop', 'academy'] as const) {
+    for (const tab of SHOP_TABS) {
       for (const owned of [false, true]) {
         out.push(check(`${lang} shop ${tab} ${owned ? 'owned' : 'new'}`, S.shop, makeCtx, (p) => paintShop(p, t, shopView(t, tab, owned))));
       }

@@ -1,3 +1,5 @@
+import { boxBlocked } from '../world/walk';
+import { BODY_RADIUS } from './player';
 import { Vector3 } from 'three';
 import { RIVALS } from '../game/rivals';
 import { nameOf } from '../save/profiles';
@@ -18,6 +20,10 @@ export function buildHook(g: Game): Record<string, unknown> {
       const p = c.hasProfile ? c.profile : null;
       return {
         mode: c.modes.mode, activity: c.modes.activity, overlay: c.overlay, xr: c.xr, frames: c.stats.frames,
+        district: c.district.id, tour: c.tour, savedDistrict: p ? p.d : null, guide: g.travel.open, sailing: g.travel.sailing.visible, sailings: g.travel.sailings,
+        sailingAt: g.travel.sailing.visible ? g.travel.sailing.mesh.getWorldPosition(new Vector3()).toArray() : null,
+        hunt: g.hunt.state, nodeHere: g.node.here, nodeCarried: g.node.carrying, crownSeen: p ? { ...p.crownSeen } : null,
+        placedBy: p ? Object.fromEntries(Object.entries(p.placed).map(([k, v]) => [k, v.length])) : null,
         head: { x: c.head.x, y: c.head.y, z: c.head.z }, yaw: c.player.headYaw(),
         slot: c.save.cur, name: p ? nameOf(p.ni) : null, look: p ? { ...p.look } : null, lang: c.save.lang, coins: p?.coins ?? 0, blocks: p?.blocks ?? 0, placed: c.grid.count,
         wins: p ? RIVALS.filter((r) => p.done[r.id]).length : 0, done: p ? { ...p.done } : null, best: p ? { ...p.best } : null,
@@ -53,8 +59,36 @@ export function buildHook(g: Game): Record<string, unknown> {
     },
     battleNotes: () => ({ time: battle.time(), notes: battle.notes().map((n) => ({ t: n.t, lane: n.lane, state: n.state })) }),
     stats: () => ({ frameMs: c.stats.frameMs, cpuMs: c.stats.cpuMs, calls: c.stats.calls, triangles: c.stats.triangles }),
+    /** What the renderer holds on the GPU (for the travel memory test), and how long the last district swap took. */
+    memory: () => {
+      // The canvas textures in the scene (panels, labels, signs), counted once each, as width x height x 4 bytes.
+      const seen = new Set<unknown>();
+      let textureBytes = 0;
+      c.scene.traverse((o) => {
+        const m = (o as { material?: { map?: { image?: { width?: number; height?: number } } | null } }).material;
+        const img = m?.map?.image;
+        if (!m?.map || seen.has(m.map) || !img?.width || !img.height) return;
+        seen.add(m.map);
+        textureBytes += img.width * img.height * 4;
+      });
+      return { ...c.renderer.info.memory, textureBytes, swapMs: g.lastSwapMs, uploadMs: g.lastUploadMs };
+    },
+    /** Shortens an event's time left (to test a lost run without waiting). */
+    huntSeconds: (s: number) => g.hunt.setSecondsLeft(s),
     /** The darkest the fade has been since the last call; calling clears it. */
     darkPeak: () => c.comfort.takePeak(),
+    /** Where a world panel is (its centre, world space), so a desktop test can turn to it. */
+    panelAt: (panel: Parameters<Game['panelByName']>[0]) => {
+      const v = g.panelByName(panel).mesh.getWorldPosition(new Vector3());
+      return { x: v.x, y: v.y, z: v.z };
+    },
+    /** What the nearest character says now (their talk panel's text). */
+    talkText: () => {
+      const near = g.cast.near;
+      return near ? g.story.talk(near).text : null;
+    },
+    /** Whether the node key can be taken or put back now. */
+    keyOffer: () => g.places.keyOffer(),
     warp: (tx: number, ty: number, faceTx: number, faceTy: number) => {
       const p = tileCenter(tx, ty);
       const f = tileCenter(faceTx, faceTy);
@@ -94,6 +128,33 @@ export function buildHook(g: Game): Record<string, unknown> {
       return { x: v.x, y: v.y, z: v.z };
     },
     /** Moves the player to a point in metres (desktop and VR), keeping the facing. */
+    /**
+     * Stands 2.2 m from a character of the district on show, on free ground, facing them (VR and
+     * desktop), so a test can talk to anyone without knowing the map. Returns false if they are not here.
+     */
+    goNear: (key: string) => {
+      const who = g.cast.characters.find((x) => x.key === key);
+      if (!who) return false;
+      for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI) / 8;
+        const x = who.home.x + Math.sin(a) * 2.2;
+        const z = who.home.z + Math.cos(a) * 2.2;
+        if (boxBlocked(c.blocked, x, z, BODY_RADIUS)) continue;
+        const yaw = Math.atan2(-(who.home.x - x), -(who.home.z - z));
+        if (c.xr) {
+          c.player.turnAroundHead(yaw - c.player.headYaw());
+          c.player.placeHeadAt(x, z);
+        } else {
+          c.player.rig.position.set(x, 0, z);
+          c.player.yaw = yaw;
+          c.player.pitch = -0.1;
+        }
+        return true;
+      }
+      return false;
+    },
+    /** Everyone standing in the district on show: their key and where (metres). */
+    people: () => g.cast.characters.map((x) => ({ key: x.key, x: x.home.x, z: x.home.z })),
     warpTo: (x: number, z: number) => {
       if (c.xr) c.player.placeHeadAt(x, z);
       else c.player.rig.position.set(x, 0, z);

@@ -1,8 +1,11 @@
-/** Downtown colours. Building colours and grass come from the 2D game's Downtown entry. */
-export const BUILDING_COLORS = ['#e4572e', '#4f86c6', '#f2c14e', '#8f6ac4', '#3fa796', '#d96c9f'] as const;
+/**
+ * Colours every district shares. Each district's building colours, grass and sky are in its
+ * DistrictLook (game/districts.ts), from the 2D DIST entries.
+ */
+/** Placed blocks and the crown confetti keep Downtown's six building colours everywhere. */
+export const BLOCK_COLORS = ['#e4572e', '#4f86c6', '#f2c14e', '#8f6ac4', '#3fa796', '#d96c9f'] as const;
 
 export const COLORS = {
-  grass: '#6cbf5a',
   road: '#4a4e5a',
   roadLine: '#e9e4d0',
   pavement: '#b9bcc6',
@@ -17,7 +20,5 @@ export const COLORS = {
   roof: '#5a5f6e',
   speaker: '#22252e',
   speakerCone: '#3a3d4d',
-  skyTop: '#5fa8f0',
-  skyHorizon: '#d6ecff',
   cloud: '#ffffff',
 } as const;

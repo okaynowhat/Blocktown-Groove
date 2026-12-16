@@ -218,6 +218,16 @@ export class Panel {
     this.placeHighlight();
   }
 
+  /** Frees the panel's GPU resources and takes it out of the scene (when its district is left). */
+  dispose(): void {
+    this.mesh.removeFromParent();
+    this.mesh.geometry.dispose();
+    (this.mesh.material as MeshBasicMaterial).dispose();
+    this.texture.dispose();
+    this.highlight.geometry.dispose();
+    this.painter = null;
+  }
+
   setHover(id: string | null): void {
     if (id === this.hovered) return;
     this.hovered = id;

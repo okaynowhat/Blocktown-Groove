@@ -18,6 +18,9 @@ in [docs/FORMATS.md](docs/FORMATS.md).
   notice board and Copycat Cody as hands-on games.
 - VR 0.4.0 "Block Academy": all six courses of seven lessons with their mini-games, taught on a
   board beside Professor Block.
+- VR 0.5.0 "Districts two to four": Sunset Shore, Frosty Harbour and Lightning Hills in VR, with
+  travel by fade through Captain Coral's guide, tours of locked districts, events on foot and a
+  node that can be carried between districts. See `vr/CHANGELOG.md`.
 
 ## [1.0.0-rc.13] - 2026-12-13
 

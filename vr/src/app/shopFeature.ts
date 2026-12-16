@@ -3,7 +3,8 @@ import { ACADEMY_PIECES, DISTRICT_ITEMS, SHOP_ITEMS, priceOf, type AcademyPieceI
 /** Which course gives each academy piece (the 2D wardrobe's lock lines, play.html line 3024). */
 const LOCK_ACAD = ['lockAcad', 'lockAcad2', 'lockAcad3', 'lockAcad4', 'lockAcad5', 'lockAcad6'] as const;
 import { LOOK_PARTS, NAMES, lookOf, stepName, stepPart } from '../game/looks';
-import { npcOf, spotToWorld } from '../game/rivals';
+import { spotToWorld } from '../game/rivals';
+import { DISTRICTS, npcIn } from '../game/districts';
 import { shopAct } from '../game/shop';
 import { has, wornItems } from '../game/story';
 import { ITEM_NAME } from '../i18n/itemNames';
@@ -15,13 +16,15 @@ import { TALK_RANGE, type Cast, type Character, type Talk } from './cast';
 import type { Core, Feature } from './core';
 import type { Overlays } from './overlays';
 import { SHOP_SIDE, openSidePose, type Pose } from './placement';
-import { paintLabel, paintShop, type ShopRow } from './worldPanels';
+import { SHOP_TABS, paintLabel, paintShop, type ShopRow, type ShopTab } from './worldPanels';
 import { creatorPage } from './pages';
 
 const pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
 /** The mirror figure stands this far to the side of Stylist Sky (metres). */
 /** The mirror stands this far east of Sky and a little south, so it does not hide her. */
-const MIRROR_OFFSET = { x: 1.4, z: 0.7 };
+export const MIRROR_OFFSET = { x: 1.4, z: 0.7 };
+/** Where each district's pieces are won, as the 2D wItems lock lines ('locked', 'locked2' and so on). */
+const LOCKED: readonly StringKey[] = ['locked', 'locked2', 'locked3', 'locked4'];
 
 /**
  * Stylist Sky's wardrobe and shop: a panel beside Sky to switch pieces on and off and buy shop
@@ -43,22 +46,31 @@ export class ShopFeature implements Feature {
     return this.open;
   }
 
-  private tab: 'outfit' | 'shop' | 'academy' = 'outfit';
-  private readonly sky: { x: number; z: number };
-  private readonly mirrorHome: { x: number; z: number };
+  private tab: ShopTab = 'down';
+  /** Stylist Sky and her mirror stand at a corner of every district (DIST[i].npcs). */
+  private readonly sky = { x: 0, z: 0 };
+  private readonly mirrorHome = { x: 0, z: 0 };
 
   constructor(private readonly core: Core, private readonly overlays: Overlays, private readonly cast: Cast) {
-    this.sky = spotToWorld(npcOf('shop').at);
-    this.mirrorHome = { x: this.sky.x + MIRROR_OFFSET.x, z: this.sky.z + MIRROR_OFFSET.z };
     this.mirror = new Figure(lookOf({ skin: 0, hair: 1, hairc: 0, shirt: 0, pants: 0 }));
     this.mirror.group.position.set(this.mirrorHome.x, 0, this.mirrorHome.z);
     const L = PANEL_SIZES.label;
     this.mirrorLabel = new Panel(L.widthM, L.heightM, L.pxPerM, { mipmaps: true });
-    this.mirrorLabel.mesh.position.set(this.mirrorHome.x, 2.0, this.mirrorHome.z);
     this.panel.visible = false;
+    this.moveToDistrict();
     core.scene.add(this.mirror.group, this.mirrorLabel.mesh, this.panel.mesh);
     overlays.pages.creator = () => creatorPage((k, ...a) => core.t(k, ...a), core.profile);
     overlays.onShow = (o) => this.placeMirror(o === 'creator');
+  }
+
+  /** Sky, her mirror and its label stand where the district on show puts her. */
+  private moveToDistrict(): void {
+    const sky = npcIn(this.core.district, 'shop');
+    if (sky) Object.assign(this.sky, spotToWorld(sky.at));
+    this.mirrorHome.x = this.sky.x + MIRROR_OFFSET.x;
+    this.mirrorHome.z = this.sky.z + MIRROR_OFFSET.z;
+    this.mirror.group.position.set(this.mirrorHome.x, 0, this.mirrorHome.z);
+    this.mirrorLabel.mesh.position.set(this.mirrorHome.x, 2.0, this.mirrorHome.z);
   }
 
   private t(k: StringKey, ...a: (string | number)[]): string {
@@ -125,7 +137,8 @@ export class ShopFeature implements Feature {
 
   private rows(): ShopRow[] {
     const p = this.core.profile;
-    const ids: readonly ItemId[] = this.tab === 'outfit' ? DISTRICT_ITEMS : this.tab === 'shop' ? SHOP_ITEMS.map((s) => s.id) : ACADEMY_PIECES;
+    const district = DISTRICTS.find((d) => d.id === this.tab);
+    const ids: readonly ItemId[] = district ? district.items : this.tab === 'shop' ? SHOP_ITEMS.map((s) => s.id) : ACADEMY_PIECES;
     return ids.map((k) => {
       const owned = has(p, k);
       const price = priceOf(k);
@@ -137,7 +150,8 @@ export class ShopFeature implements Feature {
       else {
         // An academy piece says which course gives it (the 2D lockAcad lines).
         const course = ACADEMY_PIECES.indexOf(k as AcademyPieceId);
-        label = this.t(course >= 0 ? 'learnIt' : 'locked');
+        // A district's piece says where it is won (the 2D 'locked' lines, one per district).
+        label = this.t(course >= 0 ? 'learnIt' : LOCKED[district?.index ?? 0] ?? 'locked');
         if (course >= 0) status = this.t(LOCK_ACAD[course] ?? 'lockAcad');
         enabled = false;
       }
@@ -163,6 +177,8 @@ export class ShopFeature implements Feature {
   action(id: string): boolean {
     if (id === 'shop:open') {
       this.open = true;
+      // The wardrobe opens at the district's own tab, as the 2D wtab = DI.
+      this.tab = this.core.district.id;
       this.panel.visible = true;
       this.cast.quietTalk = 'shop';
       this.redraw();
@@ -172,8 +188,10 @@ export class ShopFeature implements Feature {
       this.close();
       return true;
     }
-    if (id === 'shop:tab:outfit' || id === 'shop:tab:shop' || id === 'shop:tab:academy') {
-      this.tab = id === 'shop:tab:outfit' ? 'outfit' : id === 'shop:tab:shop' ? 'shop' : 'academy';
+    const tab = /^shop:tab:(\w+)$/.exec(id)?.[1];
+    const known = SHOP_TABS.find((x) => x === tab);
+    if (known) {
+      this.tab = known;
       this.redraw();
       return true;
     }
@@ -256,6 +274,13 @@ export class ShopFeature implements Feature {
 
   reset(): void {
     this.close();
+    this.placeMirror(false);
+  }
+
+  /** Another district: the wardrobe closes and Sky and the mirror stand at her corner there. */
+  district(): void {
+    this.close();
+    this.moveToDistrict();
     this.placeMirror(false);
   }
 

@@ -2,7 +2,7 @@ import { Color, Group, Mesh } from 'three';
 import { GeometryBuilder } from '../render/geometry';
 import { blockyMaterial } from '../render/materials';
 import type { Look } from '../game/rivals';
-import type { ItemId } from '../game/items';
+import type { WornId } from '../game/items';
 
 /** Size of one 2D drawing unit in metres; a figure is about 13 units tall. */
 const U = 0.125;
@@ -21,6 +21,12 @@ const OUTFIT = {
   gown: '#22252e', gownTrim: '#f7931a', hoodie: '#f7931a', hoodieMark: '#ffffff', hood: '#d97d0f',
   starcape: '#1b1f3a', starGold: '#ffd43b', starWhite: '#ffffff', sash: '#f7931a', sashPin: '#ffd43b',
   medalRibbon: '#4dabf7', medal: '#ffd43b', medalCore: '#f7931a', laurel: '#2f9e44', laurelLight: '#51cf66',
+  // Districts two to four (guy(), play.html lines 2610 to 2679).
+  straw: '#e8c36a', strawBand: '#e4572e', lei: ['#ff6fb5', '#ffd43b', '#ffffff', '#ff6fb5', '#ffd43b'], palm: '#2f9e44', palmLeaf: '#8ce99a',
+  sandals: '#4dabf7', shell: '#ff8fab', shellTip: '#ffffff', beanie: '#e4572e', beanieBand: '#ffffff', scarf: '#d62828', scarfStripe: '#ffffff',
+  parka: '#4dabf7', parkaCollar: '#ffffff', parkaLine: '#3a8fd9', skates: '#cfd3dc', blade: '#8a93a3', icecrown: '#9fd0f2', iceTip: '#ffffff',
+  miner: '#ffd43b', minerBrim: '#e8a800', minerLamp: '#ffffff', keyChain: '#cfd3dc', key: '#ffd43b', vest: '#3a3d4d', vestBolt: '#ffd43b',
+  boots: '#f7931a', blockcrown: '#f7931a', blockLight: '#ffb454', blockSeam: '#d97d0f', stormcape: '#1f3a6e', stormBand: '#ffd43b',
 } as const;
 
 /** How tall each hair style is (top of the head is 12.2 units). */
@@ -33,13 +39,14 @@ type BoxFn = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: nu
  * eyes, one of four hair styles, and whatever outfit pieces it wears, all in one mesh (one draw
  * call per character). Faces +Z.
  */
-export function buildFigureMesh(look: Look, worn: readonly ItemId[] = []): Mesh {
+export function buildFigureMesh(look: Look, worn: readonly WornId[] = []): Mesh {
   const g = new GeometryBuilder();
   const b: BoxFn = (x0, y0, z0, x1, y1, z1, c) => g.box(x0 * U, y0 * U, z0 * U, x1 * U, y1 * U, z1 * U, c);
-  const has = (k: ItemId) => worn.includes(k);
-  const shoe = has('shoes') ? OUTFIT.shoes : SHOE;
-  // The gown and the hoodie recolour the body before the jacket does, as in 2D.
-  const shirt = has('gown') ? OUTFIT.gown : has('hoodie') ? OUTFIT.hoodie : has('jacket') ? OUTFIT.jacket : look.shirt;
+  const has = (k: WornId) => worn.includes(k);
+  // Shoes and body colours in the 2D order of priority (guy(), play.html line 2610).
+  const shoe = has('boots') ? OUTFIT.boots : has('skates') ? OUTFIT.skates : has('sandals') ? OUTFIT.sandals : has('shoes') ? OUTFIT.shoes : SHOE;
+  const shirt = has('gown') ? OUTFIT.gown : has('hoodie') ? OUTFIT.hoodie : has('parka') ? OUTFIT.parka : has('palm') ? OUTFIT.palm
+    : has('jacket') ? OUTFIT.jacket : look.shirt;
   // Legs and shoes
   b(-2, 0, -1, -0.4, 1, 1.4, shoe);
   b(0.4, 0, -1, 2, 1, 1.4, shoe);
@@ -87,8 +94,9 @@ function addHair(b: BoxFn, look: Look): void {
 }
 
 /** Outfit pieces, stacked on the head in the 2D order: headphones, cap, party hat, crown. */
-function addOutfit(b: BoxFn, look: Look, has: (k: ItemId) => boolean): void {
+function addOutfit(b: BoxFn, look: Look, has: (k: WornId) => boolean): void {
   addAcademy(b, has);
+  addDistrictWear(b, has);
   if (has('cape')) b(-3.7, 1.4, -1.65, 3.7, 8, -1.35, OUTFIT.cape);
   if (has('pack')) {
     b(-1.6, 4.2, -2.6, 1.6, 7.6, -1.3, OUTFIT.pack);
@@ -119,9 +127,90 @@ function addOutfit(b: BoxFn, look: Look, has: (k: ItemId) => boolean): void {
     b(-0.45, top + 2.3, -0.45, 0.45, top + 3.4, 0.45, c2);
     top += 3.4;
   }
+  // Hats from the other districts sit on the head like the cap (guy() lines 65 to 67).
+  if (has('miner')) {
+    b(-2.4, 11.6, -2.4, 2.4, 13.2, 2.4, OUTFIT.miner);
+    b(-2.8, 11.3, -2.8, 2.8, 11.9, 2.8, OUTFIT.minerBrim);
+    b(-0.6, 12.6, 2.4, 0.6, 13.6, 2.6, OUTFIT.minerLamp);
+    top = Math.max(top, 13.6);
+  }
+  if (has('beanie')) {
+    b(-2.2, 11.6, -2.2, 2.2, 13.3, 2.2, OUTFIT.beanie);
+    b(-2.3, 11.5, -2.3, 2.3, 12.2, 2.3, OUTFIT.beanieBand);
+    b(-0.6, 13.2, -0.6, 0.6, 14.4, 0.6, OUTFIT.beanieBand);
+    top = Math.max(top, 14.4);
+  }
+  if (has('straw')) {
+    b(-3.3, top - 0.3, -3.3, 3.3, top + 0.5, 3.3, OUTFIT.straw);
+    b(-2, top + 0.5, -2, 2, top + 1.9, 2, OUTFIT.straw);
+    b(-2.05, top + 0.9, -2.05, 2.05, top + 1.3, 2.05, OUTFIT.strawBand);
+    top += 1.9;
+  }
   if (has('crown')) {
     b(-2, top, -2, 2, top + 1, 2, OUTFIT.crown);
     for (const x of [-2, -0.45, 1.1]) b(x, top + 1, -0.45, x + 0.9, top + 1.9, 0.45, OUTFIT.crown);
+  }
+  if (has('blockcrown')) {
+    b(-1.6, top, -1.6, 1.6, top + 2.2, 1.6, OUTFIT.blockcrown);
+    b(-1.65, top + 1.7, -1.65, 1.65, top + 2.2, 1.65, OUTFIT.blockLight);
+    b(-0.2, top + 0.2, 1.6, 0.2, top + 1.7, 1.66, OUTFIT.blockSeam);
+    top += 2.2;
+  }
+  if (has('icecrown')) {
+    b(-2, top, -2, 2, top + 1, 2, OUTFIT.icecrown);
+    b(-2, top + 1, -0.45, -1.1, top + 2.2, 0.45, OUTFIT.icecrown);
+    b(-0.45, top + 1, -0.45, 0.45, top + 2.6, 0.45, OUTFIT.iceTip);
+    b(1.1, top + 1, -0.45, 2, top + 2.2, 0.45, OUTFIT.icecrown);
+  }
+  if (has('shell')) {
+    b(-2, top, -2, 2, top + 1, 2, OUTFIT.shell);
+    b(-2, top + 1, -0.45, -1.1, top + 1.9, 0.45, OUTFIT.shell);
+    b(-0.45, top + 1, -0.45, 0.45, top + 2.2, 0.45, OUTFIT.shellTip);
+    b(1.1, top + 1, -0.45, 2, top + 1.9, 0.45, OUTFIT.shell);
+  }
+}
+
+/** The pieces of Sunset Shore, Frosty Harbour and Lightning Hills below the head (guy(), play.html lines 2610 to 2644). */
+function addDistrictWear(b: BoxFn, has: (k: WornId) => boolean): void {
+  const front = (x: number, y: number, w: number, h: number, c: string) => b(x, -y - h, 1.3, x + w, -y, 1.42, c);
+  if (has('stormcape')) {
+    b(-3.7, 1.4, -1.7, 3.7, 8, -1.4, OUTFIT.stormcape);
+    b(-3.7, 1.4, -1.75, 3.7, 1.9, -1.7, OUTFIT.stormBand);
+  }
+  if (has('parka') && !has('gown')) {
+    b(-3.05, 7.5, -1.35, 3.05, 8.5, 1.35, OUTFIT.parkaCollar);
+    for (const y of [6.3, 5]) front(-3, -y - 0.4, 6, 0.4, OUTFIT.parkaLine);
+  } else if (has('palm') && !has('gown') && !has('hoodie')) {
+    front(-2.2, -7.2, 0.9, 0.9, OUTFIT.palmLeaf);
+    front(0.9, -6.4, 0.9, 0.9, OUTFIT.palmLeaf);
+    front(-0.8, -5.2, 0.9, 0.9, OUTFIT.palmLeaf);
+  }
+  if (has('vest') && !has('gown')) {
+    front(-3.05, -8, 2, 4.2, OUTFIT.vest);
+    front(1.05, -8, 2, 4.2, OUTFIT.vest);
+    b(-3.05, 3.8, -1.35, 3.05, 8, -1.3, OUTFIT.vest);
+    front(-2.4, -6.8, 0.9, 0.5, OUTFIT.vestBolt);
+    front(-2.6, -6.3, 0.9, 0.5, OUTFIT.vestBolt);
+    front(-2.2, -5.8, 0.7, 0.9, OUTFIT.vestBolt);
+  }
+  if (has('lei')) OUTFIT.lei.forEach((c, i) => front(-2.6 + i * 1.05, i === 2 ? -7.4 : i % 2 ? -7.6 : -7.9, 1, 0.9, c));
+  if (has('keyneck')) {
+    front(-1.6, -8, 0.4, 1.6, OUTFIT.keyChain);
+    front(1.2, -8, 0.4, 1.6, OUTFIT.keyChain);
+    front(-0.5, -6.6, 1, 1, OUTFIT.key);
+    front(-0.2, -5.6, 0.4, 1.4, OUTFIT.key);
+    front(0.2, -4.8, 0.5, 0.4, OUTFIT.key);
+  }
+  if (has('scarf')) {
+    b(-2.3, 7.4, -1.6, 2.3, 8.4, 1.6, OUTFIT.scarf);
+    for (const x of [-1.2, 0.6]) b(x, 7.4, 1.6, x + 0.8, 8.4, 1.65, OUTFIT.scarfStripe);
+    front(1.4, -7.5, 1, 2, OUTFIT.scarf);
+    front(1.4, -6.6, 1, 0.5, OUTFIT.scarfStripe);
+  }
+  if (has('skates')) {
+    // Blades under the soles, in the 2D grey (the feet stay on the ground).
+    b(-2.2, 0, -1.4, -0.2, 0.15, 1.8, OUTFIT.blade);
+    b(0.2, 0, -1.4, 2.2, 0.15, 1.8, OUTFIT.blade);
   }
 }
 
@@ -137,9 +226,9 @@ export class Figure {
   private readonly phase: number;
 
   private look: Look;
-  private worn: readonly ItemId[] = [];
+  private worn: readonly WornId[] = [];
 
-  constructor(look: Look, worn: readonly ItemId[] = []) {
+  constructor(look: Look, worn: readonly WornId[] = []) {
     this.look = look;
     this.worn = [...worn];
     this.body = buildFigureMesh(look, this.worn);
@@ -148,7 +237,7 @@ export class Figure {
   }
 
   /** Changes the look and outfit, rebuilding the mesh only if something differs. */
-  dress(look: Look, worn: readonly ItemId[]): void {
+  dress(look: Look, worn: readonly WornId[]): void {
     const same = look.skin === this.look.skin && look.shirt === this.look.shirt && look.pants === this.look.pants
       && look.hair === this.look.hair && look.hairColor === this.look.hairColor
       && worn.length === this.worn.length && worn.every((w) => this.worn.includes(w));
@@ -160,8 +249,14 @@ export class Figure {
     old.dispose();
   }
 
-  get wearing(): readonly ItemId[] {
+  get wearing(): readonly WornId[] {
     return this.worn;
+  }
+
+  /** Frees the figure's geometry (its material is shared). */
+  dispose(): void {
+    this.group.removeFromParent();
+    this.body.geometry.dispose();
   }
 
   setPose(p: DancePose, now: number): void {
@@ -189,7 +284,7 @@ export class Figure {
 }
 
 /** The Block Academy pieces, from the 2D guy() rectangles (2D y is down; here y is up). */
-function addAcademy(b: BoxFn, has: (k: ItemId) => boolean): void {
+function addAcademy(b: BoxFn, has: (k: WornId) => boolean): void {
   const front = (x: number, y: number, w: number, h: number, c: string) => b(x, -y - h, 1.3, x + w, -y, 1.42, c);
   const back = (x: number, y: number, w: number, h: number, c: string) => b(x, -y - h, -1.82, x + w, -y, -1.7, c);
   if (has('starcape')) {

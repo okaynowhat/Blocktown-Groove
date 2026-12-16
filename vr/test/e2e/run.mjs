@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { downtownTests } from './downtown.mjs';
 import { placesTests } from './places.mjs';
 import { academyTests } from './academy.mjs';
+import { districtTests } from './districts.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dist = join(root, 'dist');
@@ -279,7 +280,7 @@ async function desktopTest() {
   await shot(page, 'a6-after-reload');
 
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')));
-  check('save is versioned, with three player slots', stored.fmt === 4 && stored.slots.length === 3 && Array.isArray(stored.slots[stored.cur].placed));
+  check('save is versioned, with three player slots', stored.fmt === 5 && stored.slots.length === 3 && Array.isArray(stored.slots[stored.cur].placed.down));
 
   // A corrupt save is backed up, never overwritten silently. Close the game first so it
   // cannot save over the test data, then corrupt the save from a blank page on the same origin.
@@ -704,7 +705,7 @@ async function twoTabsTest() {
     await sleep(800);
   };
   await build(a, Math.PI);
-  const stored = () => a.evaluate(() => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')).slots[0].placed.length);
+  const stored = () => a.evaluate(() => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')).slots[0].placed.down.length);
   check('the other tab picks up progress saved in this one', (await snap(b)).placed === 1 && (await stored()) === 1);
   await b.close({ runBeforeUnload: true });
   await sleep(300);
@@ -773,9 +774,9 @@ async function measure() {
 }
 
 // E2E_ONLY=downtown runs only the checks from 0.2.0 on, E2E_ONLY=places only those from 0.3.0 on,
-// E2E_ONLY=academy only the 0.4.0 ones.
+// E2E_ONLY=academy only those from 0.4.0 on, E2E_ONLY=districts only the 0.5.0 ones.
 const only = process.env.E2E_ONLY;
-const onlyDowntown = only === 'downtown' || only === 'places' || only === 'academy';
+const onlyDowntown = only === 'downtown' || only === 'places' || only === 'academy' || only === 'districts';
 try {
   await buildIwer();
   if (!onlyDowntown) {
@@ -794,9 +795,11 @@ try {
       `${m.calls} calls, ${m.triangles} triangles, cpu ${m.cpuMs.toFixed(2)} ms, frame ${m.frameMs.toFixed(1)} ms (software GL)`);
   }
   const helpers = { newPage, play, snap, shot, check, sleep, waitFor, aim, press, vrDoneCreator, base, BUDGET, root, iwerBundle: () => iwerBundle };
-  if (only !== 'places' && only !== 'academy') await downtownTests(helpers);
-  if (only !== 'academy') await placesTests(helpers);
-  await academyTests(helpers);
+  const later = (...ids) => ids.includes(only);
+  if (!later('places', 'academy', 'districts')) await downtownTests(helpers);
+  if (!later('academy', 'districts')) await placesTests(helpers);
+  if (!later('districts')) await academyTests(helpers);
+  await districtTests(helpers);
 } catch (e) {
   check('e2e run finished', false, String(e?.stack ?? e));
 } finally {
