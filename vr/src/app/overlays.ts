@@ -21,7 +21,8 @@ export class Overlays implements Feature {
   /** Called when a page that belongs to a feature is shown, so it can place things beside it. */
   onShow: (o: Overlay) => void = () => undefined;
   private openedAt = 0;
-  private playSeconds = 0;
+  /** Play time with no menu open since the last break reminder (seconds). */
+  playSeconds = 0;
 
   constructor(private readonly core: Core) {
     this.vrPanel.visible = false;
@@ -35,8 +36,19 @@ export class Overlays implements Feature {
     return performance.now() - this.openedAt;
   }
 
+  /**
+   * Asked before a menu opens: may it open now? A moving car first stops under black (C3), then
+   * calls open again; return true to say "not yet". The pause for the headset coming off is never held.
+   */
+  holdOpen: (o: Overlay) => boolean = () => false;
+  /** May the break reminder interrupt now? Not while a car is moving: it waits until it stops. */
+  breakAllowed: () => boolean = () => true;
+
   open(o: Overlay): void {
     if (this.core.modes.mode === 'start') return;
+    if (o !== 'paused' && this.holdOpen(o)) return;
+    // However it was opened (on time, or held back by a moving car), the break starts the count again.
+    if (o === 'break') this.playSeconds = 0;
     this.core.overlay = o;
     this.openedAt = performance.now();
     this.core.audio.pause();
@@ -66,7 +78,7 @@ export class Overlays implements Feature {
     const page = this.pages[o];
     const d = page ? page() : overlayDialog(o, {
       t: (k, ...a) => c.t(k, ...a), settings: c.profile.settings, lang: c.save.lang, xr: c.xr, breakMinutes: BREAK_MINUTES,
-      inBattle: c.modes.mode === 'battle',
+      inBattle: c.modes.mode === 'battle', driving: c.modes.activity === 'drive',
     });
     if (c.xr) {
       this.vrPanel.visible = true;
@@ -100,8 +112,8 @@ export class Overlays implements Feature {
   /** Counts play time with no menu open; after BREAK_MINUTES suggests a break (C10). */
   tickPlayTime(dt: number): void {
     this.playSeconds += dt;
-    if (this.playSeconds >= BREAK_MINUTES * 60 && this.core.modes.mode === 'play') {
-      this.playSeconds = 0;
+    // While a car is moving the reminder waits (it is not lost): it opens once the car has stopped.
+    if (this.playSeconds >= BREAK_MINUTES * 60 && this.core.modes.mode === 'play' && this.breakAllowed()) {
       this.open('break');
     }
   }
@@ -122,6 +134,7 @@ export class Overlays implements Feature {
     if (id === 'menu:resume' || id === 'break:ok') this.resume();
     else if (id === 'menu:settings') this.switchTo('settings');
     else if (id === 'menu:language') this.switchTo('language');
+    else if (id === 'menu:driving') this.switchTo('driving');
     else if (id === 'nav:back') this.switchTo('menu');
     else if (id === 'menu:goals') this.switchTo('goals');
     else if (id === 'menu:freeplay') this.switchTo('freeplay');

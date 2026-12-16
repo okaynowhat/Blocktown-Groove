@@ -39,6 +39,11 @@ export class ZoneFeature implements Feature {
   private readonly board = new Panel(PANEL_SIZES.zone.widthM, PANEL_SIZES.zone.heightM, PANEL_SIZES.zone.pxPerM);
   private readonly group = new Group();
   private readonly bots: Bot[] = [];
+
+  /** Where the dancers on show stand (for the test hook). */
+  get dancers(): { x: number; z: number }[] {
+    return this.bots.filter((b) => b.figure.group.visible).map((b) => ({ x: b.x, z: b.z }));
+  }
   private run: ZoneRun | null = null;
   private shownSecond = -1;
   private shownOutside = false;
@@ -104,7 +109,7 @@ export class ZoneFeature implements Feature {
     for (const b of this.bots) {
       b.out = false;
       b.stuck = 0;
-      if (!pickDancerSpot(this.rng, ZONE_CENTER, 9, h, this.core.solidAt, b)) {
+      if (!pickDancerSpot(this.rng, ZONE_CENTER, 9, h, this.solid, b)) {
         b.x = ZONE_CENTER.x;
         b.z = ZONE_CENTER.z;
       }
@@ -147,9 +152,12 @@ export class ZoneFeature implements Feature {
    * those out walk away and are let go once far, or stuck for 2 s. None comes nearer the player
    * than DANCER_SPACE.
    */
+  /** Dancers keep off solid things and parked cars (made once: moveBots runs every frame). */
+  private readonly solid = (x: number, z: number): boolean => this.core.solidAt(x, z) || this.core.carAt(x, z);
+
   private moveBots(dt: number, now: number, r: number): void {
     const h = this.core.head;
-    const solid = this.core.solidAt;
+    const solid = this.solid;
     for (const b of this.bots) {
       if (!b.figure.group.visible) continue;
       if (b.out) {

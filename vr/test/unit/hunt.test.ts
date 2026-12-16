@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { makeRng } from '../../src/core/rng';
 import { DISTRICTS, type DistrictSpec } from '../../src/game/districts';
 import { corner2d } from '../../src/game/rivals';
+import { insideCar, parkedCar } from '../../src/game/drive';
 import { buildLayout, nodeTileFree } from '../../src/world/layout';
 import { ARRIVE_RADIUS, DELIVERY_FAST, VR_FAST_TIME_FACTOR, VR_TIME_FACTOR, deliveryTime, pickDestination } from '../../src/game/delivery';
 import { COLLECT_RADIUS, HUNTS, HUNT_2D, applyHuntWin, huntKeptClear, huntSpots, huntTime, startHunt, stepHunt } from '../../src/game/hunt';
@@ -22,7 +23,7 @@ const seq = (seed: number) => {
 };
 
 /**
- * A district as the player finds it: its layout (plants, props), the node standing on a free tile
+ * A district as the player finds it: its layout (plants, props), the parked cars, the node standing on a free tile
  * next to the given spot, the lanterns kept clear, and a scatter of the player's blocks on about
  * one free tile in thirty (never where something is kept clear). `solid` says where no one walks.
  */
@@ -38,7 +39,10 @@ function cityWithBuilds(d: DistrictSpec, near: { x: number; y: number }, seed: n
       if (nodeTileFree(l, x, y) && !(x === near.x && y === near.y) && rng() < density) built.add(y * MAP_W + x);
     }
   }
-  const solid = (x: number, y: number) => !isWalkableTile(tileAt(l.map, x, y)) || l.obstacle[y * MAP_W + x]! > 0 || built.has(y * MAP_W + x);
+  // With driving switched on (0.6.0) the parked cars stand on the streets too: their tiles count as solid.
+  const cars = d.cars.map(([x, y]) => parkedCar(x, y));
+  const carOn = (x: number, y: number) => cars.some((c) => insideCar(c, x * 2 + 1, y * 2 + 1, 0.5));
+  const solid = (x: number, y: number) => !isWalkableTile(tileAt(l.map, x, y)) || l.obstacle[y * MAP_W + x]! > 0 || built.has(y * MAP_W + x) || carOn(x, y);
   const free = (x: number, y: number) => !solid(x, y) && !l.reserved.some((r) => r.x === x && r.y === y);
   return { layout: l, built, solid, free, nodeAt };
 }

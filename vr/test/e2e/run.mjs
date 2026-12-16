@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { downtownTests } from './downtown.mjs';
 import { placesTests } from './places.mjs';
 import { academyTests } from './academy.mjs';
+import { vehicleTests } from './vehicles.mjs';
 import { districtTests } from './districts.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -774,9 +775,10 @@ async function measure() {
 }
 
 // E2E_ONLY=downtown runs only the checks from 0.2.0 on, E2E_ONLY=places only those from 0.3.0 on,
-// E2E_ONLY=academy only those from 0.4.0 on, E2E_ONLY=districts only the 0.5.0 ones.
+// E2E_ONLY=academy only those from 0.4.0 on, E2E_ONLY=districts those from 0.5.0 on,
+// E2E_ONLY=vehicles only the 0.6.0 ones.
 const only = process.env.E2E_ONLY;
-const onlyDowntown = only === 'downtown' || only === 'places' || only === 'academy' || only === 'districts';
+const onlyDowntown = only === 'downtown' || only === 'places' || only === 'academy' || only === 'districts' || only === 'vehicles';
 try {
   await buildIwer();
   if (!onlyDowntown) {
@@ -796,10 +798,11 @@ try {
   }
   const helpers = { newPage, play, snap, shot, check, sleep, waitFor, aim, press, vrDoneCreator, base, BUDGET, root, iwerBundle: () => iwerBundle };
   const later = (...ids) => ids.includes(only);
-  if (!later('places', 'academy', 'districts')) await downtownTests(helpers);
-  if (!later('academy', 'districts')) await placesTests(helpers);
-  if (!later('districts')) await academyTests(helpers);
-  await districtTests(helpers);
+  if (!later('places', 'academy', 'districts', 'vehicles')) await downtownTests(helpers);
+  if (!later('academy', 'districts', 'vehicles')) await placesTests(helpers);
+  if (!later('districts', 'vehicles')) await academyTests(helpers);
+  if (!later('vehicles')) await districtTests(helpers);
+  await vehicleTests(helpers);
 } catch (e) {
   check('e2e run finished', false, String(e?.stack ?? e));
 } finally {

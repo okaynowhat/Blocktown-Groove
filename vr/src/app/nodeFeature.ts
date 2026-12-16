@@ -63,7 +63,8 @@ export class NodeFeature implements Feature {
   /** Picks the node up (the node panel's button). Not while its key is away at the vault. */
   pickUp(): void {
     const c = this.core;
-    if (!c.hasProfile || c.tour || this.keyOffer() === 'back' || c.profile.node.carry) return;
+    // Not from a car (experimental driving), not on a tour, not while its key is away.
+    if (!c.hasProfile || c.tour || c.modes.activity === 'drive' || this.keyOffer() === 'back' || c.profile.node.carry) return;
     c.profile.node.carry = true;
     setLayoutNode(c.layout, null);
     this.district();
@@ -120,7 +121,7 @@ export class NodeFeature implements Feature {
         const tx = tx0 + dx;
         const ty = ty0 + dy;
         if (tx === me.x && ty === me.y) continue;
-        if (!nodeTileFree(c.layout, tx, ty) || c.obstacle(tx, ty) > 0 || this.hasBlocks(tx, ty)) continue;
+        if (!nodeTileFree(c.layout, tx, ty) || c.obstacle(tx, ty) > 0 || this.hasBlocks(tx, ty) || c.carOnTile(tx, ty)) continue;
         const d = (tileCenter(tx, ty).x - x) ** 2 + (tileCenter(tx, ty).z - z) ** 2;
         if (d < bestD) {
           bestD = d;

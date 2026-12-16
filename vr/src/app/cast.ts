@@ -57,6 +57,8 @@ const pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
  */
 export class Cast implements Feature {
   readonly characters: Character[] = [];
+  /** Where everyone in the district lives (metres): kept in step with `characters`, read without allocating. */
+  readonly homes: { x: number; z: number }[] = [];
   /** Decides what a character says now (set by the game from its features). */
   talk: (c: Character) => Talk = (c) => ({ text: c.name, button: null });
   /** Decides what a character wears now. */
@@ -92,6 +94,7 @@ export class Cast implements Feature {
       c.talk.dispose();
     }
     this.characters.length = 0;
+    this.homes.length = 0;
     this.shown = null;
     this.quietTalk = null;
     this.labelLang = '';
@@ -117,7 +120,18 @@ export class Cast implements Feature {
     talk.visible = false;
     this.core.scene.add(label.mesh, talk.mesh);
     if (figure) this.core.scene.add(figure.group);
+    this.homes.push(home);
     this.characters.push({ key, name, home, figure, look, label, labelKey, talk, busy: false, stale: true });
+  }
+
+  /** Is anyone standing within r metres of (x, z)? A car stops short of everyone (no harm of any kind). */
+  standsNear(x: number, z: number, r: number): boolean {
+    for (const c of this.characters) {
+      if (!this.present(c)) continue;
+      const p = c.busy && c.figure ? c.figure.group.position : c.home;
+      if ((p.x - x) ** 2 + (p.z - z) ** 2 < r * r) return true;
+    }
+    return false;
   }
 
   get(key: CharacterKey): Character {

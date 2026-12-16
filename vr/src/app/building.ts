@@ -37,12 +37,16 @@ export class Building implements Feature {
    * allow. Blocks that had to go are given back to the player's supply, once: the cleaned list
    * is written back to the save at once; takeDropped() says how many.
    */
+  /** Called after the placed blocks were adopted (the cars check their places against them). */
+  onAdopt: () => void = () => undefined;
+
   adoptPlaced(): void {
     this.syncContext();
     if (!this.core.hasProfile) {
       this.loadedFor = null;
       this.core.grid.clear();
       this.meshes.sync(this.core.grid);
+      this.onAdopt();
       return;
     }
     const { grid, dropped } = rebuildPlaced(this.core.layout, this.core.profile.placed[this.core.district.id], this.core.layout.reserved);
@@ -56,6 +60,7 @@ export class Building implements Feature {
       this.core.persist();
     }
     this.meshes.sync(this.core.grid);
+    this.onAdopt();
   }
 
   /** How many blocks adoption has given back since this was last asked (the boot warning). */
@@ -94,8 +99,16 @@ export class Building implements Feature {
     this.meshes.hideTargets();
     if (blockHit.kind === 'block') this.meshes.showBreak(...blockHit.cell);
     const target = this.placeCell();
-    if (target && placeRefusal(this.placeCtx, target[0], target[1], target[2]) === 'none') this.meshes.showPlace(target[0], target[1], target[2]);
+    if (target && this.allowed(target)) this.meshes.showPlace(target[0], target[1], target[2]);
     return blockHit.kind === 'none' ? BUILD_REACH : blockHit.distance;
+  }
+
+  /** The placement rules, and no block in or right beside a parked car (2D: 30 px round a car, play.html line 2392). */
+  allowed(c: readonly [number, number, number]): boolean {
+    if (placeRefusal(this.placeCtx, c[0], c[1], c[2]) !== 'none') return false;
+    const x = (c[0] + 0.5) * CELL;
+    const z = (c[2] + 0.5) * CELL;
+    return c[1] >= 2 || !(this.core.carAt(x, z) || this.core.carAt(x - 0.5, z - 0.5) || this.core.carAt(x + 0.5, z + 0.5) || this.core.carAt(x - 0.5, z + 0.5) || this.core.carAt(x + 0.5, z - 0.5));
   }
 
   /** Where a block would go: on the ground cell hit, or against the face of the block hit. */
@@ -120,7 +133,7 @@ export class Building implements Feature {
       this.core.toast(this.core.t('noBlocks'), 3);
       return false;
     }
-    if (placeRefusal(this.placeCtx, c[0], c[1], c[2]) !== 'none') {
+    if (!this.allowed(c)) {
       this.core.toast(this.core.t('cantBuild'), 2);
       return false;
     }

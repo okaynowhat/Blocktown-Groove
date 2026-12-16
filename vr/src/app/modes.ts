@@ -18,8 +18,9 @@ export type Mode = 'start' | 'play' | 'battle';
  * meanwhile, and the other way round). 'key': the node key is being carried to the vault.
  * 'lesson': the Block Academy board is open. 'guide': Captain Coral's district guide is open.
  * 'travel': the view is fading to another district (nothing starts until it has arrived).
+ * 'drive': the player is in a car (experimental driving): nothing else starts until they get out.
  */
-export type Activity = 'none' | 'zone' | 'hunt' | 'delivery' | 'place' | 'key' | 'lesson' | 'guide' | 'travel';
+export type Activity = 'none' | 'zone' | 'hunt' | 'delivery' | 'place' | 'key' | 'lesson' | 'guide' | 'travel' | 'drive';
 
 export const MODE_TRANSITIONS: Readonly<Record<Mode, readonly Mode[]>> = {
   start: ['play'],

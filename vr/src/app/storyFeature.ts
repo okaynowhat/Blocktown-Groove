@@ -41,7 +41,7 @@ export class StoryFeature implements Feature {
     const t: T = (k, ...a) => core.t(k, ...a);
     overlays.pages.goals = () => goalsPage(t, core.profile, core.district, this.goalText());
     overlays.pages.freeplay = () => freeplayPage(t, core.profile, core.modes.activity !== 'none' || core.tour, this.freeTab);
-    overlays.pages.news = () => newsPage(t, version);
+    overlays.pages.news = () => newsPage(t, version, core.hasProfile && core.profile.settings.drive);
     overlays.pages.crown = () => crownPage(t, this.crownOf);
   }
 

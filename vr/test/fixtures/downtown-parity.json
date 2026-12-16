@@ -19977,6 +19977,59 @@
   "30": "#cfd3dc"
  },
  "distOpenRule": true,
+ "cars": {
+  "colors": [
+   "#ee3333",
+   "#ffcc33",
+   "#33cc99",
+   "#3399ff",
+   "#ff66cc",
+   "#eeeeee"
+  ],
+  "near": 46,
+  "exits": [
+   [
+    0,
+    30
+   ],
+   [
+    0,
+    -30
+   ],
+   [
+    30,
+    0
+   ],
+   [
+    -30,
+    0
+   ],
+   [
+    0,
+    44
+   ],
+   [
+    44,
+    0
+   ],
+   [
+    0,
+    -44
+   ],
+   [
+    -44,
+    0
+   ]
+  ],
+  "exitRadius": 9,
+  "angleRule": true,
+  "accelSlip": 430,
+  "accel": 620,
+  "frictionSlip": 0.55,
+  "friction": 0.25,
+  "maxSpeed": 340,
+  "radius": 12
+ },
  "districtItemColors": {
   "cap": "#19d3da",
   "shades": "#15131c",

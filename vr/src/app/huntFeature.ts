@@ -111,13 +111,14 @@ export class HuntFeature implements Feature {
     return true;
   }
 
-  /** Tiles a thing may lie on: no block of the player's, nothing solid, not kept clear (the node, someone's spot). */
+  /** Tiles a thing may lie on: no block of the player's, nothing solid, no parked car, not kept clear (the node, someone's spot). */
   private freeTiles(): (x: number, y: number) => boolean {
     const c = this.core;
     const built = new Set<number>();
     const per = Math.round(TILE / CELL);
     for (const [x, , z] of c.grid.cells()) built.add(Math.floor(z / per) * MAP_W + Math.floor(x / per));
-    return (x, y) => !built.has(y * MAP_W + x) && c.obstacle(x, y) === 0 && !c.layout.reserved.some((r) => r.x === x && r.y === y);
+    return (x, y) => !built.has(y * MAP_W + x) && c.obstacle(x, y) === 0 && !c.carOnTile(x, y)
+      && !c.layout.reserved.some((r) => r.x === x && r.y === y);
   }
 
   /** Puts each thing in place (collected ones gone, or a lantern lit). */

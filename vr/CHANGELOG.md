@@ -4,6 +4,60 @@ All notable changes to Blocktown Groove VR are recorded here. This app has its o
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-16
+
+"Vehicles (experimental, computer only)": the 2D game's parked cars can be driven, slowly, on a computer screen with the keyboard and mouse. Driving is off unless a player switches it on, and inside a headset it is locked in this release (see Known limits). Like the releases before it, it has not been run on a real headset; everything VR was tested only in headless Chromium and the IWER emulator.
+
+### Added
+
+Driving (experimental, off by default)
+- A Settings switch, "Driving (experimental, computer only)" (in the headset: "Driving (computer only)"), kept per player (`settings.drive`, off for every new player and every save that never had it). A plain-words warning stands beside it ("Driving is new and still being tested. If you feel dizzy or odd, stop and take a break.", "Drive sitting down. Stop at once if you feel odd, and ask a grown-up before you switch it on."). The first drive of each session, for each player, shows the warning again, with "Not now" as the highlighted choice.
+- With driving on, each district shows the parked cars of its 2D map (`DIST[i].cars`), in the 2D colours and facing as the 2D rule says. A panel beside a car offers "Drive" within the 2D distance (46 px, about 2.9 m). The panel is placed in plain view, outside the car. Cars keep where they were left for the session, as in 2D, and "Put the cars back" in the driving page returns them to their 2D places (only when out of a car). A car is not parked over a saved block, the node, a kept-clear tile or beside anyone; it goes back to its last proper place.
+- On a computer: E beside a car gets in, W and S drive, A and D turn the car one step, the mouse looks round, and E gets out at any moment. A cockpit frame (dashboard, bonnet, pillars, the roof's front edge, the door tops) is drawn round the view and a dashboard card shows a line of help.
+- A comfort-first motion model (`vr/src/game/drive.ts`): at most 3 m/s forward and 1 m/s backwards, full speed within 0.4 s and a stop just as quick, a stick or key dead zone of 0.15, and the car slows by itself to stop 0.3 m short of anything in its way (buildings, plants, props, blocks, people, the node and other cars), never faster than 7.5 m/s squared, never bumping or bouncing. It turns only in steps (your 30 or 45 degree setting), only at 2 m/s or slower, and only where it fits; it never rolls, pitches or bobs. The comfort vignette, if on, is full whenever the car moves or has just turned.
+- Every stop the player did not ease into happens while the view is black: getting out, the menu, the break reminder (which waits until the car has stopped, or at most a minute), a recentred view, another player or another tab's progress. After 8 minutes of driving (per player, per session) the next stop suggests getting out, and if the car has not stopped 2 minutes later it stops in the dark to say so.
+- A new activity `drive` in the mode machine: while in a car nothing else starts (no battle, event, delivery, travel, place, lesson, node carrying or building), and a car cannot be entered during any of those, so cars are refused during timed jobs. The node must be put down first ("Put your node down before you drive.").
+- Car tag and the Desert Circuit flag rally by car are not in VR. Marshal Max and Foreman Flo still say their activities come later.
+
+Dark work and the fade (`vr/src/app/darkQueue.ts`, `vr/src/xr/comfort.ts`)
+- One small queue (idle, darkening, running) owns the fade while work waits for the dark. The fade can be claimed by the queue or by a respawn waiting for the dark; while anyone owns it, nothing else can clear it (a menu opening no longer clears a fade that work is waiting for). A watchdog brings the view back after 2 s of black that nobody owns, and lets an owner go after 6 s. A snap to black holds 0.15 s so it reads as a short fade, not a blink, and a view that is black stays black one more frame after something was moved in the dark.
+
+The headset driving code, kept and locked
+- The seat gate (`vr/src/game/seatWatch.ts`: `EyeFilter`, `EyeHistory`, `pressCheck`, `SeatWatch`): sitting is observed, never just claimed. Stand beside the car, press Drive, then sit on a chair. The press counts only from a steady standing eye (not crouched, not rising, and for a player whose setting is seated, seen getting up), then the car waits until the eye is 0.25 m lower than at the press and stays there 0.5 s. Standing up again (the eye 0.15 m above its lowest seated height for 0.3 s) takes the player out of the car in the dark. Tracking glitches of over 0.3 m in one frame are ignored for up to 0.5 s.
+- This code is unit tested but cannot run while `VR_DRIVING` is false.
+
+Locked in the headset
+- `VR_DRIVING = false` (`vr/src/game/drive.ts`). In an XR session the entries refuse (the Drive button, the warning, the seating, any action) and the car's own update, move, roll and turn refuse too; if a player were ever in a car the car stands still and they are taken out. With driving switched on, parked cars appear in the headset as scenery, beside one a note says "Driving in the headset is not ready yet. You can drive on a computer." and the Settings row reads "Driving (computer only)" with the same note on the driving page. What's new has five lines about driving (an experimental option that is off).
+
+Tools and tests
+- New unit test files `drive.test.ts`, `darkQueue.test.ts`, `seatWatch.test.ts`, `vrLock.test.ts`, `carsLock.test.ts` (the real car code with a headset session: every way in refuses and the car does not move) and `hook.test.ts`; new end-to-end file `vehicles.mjs` with `E2E_ONLY=vehicles` and `E2E_PART=off|desktop|et|players|budgets|vrLock|vr|vrRandom|vrBudgets`. While VR driving is locked the three headset parts (`vr`, `vrRandom`, `vrBudgets`) are skipped, each with a printed line `skipped: VR driving locked (...)` and a final summary line (3 parts, 47 checks); `vrLock` checks the lock itself.
+- The test hook is split: with `?debug=1` on any host it only reads; the members that change the game exist only on localhost, 127.0.0.1, [::1] or a file page.
+- 2,390 unit tests and 455 end-to-end checks pass on a clean install; 47 more end-to-end checks for driving in a headset are skipped, with a printed line, while it is locked.
+
+### Changed
+
+- Save format stays 5. The only new saved value is `settings.drive` (a boolean, off when missing or wrong; a bad value switches driving off and lists `settings.drive`). A 0.5.0 build reads settings key by key and leaves it out when it saves, which only switches driving off. Where the cars stand is not saved.
+- The bundle is 925 KiB (891 KiB in 0.5.0).
+- The goal line says "Driving (experimental). Get out to dance, build or play." while in a car; the node panel, places and events keep their rules.
+- A menu opening no longer clears a fade that dark work owns.
+- "Play on screen" does nothing while a headset session is still being requested, and a headset session that starts while a car is in use on screen takes the player out first.
+
+### Fixed
+
+- A fade could be cleared by a menu opening while work was waiting for the dark, which could leave that work undone; the dark queue now owns the fade until the work has run, and the watchdog guarantees the view is never left black.
+
+### Known limits
+
+- **Never run on a real headset.** Only headless desktop Chromium and the IWER WebXR emulator (an emulated Quest 3) were used.
+- **Driving in the headset is locked** (`VR_DRIVING` is false). Five independent review rounds each found a way to drive while standing: the posture button pressed while standing, the seated setting while standing, the headset handed to a shorter person under the pause page, and Drive pressed in mid-jump. Eye height alone cannot prove a chair, and nothing has run on a real headset, so headset driving waits for an observed headset test with a grown-up present (the protocol is in `docs/TESTING.md`).
+- Before unlocking, the test must re-check: a headset handed to someone else with no pause is not detectable (the pause path takes the player out, a handover without it is not seen); a squat or a deep bend held 0.5 s counts as sitting; a player who cannot stand could not use headset driving, because Drive must be pressed from a standing eye; a 0.25 m drop may be borderline for a 143 cm child on an ordinary chair; "Stand up, then press Drive." is an awkward refusal for up to 10 s after sitting down or after a jump (a press while the eye is still rising gets "Stand still, then press Drive."); and there is no end-to-end check of the pause exit while the lock is on.
+- Computer driving is experimental and has been tried only by automatic tests: whether 3 m/s, the ramps, the cockpit and the step turns are comfortable on a screen is unchecked with people.
+- Not in this version: car tag, the flag rally by car, the other six districts and their songs, companions, quests, seasons and all online play.
+- Touch controllers are required in VR. Hand tracking is not supported.
+- The Estonian text of VR's own strings (including the driving ones) is the author's own translation, not read by a native speaker.
+- One end-to-end check, the notice board one, failed intermittently in an earlier release; it has not recurred and its cause is not known.
+- Only placed blocks can be broken, not the city's buildings. The save is separate from the 2D game's save. On desktop only keyboard and mouse are supported, and browsers do not offer VR on `file://` pages.
+
 ## [0.5.0] - 2026-12-16
 
 "Districts two to four": Sunset Shore, Frosty Harbour and Lightning Hills, reached by Captain Coral's district guide. Like the releases before it, it has not been run on a real headset; everything VR was tested only in headless Chromium and the IWER emulator (see Known limits).

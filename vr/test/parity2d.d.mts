@@ -73,6 +73,21 @@ export interface AcademyRun2d {
   owned: string[];
   done: number[];
 }
+/** The 2D car rules (pixels, pixels per second, per-second friction factors). */
+export interface CarRule2d {
+  colors: string[];
+  near: number;
+  exits: [number, number][];
+  exitRadius: number;
+  angleRule: boolean;
+  accel: number;
+  accelSlip: number;
+  friction: number;
+  frictionSlip: number;
+  maxSpeed: number;
+  radius: number;
+}
+
 /** One of the districts one to four (DIST[0] to DIST[3]) as the fixture stores it. */
 export interface District2d {
   id: string;
@@ -124,6 +139,7 @@ export interface Snapshot {
   solid: number[];
   mini: Record<string, string>;
   distOpenRule: boolean;
+  cars: CarRule2d;
   districtItemColors: Record<string, string>;
   rows: string[];
   samChart: [number, number][];

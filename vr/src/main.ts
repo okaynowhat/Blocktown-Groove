@@ -1,5 +1,5 @@
 import { Game } from './app/game';
-import { debugAllowed, debugShownAtStart } from './app/debug';
+import { debugAllowed, debugLocal, debugShownAtStart } from './app/debug';
 import { detectLang } from './i18n/i18n';
 import { SaveStore, type KeyValueStorage } from './save/store';
 
@@ -25,7 +25,7 @@ function boot(): void {
   game.core.debugVisible = debugShownAtStart(location);
   if (debugAllowed(location)) {
     // Test hook for automated checks; never exposed on a normal public URL.
-    (window as unknown as { __btg: unknown }).__btg = game.hook();
+    (window as unknown as { __btg: unknown }).__btg = game.hook(debugLocal(location));
   }
 }
 

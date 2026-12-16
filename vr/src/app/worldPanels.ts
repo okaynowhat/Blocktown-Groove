@@ -12,6 +12,21 @@ export function paintTalk(p: Painter, text: string, button: { id: string; label:
   if (button) p.button(button.id, button.label, 60, p.h - 150, p.w - 120, 110, 'primary');
 }
 
+/** Beside a parked car (experimental driving): what it is, a line about sitting or the keys, and Drive. */
+export function paintCarOffer(p: Painter, title: string, text: string, button: { id: string; label: string } | null): void {
+  p.background();
+  p.text(title, p.w / 2, 22, 42, UI.bitcoin, 'center', p.w - 60);
+  p.text(text, p.w / 2, 82, 34, UI.text, 'center', p.w - 60);
+  if (button) p.button(button.id, button.label, 60, p.h - 130, p.w - 120, 104, 'primary');
+}
+
+/** The dashboard card while driving: the keys (or a message, in the accent colour) and a big Get out button. */
+export function paintDash(p: Painter, text: string, out: string, message: boolean): void {
+  p.background();
+  p.text(text, 24, 14, 44, message ? UI.accent : UI.text, 'left', p.w - 390);
+  p.button('car:exit', out, p.w - 350, 24, 326, p.h - 48, 'primary');
+}
+
 export function paintLabel(p: Painter, name: string): void {
   p.background('#1d1830cc', '#00000000');
   p.text(name, p.w / 2, p.h * 0.22, Math.round(p.h * 0.5), UI.text, 'center');

@@ -1,6 +1,6 @@
 # Blocktown Groove VR
 
-Version 0.5.0 (alpha), "Districts two to four". A 3D WebXR version of [Blocktown Groove](../README.md) for Meta Quest headsets
+Version 0.6.0 (alpha), "Vehicles (experimental)". A 3D WebXR version of [Blocktown Groove](../README.md) for Meta Quest headsets
 (Quest 2, 3, 3S and Pro) in the Meta Quest Browser, with a keyboard and mouse fallback on any desktop browser.
 
 You arrive in Downtown, the same blocky city as the 2D game (built from the same map rules), and play its
@@ -17,6 +17,19 @@ built from its own 2D map rules, with three new rivals and a boss, its own song,
 (a shell hunt, a lantern run, a payment rush) and its own delivery job. Captain Coral's district guide is
 how you travel: the view fades out and in, and you never ride anything. A district that is not open yet
 can be looked round on a tour. Up to three players can share one browser.
+
+Driving is **experimental, off by default, and in 0.6.0 for a computer screen only**. A player who
+switches on "Driving (experimental, computer only)" in Settings finds the 2D game's parked cars on the streets and,
+on a computer (keyboard and mouse), can drive them slowly, turning in steps; E gets them out at any
+moment. **Inside a headset driving is locked:** the parked cars stand as scenery, beside one a note
+says "Driving in the headset is not ready yet. You can drive on a computer.", the settings row reads
+"Driving (computer only)", and nothing seats the player or moves a car. Why: five rounds of review
+each found a new way to drive standing past the "are you sitting" check, and none of it has run on a
+real headset, so it is not shipped on an emulator's word. What unlocks it: the constant `VR_DRIVING`
+in `src/game/drive.ts`, set true only after the observed headset test in docs/TESTING.md, re-checking
+the review findings listed under "Status" below. With the setting off the game is the same as 0.5.0, nothing offers a
+drive, and What's new only says that Settings has an experimental option that is off. Everything can be
+done on foot: nothing else can be done from a car.
 
 Everything is in this folder. The app is plain static files: no server code, no network requests, no
 analytics and nothing loaded from other sites. Progress is saved in the browser (`localStorage`).
@@ -122,6 +135,7 @@ with `?debug=1`, on `localhost` or on `file://` pages.
 | Pizza | During a delivery the box rides in your other hand, with the seconds left on its lid (the same box for ice cream, cocoa and parcels). |
 | Travel | Talk to Captain Coral (A or X), then point at a district's card in his guide and pull the trigger: Travel here, or Take a tour of a district that is not open yet. |
 | Your node | On the node's panel, Carry the node: a small copy rides in your other hand. Press A or X where you want it to stand (in any open district) and it is set down on the free tile ahead. |
+| Driving (experimental, if switched on) | Not in 0.6.0: locked in the headset (the cars are scenery and a note beside them says so). Drive on a computer. |
 | Academy | Point at the board and pull the trigger to choose courses, lessons and answers. Touch the big round orange GO button on the small table in front of you (or point at Next or GO on the board, or press A or X) to turn pages and play the mini-games. "Page before" and "Read again" are on the board. |
 
 Hand tracking is not supported yet: if only hands are tracked, a panel asks the player to pick up the controllers.
@@ -140,6 +154,7 @@ Hand tracking is not supported yet: if only hands are tracked, a panel asks the 
 | Academy | Click the board's buttons; E (or Enter or Space) also presses Next or GO |
 | Travel | E at Captain Coral, then click a district's card in his guide (turn the mouse towards it) |
 | Carry and put down your node | Carry the node on its panel; E where it should stand |
+| Driving (experimental, if switched on) | E beside a parked car (the first time each session the warning comes first). W and S drive, A and D turn the car one step, the mouse looks round, E stops and gets out. |
 | Menu (pause) | Esc or P, or the Menu button |
 
 The menu has Resume, Settings, Language, Goals, Freeplay, Switch player, What's new and (in VR) Exit VR.
@@ -177,6 +192,39 @@ The menu has Resume, Settings, Language, Goals, Freeplay, Switch player, What's 
 - Lightning Hills' arrows speed up with your combo (as in 2D, up to 1.6 times); only the arrows move.
   Unlike 2D, a change of speed eases in over about 0.3 s, so a miss after a long combo does not make
   every arrow jump nearer at once.
+- Driving (experimental) is off unless a player switches it on, and in 0.6.0 it works on a computer
+  screen only; everything below about the headset describes the VR driving code that stays in the
+  tree, locked (`VR_DRIVING` false), for a later release. The switch has a plain-words warning beside it, and the first drive of each session (per
+  player) shows a warning again, with "Not now" as the highlighted choice. Driving is seated only
+  (getting in uses the seated height for that drive only, set in the dark; the saved setting is not
+  changed), and sitting is seen, not just claimed, with one rule for everyone: stand beside the car,
+  press Drive, then sit down on a chair. Drive pressed while sitting or crouching (the eye more than
+  15 cm below its highest of the last 10 s) is refused with "Stand up, then press Drive."; with the
+  seated setting, an eye not 25 cm above its lowest of the last 30 s gets "Sit down for a moment,
+  stand up, then press Drive."; an eye more than 5 cm above the median of the last 1.5 s (a jump)
+  gets "Stand still, then press Drive.", and the press is measured from the lower of the eye and that
+  median. After the press the car does not move,
+  and the dashboard says "Now sit down on a chair.", until your eye has come down at least 0.25 m
+  from where it was at the press and stayed there for half a second. So a player who cannot stand up
+  cannot drive in VR (driving on a flat screen is not affected), and eye height cannot tell a chair
+  from a squat or a deep bend held for half a second. Tracking glitches (a jump of over 0.3 m in one
+  frame) are ignored for up to half a second. You sit inside a cockpit frame (dashboard, bonnet, pillars, the roof's front edge and the door tops) that
+  moves with you and frames the street. The car only moves while you hold the stick or W or S: at most
+  3 m/s, backwards at most 1 m/s, with short ramps (full speed within 0.4 s, and letting go stops just
+  as quickly), and it slows by itself to stop 0.3 m short of anything in its way (buildings, plants,
+  props, blocks, people, the node, other cars), never bumping or bouncing. It turns only in steps (your
+  30 or 45 degree setting), only at walking pace (2 m/s or slower), never smoothly; nothing rolls,
+  pitches or bobs. The comfort vignette (if on) is full whenever the car moves or has just turned.
+  Every stop you did not ease into happens while the view is black: getting out, the menu, the break
+  reminder (which waits until the car has stopped, or at most a minute), standing up (the eye 15 cm
+  above its lowest seated height for 0.3 s: you are taken out of the car with "To drive again: stand
+  beside the car, press Drive, then sit."), the
+  view being recentred (you are seated again), another player or another tab's progress. One small
+  queue owns the fade while such work waits, so a menu or the headset coming off cannot leave it
+  half done, and nothing leaves the view black: a watchdog brings it back after 2 s. Taking the
+  headset off stops the car under the pause and takes the player out in the dark. After 8 minutes of driving (per player, per session)
+  the next stop suggests getting out for a while, and if the car does not stop within 2 more minutes
+  it stops in the dark to say so. Messages while driving show on the dashboard.
 - The safety notice says: Meta Quest is for ages 10 and up; players aged 10 to 12 need an account set up
   by a parent.
 
@@ -296,17 +344,19 @@ src/
                         (shared services), one module per feature: building, locomotion, cast (characters),
                         battleFlow, nodeFeature, storyFeature, zoneFeature, deliveryFeature, shopFeature,
                         profilesFeature, placesFeature, academyFeature, travelFeature (Captain Coral's guide
-                        and the fade between districts), huntFeature (the other districts' events), overlays
+                        and the fade between districts), huntFeature (the other districts' events),
+                        carsFeature (experimental driving: the parked cars, the cockpit, getting in and out), overlays
                         (menus), huds, pointer, saving; pages.ts and dialogs.ts (menu pages as data),
                         worldPanels.ts, placePanels.ts, academyPanels.ts and guidePanels.ts (panel painters),
                         placement.ts (panel poses)
   world/                map generation (map.ts: the four districts' 2D rules), city layout, collision,
                         placed-block grid and ray, meshing, sky, figures with outfits, node, confetti,
-                        the places' props, signs, die and key
+                        the places' props, signs, die and key, the parked cars and the cockpit (carMesh.ts)
   game/                 the districts as data (districts.ts), rivals and characters, story, the six places
                         (places.ts, zoneDancers.ts), chart generator, judging and grades, songs, the events
                         (zone.ts, hunt.ts), deliveries, items and shop, looks, node rules, progress, the
-                        academy's lessons and mini-games (academy.ts), battle (3D)
+                        academy's lessons and mini-games (academy.ts), battle (3D), the car motion model
+                        and its limits (drive.ts)
   audio/                Web Audio synth and the pausable game clock
   xr/                   session start, controllers, teleport arc maths and visuals, comfort vignette and fade
   desktop/              keyboard and mouse
@@ -344,6 +394,11 @@ reserved tiles, floating) are dropped and returned to the block supply.
   newest), and the same text is never backed up twice.
 - A finished course always owns its piece: if the progress says a course is finished but the piece is
   missing, the piece is filled in on load (nothing is paid and nothing is taken away).
+- 0.6.0 keeps format 5. Its only new saved value is the driving switch, `settings.drive` (a boolean,
+  false when missing). A 0.5.0 build reads settings key by key and leaves this one out when it saves,
+  which only switches driving off, so a new format number was not needed. Where the cars are is not
+  saved: as in 2D, they keep where they were left for the session and start at their 2D places on the
+  next load.
 - A 0.4.0 save (`fmt: 4`) is converted to format 5: its placed blocks become Downtown's, the player is
   in Downtown, the node stands at its first place, the crown page flag becomes Downtown's. Its original
   is backed up first and the new format is written once. Format 5 is a new number because the placed
@@ -383,6 +438,18 @@ This is an alpha. What has and has not been checked:
   pizza box in the hand, the event board, touching the die, the node key and the academy's GO button, the
   seated offset, audio latency, and what happens when the
   headset is taken off.
+- **Driving in the headset is locked in 0.6.0** (`VR_DRIVING` false in `src/game/drive.ts`): the
+  car never moves in an XR session, with two layers (every way in refuses, and the car's own update
+  stands it still and takes the player out). Driving on a computer is experimental and off by
+  default. Before VR driving is unlocked, the observed headset test must re-check: (1) the seat watch
+  is now fed under menus too, and taking the headset off takes the player out, but handing the
+  headset to someone else is only covered by that exit; (2) a press at the top of a jump is refused
+  and measured from the steady height; (3) the seated-setting dead end has its own message; (4) the
+  eye history is reset per session and on reset; (5) getting in waits for a pending respawn; (6) a
+  0.25 m drop may be borderline for a 143 cm child on an ordinary chair; (7) a squat or deep bend
+  held 0.5 s counts as sitting (eye height cannot see a chair). Whether the cockpit frame, the 3 m/s
+  limit, the ramps, the fades and the step turns are comfortable is also for that test. The comfort limits are tested in code (unit tests for every input and frame time, e2e
+  on desktop and in the emulated headset), not on people.
 - Performance was measured only in software rendering (SwiftShader), which says little about a Quest.
   At the start position: 11 draw calls and about 21,900 triangles on desktop (under 1 ms of our own CPU
   time per frame); in emulated VR (both eyes) 32 draw calls and about 44,100 triangles. The heaviest
@@ -393,12 +460,16 @@ This is an alpha. What has and has not been checked:
   heaviest VR scene in a new district is a Frosty Harbour battle (56 draw calls, about 43,000 triangles,
   about 55 MB of canvas textures in the scene). Changing district (freeing the old city and building the
   new one) took 7 to 22 ms (the new textures are sent to the GPU while the view is dark, about 8 ms more); ten round trips leave no geometry or texture behind. The bundle is 891 KiB
-  (840 KiB in 0.4.0). The academy board's canvas is 893 x 788 pixels (laid out at 1190 x 1050), so a page
+  (840 KiB in 0.4.0; 925 KiB in 0.6.0). Driving (switched on): on desktop 11 to 16 draw calls, about
+  17,600 to 23,200 triangles and 1.5 to 1.9 ms of our own CPU time per frame across the four districts;
+  in emulated VR 26 to 36 draw calls and about 35,300 to 46,500 triangles (both eyes). The parked cars are
+  one draw call, the cockpit one and its dashboard card one. The academy board's canvas is 893 x 788 pixels (laid out at 1190 x 1050), so a page
   turn uploads at most 2.8 MB, and an action that changes nothing on the board uploads nothing.
 - The academy's board and GO table were checked only in the emulator and with layout maths: the reading
   distance, the 1.0 degree letter size, and the GO button's reach for a 140 cm child need a real headset.
-- Four districts of the 2D game's ten (Downtown, Sunset Shore, Frosty Harbour, Lightning Hills), without
-  their cars. The guide shows these four and says more come later. Marshal Max and Foreman Flo stand
+- Four districts of the 2D game's ten (Downtown, Sunset Shore, Frosty Harbour, Lightning Hills). Their
+  parked cars are there only with driving switched on; 2D's car tag and the Desert Circuit rally are
+  not. The guide shows these four and says more come later. Marshal Max and Foreman Flo stand
   where the 2D map puts them and say their activities come later. Every Professor Block opens the same
   academy, as in 2D.
   Other districts, quests and online play from the 2D game are not here either.

@@ -33,6 +33,26 @@ function balanced(src, start, open) {
 }
 
 /** A whole `function name(...) {...}` declaration (the 2D game's parameters contain no braces). */
+/** The 2D car rules (loadDistrict, nearCar, exitCar and the car part of update), read as numbers. */
+function carRule(src) {
+  const need = (re, what) => {
+    const m = re.exec(src);
+    if (!m) throw new Error(`car rule not found: ${what}`);
+    return m;
+  };
+  const colors = JSON.parse(need(/cols=(\[[^\]]+\])/, 'colours')[1].replace(/'/g, '"'));
+  const near = Number(need(/function nearCar\(\)\{var i,c,best=null,bd=(\d+)\*\1/, 'near')[1]);
+  const exits = JSON.parse(need(/function exitCar\(\)\{\s*var c=P\.car,o=(\[\[[-\d,\[\]]+\]\])/, 'exits')[1]);
+  const drive = need(/c\.vx\+=mx\*\(\(D\.slip\|\|D\.lowg\)\?(\d+):(\d+)\)\*dt;[\s\S]*?var fr=Math\.pow\(\(D\.slip\|\|D\.lowg\)\?([\d.]+):([\d.]+),dt\);[\s\S]*?if\(sp>(\d+)\)[\s\S]*?h=moveEnt\(c,c\.vx\*dt,c\.vy\*dt,(\d+)\)/, 'driving');
+  const angle = /ang:\(\(x%10===4\|\|x%10===5\)&&!\(y%9===4\|\|y%9===5\)\)\?Math\.PI\/2:0/.test(src);
+  const exitRadius = Number(need(/if\(!boxHits\(c\.x\+o\[i\]\[0\],c\.y\+o\[i\]\[1\],(\d+)\)\)/, 'exit radius')[1]);
+  return {
+    colors, near, exits, exitRadius, angleRule: angle,
+    accelSlip: Number(drive[1]), accel: Number(drive[2]), frictionSlip: Number(drive[3]), friction: Number(drive[4]),
+    maxSpeed: Number(drive[5]), radius: Number(drive[6]),
+  };
+}
+
 function fn(src, name) {
   const i = src.indexOf(`function ${name}(`);
   if (i < 0) throw new Error(`not found in play.html: function ${name}`);
@@ -264,6 +284,7 @@ export function load2d() {
     solid,
     mini,
     distOpenRule: /function distOpen\(i\)\{return i===0\|\|!!save\.done\[DIST\[i-1\]\.bossId\];\}/.test(src),
+    cars: carRule(src),
     genNotes: core.genNotes,
     BEAT: core.BEAT,
     down,
@@ -363,6 +384,8 @@ export function snapshot(o) {
     solid: o.solid,
     mini: o.mini,
     distOpenRule: o.distOpenRule,
+    /** The 2D car rules, for 0.6.0. */
+    cars: o.cars,
     districtItemColors: Object.fromEntries(o.districts.flatMap((d) => d.items).concat(['stormcape']).map((k) => [k, o.ICOL[k]])),
   };
 }

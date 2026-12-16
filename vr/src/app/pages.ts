@@ -66,10 +66,28 @@ export function freeplayPage(t: T, p: Profile, busy: boolean, tab: number): Dial
   return { title: t('freeplay'), lines: busy ? [t('busyNow')] : [], rows, buttons: [back(t)] };
 }
 
-export const NEWS_KEYS = ['whatsNew1', 'whatsNew2', 'whatsNew3', 'whatsNew4', 'whatsNew5', 'whatsNew6'] as const;
+export const NEWS_KEYS = ['whatsNew1', 'whatsNew2', 'whatsNew3', 'whatsNew4', 'whatsNew5'] as const;
 
-export function newsPage(t: T, version: string): DialogModel {
-  return { title: t('newsTitle', version), lines: NEWS_KEYS.map((k) => t(k)), rows: [], buttons: [back(t)] };
+/**
+ * What's new. With driving off it says only that Settings has an experimental option that is off,
+ * never that driving is something to do (it stays off unless the player chooses it).
+ */
+export function newsPage(t: T, version: string, driving: boolean): DialogModel {
+  return { title: t('newsTitle', version), lines: driving ? NEWS_KEYS.map((k) => t(k)) : [t('whatsNewOff')], rows: [], buttons: [back(t)] };
+}
+
+/** The warning before the first drive of a session (experimental driving), with Drive and Not now. */
+export function driveWarnPage(t: T): DialogModel {
+  return {
+    title: t('driveWarnTitle'),
+    lines: [t('driveWarn1'), t('driveWarn2car'), t('driveWarn3')],
+    rows: [],
+    // "Not now" is the highlighted choice: driving is the step to think twice about.
+    buttons: [
+      { id: 'car:warnNo', label: t('driveNotNow'), primary: true },
+      { id: 'car:warnYes', label: t('driveGo') },
+    ],
+  };
 }
 
 /** The three fee choices, as the 2D fee screen (play.html lines 2220 to 2233). */

@@ -54,16 +54,20 @@ describe('menu dialogs', () => {
 describe('applySettingAction', () => {
   it('applies each known setting', () => {
     const s = defaultSettings();
-    for (const id of ['set:posture:seated', 'set:move:smooth', 'set:turn:45', 'set:vignette:false', 'set:hand:left']) {
+    for (const id of ['set:posture:seated', 'set:move:smooth', 'set:turn:45', 'set:vignette:false', 'set:hand:left', 'set:drive:true']) {
       expect(applySettingAction(id, s)).toBe(true);
     }
-    expect(s).toEqual({ posture: 'seated', move: 'smooth', turn: 45, vignette: false, hand: 'left' });
+    expect(s).toEqual({ posture: 'seated', move: 'smooth', turn: 45, vignette: false, hand: 'left', drive: true });
+    expect(applySettingAction('set:drive:false', s)).toBe(true);
+    expect(s.drive).toBe(false);
+    expect(applySettingAction('set:drive:yes', s)).toBe(false);
   });
 
   it('ignores unknown keys and values', () => {
     const s = defaultSettings();
     expect(applySettingAction('set:turn:90', s)).toBe(false);
     expect(applySettingAction('set:colour:red', s)).toBe(false);
+    expect(applySettingAction('set:drive:1', s)).toBe(false);
     expect(applySettingAction('set', s)).toBe(false);
     expect(s).toEqual(defaultSettings());
   });

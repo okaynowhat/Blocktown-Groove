@@ -11,8 +11,13 @@ export async function vrSupported(): Promise<boolean> {
 
 export interface VrCallbacks {
   onEnd(): void;
-  /** Called when the headset is taken off or a system menu covers the app. */
-  onHidden(): void;
+  /**
+   * Called when the headset is taken off ('hidden') or a system menu covers the app
+   * ('visible-blurred': the app's frames may still show behind it).
+   */
+  onHidden(state: 'hidden' | 'visible-blurred'): void;
+  /** Called when the system recentres the view (the reference space's reset event). */
+  onRecentred(): void;
 }
 
 /**
@@ -24,11 +29,13 @@ export async function startVr(renderer: WebGLRenderer, cb: VrCallbacks): Promise
   const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
   session.addEventListener('end', () => cb.onEnd());
   session.addEventListener('visibilitychange', () => {
-    if (session.visibilityState !== 'visible') cb.onHidden();
+    const state = session.visibilityState;
+    if (state !== 'visible') cb.onHidden(state === 'visible-blurred' ? 'visible-blurred' : 'hidden');
   });
   renderer.xr.setReferenceSpaceType('local-floor');
   // Fixed foveated rendering: sharp in the middle, cheaper at the edges (Quest supports it).
   renderer.xr.setFoveation(1);
   await renderer.xr.setSession(session);
+  renderer.xr.getReferenceSpace()?.addEventListener('reset', () => cb.onRecentred());
   return session;
 }

@@ -11,6 +11,7 @@ import { DesktopHud } from '../ui/hud';
 import type { Panel } from '../ui/panel';
 import { BlockGrid } from '../world/blocks';
 import { buildLayout, obstacleAt, type Layout } from '../world/layout';
+import { DarkQueue } from './darkQueue';
 import { huntKeptClear } from '../game/hunt';
 import { DOWNTOWN, districtAt, type DistrictSpec } from '../game/districts';
 import { worldToTile } from '../world/map';
@@ -54,8 +55,14 @@ export class Core {
   /** The placed blocks of the district on show. */
   readonly grid = new BlockGrid();
   readonly blocked: BlockedFn;
+  /** Is a parked car standing on this point? Set by the cars (only while driving is switched on). */
+  carAt: BlockedFn = () => false;
+  /** Is a parked car anywhere on this tile (its outline grown by a tile's half)? For the node and the events' things. */
+  carOnTile: (tx: number, ty: number) => boolean = () => false;
   readonly controllers: Controllers;
   readonly comfort: Comfort;
+  /** Work waiting for a black view (getting out of a car, a menu while it moves ...): it owns the fade meanwhile. */
+  readonly dark: DarkQueue;
   readonly desktop: DesktopControls;
   readonly hud: DesktopHud;
   readonly htmlDialog: HtmlDialog;
@@ -80,9 +87,10 @@ export class Core {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.xr.enabled = true;
     this.player = new Player(window.innerWidth / window.innerHeight);
-    this.blocked = (x, z) => staticBlocked(this.layout, x, z) || this.grid.blocksWalkAt(x, z);
+    this.blocked = (x, z) => staticBlocked(this.layout, x, z) || this.grid.blocksWalkAt(x, z) || this.carAt(x, z);
     this.controllers = new Controllers(this.renderer, this.player.rig);
     this.comfort = new Comfort(this.player.camera);
+    this.dark = new DarkQueue(this.comfort);
     this.desktop = new DesktopControls(canvas);
     this.hud = new DesktopHud(hudRoot);
     this.htmlDialog = new HtmlDialog(dialogRoot);

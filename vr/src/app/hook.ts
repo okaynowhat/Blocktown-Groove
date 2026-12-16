@@ -1,3 +1,4 @@
+import { VR_DRIVING } from '../game/drive';
 import { boxBlocked } from '../world/walk';
 import { BODY_RADIUS } from './player';
 import { Vector3 } from 'three';
@@ -7,12 +8,132 @@ import { tileCenter } from '../world/map';
 import type { Overlay } from './dialogs';
 import { panelSeen } from './placement';
 import type { Game } from './game';
+import { BREAK_MINUTES } from './overlays';
 
 /**
  * The automated-test hook (window.__btg), exposed only with ?debug=1, on localhost or on file
- * pages. It reads the game's state and offers a few test-only moves (warp, look).
+ * pages. With ?debug=1 on any other host it only reads (readHook); everything that changes the
+ * game, even a counter that reading clears, is there only on this machine or a file page (localHook).
  */
-export function buildHook(g: Game): Record<string, unknown> {
+export function buildHook(g: Game, local: boolean): Record<string, unknown> {
+  return { ...readHook(g), ...(local ? localHook(g) : {}) };
+}
+
+/** Everything that changes the game (or a counter), for this machine or a file page only. */
+function localHook(g: Game): Record<string, unknown> {
+  const c = g.core;
+  return {
+    /** Runs an action as a button or key would (for checking what is refused while driving). */
+    act: (id: string) => g.action(id),
+    /** Makes the break reminder due now (it opens when play allows). */
+    breakDue: (overdue = 0) => {
+      g.overlays.playSeconds = BREAK_MINUTES * 60 + overdue;
+    },
+    /** Moves the driven car (standing still): for checking where a car may be left. */
+    placeCar: (x: number, z: number, yaw: number) => g.cars.placeCar(x, z, yaw),
+    /** Drops a block cell (the ground row) this many metres in front of the driven car, as another tab's block would appear. */
+    blockAhead: (m: number) => {
+      const car = g.cars.car;
+      if (!car) return;
+      const x = Math.floor(car.x - Math.sin(car.yaw) * m);
+      const z = Math.floor(car.z - Math.cos(car.yaw) * m);
+      for (let dx = -1; dx <= 1; dx++) c.grid.add(x + dx, 0, z);
+    },
+    /** Sets how long this session has been driving (seconds). */
+    driveFor: (s: number) => g.cars.setDriveSeconds(s),
+    /** Steps the game by this many seconds a frame (null: real time), as a headset at that frame rate would. */
+    fixedStep: (dt: number | null) => {
+      g.fixedDt = dt === null ? null : Math.min(0.1, Math.max(0.001, dt));
+    },
+    /** Makes every frame's update fail (the fade and the dark queue must still run). */
+    failSteps: (on: boolean) => {
+      g.failSteps = on;
+    },
+    /** Starts the headset session now, whatever is going on (a session that starts during desktop play). */
+    enterVr: () => g.enterVr(),
+    /** Makes placing the VR player at a new spawn fail (the respawn must still give the fade back). */
+    failSpawn: (on: boolean) => {
+      g.failSpawn = on;
+    },
+    /** Shortens an event's time left (to test a lost run without waiting). */
+    huntSeconds: (s: number) => g.hunt.setSecondsLeft(s),
+    /** The darkest the fade has been since the last call; calling clears it. */
+    darkPeak: () => c.comfort.takePeak(),
+    warp: (tx: number, ty: number, faceTx: number, faceTy: number) => {
+      const p = tileCenter(tx, ty);
+      const f = tileCenter(faceTx, faceTy);
+      const yaw = Math.atan2(-(f.x - p.x), -(f.z - p.z));
+      if (c.xr) {
+        c.player.turnAroundHead(yaw - c.player.headYaw());
+        c.player.placeHeadAt(p.x, p.z);
+      } else {
+        c.player.rig.position.set(p.x, 0, p.z);
+        c.player.yaw = yaw;
+        c.player.pitch = 0;
+      }
+    },
+    /**
+     * Stands 2.2 m from a character of the district on show, on free ground, facing them (VR and
+     * desktop), so a test can talk to anyone without knowing the map. Returns false if they are not here.
+     */
+    goNear: (key: string) => {
+      const who = g.cast.characters.find((x) => x.key === key);
+      if (!who) return false;
+      for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI) / 8;
+        const x = who.home.x + Math.sin(a) * 2.2;
+        const z = who.home.z + Math.cos(a) * 2.2;
+        if (boxBlocked(c.blocked, x, z, BODY_RADIUS)) continue;
+        const yaw = Math.atan2(-(who.home.x - x), -(who.home.z - z));
+        if (c.xr) {
+          c.player.turnAroundHead(yaw - c.player.headYaw());
+          c.player.placeHeadAt(x, z);
+        } else {
+          c.player.rig.position.set(x, 0, z);
+          c.player.yaw = yaw;
+          c.player.pitch = -0.1;
+        }
+        return true;
+      }
+      return false;
+    },
+    /** Moves the player to a point in metres (desktop and VR), keeping the facing. */
+    warpTo: (x: number, z: number) => {
+      if (c.xr) c.player.placeHeadAt(x, z);
+      else c.player.rig.position.set(x, 0, z);
+    },
+    /** Shortens a running delivery's time (to test a late pizza without waiting). */
+    deliverySeconds: (s: number) => g.delivery.setSecondsLeft(s),
+    /** Sets the day the places count with (2D day numbers), as if the clock had moved. */
+    setDay: (d: number) => {
+      c.dayOverride = d;
+      g.places.refresh();
+      g.node.redraw();
+      g.cast.refresh();
+    },
+    /** Opens a menu page directly (for screenshots of every page). */
+    open: (o: Overlay) => g.overlays.open(o),
+    /** The car's highest speed and largest speed changes (m/s²) since the last call, frame by frame. */
+    driveSeen: () => {
+      const s = { ...g.cars.seen };
+      Object.assign(g.cars.seen, { top: 0, up: 0, down: 0 });
+      return s;
+    },
+    /** Head jumps seen in a lit VR view since the last call (C3: every jump must be in the dark). */
+    litJumps: () => {
+      const n = g.litJumps;
+      g.litJumps = 0;
+      return n;
+    },
+    look: (yaw: number, pitch: number) => {
+      c.player.yaw = yaw;
+      c.player.pitch = pitch;
+    },
+  };
+}
+
+/** What the game shows and holds, read only (also with ?debug=1 on a host). */
+function readHook(g: Game): Record<string, unknown> {
   const c = g.core;
   const battle = g.battles.battle;
   return {
@@ -22,6 +143,11 @@ export function buildHook(g: Game): Record<string, unknown> {
         mode: c.modes.mode, activity: c.modes.activity, overlay: c.overlay, xr: c.xr, frames: c.stats.frames,
         district: c.district.id, tour: c.tour, savedDistrict: p ? p.d : null, guide: g.travel.open, sailing: g.travel.sailing.visible, sailings: g.travel.sailings,
         sailingAt: g.travel.sailing.visible ? g.travel.sailing.mesh.getWorldPosition(new Vector3()).toArray() : null,
+        drive: {
+          on: p ? p.settings.drive : false, phase: g.cars.phase, offer: g.cars.offer.visible, cockpit: g.cars.cockpit.visible,
+          car: g.cars.car ? { ...g.cars.car } : null, parked: g.cars.list().filter((x) => x.standing).length, vignette: g.cars.vignette,
+          line: g.cars.dashLine, gate: g.cars.gate, dashFor: g.cars.dashFor, posture: p ? p.settings.posture : null, toast: g.huds.toastPanel.visible, vrDriving: VR_DRIVING, note: g.cars.lockedNote,
+        },
         hunt: g.hunt.state, nodeHere: g.node.here, nodeCarried: g.node.carrying, crownSeen: p ? { ...p.crownSeen } : null,
         placedBy: p ? Object.fromEntries(Object.entries(p.placed).map(([k, v]) => [k, v.length])) : null,
         head: { x: c.head.x, y: c.head.y, z: c.head.z }, yaw: c.player.headYaw(),
@@ -73,10 +199,6 @@ export function buildHook(g: Game): Record<string, unknown> {
       });
       return { ...c.renderer.info.memory, textureBytes, swapMs: g.lastSwapMs, uploadMs: g.lastUploadMs };
     },
-    /** Shortens an event's time left (to test a lost run without waiting). */
-    huntSeconds: (s: number) => g.hunt.setSecondsLeft(s),
-    /** The darkest the fade has been since the last call; calling clears it. */
-    darkPeak: () => c.comfort.takePeak(),
     /** Where a world panel is (its centre, world space), so a desktop test can turn to it. */
     panelAt: (panel: Parameters<Game['panelByName']>[0]) => {
       const v = g.panelByName(panel).mesh.getWorldPosition(new Vector3());
@@ -89,19 +211,6 @@ export function buildHook(g: Game): Record<string, unknown> {
     },
     /** Whether the node key can be taken or put back now. */
     keyOffer: () => g.places.keyOffer(),
-    warp: (tx: number, ty: number, faceTx: number, faceTy: number) => {
-      const p = tileCenter(tx, ty);
-      const f = tileCenter(faceTx, faceTy);
-      const yaw = Math.atan2(-(f.x - p.x), -(f.z - p.z));
-      if (c.xr) {
-        c.player.turnAroundHead(yaw - c.player.headYaw());
-        c.player.placeHeadAt(p.x, p.z);
-      } else {
-        c.player.rig.position.set(p.x, 0, p.z);
-        c.player.yaw = yaw;
-        c.player.pitch = 0;
-      }
-    },
     /** Pad centres in the VR reference space (what an emulated controller position means). */
     padsInRig: () => battle.padsWorld().map((p) => {
       const v = c.player.rig.worldToLocal(p);
@@ -127,38 +236,8 @@ export function buildHook(g: Game): Record<string, unknown> {
       const v = c.player.rig.worldToLocal(new Vector3(x, y, z));
       return { x: v.x, y: v.y, z: v.z };
     },
-    /** Moves the player to a point in metres (desktop and VR), keeping the facing. */
-    /**
-     * Stands 2.2 m from a character of the district on show, on free ground, facing them (VR and
-     * desktop), so a test can talk to anyone without knowing the map. Returns false if they are not here.
-     */
-    goNear: (key: string) => {
-      const who = g.cast.characters.find((x) => x.key === key);
-      if (!who) return false;
-      for (let i = 0; i < 16; i++) {
-        const a = (i * Math.PI) / 8;
-        const x = who.home.x + Math.sin(a) * 2.2;
-        const z = who.home.z + Math.cos(a) * 2.2;
-        if (boxBlocked(c.blocked, x, z, BODY_RADIUS)) continue;
-        const yaw = Math.atan2(-(who.home.x - x), -(who.home.z - z));
-        if (c.xr) {
-          c.player.turnAroundHead(yaw - c.player.headYaw());
-          c.player.placeHeadAt(x, z);
-        } else {
-          c.player.rig.position.set(x, 0, z);
-          c.player.yaw = yaw;
-          c.player.pitch = -0.1;
-        }
-        return true;
-      }
-      return false;
-    },
     /** Everyone standing in the district on show: their key and where (metres). */
     people: () => g.cast.characters.map((x) => ({ key: x.key, x: x.home.x, z: x.home.z })),
-    warpTo: (x: number, z: number) => {
-      if (c.xr) c.player.placeHeadAt(x, z);
-      else c.player.rig.position.set(x, 0, z);
-    },
     /** Where a panel is seen from: distance (m) and how far off straight ahead (degrees). */
     inView: (panel: Parameters<Game['panelByName']>[0]) => {
       const v = g.panelByName(panel).mesh.getWorldPosition(new Vector3());
@@ -168,15 +247,6 @@ export function buildHook(g: Game): Record<string, unknown> {
       let off = Math.atan2(-dx, -dz) - yaw;
       off = Math.atan2(Math.sin(off), Math.cos(off));
       return { dist: Math.hypot(dx, v.y - c.head.y, dz), off: (Math.abs(off) * 180) / Math.PI, visible: g.panelByName(panel).visible };
-    },
-    /** Shortens a running delivery's time (to test a late pizza without waiting). */
-    deliverySeconds: (s: number) => g.delivery.setSecondsLeft(s),
-    /** Sets the day the places count with (2D day numbers), as if the clock had moved. */
-    setDay: (d: number) => {
-      c.dayOverride = d;
-      g.places.refresh();
-      g.node.redraw();
-      g.cast.refresh();
     },
     /** The chest's words, for testing digging with the right words only (never shown in the game). */
     chestWords: () => (c.save.chest ? [...c.save.chest.w] : null),
@@ -206,11 +276,13 @@ export function buildHook(g: Game): Record<string, unknown> {
       const v = c.player.rig.worldToLocal(g.places.die.mesh.position.clone());
       return { x: v.x, y: v.y, z: v.z };
     },
-    /** Opens a menu page directly (for screenshots of every page). */
-    open: (o: Overlay) => g.overlays.open(o),
-    look: (yaw: number, pitch: number) => {
-      c.player.yaw = yaw;
-      c.player.pitch = pitch;
-    },
+    /** Every car of the district on show, by its stable id (its 2D index), and whether it stands now. */
+    cars: () => g.cars.list(),
+    /** Would a block be allowed in this cell (metres as cells)? */
+    canPlaceAt: (x: number, y: number, z: number) => g.building.allowed([x, y, z]),
+    /** Where the event's dancers stand now. */
+    dancers: () => g.zone.dancers,
+    /** Is walking blocked at this point (metres)? */
+    blockedAt: (x: number, z: number) => c.blocked(x, z),
   };
 }

@@ -46,6 +46,11 @@ export interface Settings {
   turn: TurnStep;
   vignette: boolean;
   hand: Hand;
+  /**
+   * Driving (experimental): off unless the player switches it on. An optional key in format 5:
+   * a 0.5.0 build reads settings key by key and drops this one, which only switches driving off.
+   */
+  drive: boolean;
 }
 
 /** A look as indexes into the 2D creator's palettes (play.html lines 757 to 760). */
@@ -59,6 +64,12 @@ export interface LookChoice {
 
 /** One player: name, look, progress and settings (the 2D game keeps settings per player too). */
 export interface Profile {
+  /**
+   * A random number that tells this player apart from one made later in the same slot (0.6.0, an
+   * optional key: a save without it gets a new one, and a 0.5.0 build drops it, which only means the
+   * driving warning shows again).
+   */
+  pid: number;
   /** Index into the preset names (no typed names). */
   ni: number;
   look: LookChoice;
@@ -99,7 +110,7 @@ export interface SaveData {
 }
 
 export function defaultSettings(): Settings {
-  return { posture: 'standing', move: 'teleport', turn: 30, vignette: true, hand: 'right' };
+  return { posture: 'standing', move: 'teleport', turn: 30, vignette: true, hand: 'right', drive: false };
 }
 
 const flags = <K extends string>(keys: readonly K[], v: boolean): Record<K, boolean> =>
@@ -108,8 +119,16 @@ const RIVAL_IDS: readonly RivalId[] = RIVALS.map((r) => r.id);
 const ALL_IDS: readonly ItemId[] = [...DISTRICT_ITEMS, ...OWNED_ITEMS];
 
 /** A new player, as the 2D newSlot() and pickProfile(): the shirt follows the slot number (play.html line 923). */
+/** A new player id: a whole number from 1 to 2^31 - 1. */
+export function newPid(): number {
+  return 1 + Math.floor(Math.random() * 0x7ffffffe);
+}
+
+const isPid = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 1 && x <= 0x7fffffff;
+
 export function newProfile(ni = 0, slot = 0): Profile {
   return {
+    pid: newPid(),
     ni,
     look: { skin: 0, hair: 1, hairc: 0, shirt: slot % SHIRTS.length, pants: 0 },
     settings: defaultSettings(),
@@ -188,6 +207,7 @@ function readSettings(v: unknown, issues: Issue[]): Settings {
     turn: field(o, 'turn', (x): x is TurnStep => oneOf(x, [30, 45] as const), d.turn, s),
     vignette: field(o, 'vignette', isBool, d.vignette, s),
     hand: field(o, 'hand', (x): x is Hand => oneOf(x, ['right', 'left'] as const), d.hand, s),
+    drive: field(o, 'drive', isBool, d.drive, s),
   }), d);
 }
 
@@ -366,6 +386,7 @@ export function validateProfile(raw: Record<string, unknown>, issues: Issue[], f
     if (acad[c] === 127) owned[piece] = true;
   });
   return {
+    pid: field(raw, 'pid', isPid, d.pid, issues),
     ni: field(raw, 'ni', (x): x is number => count(x, NAMES.length - 1), d.ni, issues),
     look: readLook(raw['look'], issues, d.look),
     settings: readSettings(raw['settings'], issues),

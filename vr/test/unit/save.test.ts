@@ -73,7 +73,8 @@ describe('parseSave', () => {
     const r = parseSave('{"fmt":5}', 'et');
     expect(r).toEqual({ kind: 'ok', data: defaultSave('et'), issues: [], migrated: false });
     const p = parseSave('{"fmt":5,"slots":[{},null,null]}', 'et');
-    expect(p.kind === 'ok' && p.data.slots[0]).toEqual(newProfile());
+    // Every field a new player has (a new player id is made for one that has none).
+    expect(p.kind === 'ok' && p.data.slots[0]).toEqual({ ...newProfile(), pid: expect.any(Number) });
   });
 });
 
@@ -93,7 +94,7 @@ describe('validateSave field checks', () => {
     expect(data.cur).toBe(0);
     expect(p.coins).toBe(0);
     expect(p.blocks).toBe(START_BLOCKS);
-    expect(p.settings).toEqual({ posture: 'seated', move: 'teleport', turn: 30, vignette: true, hand: 'left' });
+    expect(p.settings).toEqual({ posture: 'seated', move: 'teleport', turn: 30, vignette: true, hand: 'left', drive: false });
     expect(p.items.cap).toBe(false);
     expect(p.done.r1).toBe(true);
     expect(p.best.r1).toBe(0);
@@ -159,7 +160,8 @@ describe('migrating a 0.1.0 save (format 1)', () => {
     expect(r.data.lang).toBe(old.lang);
     expect(r.data.cur).toBe(0);
     expect(r.data.slots[1]).toBeNull();
-    expect(p.settings).toEqual(old.settings);
+    // Every 0.1.0 setting kept; driving (0.6.0) is off, as for every save that never had it.
+    expect(p.settings).toEqual({ ...old.settings, drive: false });
     expect(p.coins).toBe(old.coins);
     expect(p.blocks).toBe(old.blocks);
     expect(p.placed.down).toEqual(old.placed);
@@ -574,6 +576,33 @@ describe('format 5: districts (0.5.0)', () => {
     // A place read only in part is no place: the node goes back home, still carried as saved.
     expect(n.data.slots[0]!.node).toEqual({ height: 2, pending: 1, rejected: 0, d: 0, x: 32, y: 21, carry: true });
     expect(n.issues).toEqual(['slots.0.node.x']);
+  });
+
+  it('every player has an id that tells them apart from a later player in the same slot (kept, made when missing, a bad one reported)', () => {
+    const p = newProfile(0, 0);
+    const r = validateSave({ fmt: 5, slots: [p, null, null] }, 'en');
+    expect(r.data.slots[0]!.pid).toBe(p.pid);
+    const { pid: _drop, ...noId } = p;
+    const m = validateSave({ fmt: 5, slots: [noId, null, null] }, 'en');
+    expect(m.data.slots[0]!.pid).toBeGreaterThanOrEqual(1);
+    expect(m.issues).toEqual([]);
+    expect(newProfile(0, 0).pid).not.toBe(newProfile(0, 0).pid);
+    expect(validateSave({ fmt: 5, slots: [{ ...p, pid: 'x' }, null, null] }, 'en').issues).toEqual(['slots.0.pid']);
+  });
+
+  it('reads a real 0.5.0 save as it is (format 5, no conversion, no warning): driving is off', () => {
+    const real = readFileSync(fileURLToPath(new URL('../fixtures/save-0.5.0.json', import.meta.url)), 'utf8').trim();
+    const r = parseSave(real, 'en');
+    expect(r.kind).toBe('ok');
+    if (r.kind !== 'ok') return;
+    expect(r.migrated).toBeFalsy();
+    expect(r.issues).toEqual([]);
+    const old = JSON.parse(real);
+    const p = r.data.slots[0]!;
+    expect(p.settings).toEqual({ ...old.slots[0].settings, drive: false });
+    expect(p.placed).toEqual(old.slots[0].placed);
+    expect(p.blocks).toBe(old.slots[0].blocks);
+    expect(p.node).toEqual(old.slots[0].node);
   });
 
   describe('the node\'s saved spot (review 0.5.0, finding 1)', () => {

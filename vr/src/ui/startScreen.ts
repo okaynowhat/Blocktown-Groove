@@ -87,6 +87,8 @@ export class StartScreen {
           ${row('turning', opt('turn', 30, 'turn30') + opt('turn', 45, 'turn45'))}
           ${row('vignette', opt('vignette', true, 'on') + opt('vignette', false, 'off'))}
           ${row('hand', opt('hand', 'right', 'right') + opt('hand', 'left', 'left'))}
+          ${row('driveSetting', opt('drive', false, 'off') + opt('drive', true, 'on'))}
+          <p class="drive-warn">${t('driveWarn1')} ${t('driveWarn2')}</p>
         </section>
         <div class="go">
           ${vrButton}
@@ -154,6 +156,7 @@ export class StartScreen {
     else if (key === 'turn' && (value === '30' || value === '45')) h.setSetting('turn', value === '30' ? 30 : 45);
     else if (key === 'vignette') h.setSetting('vignette', value === 'true');
     else if (key === 'hand' && (value === 'right' || value === 'left')) h.setSetting('hand', value);
+    else if (key === 'drive') h.setSetting('drive', value === 'true');
   }
 
   private renderKeepingFocus(b: HTMLElement): void {

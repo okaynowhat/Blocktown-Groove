@@ -30,6 +30,11 @@ export class FrameStats {
 /** The test hook is only exposed with ?debug=1, or when served from this machine or a file. */
 export function debugAllowed(loc: Location): boolean {
   if (new URLSearchParams(loc.search).get('debug') === '1') return true;
+  return debugLocal(loc);
+}
+
+/** Served from this machine or a file: the test hook may also change the game (0.6.0). */
+export function debugLocal(loc: Location): boolean {
   if (loc.protocol === 'file:') return true;
   return ['localhost', '127.0.0.1', '[::1]', '::1'].includes(loc.hostname);
 }

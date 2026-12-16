@@ -31,6 +31,9 @@ export const PANEL_SIZES = {
   place: { widthM: 1.4, heightM: 1.3, pxPerM: 800, distanceM: 1.95 },
   // Captain Coral's district guide, placed like a place's panel beside him (up to 1.95 m away).
   guide: { widthM: 1.7, heightM: 1.8, pxPerM: 700, distanceM: 1.95 },
+  // The car's dashboard card (experimental driving): its middle is 0.84 m from the seated eye
+  // (DASH_AT), so it is checked as read from 0.9 m.
+  dash: { widthM: 0.52, heightM: 0.26, pxPerM: 1800, distanceM: 0.9 },
 } as const satisfies Record<string, PanelSize>;
 
 /**

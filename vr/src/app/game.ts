@@ -1,4 +1,4 @@
-import { Color, Fog, type Group, type Mesh, type MeshBasicMaterial } from 'three';
+import { Color, Fog, Vector3, type Group, type Mesh, type MeshBasicMaterial } from 'three';
 import type { DesktopAction } from '../desktop/controls';
 import { isPlaceId, placeById } from '../game/places';
 import type { WornId } from '../game/items';
@@ -23,7 +23,7 @@ import { buildHook } from './hook';
 import { Huds } from './huds';
 import { Locomotion } from './locomotion';
 import { NodeFeature } from './nodeFeature';
-import { Overlays } from './overlays';
+import { BREAK_MINUTES, Overlays } from './overlays';
 import { BODY_RADIUS } from './player';
 import { Pointer } from './pointer';
 import { AcademyFeature } from './academyFeature';
@@ -35,6 +35,7 @@ import { StoryFeature } from './storyFeature';
 import { ZoneFeature } from './zoneFeature';
 import { DeliveryFeature } from './deliveryFeature';
 import { TRAVEL_HOLD, TravelFeature } from './travelFeature';
+import { CarsFeature } from './carsFeature';
 import { HuntFeature } from './huntFeature';
 import { nameOf } from '../save/profiles';
 
@@ -50,6 +51,8 @@ export interface GameEnv {
 }
 
 const look = { x: 0, y: 0 };
+const jumpNow = new Vector3();
+const jumpLast = new Vector3();
 
 /**
  * Wires the features together and runs the frame loop. The rules live in the features and in
@@ -75,6 +78,8 @@ export class Game {
   readonly academy: AcademyFeature;
   readonly travel: TravelFeature;
   readonly hunt: HuntFeature;
+  /** Driving (experimental, off unless switched on). */
+  readonly cars: CarsFeature;
   /** The slot of a player created this session who still chooses their look when play begins. */
   private lookPendingSlot: number | null = null;
   private readonly start: StartScreen;
@@ -120,10 +125,11 @@ export class Game {
     this.academy = new AcademyFeature(c, this.cast);
     this.travel = new TravelFeature(c, this.cast);
     this.hunt = new HuntFeature(c);
+    this.cars = new CarsFeature(c, this.overlays, this.cast);
     this.pointer = new Pointer(c, this.building, (out) => this.collectPanels(out), (id) => this.action(id),
-      () => c.modes.mode === 'play' && !c.overlay && !this.locomotion.aimHand && c.modes.activity !== 'lesson' && !c.tour);
+      () => c.modes.mode === 'play' && !c.overlay && !this.locomotion.aimHand && c.modes.activity !== 'lesson' && c.modes.activity !== 'drive' && !c.tour);
     this.features = [
-      this.overlays, this.huds, this.building, this.locomotion, this.cast, this.node, this.battles,
+      this.overlays, this.huds, this.building, this.cars, this.locomotion, this.cast, this.node, this.battles,
       this.story, this.zone, this.delivery, this.shop, this.profiles, this.places, this.academy, this.travel, this.hunt,
     ];
 
@@ -175,7 +181,24 @@ export class Game {
     this.saving.beforeWrite = () => this.building.writeBack();
     this.saving.afterAdopt = () => this.profileChanged();
     this.overlays.onAction = (id) => this.action(id);
-    this.overlays.onOpen = () => this.locomotion.reset();
+    this.overlays.onOpen = () => {
+      this.locomotion.reset();
+      // Under a menu the car stands still (a moving car was stopped in the dark before it opened).
+      this.cars.paused();
+    };
+    // A menu (B, Esc, the wrist, the mouse let go) never stops a moving car in a lit view: black first.
+    this.overlays.holdOpen = (o) => this.cars.holdMenu(o, () => this.overlays.open(o));
+    // The break reminder waits while the car moves, and opens once it has stopped.
+    this.overlays.breakAllowed = () => !this.cars.moving;
+    this.huds.carToast = (text, seconds) => this.cars.say(text, seconds);
+    // Getting in calls off an aimed teleport; one already flying refuses the car.
+    this.cars.beforeEnter = () => {
+      // Not while a teleport flies or a respawn waits for the dark (it would move the player after seating them).
+      if (this.locomotion.teleporting || this.respawn !== 'none') return false;
+      this.locomotion.reset();
+      return true;
+    };
+    this.building.onAdopt = () => this.cars.refilter();
     c.hud.onMenu = () => this.overlays.open('menu');
     c.desktop.onLockChange = (locked) => {
       c.hud.setCrosshair(locked);
@@ -235,6 +258,7 @@ export class Game {
     if (this.delivery.running) return this.delivery.goal();
     if (this.hunt.running) return this.hunt.goal();
     if (c.modes.activity === 'key') return c.t('keyGoal');
+    if (c.modes.activity === 'drive') return c.t('driveGoal');
     if (c.modes.activity === 'lesson') return c.t('acadGoal', this.academy.lessonsPassed);
     return null;
   }
@@ -286,7 +310,8 @@ export class Game {
     }
     if (id.startsWith('set:')) {
       // Sitting or standing would shift the player against the pads, so it waits for the battle to end (C13).
-      const postureLocked = c.modes.mode === 'battle' && id.startsWith('set:posture:');
+      // In a car the player stays seated (driving is seated only).
+      const postureLocked = (c.modes.mode === 'battle' || c.modes.activity === 'drive') && id.startsWith('set:posture:');
       if (!postureLocked && applySettingAction(id, c.profile.settings)) this.settingsChanged();
       this.overlays.show();
       return;
@@ -333,6 +358,8 @@ export class Game {
 
   private playOnScreen(): void {
     const c = this.core;
+    // Not while the headset is starting: play would begin on the screen and then move into it.
+    if (this.vrStarting) return;
     this.beginPlay();
     c.hud.visible = true;
     c.desktop.enabled = true;
@@ -345,16 +372,28 @@ export class Game {
     }
   }
 
-  private enterVr(): void {
+  /** Starts the headset session (the start screen's Enter VR; the local test hook calls it during play, as a slow session start would). */
+  enterVr(): void {
     const c = this.core;
     // A second click while the first request is still running must not report a failure.
     if (this.vrStarting || c.xr) return;
     this.vrStarting = true;
     this.ensureProfile();
     c.audio.start();
-    startVr(c.renderer, { onEnd: () => this.onVrEnd(), onHidden: () => this.overlays.pauseForInterruption() })
+    startVr(c.renderer, {
+      onEnd: () => this.onVrEnd(),
+      // Taken off: the pause at once. A system menu over the app (its frames may still show behind
+      // it): a moving car first stops in the dark, then the pause.
+      onHidden: (state) => {
+        if (state === 'visible-blurred' && this.cars.holdMenu('paused', () => this.overlays.pauseForInterruption())) return;
+        this.overlays.pauseForInterruption();
+      },
+      onRecentred: () => this.cars.recentred(),
+    })
       .then((session) => {
         this.session = session;
+        // Out of any car before the headset shows anything (desktop driving does not carry over).
+        this.cars.xrStarted();
         c.xr = true;
         c.player.setXr(true, c.profile.settings.posture);
         this.respawn = 'now';
@@ -380,9 +419,12 @@ export class Game {
 
   private leavePlay(): void {
     const c = this.core;
+    // Nothing waits for the dark any more: each waiting job is called off, the view comes back.
+    c.dark.cancelAll();
     // The start screen first, so nothing that resets below opens a page (such as the crown page).
     if (c.modes.mode !== 'start') c.modes.to('start');
     this.respawn = 'none';
+    this.ownRespawnDark(false);
     // A trip that had not arrived is called off: the player stays where they were.
     this.trip = null;
     for (const f of this.features) f.reset?.();
@@ -440,7 +482,8 @@ export class Game {
     }
     if (c.modes.mode === 'battle') c.modes.to('play');
     this.profileChanged();
-    c.player.applyPosture(c.profile.settings.posture);
+    // In VR the new player's height is set in the dark, with the new spawn (placeXrAtSpawn).
+    if (!c.xr) c.player.applyPosture(c.profile.settings.posture);
     if (c.xr) {
       this.huds.attachWrist();
       this.respawn = 'fade';
@@ -472,13 +515,30 @@ export class Game {
 
   private settingsChanged(): void {
     const c = this.core;
-    c.player.applyPosture(c.profile.settings.posture);
+    // In a car the drive's seated height stays (sitting or standing cannot be changed while driving).
+    if (!this.cars.driving) c.player.applyPosture(c.profile.settings.posture);
+    this.cars.settingChanged();
     if (c.xr) this.huds.attachWrist();
     c.persist();
   }
 
   /** Another tab's progress was taken over, or another player was chosen: rebuild what shows it. */
   private profileChanged(): void {
+    const c = this.core;
+    // In a car in VR: the car stops and the player is moved only once the view is black (C3).
+    if (c.xr && this.cars.driving && !c.comfort.dark) {
+      c.dark.add({
+        key: 'adopt',
+        run: () => {
+          this.profileChanged();
+          // A new spawn (another district) fades in by itself once the player is placed.
+          return this.respawn === 'none' ? 'lit' : 'handled';
+        },
+        cancel: () => this.profileChanged(),
+      });
+      return;
+    }
+    this.cars.leaveAtOnce();
     // The start screen always has a player to offer (a fresh one if the last was deleted).
     if (this.core.modes.mode === 'start') this.ensureProfile();
     // A trip on its way is called off: the district it was going to may not be open to this
@@ -640,6 +700,7 @@ export class Game {
     p.pitch = 0;
     p.rig.position.set(s.x, 0, s.z);
     p.applyDesktopLook();
+    this.cars.refilter();
   }
 
   private updateRespawn(dt: number): void {
@@ -649,11 +710,15 @@ export class Game {
     const trip = this.trip;
     // A menu during a trip (the headset off, B pressed): the view comes back for it, and the trip waits.
     if (trip && c.overlay) {
+      this.ownRespawnDark(false);
       comfort.fadeIn();
       trip.dark = 0;
       this.travel.hideSailing();
       return;
     }
+    // A respawn owns the fade while it waits, like the dark queue: nobody fades the view in
+    // before the player has been moved (review 3, finding 4).
+    if (this.respawn === 'fade') this.ownRespawnDark(true);
     if (this.respawn === 'fade' && !comfort.dark) {
       comfort.fadeOut();
       if (trip) this.travel.showSailing(trip.index);
@@ -669,13 +734,25 @@ export class Game {
     }
     const faded = this.respawn === 'fade';
     this.respawn = 'none';
-    this.placeXrAtSpawn();
-    if (faded) comfort.fadeIn();
+    try {
+      this.placeXrAtSpawn();
+    } finally {
+      // Even if the move failed, the respawn's claim goes and the view comes back.
+      this.ownRespawnDark(false);
+      if (faded) comfort.fadeIn();
+    }
+  }
+
+  private ownRespawnDark(on: boolean): void {
+    this.core.comfort.claim('respawn', on);
   }
 
   /** Puts the VR player at the spawn, then anything placed in front of them goes there too. */
   private placeXrAtSpawn(): void {
     const c = this.core;
+    if (this.failSpawn) throw new Error('test: placing the player at the spawn fails');
+    // Always in the dark: the player's own sitting or standing height comes with the new place.
+    if (c.hasProfile) c.player.applyPosture(c.profile.settings.posture);
     const s = this.spawnPoint();
     c.player.turnAroundHead(this.spawnYaw(s) - c.player.headYaw());
     c.player.placeHeadAt(s.x, s.z);
@@ -684,6 +761,8 @@ export class Game {
     c.player.headPosition(c.head);
     this.overlays.replace();
     this.huds.replaceToast();
+    // The cars again, now that the player stands somewhere else (one left out for being round them comes back).
+    this.cars.refilter();
   }
 
   private resize(): void {
@@ -700,20 +779,64 @@ export class Game {
     const c = this.core;
     const started = performance.now();
     c.stats.begin(time);
-    const dt = this.lastTime < 0 ? 0 : Math.min(0.1, (time - this.lastTime) / 1000);
+    const dt = this.fixedDt !== null ? Math.min(0.1, Math.max(0, this.fixedDt)) : this.lastTime < 0 ? 0 : Math.min(0.1, (time - this.lastTime) / 1000);
     this.lastTime = time;
     // A failing update must never stop rendering: in a headset a frozen image is far worse than
     // a game that skips a step. The error is reported once.
     try {
+      if (this.failSteps) throw new Error('test: a feature update fails every frame');
       this.step(time, dt);
     } catch (e) {
-      if (!this.frameFailed) console.error('frame update failed', e);
-      this.frameFailed = true;
+      this.reportOnce(e);
     }
+    this.fadeStep(dt);
+    this.watchJumps();
     c.renderer.render(c.scene, c.player.camera);
     c.stats.end(c.renderer, started);
     if (c.debugVisible) c.hud.setDebug(c.stats.text());
   }
+
+  /**
+   * Counts frames in which the game moved the player (the rig, more than 0.35 m in any direction since
+   * the last frame) while the view was not black, in VR play. Every move of the player that is not walking must be in the
+   * dark (C3); the test hook reads this.
+   */
+  private watchJumps(): void {
+    const c = this.core;
+    if (!c.xr || c.modes.mode === 'start') {
+      this.jumpSeen = false;
+      return;
+    }
+    // The rig, not the head: a real head moving in the room is not the game moving the player.
+    jumpNow.copy(c.player.rig.position);
+    const yaw = c.player.rig.rotation.y;
+    const lit = c.comfort.darkness < 0.98;
+    // Up and down too (a sitting or standing height change is a 0.45 m jump); a car at full speed moves at most 0.3 m a frame.
+    if (this.jumpSeen && lit && jumpNow.distanceTo(jumpLast) > 0.35) this.litJumps++;
+    // A turn of the rig that is not a turning step the player asked for (C6).
+    if (this.jumpSeen && lit && c.hasProfile) {
+      const turn = Math.atan2(Math.sin(yaw - this.jumpYaw), Math.cos(yaw - this.jumpYaw));
+      const step = (c.profile.settings.turn * Math.PI) / 180;
+      if (Math.abs(turn) > 0.01 && Math.abs(turn - Math.round(turn / step) * step) > 0.01) this.litJumps++;
+    }
+    jumpLast.copy(jumpNow);
+    this.jumpYaw = yaw;
+    this.jumpSeen = true;
+  }
+
+  private jumpSeen = false;
+  private jumpYaw = 0;
+  /**
+   * The test hook can step the game by a fixed time per frame (as a headset at 72 frames a second
+   * would), so a slow software renderer does not hide what happens between frames.
+   */
+  fixedDt: number | null = null;
+  /** The test hook can make every frame's update fail, to check the fade and the dark queue still run. */
+  failSteps = false;
+  /** The test hook can make placing the VR player at a new spawn fail, to check the respawn still gives the fade back. */
+  failSpawn = false;
+  /** Head jumps seen in a lit view (for the test hook). */
+  litJumps = 0;
 
   private step(time: number, dt: number): void {
     const c = this.core;
@@ -727,21 +850,52 @@ export class Game {
     }
     c.player.headPosition(c.head);
     c.audio.update();
+    if (c.modes.mode === 'play') this.cars.watchEyes(dt);
     if (c.modes.mode !== 'start') this.updatePlay(dt);
     // Under a menu the world stands still (C9): no bobbing, mirror or confetti.
     if (!c.overlay) {
-      this.cast.update(time / 1000, c.modes.mode === 'play');
+      const playing = c.modes.mode === 'play' && c.modes.activity !== 'drive';
+      this.cast.update(time / 1000, playing);
+      if (c.modes.mode === 'play') this.cars.updateOffer(this.cast.near !== null || this.node.shown || c.modes.activity !== 'none');
       this.shop.update(time / 1000);
       this.places.update(dt);
       this.academy.update(dt);
       this.travel.update();
       this.story.update(dt);
     }
+    // The play-time break reminder waits while the car moves, but not for ever: a minute overdue,
+    // the car stops in the dark and it opens.
+    if (this.cars.moving && this.overlays.playSeconds >= (BREAK_MINUTES + 1) * 60 && !c.overlay) this.overlays.open('break');
     this.delivery.syncBox();
     this.node.syncCarried(this.delivery.inHand || this.places.carryingKey);
     this.sky.position.set(c.head.x, 0, c.head.z);
-    c.comfort.update(dt, this.locomotion.smoothAmount, c.hasProfile ? c.profile.settings.vignette : true, this.locomotion.headInside());
     this.huds.update(dt);
+  }
+
+  /**
+   * The dark queue and the fade, each on its own guard after the frame's update: whatever a
+   * feature does wrong, work waiting for the dark still runs and the view still fades (S1).
+   */
+  private fadeStep(dt: number): void {
+    const c = this.core;
+    try {
+      c.dark.tick();
+    } catch (e) {
+      this.reportOnce(e);
+    }
+    try {
+      c.comfort.update(dt, Math.max(this.locomotion.smoothAmount, this.cars.vignette), c.hasProfile ? c.profile.settings.vignette : true, this.locomotion.headInside());
+      this.cars.measure(c.comfort.darkness);
+    } catch (e) {
+      // Whatever else failed, the fade itself still moves.
+      c.comfort.update(dt, 0, false, false);
+      this.reportOnce(e);
+    }
+  }
+
+  private reportOnce(e: unknown): void {
+    if (!this.frameFailed) console.error('frame update failed', e);
+    this.frameFailed = true;
   }
 
   private updatePlay(dt: number): void {
@@ -758,13 +912,15 @@ export class Game {
     }
     if (!c.xr) c.hud.setHintsVisible(c.modes.mode === 'play' && !this.cast.near && !this.node.shown && c.modes.activity === 'none');
     this.pointer.update();
-    if (c.modes.activity !== 'travel') this.locomotion.updateTeleport();
+    if (c.modes.activity !== 'travel' && c.modes.activity !== 'drive') this.locomotion.updateTeleport();
   }
 
   private updateCity(dt: number): void {
-    if (this.core.modes.activity !== 'travel') this.locomotion.move(dt);
+    const activity = this.core.modes.activity;
+    if (activity === 'drive') this.cars.update(dt);
+    else if (activity !== 'travel') this.locomotion.move(dt);
     this.core.player.headPosition(this.core.head);
-    this.node.update(true);
+    this.node.update(activity !== 'drive');
     this.zone.update(dt, this.lastTime / 1000);
     this.delivery.update(dt);
     this.hunt.update(dt);
@@ -819,6 +975,11 @@ export class Game {
       return;
     }
     if (this.core.modes.mode !== 'play') return;
+    // In a car the same key gets the player out, at any moment.
+    if (this.core.modes.activity === 'drive') {
+      this.cars.requestExit();
+      return;
+    }
     // In a lesson, E or Enter (A in VR) is the page's GO or Next.
     if (this.academy.goAllowed()) {
       this.action('acad:go');
@@ -835,6 +996,11 @@ export class Game {
       this.node.putDown();
       return;
     }
+    // Beside a parked car (driving switched on): the same key offers the drive, as the 2D GO.
+    if (this.cars.offering) {
+      this.action('car:enter');
+      return;
+    }
     // At the node with no block waiting, the same key (E, or A in VR) takes the node key or puts
     // it back. With a block waiting it does nothing here: that is a choice for Accept or Reject.
     if (!this.node.shown || this.node.canDecide()) return;
@@ -847,16 +1013,17 @@ export class Game {
   }
 
   /** A read-mostly view of the game for automated tests (only exposed in debug mode). */
-  hook(): Record<string, unknown> {
-    return buildHook(this);
+  /** The test hook; `local` (this machine or a file page) adds the members that change the game. */
+  hook(local: boolean): Record<string, unknown> {
+    return buildHook(this, local);
   }
 
   /** Panels by name, for the test hook (tests aim controllers at their buttons). */
-  panelByName(name: 'vrDialog' | 'wrist' | 'node' | 'sam' | 'battle' | 'shop' | 'talk' | 'place' | 'board' | 'guide'): Panel {
+  panelByName(name: 'vrDialog' | 'wrist' | 'node' | 'sam' | 'battle' | 'shop' | 'talk' | 'place' | 'board' | 'guide' | 'carOffer' | 'dash'): Panel {
     // Every district has rivals, and the first character is always its first rival.
     const first = this.cast.characters[0]!;
     const near = this.cast.near ?? first;
     const sam = this.cast.find('r1') ?? first;
-    return { vrDialog: this.overlays.vrPanel, wrist: this.huds.wrist, node: this.node.panel, sam: sam.talk, battle: this.battles.battle.panel, shop: this.shop.panel, talk: near.talk, place: this.places.panel, board: this.academy.board, guide: this.travel.panel }[name];
+    return { vrDialog: this.overlays.vrPanel, wrist: this.huds.wrist, node: this.node.panel, sam: sam.talk, battle: this.battles.battle.panel, shop: this.shop.panel, talk: near.talk, place: this.places.panel, board: this.academy.board, guide: this.travel.panel, carOffer: this.cars.offer, dash: this.cars.dash }[name];
   }
 }

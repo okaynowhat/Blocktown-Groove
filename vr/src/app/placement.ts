@@ -82,6 +82,41 @@ export function openSidePose(eye: Eye, at: { x: number; z: number }, side: numbe
 }
 
 /**
+ * The panel beside a parked car (experimental driving). A car is long, so the panel is not placed
+ * by the car's middle (that could be inside it, as nearPose would put it) but about a metre from
+ * the eye, a little to the side of the line to the car, turning further round the player until it
+ * is clear of `solid` (which must include the cars).
+ */
+export function carPanelPose(eye: Eye, car: { x: number; z: number }, halfWidth: number,
+  solid: (x: number, z: number) => boolean, out: Pose): Pose {
+  const towards = Math.atan2(car.x - eye.x, car.z - eye.z);
+  // From straight towards the car, turning further to either side until the panel is clear.
+  for (const [dist, turn] of CAR_PANEL_SPOTS) {
+    for (const side of RIGHT_LEFT) {
+      const a = towards + side * turn;
+      out.x = eye.x + Math.sin(a) * dist;
+      out.z = eye.z + Math.cos(a) * dist;
+      out.y = eye.y - PANEL_DROP;
+      face(out, eye);
+      if (panelClear(out, halfWidth, solid)) return out;
+    }
+  }
+  // Boxed in: straight ahead of the car's direction, as close as is comfortable.
+  out.x = eye.x + Math.sin(towards) * 0.8;
+  out.z = eye.z + Math.cos(towards) * 0.8;
+  out.y = eye.y - PANEL_DROP;
+  return face(out, eye);
+}
+
+/** Right, then left (kept here so placing the car's panel every frame allocates nothing). */
+const RIGHT_LEFT = [1, -1] as const;
+
+/** Where the car's panel may go, in order: (metres from the eye, radians off the line to the car). */
+const CAR_PANEL_SPOTS: readonly (readonly [number, number])[] = [
+  [1.35, 0.55], [1.2, 0.8], [1.1, 1.1], [1.0, 1.4], [1.0, 1.75], [1.0, 2.1], [1.0, 2.5], [1.0, 2.9],
+];
+
+/**
  * The node's panel: NODE_MIN to NODE_MAX from the player, just below eye level, tilted to
  * face the eye. When the player stands close to the machine the panel swings to their right
  * so the machine never blocks the view of it.

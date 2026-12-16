@@ -1,10 +1,12 @@
+import { VR_DRIVING } from '../game/drive';
 import type { StringKey } from '../i18n/strings';
 import type { Lang, Settings } from '../save/schema';
 import type { DialogModel } from '../ui/dialog';
 
 export type Overlay =
   | 'menu' | 'settings' | 'language' | 'break' | 'paused'
-  | 'goals' | 'freeplay' | 'news' | 'profiles' | 'confirmDelete' | 'creator' | 'fee' | 'crown';
+  | 'goals' | 'freeplay' | 'news' | 'profiles' | 'confirmDelete' | 'creator' | 'fee' | 'crown'
+  | 'driving' | 'driveWarn';
 
 export interface DialogContext {
   t(key: StringKey, ...args: (string | number)[]): string;
@@ -14,6 +16,8 @@ export interface DialogContext {
   breakMinutes: number;
   /** During a battle the sitting or standing choice is locked (it would move the pads). */
   inBattle: boolean;
+  /** In a car (experimental driving): the cars cannot be put back from inside one. */
+  driving?: boolean;
 }
 
 /** The pause menu and its pages, as dialog models shared by the VR panel and the HTML overlay. */
@@ -45,6 +49,21 @@ export function overlayDialog(o: Overlay, c: DialogContext): DialogModel {
         rows: settingsRows(c),
         buttons: [{ id: 'nav:back', label: t('back'), primary: true }],
       };
+    case 'driving':
+      // The experimental switch, with its warning beside it in plain words (off by default).
+      return {
+        title: t('driveSetting'),
+        // In a headset (VR driving locked) only the note: no instructions that cannot be followed there.
+        lines: c.xr && !VR_DRIVING ? [t('carVrLocked')] : [t('driveWarn1'), t('driveWarn2'), ...(c.driving ? [t('carsHomeLater')] : [])],
+        rows: [{ label: t('driveSetting'), options: [
+          { id: 'set:drive:false', label: t('off'), selected: !c.settings.drive },
+          { id: 'set:drive:true', label: t('on'), selected: c.settings.drive },
+        ] }],
+        buttons: [
+          { id: 'menu:settings', label: t('back'), primary: true },
+          ...(c.settings.drive && !c.driving ? [{ id: 'cars:home', label: t('carsHome') }] : []),
+        ],
+      };
     case 'language':
       return {
         title: t('language'),
@@ -66,6 +85,7 @@ export function overlayDialog(o: Overlay, c: DialogContext): DialogModel {
     case 'creator':
     case 'fee':
     case 'crown':
+    case 'driveWarn':
       throw new Error(`the ${o} page is described by its feature`);
     case 'break':
       return {
@@ -101,6 +121,11 @@ function settingsRows(c: DialogContext): DialogModel['rows'] {
       { id: 'set:hand:right', label: t('right'), selected: s.hand === 'right' },
       { id: 'set:hand:left', label: t('left'), selected: s.hand === 'left' },
     ] },
+    // Its own page, so the warning stands next to the switch. In a headset (VR driving locked) the
+    // row says it is for a computer, and the page says why.
+    { label: t(xr && !VR_DRIVING ? 'driveSettingVr' : 'driveSetting'), options: [
+      { id: 'menu:driving', label: t(s.drive ? 'driveOnMore' : 'driveOffMore'), selected: false },
+    ] },
   ];
 }
 
@@ -112,6 +137,7 @@ export function applySettingAction(id: string, s: Settings): boolean {
   else if (key === 'turn' && (value === '30' || value === '45')) s.turn = value === '30' ? 30 : 45;
   else if (key === 'vignette' && (value === 'true' || value === 'false')) s.vignette = value === 'true';
   else if (key === 'hand' && (value === 'right' || value === 'left')) s.hand = value;
+  else if (key === 'drive' && (value === 'true' || value === 'false')) s.drive = value === 'true';
   else return false;
   return true;
 }

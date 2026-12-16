@@ -87,6 +87,19 @@ export class Player {
     this.yaw = this.rig.rotation.y;
   }
 
+  /**
+   * In a car (experimental driving): the rig turns to `rigYaw` (about the vertical axis only, C7)
+   * and moves so that the seat, a point given in the rig's own axes, ends over (x, z).
+   */
+  seatAt(x: number, z: number, rigYaw: number, seatX: number, seatZ: number): void {
+    const c = Math.cos(rigYaw);
+    const s = Math.sin(rigYaw);
+    this.rig.rotation.y = rigYaw;
+    this.yaw = rigYaw;
+    this.rig.position.x = x - (seatX * c + seatZ * s);
+    this.rig.position.z = z - (-seatX * s + seatZ * c);
+  }
+
   /** Walks the head by (dx, dz) with collision; the rig follows. */
   walk(dx: number, dz: number, blocked: BlockedFn): void {
     this.headPosition(head);

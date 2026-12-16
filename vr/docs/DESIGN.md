@@ -1,6 +1,6 @@
 # Design
 
-The player-facing design of Blocktown Groove VR 0.5.0 "Districts two to four" (alpha), with the numbers the code uses. Source files are cited by repository-relative path. See [ARCHITECTURE.md](ARCHITECTURE.md) for how it is built.
+The player-facing design of Blocktown Groove VR 0.6.0 "Vehicles (experimental, computer only)" (alpha), with the numbers the code uses. Source files are cited by repository-relative path. See [ARCHITECTURE.md](ARCHITECTURE.md) for how it is built.
 
 Testing status, stated once and meant everywhere in this document: the app has been run only in headless desktop Chromium and in the IWER WebXR emulator (an emulated Quest 3). It has never run on a real Meta Quest headset. Every number below about reach, distance, size and comfort is a design decision made from the code, not something confirmed on a device. The first headset session is described in [TESTING.md](TESTING.md).
 
@@ -49,6 +49,9 @@ These are requirements. A change that breaks one is a bug, even if it makes the 
 | C29 | Nothing moves the player during a trip, and a trip never surprises them. Walking and teleport are off while the activity is `travel`, an aimed teleport is cancelled when the trip starts, and nothing else (a battle, an event, a delivery, a place) can start. A menu, the headset coming off or the system menu brings the view back at once and the trip waits; leaving VR, switching player, or another tab changing the player calls the trip off and leaves the player in their own district, in the light. The unlock is checked again on arrival. | `Game.goTo`, `locomotion.reset()`, the `travel` checks in `Game.frame`, `updateRespawn`, `profileChanged`, `switchProfile`, `leavePlay` | e2e (no teleport is aimed or made during a trip; the headset off during a trip pauses it in the light and it goes on after resuming; another tab's progress, leaving VR and a player switch call it off) |
 | C30 | The new districts add no motion or flash to the player's view. Frosty Harbour's ice is a look only: nothing slides the player. Its snow gusts, a white flash over the arrows in 2D, are a few flakes (48 small cubes) drifting beside the track on beats 10 to 14 of every 16 (about two seconds), rising and falling smoothly in opacity, never over an arrow or a pad. Lightning Hills' arrows speed up with the combo up to 1.6 times as in 2D, but the speed eases in over about 0.3 s so a miss does not make every arrow jump nearer, and only the arrows move. No district has a city snow overlay. | `slip` in `vr/src/game/districts.ts` (not used to move anyone); `BattleView.buildSnow`, `update`; `ADJ_EASE`, `easeSpeed`, `adjSpeed` in `vr/src/game/chart.ts` | `chart.test.ts` and `districts.test.ts` (the easing and the speed limit); the snow is checked by review and screenshots only. Whether it is calm enough is for the device checklist |
 | C31 | The events on foot are paced for walking and never punish. Each event's 2D time is multiplied (shells 3.5, lanterns 3, payments 4.6) so that every run can be walked at 1.5 m/s along streets, even round the player's own blocks and the node; things to collect stand still, with a faint beam, and are collected by walking within 1.75 m; running out of time ends the run calmly and pays nothing; nothing moves the player and nothing flashes. Deliveries in Lightning Hills get 2.6 times the 2D time (the others twice) for the same reason. A tour starts no event. | `HUNTS`, `huntTime`, `COLLECT_RADIUS`, `huntSpots` in `vr/src/game/hunt.ts`; `HuntFeature`; `VR_FAST_TIME_FACTOR` in `vr/src/game/delivery.ts` | `hunt.test.ts` (every run walkable at 1.5 m/s); e2e (each event is lost calmly and won on foot in each district). How the pace feels is for the device checklist |
+| C32 | No driving in the headset until an observed headset test. While `VR_DRIVING` is false (0.6.0), a car never moves in an XR session and nothing seats the player: parked cars are scenery there, beside one a note says "Driving in the headset is not ready yet. You can drive on a computer.", and the Settings row reads "Driving (computer only)". The lock has two layers: every way in refuses, and the car's own update, move, roll and turn refuse (and take a player out of a car, if one were ever in one). Flipping the constant is allowed only after the observed test in [TESTING.md](TESTING.md) ("Before unlocking VR driving"), with a grown-up present. | `VR_DRIVING` in `vr/src/game/drive.ts`; `CarsFeature.vrLocked`, `ask`, `enter`, `seatPlayer`, `update`, `move`, `roll`, `turn`; `vr/src/app/dialogs.ts` | `vrLock.test.ts` (the constant is false; the note and the computer-only row); e2e part `vrLock` (parked cars are scenery with the note and no button; the Drive actions do nothing; the stick held 3 s moves no car and seats nobody; a computer drive followed by Enter VR leaves the player on foot) |
+| C33 | Any future movement of the player by a vehicle in VR happens only seated and only after sitting has been observed, never claimed. Posture settings and eye height alone are not trusted: the player stands beside the car, presses Drive from a steady standing eye, then sits (the eye comes down 0.25 m and stays down 0.5 s). Standing up ends the drive. The designed rules are kept in the code and unit tested but locked (see "The headset rules that are designed but locked" in section 9). | `vr/src/game/seatWatch.ts`; `CarsFeature.standingPress`, `takeSeat` | `seatWatch.test.ts` (the gate, the press, the baseline, glitches, review cases); not run on any person |
+| C34 | Every exit and stop that moves the view or the player happens in the dark. Getting out, the menu while moving, the break reminder, a recentred view, a player switch, another tab's progress, standing up and a stop that could not be eased all go through the dark queue: the car stops and the player is moved while the view is black, and the view stays black one frame more. A car that can ease to a stop for what is ahead does so (never faster than 7.5 m/s squared) with no fade; one that cannot rolls on at the same speed under the fade and stops a hair short. Nothing may leave the view black: a watchdog brings it back after 2 s unowned and 6 s owned. | `vr/src/app/darkQueue.ts`; `Comfort.claim`, `snapBlack`, `WATCHDOG`, `OWNED_LIMIT`, `SNAP_HOLD` in `vr/src/xr/comfort.ts`; `rollOn`, `canEaseOff` in `vr/src/game/drive.ts` | `darkQueue.test.ts`; `drive.test.ts` (eased and rolled stops for any frame time); e2e `desktop` part (the menu while moving goes black first, getting out is in the dark, with every update failing the view still comes back). The headset parts of the e2e are skipped while locked |
 
 Target that is not yet a rule: hold the headset's refresh rate (72 fps on Quest 2). Dropped frames are a comfort problem in VR. The code does not request a refresh rate, so the browser's default applies. Unverified on a device; see the 0.1.1 phase in [ROADMAP.md](ROADMAP.md).
 
@@ -96,6 +99,7 @@ Main hand:
 | Thumbstick left or right | Snap turn. |
 | B or Y | Open the menu; if a menu is open, close it. |
 | Thumbstick press | Not used. |
+| Driving (experimental) | Locked in 0.6.0: A or X beside a parked car does nothing and the note on the car's panel says driving in the headset is not ready. Cars are scenery. |
 
 Off hand:
 
@@ -124,6 +128,7 @@ With no controller tracked for 1.5 s (for example only hands are tracked) a pane
 | Left click | Place a block, or press a button the crosshair or mouse points at (the wardrobe's and the places' buttons are on panels in the world, and are clicked the same way; the hut's die is rolled with its Roll button, there is no touch) |
 | Right click | Break a placed block |
 | E, Enter or Space | Interact: press the button on the nearest character's or place's talk panel (battle, event, delivery, wardrobe, Visit a place); continue from a result. At the node with no block waiting, take the node key or put it back. In a Block Academy lesson, turn the page |
+| Driving (experimental, if switched on), beside a parked car | E: get in. While driving: W and S or the up and down arrows drive, A and D or the left and right arrows turn the car one step (your 30 or 45 degree setting), the mouse looks, E gets out. Computer only in 0.6.0. |
 | 1 and 2 (also the numeric keypad) | Accept or reject the block at your node, while its panel is showing |
 | Esc or P | Open the menu; again to close it |
 | Backquote (`) | Show or hide the frame readout (during play; desktop only, in VR use `?debug=1`) |
@@ -438,6 +443,46 @@ DJ Zone's floor is Downtown's. Each other district has an event that is walked, 
 
 Talk to the host and press the start button. Things stand still with a faint beam above them; walking within 1.75 m collects one (the 2D 28 pixels). Shells and payments vanish when collected; lanterns stay lit. The goal line shows how many are left (in VR without seconds, so the wrist panel is not redrawn every second; desktop shows seconds). Winning gives the district's fourth piece the first time (worn at once), 15 coins every time, and a block for your node. Running out of time pays nothing and says so calmly. Spots are chosen with the 2D rules but skip your placed blocks, the node, solid tiles and the tiles kept clear (people, places, the spawn, the ferry landing), and the lantern tiles and their neighbours are kept clear of blocks, so a run can always be finished. Deliveries work as in Downtown, with each district's own job; Lightning Hills' 2D clock is shorter, so it gets 2.6 times the 2D time (`VR_FAST_TIME_FACTOR`), others twice.
 
+### Driving (experimental, computer only in 0.6.0)
+
+Who and why: the 2D game has cars, so the VR game has them too, but driving is the classic cause of VR sickness (the view moves and turns without matching body motion), so it is off by default, switched on in Settings (per player, next to a plain-words warning), and in this release works on a computer screen only. The first drive of each session, for each player, shows the warning again with "Not now" highlighted.
+
+What a computer player gets (`vr/src/game/drive.ts`, `vr/src/app/carsFeature.ts`):
+
+| Thing | Value |
+|---|---|
+| The cars | The 2D game's parked cars of the district (`DIST[i].cars`), in the 2D colours and facing; at most 6 a district; the VR car is 2.6 m by 1.5 m |
+| Offer | A panel beside a car within 46 / 16, about 2.9 m, in plain view and outside the car |
+| Speed | At most 3 m/s forward and 1 m/s backwards (the 2D car does 21 m/s) |
+| Ramps | Full speed within 0.4 s, and letting go stops just as quickly (7.5 m/s squared up and down); the look-ahead plans stops at 6 m/s squared |
+| Dead zone | A stick or key below 0.15 does nothing |
+| Stopping for things | The car looks ahead and stops 0.3 m short of buildings, plants, props, blocks, people, the node and other cars; no bumping, no bouncing. A stop that cannot be eased rolls on at the same speed under the fade and stops 0.02 m short |
+| Turning | In steps only (30 or 45 degrees), only at 2 m/s or slower ("Slow down to turn."), only where the car fits and could still stop ("No room to turn here."); never smooth; no roll, pitch or bob |
+| Vignette | Full whenever the car moves or has just turned (0.35 s), if the player has it on |
+| Getting out | E (or A or X in VR) at any moment, in the dark, beside the driver's door if there is room, then the other side, behind, in front, then a little farther; the car stays parked there |
+| Break | After 8 minutes of driving (per player, per session) the next stop suggests getting out; if the car has not stopped 2 minutes later it stops in the dark to say so |
+| While in a car | Nothing else starts: no battle, event, delivery, travel, place, lesson, node carrying or building. The goal line says "Driving (experimental). Get out to dance, build or play." Timed jobs refuse a car and a car refuses to start during one |
+| The node | Must be put down first ("Put your node down before you drive.") |
+| Putting the cars back | The driving page's "Put the cars back" returns every car to its 2D place (not while in a car) |
+
+Left out: car tag and the Desert Circuit flag rally by car (2D activities that need free driving), and the 2D car's speed and instant turning.
+
+The headset rules that are designed but locked. The code for them stays in the tree and is unit tested; none of it runs while `VR_DRIVING` is false.
+- Seated only, and sitting is observed. One rule for everyone, whatever the posture setting says: stand beside the car, press Drive, then sit on a chair. The press counts only from a steady standing eye: refused with "Stand up, then press Drive." when the eye is more than 0.15 m below its highest of the last 10 s, with "Stand still, then press Drive." when it is more than 0.05 m above the median of the last 1.5 s (a jump), and, for a player whose setting is seated, with "Sit down for a moment, stand up, then press Drive." unless they were seen 0.25 m above their lowest of the last 30 s. After the press the car does not move, and the dashboard says "Now sit down on a chair.", until the eye has come 0.25 m down from the press height and stayed there 0.5 s. Getting in uses the seated height for that drive only, set in the dark; the saved posture is not changed.
+- Standing up ends the drive: the eye 0.15 m above its lowest seated height for 0.3 s takes the player out in the dark with "To drive again: stand beside the car, press Drive, then sit."
+- Headset off or a hidden page stops the car under the pause and takes the player out in the dark, so whoever puts the headset on next is not in a car.
+- A cockpit frame (dashboard, bonnet, pillars, roof front edge, door tops) moves with the player and frames the street; the dashboard card is read from about 0.84 m.
+- The seat is followed in the rig's own space; if the head is more than 0.6 m from the seat (the view was recentred or the player leant out) the player is seated again in the dark.
+
+Accepted residuals, written down so the headset test knows what to look for:
+- A headset handed to someone else with no pause is not detectable; only the pause path takes the player out.
+- A squat or a deep bend held 0.5 s counts as sitting: eye height cannot see a chair.
+- A player who cannot stand cannot use headset driving, because Drive must be pressed from a standing eye. (Driving on a flat screen is not affected.) A grown-up-confirmed override is an open question in [ROADMAP.md](ROADMAP.md).
+- A 0.25 m drop may be borderline for a 143 cm child on an ordinary chair.
+- The refusal "Stand up, then press Drive." can feel awkward for up to 10 s after sitting down or after a jump.
+- There is no end-to-end check of the pause exit while the lock is on.
+- Whether the cockpit frame, the 3 m/s limit, the ramps, the fades and the step turns are comfortable is for the headset test, and on a screen for people to try: none of it has been tried by a person.
+
 ### Players
 
 Up to three players share one browser. The start screen shows three slots ("Who is playing?"): play as a player, create one in an empty slot (a random preset name and the slot's shirt colour), or delete one after a confirmation ("Delete X? All progress will be lost."). The same actions are in the menu under Switch player. In the menu you cannot delete the player you are playing; on the start screen you can delete any player after the confirmation. Each player has their own look, outfit, progress, best scores, blocks, placed blocks, node and settings; the language is shared. In VR a switched player is moved to the spawn behind a fade (C1, C3).
@@ -474,9 +519,11 @@ Up to three players share one browser. The start screen shows three slots ("Who 
 | Travel | The player picks a district on the ferry's map | Captain Coral's guide with four cards and "more later"; a fade with a calm "Sailing" panel; no ride | C28, C29 |
 | The goal line after a crown | Points at the next district only, so it can say all is done with a later crown unwon | Points at the first district whose boss is not beaten, and says all four are ruled only when they are | The 2D wording is a bug |
 | Cross-district Freeplay | A song of another district | The district's rival comes along as a guest figure; played to the song of the district you are in | The VR battle needs a rival figure to dance |
-| Car wording | The 2D texts speak of cars | Replaced by VR wording; there are no cars | Driving is not in 0.5.0 |
+| Car wording | The 2D texts speak of cars | VR wording that says driving is experimental and, in the headset, not ready | Driving is off by default and computer only in 0.6.0 (C32) |
 | Delivery box | The job's own item | The same flat box with the seconds on its lid for pizza, ice cream, cocoa and parcels | One model to keep in the hand |
 | Frosty Harbour's guide card | The 2D text | The VR game's own text | The 2D text speaks of its own rules |
+| Cars | Free and quick: up to 21 m/s, 620 px/s squared of push, instant turning to the keys | 3 m/s, 0.4 s ramps, step turns at walking pace, an eased stop short of anything; off by default; computer only in 0.6.0 | C4 to C7 and C32 |
+| Car tag and the flag rally by car | In the 2D game | Left out | They need quick free driving |
 | Places and activities | One activity at a time | A place panel, a battle, the event and a delivery exclude each other | Keeps the player and the plaza free |
 
 ## 10. Start screen and safety notice
@@ -495,13 +542,13 @@ Why these: the first protects the player and others from hitting things while th
 
 In-VR extras: the pause menu (Resume, Settings, Language, Goals, Freeplay, Switch player, What's new, Exit VR), the break dialog ("Time for a break?" with the number of minutes; on a screen it says to look away from the screen) and the paused dialog. The start screen also warns when a save was reset, backed up, written by a newer version (nothing will be saved) or when saving failed; in play, a toast says when another tab has taken over saving.
 
-## 11. What is left out of 0.5.0, and why
+## 11. What is left out of 0.6.0, and why
 
 | Left out | Why |
 |---|---|
-| Driving and cars | Driving is the classic cause of VR sickness: the view moves and turns without matching body motion. It needs its own comfort design (a fixed cockpit frame, seated only, speed and turning limits, opt-in) and a device test before any code. See 0.6.0 in [ROADMAP.md](ROADMAP.md). It ships only if device testing shows it is comfortable. |
+| Driving in the headset | Driving is the classic cause of VR sickness: the view moves and turns without matching body motion. 0.6.0 builds the comfort design (a fixed cockpit frame, seated only with sitting observed, speed and turning limits, opt-in, stops in the dark) and ships it for computer screens only. In the headset it is locked (C32) because five review rounds each found a way to drive while standing, eye height cannot prove a chair, and nothing has run on a real headset. It unlocks only after an observed headset test with a grown-up present. See [ROADMAP.md](ROADMAP.md). |
 | Districts five to ten and their songs | Scope. Four districts first, then a headset test, before more content. |
-| Car tag and the build race | Scope (they are car activities). Marshal Max and Foreman Flo stand in each district where the 2D map puts them and say their activities come later. Captain Coral's ferry is in, as the guide. |
+| Car tag, the build race and the car rally | Scope (they are car activities). Marshal Max and Foreman Flo stand in each district where the 2D map puts them and say their activities come later. Captain Coral's ferry is in, as the guide. |
 | Companions, quests, seasons | Scope. The vault's companion lock says it is coming later. |
 | Online play (Nostr leaderboards, challenge codes, rooms, friend codes) | The app currently makes no network requests and its content security policy forbids them. Adding network access is a privacy and child-safety decision and needs the same parent gate as the 2D game. |
 | Hand tracking | The battle needs reliable timing within 0.08 s; hand tracking adds latency and jitter that have to be measured first. The app does not request the hand-tracking feature, so Touch controllers are required. |

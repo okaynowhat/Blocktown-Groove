@@ -32,9 +32,16 @@ export class Huds implements Feature {
     core.toast = (text, seconds) => this.toast(text, seconds);
   }
 
+  /** While driving, a VR toast goes on the car's dashboard instead (never into the street ahead). */
+  carToast: (text: string, seconds: number) => boolean = () => false;
+
   toast(text: string, seconds: number): void {
     if (!this.core.xr) {
       this.core.hud.toast(text, seconds);
+      return;
+    }
+    if (this.carToast(text, seconds)) {
+      this.toastPanel.visible = false;
       return;
     }
     this.toastPanel.draw((p) => paintMessage(p, text));

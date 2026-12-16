@@ -19,6 +19,7 @@ in [docs/FORMATS.md](docs/FORMATS.md).
 - VR 0.4.0 "Block Academy": all six courses of seven lessons with their mini-games, taught on a
   board beside Professor Block.
 - VR 0.5.0 "Districts two to four": Sunset Shore, Frosty Harbour and Lightning Hills in VR, with
+- VR 0.6.0 "Vehicles (experimental, computer only)": the parked cars can be driven slowly on a computer screen, off by default. Driving inside a headset is locked until it has been tried on a real headset with a grown-up present. See `vr/CHANGELOG.md`.
   travel by fade through Captain Coral's guide, tours of locked districts, events on foot and a
   node that can be carried between districts. See `vr/CHANGELOG.md`.
 

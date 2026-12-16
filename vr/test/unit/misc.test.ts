@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { debugAllowed, debugLocal } from '../../src/app/debug';
 import { DOWNTOWN } from '../../src/game/districts';
 import { ACADEMY_EN } from '../../src/i18n/academyStrings';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -154,5 +155,21 @@ describe('rng', () => {
       expect(v).toBeGreaterThanOrEqual(0);
       expect(v).toBeLessThan(1);
     }
+  });
+});
+
+describe('the test hook (0.6.0 review 3, finding 9)', () => {
+  const at = (href: string) => new URL(href) as unknown as Location;
+  it('is there with ?debug=1, on this machine or a file page', () => {
+    expect(debugAllowed(at('https://example.org/vr/?debug=1'))).toBe(true);
+    expect(debugAllowed(at('https://example.org/vr/'))).toBe(false);
+    expect(debugAllowed(at('http://127.0.0.1:8080/'))).toBe(true);
+  });
+
+  it('may change the game (seat a car anywhere, set the clock, fail frames) only on this machine or a file page', () => {
+    expect(debugLocal(at('https://example.org/vr/?debug=1'))).toBe(false);
+    expect(debugLocal(at('http://localhost:8080/'))).toBe(true);
+    expect(debugLocal(at('http://127.0.0.1:8080/?debug=1'))).toBe(true);
+    expect(debugLocal(at('file:///home/x/vr/index.html'))).toBe(true);
   });
 });

@@ -5,9 +5,9 @@
  * a real canvas (real fonts) in the browser end-to-end test.
  */
 import { overlayDialog, type Overlay } from '../../src/app/dialogs';
-import { confirmDeletePage, creatorPage, crownPage, feePage, freeplayPage, goalsPage, newsPage, profilesPage, type T } from '../../src/app/pages';
+import { confirmDeletePage, creatorPage, crownPage, driveWarnPage, feePage, freeplayPage, goalsPage, newsPage, profilesPage, type T } from '../../src/app/pages';
 import {
-  paintLabel, paintMessage, paintNode, paintPizzaLid, paintResult, paintShop, paintTalk, paintWrist, paintZoneBoard, type ShopView,
+  paintCarOffer, paintDash, paintLabel, paintMessage, paintNode, paintPizzaLid, paintResult, paintShop, paintTalk, paintWrist, paintZoneBoard, type ShopView,
   SHOP_TABS, type ShopTab,
 } from '../../src/app/worldPanels';
 import { ACADEMY_PIECES, DISTRICT_ITEMS, SHOP_ITEMS, priceOf, type ItemId } from '../../src/game/items';
@@ -260,11 +260,13 @@ function pages(t: T): [string, DialogModel][] {
       [`freeplay done ${d.id}`, freeplayPage(t, full, false, d.index)],
       [`freeplay busy ${d.id}`, freeplayPage(t, full, true, d.index)],
     ]),
-    ['news', newsPage(t, '0.2.0')],
+    ['news', newsPage(t, '0.6.0', true)],
+    ['news (driving off)', newsPage(t, '0.6.0', false)],
     ['fee', feePage(t)],
     ['profiles', profilesPage(t, slots)],
     ['confirm delete', confirmDeletePage(t, LONG_PLAYER)],
     ['creator', creatorPage(t, full)],
+    ['drive warning', driveWarnPage(t)],
   ];
 }
 
@@ -282,10 +284,12 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
     };
     for (const xr of [true, false]) {
       if (!xr) continue;
-      for (const o of ['menu', 'settings', 'language', 'break', 'paused'] as Overlay[]) {
+      for (const o of ['menu', 'settings', 'language', 'break', 'paused', 'driving'] as Overlay[]) {
         for (const inBattle of [false, true]) {
-          const d = overlayDialog(o, { t, settings: defaultSettings(), lang, xr, breakMinutes: 20, inBattle });
-          out.push(check(`${lang} dialog ${o}${inBattle ? ' (battle)' : ''}`, S.dialog, makeCtx, (p) => paintDialog(p, d)));
+          for (const drive of [false, true]) {
+            const d = overlayDialog(o, { t, settings: { ...defaultSettings(), drive }, lang, xr, breakMinutes: 20, inBattle, driving: inBattle && drive });
+            out.push(check(`${lang} dialog ${o}${inBattle ? ' (battle)' : ''}${drive ? ' (driving on)' : ''}`, S.dialog, makeCtx, (p) => paintDialog(p, d)));
+          }
         }
       }
     }
@@ -312,6 +316,16 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
     }
     out.push(check(`${lang} talk academy busy`, S.sam, makeCtx, (p) => paintTalk(p, `Professor Block: ${t('acadT')}. ${t('busyNow')}`, null)));
     out.push(check(`${lang} talk zone running`, S.sam, makeCtx, (p) => paintTalk(p, t('objZone', 45), null)));
+    for (const sit of [true, false]) {
+      out.push(check(`${lang} car offer ${sit ? 'vr' : 'screen'}`, S.sam, makeCtx, (p) => paintCarOffer(p, t('carTitle'), t(sit ? 'carSitVr' : 'carScreen'), { id: 'car:enter', label: t('driveGo') })));
+    }
+    out.push(check(`${lang} car offer vr locked`, S.sam, makeCtx, (p) => paintCarOffer(p, t('carTitle'), t('carVrLocked'), null)));
+    for (const k of ['carDashVrR', 'carDashVrL', 'carDashScreen'] as const) {
+      out.push(check(`${lang} dash ${k}`, S.dash, makeCtx, (p) => paintDash(p, t(k), t('carOut'), false)));
+    }
+    for (const k of ['driveBreak', 'carSlow', 'carNoTurn', 'busyNow', 'carSitNow'] as const) {
+      out.push(check(`${lang} dash message ${k}`, S.dash, makeCtx, (p) => paintDash(p, t(k), t('carOut'), true)));
+    }
     out.push(check(`${lang} label`, S.label, makeCtx, (p) => paintLabel(p, `${LONG_PLAYER} (${t('you')})`)));
     for (const flaw of [null, 0, 1, 2, 3] as const) {
       for (const message of [null, 'nodeOopsGood', 'nodeRej2'] as const) {
@@ -375,7 +389,7 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
       out.push(check(`${lang} place ${name}`, S.place, makeCtx, (p) => paintPlace(p, t, id, view, msg)));
     }
     for (const [name, page] of pages(t)) out.push(check(`${lang} page ${name}`, S.dialog, makeCtx, (p) => paintDialog(p, page)));
-    for (const k of ['needControllers', 'saveWarnOtherTab', 'saveWarnNewer', 'halvFest', 'carryKey', 'keyFirst', 'noRoomToDance', 'noBlocks', 'saveWarnFail', 'zoneStart', 'zoneWin', 'zoneWin2', 'leftFloor', 'delivered', 'tooSlow', 'delStartVr', 'notEnough', 'king', 'kingP', 'districtDone', 'bought', 'welcomeBack'] as const) {
+    for (const k of ['needControllers', 'saveWarnOtherTab', 'saveWarnNewer', 'halvFest', 'carryKey', 'keyFirst', 'noRoomToDance', 'noBlocks', 'saveWarnFail', 'zoneStart', 'zoneWin', 'zoneWin2', 'leftFloor', 'delivered', 'tooSlow', 'delStartVr', 'notEnough', 'king', 'kingP', 'districtDone', 'bought', 'welcomeBack', 'carSlow', 'carNoTurn', 'carNodeFirst', 'driveGoal', 'carSitNow', 'carStandFirst', 'carStandStill', 'carSitFirst', 'carAgain', 'carVrLocked'] as const) {
       out.push(check(`${lang} message ${k}`, S.toast, makeCtx, (p) => paintMessage(p, t(k, LONG_PLAYER, 188, 60))));
     }
   }
