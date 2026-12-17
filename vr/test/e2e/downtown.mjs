@@ -264,6 +264,9 @@ export async function downtownTests(h) {
     await page.evaluate(() => window.__btg.look(window.__btg.snapshot().yaw, -0.12));
     await sleep(300);
     await shot(page, 'd19-wardrobe-outfit');
+    // (Four tabs a page since 0.7.0: the shop's tab is on the third page.)
+    await clickPanel(page, 'shop', 'shop:tabs:next');
+    await clickPanel(page, 'shop', 'shop:tabs:next');
     await clickPanel(page, 'shop', 'shop:tab:shop');
     const w0 = await snap(page);
     const bought = await clickPanel(page, 'shop', 'shop:item:phones');
@@ -379,15 +382,15 @@ export async function downtownTests(h) {
     const st = await stored(page);
     const keys = await page.evaluate(() => Object.keys(localStorage));
     const backup = keys.find((k) => k.startsWith('blocktown-groove-vr-v1-backup-'));
-    check('the migrated save is format 5 with the 0.1.0 settings, and the original is kept as a backup',
-      st.fmt === 5 && st.slots[0].settings.move === 'smooth' && st.slots[0].settings.hand === 'left' && !!backup
+    check('the migrated save is format 6 with the 0.1.0 settings, and the original is kept as a backup',
+      st.fmt === 6 && st.slots[0].settings.move === 'smooth' && st.slots[0].settings.hand === 'left' && !!backup
       && (await page.evaluate((k) => localStorage.getItem(k), backup)) === old && !!h1,
       JSON.stringify({ fmt: st.fmt, settings: st.slots[0].settings, keys }));
     await shot(page, 'f2-migrated-play');
     await page.reload();
     await page.waitForSelector('.slots');
     const backups = (await page.evaluate(() => Object.keys(localStorage))).filter((k) => k.startsWith('blocktown-groove-vr-v1-backup-'));
-    check('the conversion happens once: a reload makes no second backup', backups.length === 1 && (await stored(page)).fmt === 5, `${backups.length} backups`);
+    check('the conversion happens once: a reload makes no second backup', backups.length === 1 && (await stored(page)).fmt === 6, `${backups.length} backups`);
     check('no console errors (migration)', errors.length === 0, errors.slice(0, 3).join(' | '));
     await context.close();
   }
@@ -420,6 +423,8 @@ export async function downtownTests(h) {
       await page.evaluate(() => window.__btg.look(window.__btg.snapshot().yaw, -0.12));
       await sleep(300);
       await shot(page, `g-${lang}-04-wardrobe-outfit`);
+      await clickPanel(page, 'shop', 'shop:tabs:next');
+      await clickPanel(page, 'shop', 'shop:tabs:next');
       await clickPanel(page, 'shop', 'shop:tab:shop');
       await shot(page, `g-${lang}-05-wardrobe-shop`);
       await clickPanel(page, 'shop', 'shop:close');
@@ -487,10 +492,22 @@ export async function downtownTests(h) {
     check('it is not shown again', (await snap(page)).overlay === null && (await stored(page)).slots[0].crownSeen.down === true);
 
     // 3 and 7. During a delivery: no battle from a talk panel or Freeplay; no fee taken for nothing.
-    await warpTalk(page, 'job');
-    await page.keyboard.press('KeyE');
-    await page.click('[data-id="fee:0"]');
-    await waitFor(page, () => window.__btg.snapshot().delivery);
+    // (The drop-off is random: one beside Twirl Tina would be delivered by walking up to her, so
+    // such a delivery is finished and another one taken.)
+    for (let k = 0; k < 6; k++) {
+      await warpTalk(page, 'job');
+      await page.keyboard.press('KeyE');
+      await page.click('[data-id="fee:0"]');
+      await waitFor(page, () => window.__btg.snapshot().delivery);
+      const near = await page.evaluate(() => {
+        const d = window.__btg.snapshot().delivery.dest;
+        const tina = window.__btg.people().find((p) => p.key === 'r2');
+        return Math.hypot(d.x - tina.x, d.z - tina.z) < 8;
+      });
+      if (!near) break;
+      await page.evaluate(({ x, z }) => window.__btg.warpTo(x, z), (await snap(page)).delivery.dest);
+      await waitFor(page, () => !window.__btg.snapshot().delivery);
+    }
     await warpTalk(page, 'r2');
     await page.keyboard.press('KeyE');
     await sleep(400);
@@ -591,6 +608,8 @@ export async function downtownTests(h) {
     await press(page, 'right', 'a-button');
     await waitFor(page, () => window.__btg.snapshot().shopOpen);
     await sleep(300);
+    await aim(page, 'right', 'shop', 'shop:tabs:next');
+    await aim(page, 'right', 'shop', 'shop:tabs:next');
     const tab = await aim(page, 'right', 'shop', 'shop:tab:shop');
     const buy = await aim(page, 'right', 'shop', 'shop:item:phones');
     await sleep(200);

@@ -5,7 +5,7 @@ import { LANE_NAMES, adjSpeed, easeSpeed, generateChart, type Lane } from './cha
 import {
   battleEndTime, gradeOf, isWin, newBattleScore, pressLane, sweepMisses, type BattleScore, type Grade, type Judgement,
 } from './judge';
-import type { RivalSpec } from './rivals';
+import type { RivalSpec, Twist } from './rivals';
 import { BattleHud } from './battleHud';
 import { paintResult } from '../app/worldPanels';
 import { BattleView, padLayout, type PadLayout } from './battleView';
@@ -33,6 +33,11 @@ type Phase = 'off' | 'playing' | 'result';
 
 const local = new Vector3();
 
+/** Districts five to ten: the 2D hint, or VR's own where the 2D one speaks of flashing or shaking. */
+const TWIST_HINT: Readonly<Record<Twist, StringKey>> = {
+  strobe: 'strobeHintVr', sway: 'swayHint', storm: 'stormHint', quake: 'quakeHintVr', bubble: 'bubbleHint', spin: 'spinHint',
+};
+
 /**
  * The 2D hints for a rival's twists, shown before the first arrow (play.html lines 3247 to 3254):
  * double arrows, snow (VR's calm wording) and arrows that speed up.
@@ -42,6 +47,7 @@ export function twistHints(r: RivalSpec): StringKey[] {
   if (r.dbl > 0) out.push('dblHint');
   if (r.gust) out.push('gustHintVr');
   if (r.adj) out.push('adjHint');
+  if (r.twist) out.push(TWIST_HINT[r.twist]);
   return out;
 }
 
@@ -111,7 +117,7 @@ export class Battle {
     this.layout = padLayout(mode, headY, trackLength);
     this.speed = trackLength / LEAD;
     this.end = battleEndTime(chart);
-    this.view.build(this.layout, chart.length, rival.gust);
+    this.view.build(this.layout, chart.length, rival.gust, rival.twist);
     this.adj = rival.adj;
     this.fast = 1;
     this.view.colorArrows(this.score.notes);

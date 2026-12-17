@@ -27,12 +27,22 @@ export interface GuideCard {
 
 export interface GuideView {
   cards: readonly GuideCard[];
+  /** Which four cards show: ten districts are three pages, turned with the arrows at the bottom. */
+  page: number;
+}
+
+/** What each district has, for its card: VR's own line where the 2D one speaks of something VR does differently. */
+export const GUIDE_ABOUT: readonly StringKey[] = ['g0vr', 'g1', 'g2vr', 'g3', 'g4vr', 'g5vr', 'g6', 'g7vr', 'g8vr', 'g9vr'];
+export const GUIDE_PAGE = 4;
+
+export function guidePages(cards: number): number {
+  return Math.ceil(cards / GUIDE_PAGE);
 }
 
 const PAD = 40;
 const GAP = 30;
 const SMALL = 32;
-const MINI_PX = 2;
+const MINI_PX = 1.5;
 
 export function paintGuide(p: Painter, t: T, v: GuideView): void {
   p.background();
@@ -41,8 +51,13 @@ export function paintGuide(p: Painter, t: T, v: GuideView): void {
   const cw = (p.w - 2 * PAD - GAP) / 2;
   const top = 120;
   const ch = (p.h - top - 150 - GAP) / 2;
-  v.cards.forEach((c, i) => card(p, t, c, i, PAD + (i % 2) * (cw + GAP), top + Math.floor(i / 2) * (ch + GAP), cw, ch));
-  p.text(t('guideLater'), p.w / 2, p.h - 120, SMALL, UI.soft, 'center', p.w - 2 * PAD);
+  const first = v.page * GUIDE_PAGE;
+  v.cards.slice(first, first + GUIDE_PAGE).forEach((c, k) => card(p, t, c, first + k, PAD + (k % 2) * (cw + GAP), top + Math.floor(k / 2) * (ch + GAP), cw, ch));
+  const pages = guidePages(v.cards.length);
+  const bw = 200;
+  p.button('guide:page:prev', '‹', PAD, p.h - 130, bw, 100, 'normal', v.page > 0 ? {} : { disabled: true });
+  p.text(t('pageN', v.page + 1, pages), p.w / 2, p.h - 108, 40, UI.soft, 'center', p.w - 2 * PAD - 2 * bw - 40);
+  p.button('guide:page:next', '›', p.w - PAD - bw, p.h - 130, bw, 100, 'normal', v.page < pages - 1 ? {} : { disabled: true });
 }
 
 function card(p: Painter, t: T, c: GuideCard, i: number, x: number, y: number, w: number, h: number): void {

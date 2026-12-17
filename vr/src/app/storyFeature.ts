@@ -3,7 +3,7 @@ import { rivalsBeaten, storyGate, storyStep } from '../game/story';
 import { DISTRICTS, DOWNTOWN, districtAt, npcIn, type DistrictSpec } from '../game/districts';
 import type { StringKey } from '../i18n/strings';
 import { ALL_LESSONS, totalDone } from '../game/academy';
-import { crownPage, freeplayPage, goalsPage, newsPage, type T } from './pages';
+import { crownPage, newsPages, freeplayPage, goalsPage, newsPage, type T } from './pages';
 import { Confetti } from '../world/confetti';
 import type { Character, Talk } from './cast';
 import type { Core, Feature } from './core';
@@ -15,6 +15,9 @@ const TAUNT: Record<RivalSpec['id'], StringKey> = {
   s1: 'wesTalk', s2: 'lenaTalk', s3: 'solTalk', sboss: 'tideTalk',
   f1: 'gretaTalk', f2: 'shaunTalk', f3: 'beaTalk', fboss: 'frostTalk',
   h1: 'noraTalk', h2: 'moTalk', h3: 'fionaTalk', hboss: 'dameTalk',
+  e1: 'finnTalk', e2: 'gwenTalk', e3: 'leoTalk', eboss: 'auroraTalk', k1: 'genesisTalk', k2: 'hankTalk', k3: 'hollyTalk', kboss: 'consensusTalk',
+  d1: 'dinaTalk', d2: 'tariqTalk', d3: 'miraTalk', dboss: 'duneTalk', w1: 'harrietTalk', w2: 'connorTalk', w3: 'miloTalk', wboss: 'baronessTalk',
+  u1: 'sashaTalk', u2: 'pabloTalk', u3: 'ivyTalk', uboss: 'entropyTalk', x1: 'opalTalk', x2: 'sidTalk', x3: 'halleyTalk', xboss: 'cosmosTalk',
 };
 /** Characters whose places come in later versions say so. */
 const LATER: Partial<Record<Character['key'], StringKey>> = { tag: 'maxSoon', race: 'floSoon' };
@@ -28,6 +31,8 @@ export class StoryFeature implements Feature {
   readonly confetti = new Confetti();
   /** The district whose songs Freeplay shows (the district on show when the menu opens). */
   freeTab = 0;
+  /** What's new: which page (it opens at the first). */
+  newsTab = 0;
   /** The district whose crown page shows next. */
   private crownOf: DistrictSpec = DISTRICTS[0]!;
   /** Set by activities: their talk text and button while they are possible or running. */
@@ -41,8 +46,11 @@ export class StoryFeature implements Feature {
     const t: T = (k, ...a) => core.t(k, ...a);
     overlays.pages.goals = () => goalsPage(t, core.profile, core.district, this.goalText());
     overlays.pages.freeplay = () => freeplayPage(t, core.profile, core.modes.activity !== 'none' || core.tour, this.freeTab);
-    overlays.pages.news = () => newsPage(t, version, core.hasProfile && core.profile.settings.drive);
+    overlays.pages.news = () => newsPage(t, version, core.hasProfile && core.profile.settings.drive, this.newsTab);
     overlays.pages.crown = () => crownPage(t, this.crownOf);
+    overlays.onPage = (o) => {
+      if (o === 'news') this.newsTab = 0;
+    };
   }
 
   private t(k: StringKey, ...a: (string | number)[]): string {
@@ -141,6 +149,13 @@ export class StoryFeature implements Feature {
 
   /** Freeplay's ◀ ▶ step through the districts (the page is shown again at once). */
   action(id: string): boolean {
+    const n = /^news:page:(-1|1)$/.exec(id);
+    if (n) {
+      const pages = newsPages(this.core.hasProfile && this.core.profile.settings.drive);
+      this.newsTab = Math.max(0, Math.min(pages - 1, this.newsTab + Number(n[1])));
+      this.overlays.show();
+      return true;
+    }
     const m = /^free:tab:(-1|1)$/.exec(id);
     if (!m) return false;
     this.freeTab = (this.freeTab + Number(m[1]) + DISTRICTS.length) % DISTRICTS.length;

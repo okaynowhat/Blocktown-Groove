@@ -11,6 +11,7 @@ import { StartScreen } from '../ui/startScreen';
 import { buildCityMesh } from '../world/cityMesh';
 import { tileCenter } from '../world/map';
 import { buildSky, paintSky } from '../world/sky';
+import { Drift } from '../world/drift';
 import { clearestYaw, nearestFree } from '../world/walk';
 import { Button } from '../xr/controllers';
 import { startVr, vrSupported } from '../xr/session';
@@ -84,6 +85,8 @@ export class Game {
   private lookPendingSlot: number | null = null;
   private readonly start: StartScreen;
   private readonly sky: Group;
+  /** Volcano Valley's embers and Coral Deep's bubbles. */
+  readonly drift = new Drift();
   /** The district's city mesh (one draw call), replaced when another district is shown. */
   private city: Mesh;
   /** A trip to another district, waiting for the view to go dark (VR), and how long it has been dark. */
@@ -137,9 +140,10 @@ export class Game {
     const sky = new Color(look.skyHorizon);
     c.scene.background = sky;
     c.scene.fog = new Fog(sky, look.fogNear, look.fogFar);
-    this.sky = buildSky(look);
+    this.sky = buildSky(look, c.district.mood);
+    this.drift.setMood(c.district.mood);
     this.city = buildCityMesh(c.layout, c.district);
-    c.scene.add(this.sky, this.city, c.player.rig);
+    c.scene.add(this.sky, this.city, this.drift.mesh, c.player.rig);
     this.wire();
     this.travel.go = (i, tour) => this.goTo(i, tour);
     this.start = new StartScreen(env.startRoot, {
@@ -588,7 +592,8 @@ export class Game {
     this.city = buildCityMesh(c.layout, c.district);
     c.scene.add(this.city);
     const look = c.district.look;
-    paintSky(this.sky, look);
+    paintSky(this.sky, look, c.district.mood);
+    this.drift.setMood(c.district.mood);
     (c.scene.background as Color).set(look.skyHorizon);
     const fog = c.scene.fog as Fog;
     fog.color.set(look.skyHorizon);
@@ -856,6 +861,8 @@ export class Game {
     if (!c.overlay) {
       const playing = c.modes.mode === 'play' && c.modes.activity !== 'drive';
       this.cast.update(time / 1000, playing);
+      // Embers and bubbles stand still under a menu, the pause or the break reminder (C9).
+      this.drift.update(dt);
       if (c.modes.mode === 'play') this.cars.updateOffer(this.cast.near !== null || this.node.shown || c.modes.activity !== 'none');
       this.shop.update(time / 1000);
       this.places.update(dt);

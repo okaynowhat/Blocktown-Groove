@@ -27,8 +27,11 @@ function saveWith(over = {}, lang = 'en') {
 
 /** Everything won in a district (to open the next one for a test that does not play it). */
 const wonDistrict = (i) => {
-  const items = [['cap', 'shades', 'jacket', 'shoes', 'crown'], ['straw', 'lei', 'palm', 'sandals', 'shell'], ['beanie', 'scarf', 'parka', 'skates', 'icecrown'], ['miner', 'keyneck', 'vest', 'boots', 'blockcrown']][i];
-  const ids = [['r1', 'r2', 'r3', 'boss'], ['s1', 's2', 's3', 'sboss'], ['f1', 'f2', 'f3', 'fboss'], ['h1', 'h2', 'h3', 'hboss']][i];
+  const items = [['cap', 'shades', 'jacket', 'shoes', 'crown'], ['straw', 'lei', 'palm', 'sandals', 'shell'], ['beanie', 'scarf', 'parka', 'skates', 'icecrown'], ['miner', 'keyneck', 'vest', 'boots', 'blockcrown'],
+    ['glowcap', 'specs', 'lightj', 'glowkicks', 'neoncrown'], ['aviator', 'goggles', 'flightj', 'windboots', 'skycrown'], ['rhelmet', 'dscarf', 'racesuit', 'dshoes', 'suncrown'],
+    ['lavahat', 'heatgog', 'ashcoat', 'lavaboots', 'firecrown'], ['divecap', 'divemask', 'wetsuit', 'fins', 'pearlcrown'], ['spacehelm', 'starvisor', 'spacesuit', 'moonboots', 'starcrown']][i];
+  const p = ['r', 's', 'f', 'h', 'e', 'k', 'd', 'w', 'u', 'x'][i];
+  const ids = [`${p}1`, `${p}2`, `${p}3`, p === 'r' ? 'boss' : `${p}boss`];
   return { items: Object.fromEntries(items.map((k) => [k, true])), done: Object.fromEntries(ids.map((k) => [k, true])) };
 };
 const merge = (...parts) => ({
@@ -183,7 +186,7 @@ export async function districtTests(h) {
     await waitFor(page, () => !window.__btg.snapshot().delivery);
   };
 
-  // ---------- a real 0.4.0 save becomes format 5 without loss ----------
+  // ---------- a real 0.4.0 save becomes the current format (6) without loss ----------
   async function migrateTest() {
     const old = readFileSync(join(root, 'test/fixtures/save-0.4.0.json'), 'utf8').trim();
     const { context, page, errors } = await newPage(undefined, { noPointerLock: true });
@@ -192,8 +195,8 @@ export async function districtTests(h) {
     const st = await page.evaluate(() => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')));
     const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('-backup-')));
     const o = JSON.parse(old);
-    check('a real 0.4.0 save becomes format 5: its blocks are Downtown\'s, it plays in Downtown, and the original is backed up once',
-      st.fmt === 5 && st.slots[0].d === 0 && JSON.stringify(st.slots[0].placed.down) === JSON.stringify(o.slots[0].placed)
+    check('a real 0.4.0 save becomes format 6: its blocks are Downtown\'s, it plays in Downtown, and the original is backed up once',
+      st.fmt === 6 && st.slots[0].d === 0 && JSON.stringify(st.slots[0].placed.down) === JSON.stringify(o.slots[0].placed)
       && st.slots[0].coins === o.slots[0].coins && JSON.stringify(st.slots[0].acad) === JSON.stringify(o.slots[0].acad)
       && keys.length === 1 && (await page.evaluate((k) => localStorage.getItem(k), keys[0])) === old);
     await play(page);
@@ -272,7 +275,8 @@ export async function districtTests(h) {
     const before = await snap(page);
     await menu(page, 'menu:freeplay');
     await shot(page, 'e-en-freeplay-hills');
-    for (let k = 0; k < 1; k++) await page.click('[data-id="free:tab:1"]');
+    // Back three districts, Hills to Downtown (ten districts since 0.7.0).
+    for (let k = 0; k < 3; k++) await page.click('[data-id="free:tab:-1"]');
     await sleep(200);
     await shot(page, 'e-en-freeplay-down');
     await page.click('[data-id="battle:free:r2"]');
@@ -285,7 +289,7 @@ export async function districtTests(h) {
     await waitFor(page, () => window.__btg.snapshot().mode === 'play');
     await menu(page, 'menu:goals');
     const goals = await page.textContent('.dialog-box');
-    check('the Goals page names the district and counts the four crowns', goals.includes('Lightning Hills') && goals.includes('4 of 4'), goals.slice(0, 160));
+    check('the Goals page names the district and counts four crowns of ten', goals.includes('Lightning Hills') && goals.includes('4 of 10'), goals.slice(0, 160));
     await shot(page, 'e-en-goals-hills');
     await resume(page);
     check('no console errors (district stories)', errors.length === 0, errors.slice(0, 3).join(' | '));
@@ -386,7 +390,8 @@ export async function districtTests(h) {
     check('a block waiting at the node in another district names that district (review 10)', away.includes('Sunset Shore') && away.includes('node'), away);
     const ferry = await goalOf({ ...merge(wonDistrict(0), wonDistrict(1)), acad: [] });
     check('with Downtown and Sunset Shore won, the goal is the ferry to Frosty Harbour (review 2)', ferry.includes('Frosty Harbour'), ferry);
-    const all = merge(wonDistrict(0), wonDistrict(1), wonDistrict(2), wonDistrict(3));
+    // With every district won (all ten since 0.7.0), the academy is what is left.
+    const all = merge(...Array.from({ length: 10 }, (_, k) => wonDistrict(k)));
     const acad = await goalOf({ ...all, d: 1 });
     check('in Sunset Shore, which has no Professor Block, the academy goal says he is in Downtown (review 2)', acad.includes('Professor Block') && acad.includes('Downtown'), acad);
     await load(page, saveWith({ d: 0 }));

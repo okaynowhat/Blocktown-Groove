@@ -16,7 +16,7 @@ import { TALK_RANGE, type Cast, type Character, type Talk } from './cast';
 import type { Core, Feature } from './core';
 import type { Overlays } from './overlays';
 import { SHOP_SIDE, openSidePose, type Pose } from './placement';
-import { SHOP_TABS, paintLabel, paintShop, type ShopRow, type ShopTab } from './worldPanels';
+import { SHOP_TABS, SHOP_TAB_PAGE, paintLabel, paintShop, shopTabPage, type ShopRow, type ShopTab } from './worldPanels';
 import { creatorPage } from './pages';
 
 const pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
@@ -24,7 +24,7 @@ const pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
 /** The mirror stands this far east of Sky and a little south, so it does not hide her. */
 export const MIRROR_OFFSET = { x: 1.4, z: 0.7 };
 /** Where each district's pieces are won, as the 2D wItems lock lines ('locked', 'locked2' and so on). */
-const LOCKED: readonly StringKey[] = ['locked', 'locked2', 'locked3', 'locked4'];
+const LOCKED: readonly StringKey[] = ['locked', 'locked2', 'locked3', 'locked4', 'locked5', 'locked6', 'locked7', 'locked8', 'locked9', 'locked10'];
 
 /**
  * Stylist Sky's wardrobe and shop: a panel beside Sky to switch pieces on and off and buy shop
@@ -186,6 +186,14 @@ export class ShopFeature implements Feature {
     }
     if (id === 'shop:close') {
       this.close();
+      return true;
+    }
+    if (id === 'shop:tabs:prev' || id === 'shop:tabs:next') {
+      const to = SHOP_TABS[(shopTabPage(this.tab) + (id === 'shop:tabs:next' ? 1 : -1)) * SHOP_TAB_PAGE];
+      if (to) {
+        this.tab = to;
+        this.redraw();
+      }
       return true;
     }
     const tab = /^shop:tab:(\w+)$/.exec(id)?.[1];

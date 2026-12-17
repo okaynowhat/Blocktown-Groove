@@ -74,7 +74,7 @@ export function wornItems(p: Profile): ItemId[] {
   return out;
 }
 
-/** How many of the 31 pieces (twenty won in the districts, five bought, six from the academy) the player has. */
+/** How many of the 61 pieces (fifty won in the districts, five bought, six from the academy) the player has. */
 export function piecesOwned(p: Profile): number {
   let n = 0;
   for (const k of DISTRICT_ITEMS) if (p.items[k]) n++;

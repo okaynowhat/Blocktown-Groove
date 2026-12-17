@@ -67,13 +67,30 @@ export function freeplayPage(t: T, p: Profile, busy: boolean, tab: number): Dial
 }
 
 export const NEWS_KEYS = ['whatsNew1', 'whatsNew2', 'whatsNew3', 'whatsNew4', 'whatsNew5'] as const;
+/** What's new: 0.7.0's districts, then 0.6.0's driving (two pages when it is on, one line when it is off). */
+export function newsPages(driving: boolean): number {
+  return driving ? 3 : 2;
+}
 
 /**
- * What's new. With driving off it says only that Settings has an experimental option that is off,
- * never that driving is something to do (it stays off unless the player chooses it).
+ * What's new, a page at a time (◀ ▶): first the six new districts (named from the district list),
+ * then driving. With driving off the second page says only that Settings has an experimental
+ * option that is off, never that driving is something to do (it stays off unless the player chooses it).
  */
-export function newsPage(t: T, version: string, driving: boolean): DialogModel {
-  return { title: t('newsTitle', version), lines: driving ? NEWS_KEYS.map((k) => t(k)) : [t('whatsNewOff')], rows: [], buttons: [back(t)] };
+export function newsPage(t: T, version: string, driving: boolean, page: number): DialogModel {
+  const later = DISTRICTS.slice(4).map((d) => t(d.name)).join(', ');
+  const pages = newsPages(driving);
+  const at = Math.min(page, pages - 1);
+  const lines = at === 0 ? [t('news7a', later), t('news7b'), t('news7c'), t('news7d')]
+    : !driving ? [t('whatsNewOff')] : NEWS_KEYS.slice((at - 1) * 3, at * 3).map((k) => t(k));
+  const rows: DialogRow[] = [{
+    label: t('pageN', at + 1, pages),
+    options: [
+      { id: 'news:page:-1', label: '◀', selected: false, disabled: at === 0 },
+      { id: 'news:page:1', label: '▶', selected: false, disabled: at === pages - 1 },
+    ],
+  }];
+  return { title: t('newsTitle', version), lines, rows, buttons: [back(t)] };
 }
 
 /** The warning before the first drive of a session (experimental driving), with Drive and Not now. */

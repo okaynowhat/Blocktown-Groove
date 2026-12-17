@@ -1,4 +1,5 @@
 import type { StringKey } from '../i18n/strings';
+import { DISTRICTS, DISTRICT_IDS } from '../game/districts';
 import { blockFacts, type Flaw, type NodeState } from '../game/node';
 import type { Painter } from '../ui/panel';
 import { UI } from '../ui/theme';
@@ -158,9 +159,18 @@ export interface ShopRow {
 }
 
 /** The wardrobe's tabs: one per district (its five pieces), the shop, and the academy's pieces (the 2D wItems tabs). */
-export const SHOP_TABS = ['down', 'shore', 'frost', 'hills', 'shop', 'academy'] as const;
+export const SHOP_TABS = [...DISTRICT_IDS, 'shop', 'academy'] as const;
 export type ShopTab = (typeof SHOP_TABS)[number];
-const TAB_LABEL: Record<ShopTab, StringKey> = { down: 'dDown', shore: 'dShore', frost: 'dFrost', hills: 'dHills', shop: 'tabShop', academy: 'tabAcademy' };
+/** Tabs show four at a time (two rows of two, wide enough for every name at full size); the arrows beside them turn the page. */
+export const SHOP_TAB_PAGE = 4;
+function tabLabel(id: ShopTab): StringKey {
+  return id === 'shop' ? 'tabShop' : id === 'academy' ? 'tabAcademy' : DISTRICTS.find((d) => d.id === id)?.name ?? 'tabShop';
+}
+
+/** The page of tabs a tab is on. */
+export function shopTabPage(tab: ShopTab): number {
+  return Math.floor(SHOP_TABS.indexOf(tab) / SHOP_TAB_PAGE);
+}
 
 export interface ShopView {
   title: string;
@@ -169,15 +179,21 @@ export interface ShopView {
   rows: ShopRow[];
 }
 
-/** Stylist Sky's wardrobe: six tabs in two rows, up to six pieces each, and Change look / Close. */
+/** Stylist Sky's wardrobe: a page of four tabs in two rows with arrows to the next page, up to six pieces each, and Change look / Close. */
 export function paintShop(p: Painter, t: T, v: ShopView): void {
   p.background();
   const pad = 50;
   p.text(v.title, p.w / 2, 24, 56, UI.accent, 'center');
   // The coins line, or a short message after a choice (up to two lines).
   p.text(v.coins, p.w / 2, 92, 38, UI.text, 'center', p.w - 80);
-  const tw = (p.w - pad * 2 - 20 * 2) / 3;
-  SHOP_TABS.forEach((id, i) => p.button(`shop:tab:${id}`, t(TAB_LABEL[id]), pad + (i % 3) * (tw + 20), 190 + Math.floor(i / 3) * 100, tw, 90, v.tab === id ? 'selected' : 'normal'));
+  const aw = 110;
+  const tw = (p.w - pad * 2 - aw - 20 * 2) / 2;
+  const page = shopTabPage(v.tab);
+  const pages = Math.ceil(SHOP_TABS.length / SHOP_TAB_PAGE);
+  SHOP_TABS.slice(page * SHOP_TAB_PAGE, (page + 1) * SHOP_TAB_PAGE).forEach((id, i) =>
+    p.button(`shop:tab:${id}`, t(tabLabel(id)), pad + (i % 2) * (tw + 20), 190 + Math.floor(i / 2) * 100, tw, 90, v.tab === id ? 'selected' : 'normal'));
+  p.button('shop:tabs:prev', '‹', p.w - pad - aw, 190, aw, 90, 'normal', page > 0 ? {} : { disabled: true });
+  p.button('shop:tabs:next', '›', p.w - pad - aw, 290, aw, 90, 'normal', page < pages - 1 ? {} : { disabled: true });
   let y = 400;
   for (const r of v.rows) {
     p.text(r.name, pad, y + 6, 40);

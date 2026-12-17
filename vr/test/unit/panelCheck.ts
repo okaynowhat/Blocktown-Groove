@@ -14,7 +14,7 @@ import { ACADEMY_PIECES, DISTRICT_ITEMS, SHOP_ITEMS, priceOf, type ItemId } from
 import { NAMES } from '../../src/game/looks';
 import { RIVALS } from '../../src/game/rivals';
 import { DISTRICTS } from '../../src/game/districts';
-import { paintGuide } from '../../src/app/guidePanels';
+import { GUIDE_ABOUT, guidePages, paintGuide } from '../../src/app/guidePanels';
 import { ITEM_NAME } from '../../src/i18n/itemNames';
 import { translate } from '../../src/i18n/i18n';
 import type { StringKey } from '../../src/i18n/strings';
@@ -260,8 +260,10 @@ function pages(t: T): [string, DialogModel][] {
       [`freeplay done ${d.id}`, freeplayPage(t, full, false, d.index)],
       [`freeplay busy ${d.id}`, freeplayPage(t, full, true, d.index)],
     ]),
-    ['news', newsPage(t, '0.6.0', true)],
-    ['news (driving off)', newsPage(t, '0.6.0', false)],
+    ['news', newsPage(t, '0.7.0', true, 0)],
+    ['news driving', newsPage(t, '0.7.0', true, 1)],
+    ['news driving 2', newsPage(t, '0.7.0', true, 2)],
+    ['news (driving off)', newsPage(t, '0.7.0', false, 1)],
     ['fee', feePage(t)],
     ['profiles', profilesPage(t, slots)],
     ['confirm delete', confirmDeletePage(t, LONG_PLAYER)],
@@ -346,18 +348,21 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
     ];
     for (const [i, g] of goals.entries()) {
       out.push(check(`${lang} wrist ${i}`, S.wrist, makeCtx, (p) => paintWrist(p, t, {
-        lines: [t('dHills'), t('coins', 21000000), t('blocks', 999), t('chain', 123)], goal: t('goal', g), cap: t('piecesN', 31), capOwned: true, debug: null,
+        lines: [t('dHills'), t('coins', 21000000), t('blocks', 999), t('chain', 123)], goal: t('goal', g), cap: t('piecesN', 61, 61), capOwned: true, debug: null,
       })));
     }
     // Captain Coral's guide: every card state, with the longest lines.
     const maps = DISTRICTS.map((d) => d.gen());
-    for (const here of [0, 3]) {
-      out.push(check(`${lang} guide here ${here}`, S.guide, makeCtx, (p) => paintGuide(p, t, {
-        cards: DISTRICTS.map((d, i) => ({
-          name: d.name, about: (['g0vr', 'g1', 'g2vr', 'g3'] as const)[i] ?? 'g1', map: maps[i]!, won: i === 3 ? 0 : 5,
-          state: i === here ? 'here' : i <= 1 ? 'go' : 'locked', lockItem: i > 0 ? ITEM_NAME[DISTRICTS[i - 1]!.items[4]] : null,
-        })),
-      })));
+    for (const here of [0, 3, 9]) {
+      for (let page = 0; page < guidePages(DISTRICTS.length); page++) {
+        out.push(check(`${lang} guide here ${here} page ${page}`, S.guide, makeCtx, (p) => paintGuide(p, t, {
+          cards: DISTRICTS.map((d, i) => ({
+            name: d.name, about: GUIDE_ABOUT[i] ?? 'g1', map: maps[i]!, won: i === 3 ? 0 : 5,
+            state: i === here ? 'here' : i <= 1 || i === 9 ? 'go' : 'locked', lockItem: i > 0 ? ITEM_NAME[DISTRICTS[i - 1]!.items[4]] : null,
+          })),
+          page,
+        })));
+      }
     }
     for (const d of DISTRICTS) out.push(check(`${lang} sailing ${d.id}`, S.toast, makeCtx, (p) => paintMessage(p, t('travelling', t(d.name)))));
     for (const won of [true, false]) {

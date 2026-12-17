@@ -29,7 +29,7 @@ const rows = (map: ArrayLike<number>) => Array.from({ length: map.length / MAP_W
   Array.from(map).slice(y * MAP_W, (y + 1) * MAP_W).map((t) => String.fromCharCode(48 + t)).join(''));
 const half = (s: { name: string; dens: number; len: number; dbl?: number }) => generateChart(s).map((n) => [Math.round((n.t * 2) / BEAT), n.lane]);
 
-describe('the four districts are the 2D DIST[0] to DIST[3]', () => {
+describe('the ten districts are the 2D DIST[0] to DIST[9]', () => {
   it('in the 2D order, with the 2D ids, names, spawns, flags and palettes', () => {
     expect(DISTRICTS.map((d) => d.id)).toEqual(fixture.districts.map((d) => d.id));
     for (const [i, d] of DISTRICTS.entries()) {
@@ -81,20 +81,20 @@ describe('the four districts are the 2D DIST[0] to DIST[3]', () => {
     }
   });
 
-  it('Professor Block is in Frosty Harbour and Lightning Hills, but not at Sunset Shore (as in 2D)', () => {
-    expect(DISTRICTS.map((d) => npcIn(d, 'acad') !== null)).toEqual([true, false, true, true]);
+  it('Professor Block stands where the 2D game has him (not at Sunset Shore, Neon Night or Desert Circuit)', () => {
+    expect(DISTRICTS.map((d) => npcIn(d, 'acad') !== null)).toEqual(fixture.districts.map((d) => d.npcs.some((n) => n.type === 'acad')));
+    expect(DISTRICTS.map((d) => npcIn(d, 'acad') !== null)).toEqual([true, false, true, true, false, true, false, true, true, true]);
   });
 
   it('the boss wants the district\'s first four pieces, and a district opens with the previous crown', () => {
     for (const d of DISTRICTS) expect(bossNeeds(d)).toEqual(d.items.slice(0, 4));
     expect(fixture.distOpenRule).toBe(true);
-    const done = { boss: false, sboss: false, fboss: false } as Record<string, boolean>;
-    expect(DISTRICTS.map((d) => districtOpen(done, d.index))).toEqual([true, false, false, false]);
-    done.boss = true;
-    expect(DISTRICTS.map((d) => districtOpen(done, d.index))).toEqual([true, true, false, false]);
-    done.sboss = true;
-    done.fboss = true;
-    expect(DISTRICTS.map((d) => districtOpen(done, d.index))).toEqual([true, true, true, true]);
+    // Each district opens with the crown of the one before it, all the way to Star Station.
+    const done: Record<string, boolean> = {};
+    for (let k = 0; k < DISTRICTS.length; k++) {
+      expect(DISTRICTS.map((d) => districtOpen(done, d.index))).toEqual(DISTRICTS.map((_, i) => i <= k));
+      done[DISTRICTS[k]!.bossId] = true;
+    }
   });
 
   it('every district piece has its 2D icon colour', () => {
@@ -173,7 +173,7 @@ describe('standing and walking in every district (C16, the 2D walkable tiles)', 
     expect(ahead).toBeGreaterThanOrEqual(6);
   });
 
-  it('the places are Downtown\'s, with Copycat Cody also in Frosty Harbour and Lightning Hills (spotOn)', () => {
-    expect(DISTRICTS.map((d) => placesIn(d.index).map((p) => p.id))).toEqual([['hut', 'chest', 'vault', 'kiosk', 'board', 'cody'], [], ['cody'], ['cody']]);
+  it('the places are Downtown\'s, with Copycat Cody also in every district but Sunset Shore (spotOn)', () => {
+    expect(DISTRICTS.map((d) => placesIn(d.index).map((p) => p.id))).toEqual([['hut', 'chest', 'vault', 'kiosk', 'board', 'cody'], [], ...Array.from({ length: 8 }, () => ['cody'])]);
   });
 });

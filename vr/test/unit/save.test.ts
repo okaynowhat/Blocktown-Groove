@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { COIN_CAP, SAVE_FORMAT, SAVE_KEY, START_BLOCKS, defaultSave, newProfile, parseSave, validateSave } from '../../src/save/schema';
 import { SaveStore, backupKeyFor, type KeyValueStorage } from '../../src/save/store';
 import { newPlaceState } from '../../src/game/places';
-import { DOWNTOWN, districtAt } from '../../src/game/districts';
+import { DISTRICT_IDS, DOWNTOWN, districtAt } from '../../src/game/districts';
 import { NODE_HOME, buildLayout, nodeTileFree, type Layout } from '../../src/world/layout';
 import { MAP_H, MAP_W, Tile, tileAt } from '../../src/world/map';
 
@@ -50,7 +50,7 @@ describe('parseSave', () => {
     ['{"fmt":"1"}', 'shape'],
     ['{"fmt":0}', 'shape'],
     ['{"fmt":1.5}', 'shape'],
-    ['{"fmt":6}', 'newer'],
+    ['{"fmt":7}', 'newer'],
   ])('refuses %s as %s', (text, reason) => {
     expect(parseSave(text, 'en')).toEqual({ kind: 'unreadable', reason });
   });
@@ -70,9 +70,9 @@ describe('parseSave', () => {
   });
 
   it('fills missing fields with defaults without calling them damaged', () => {
-    const r = parseSave('{"fmt":5}', 'et');
+    const r = parseSave('{"fmt":6}', 'et');
     expect(r).toEqual({ kind: 'ok', data: defaultSave('et'), issues: [], migrated: false });
-    const p = parseSave('{"fmt":5,"slots":[{},null,null]}', 'et');
+    const p = parseSave('{"fmt":6,"slots":[{},null,null]}', 'et');
     // Every field a new player has (a new player id is made for one that has none).
     expect(p.kind === 'ok' && p.data.slots[0]).toEqual({ ...newProfile(), pid: expect.any(Number) });
   });
@@ -318,7 +318,7 @@ describe('review findings on saves (9)', () => {
     expect(validateSave(noField({ done }), 'en').data.slots[0]!.crownSeen.down).toBe(true);
     expect(validateSave(noField({}), 'en').data.slots[0]!.crownSeen.down).toBe(false);
     expect(validateSave(raw({ done, crownSeen: false }), 'en').data.slots[0]!.crownSeen.down).toBe(false);
-    expect(newProfile().crownSeen).toEqual({ down: false, shore: false, frost: false, hills: false });
+    expect(newProfile().crownSeen).toEqual(Object.fromEntries(DISTRICT_IDS.map((id) => [id, false])));
   });
 
   it('backs up the text when a player slot had to be dropped or repaired', () => {
@@ -515,7 +515,7 @@ describe('format 5: districts (0.5.0)', () => {
     if (r.kind !== 'ok') return;
     expect(r.migrated).toBe(true);
     expect(r.issues).toEqual([]);
-    expect(r.data.fmt).toBe(5);
+    expect(r.data.fmt).toBe(SAVE_FORMAT);
     const old = JSON.parse(real) as { cur: number; lang: string; slots: (Record<string, unknown> | null)[] };
     old.slots.forEach((s, i) => {
       if (!s) {
@@ -530,7 +530,7 @@ describe('format 5: districts (0.5.0)', () => {
       expect(p.node).toMatchObject({ d: 0, x: 32, y: 21, carry: false });
       expect(p.items).toMatchObject({ straw: false, sandals: false, beanie: false, skates: false, miner: false, blockcrown: false });
       expect(p.done).toMatchObject({ s1: false, sboss: false, f1: false, fboss: false, h1: false, hboss: false });
-      expect(p.crownSeen).toEqual({ down: false, shore: false, frost: false, hills: false });
+      expect(p.crownSeen).toEqual(Object.fromEntries(DISTRICT_IDS.map((id) => [id, false])));
     });
   });
 
@@ -542,7 +542,7 @@ describe('format 5: districts (0.5.0)', () => {
     expect(r.migrated).toBe(true);
     expect(st.map.get(backupKeyFor(5))).toBe(real);
     expect(a.save(r.data)).toBe('saved');
-    expect((JSON.parse(st.map.get(SAVE_KEY)!) as { fmt: number }).fmt).toBe(5);
+    expect((JSON.parse(st.map.get(SAVE_KEY)!) as { fmt: number }).fmt).toBe(SAVE_FORMAT);
     const again = new SaveStore(st, () => 6).load('en');
     expect(again.migrated).toBeFalsy();
     expect(st.map.has(backupKeyFor(6))).toBe(false);
@@ -569,7 +569,7 @@ describe('format 5: districts (0.5.0)', () => {
 
   it('checks placed blocks district by district, and the node\'s place as a whole', () => {
     const r = validateSave({ fmt: 5, slots: [{ placed: { down: [[1, 0, 1]], shore: 'x', frost: [[1, 0, 1], [1, 0, 1]] } }, null, null] }, 'en');
-    expect(r.data.slots[0]!.placed).toEqual({ down: [[1, 0, 1]], shore: [], frost: [[1, 0, 1]], hills: [] });
+    expect(r.data.slots[0]!.placed).toEqual({ ...Object.fromEntries(DISTRICT_IDS.map((id) => [id, []])), down: [[1, 0, 1]], frost: [[1, 0, 1]] });
     expect(r.issues).toEqual(['slots.0.placed.shore', 'slots.0.placed.frost']);
     expect(validateSave({ fmt: 5, slots: [{ placed: [] }, null, null] }, 'en').issues).toEqual(['slots.0.placed']);
     const n = validateSave({ fmt: 5, slots: [{ node: { height: 2, pending: 1, rejected: 0, d: 2, x: 99, y: 5, carry: true } }, null, null] }, 'en');
@@ -590,19 +590,50 @@ describe('format 5: districts (0.5.0)', () => {
     expect(validateSave({ fmt: 5, slots: [{ ...p, pid: 'x' }, null, null] }, 'en').issues).toEqual(['slots.0.pid']);
   });
 
-  it('reads a real 0.5.0 save as it is (format 5, no conversion, no warning): driving is off', () => {
+  it('converts a real 0.5.0 save to format 6 without loss (a conversion, so a backup first): driving is off', () => {
     const real = readFileSync(fileURLToPath(new URL('../fixtures/save-0.5.0.json', import.meta.url)), 'utf8').trim();
     const r = parseSave(real, 'en');
     expect(r.kind).toBe('ok');
     if (r.kind !== 'ok') return;
-    expect(r.migrated).toBeFalsy();
+    expect(r.migrated).toBe(true);
     expect(r.issues).toEqual([]);
     const old = JSON.parse(real);
     const p = r.data.slots[0]!;
     expect(p.settings).toEqual({ ...old.slots[0].settings, drive: false });
-    expect(p.placed).toEqual(old.slots[0].placed);
+    expect(p.placed).toMatchObject(old.slots[0].placed);
     expect(p.blocks).toBe(old.slots[0].blocks);
     expect(p.node).toEqual(old.slots[0].node);
+  });
+
+  it('converts a real 0.6.0 save to format 6 without loss, keeping a backup of the original text (0.7.0)', () => {
+    const real = readFileSync(fileURLToPath(new URL('../fixtures/save-0.6.0.json', import.meta.url)), 'utf8').trim();
+    const r = parseSave(real, 'en');
+    expect(r.kind).toBe('ok');
+    if (r.kind !== 'ok') return;
+    expect(r.migrated).toBe(true);
+    expect(r.issues).toEqual([]);
+    const old = JSON.parse(real);
+    for (const [i, o] of old.slots.entries()) {
+      const p = r.data.slots[i];
+      if (!o) {
+        expect(p).toBeNull();
+        continue;
+      }
+      expect(p).toMatchObject({ ...o, items: expect.objectContaining(o.items), placed: expect.objectContaining(o.placed), crownSeen: expect.objectContaining(o.crownSeen) });
+      // The new districts start empty and unseen.
+      for (const id of DISTRICT_IDS.slice(4)) {
+        expect(p!.placed[id]).toEqual([]);
+        expect(p!.crownSeen[id]).toBe(false);
+      }
+    }
+    // Through the store: the original text is backed up once, then format 6 is written.
+    const st = new MemStorage();
+    st.map.set(SAVE_KEY, real);
+    const store = new SaveStore(st);
+    const loaded = store.load('en');
+    expect(loaded.migrated).toBe(true);
+    expect(loaded.backupKey).not.toBeNull();
+    expect(st.map.get(loaded.backupKey!)).toBe(real);
   });
 
   describe('the node\'s saved spot (review 0.5.0, finding 1)', () => {
@@ -647,7 +678,7 @@ describe('format 5: districts (0.5.0)', () => {
 
   it('records the crown pages per district; an old single flag is Downtown\'s', () => {
     const r = validateSave({ fmt: 4, slots: [{ crownSeen: true, done: { boss: true, sboss: true } }, null, null] }, 'en');
-    expect(r.data.slots[0]!.crownSeen).toEqual({ down: true, shore: true, frost: false, hills: false });
+    expect(r.data.slots[0]!.crownSeen).toEqual({ ...Object.fromEntries(DISTRICT_IDS.map((id) => [id, false])), down: true, shore: true });
     expect(validateSave({ fmt: 5, slots: [{ crownSeen: { down: 1 } }, null, null] }, 'en').issues).toEqual(['slots.0.crownSeen.down']);
   });
 });

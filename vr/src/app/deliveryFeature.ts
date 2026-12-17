@@ -18,7 +18,7 @@ import { feePage } from './pages';
 
 /**
  * Each district's words for its delivery: pizza Downtown, ice cream at the Shore, hot cocoa at the
- * Harbour, a parcel in the Hills (the 2D job, hurry and too-slow lines; VR's own start, goal, carry
+ * Harbour, a parcel in the Hills, then noodles, airmail, melon juice, ice, seaweed snacks and space mail (the 2D job, hurry and too-slow lines; VR's own start, goal, carry
  * and host lines).
  */
 interface DeliveryText {
@@ -36,6 +36,12 @@ const TEXTS: readonly DeliveryText[] = [
   { host: 'giaTalk', job: 'prPizza2', hurry: 'pizzaHurry2', start: 'delStartVr2', goal: 'objDelivery2', goalVr: 'objDeliveryVr2', slow: 'tooSlow2', carry: 'carrying2' },
   { host: 'cocoTalk', job: 'prPizza3', hurry: 'pizzaHurry3', start: 'delStartVr3', goal: 'objDelivery3', goalVr: 'objDeliveryVr3', slow: 'tooSlow3', carry: 'carrying3' },
   { host: 'zoeTalk', job: 'prPizza4', hurry: 'pizzaHurry4', start: 'delStartVr4', goal: 'objDelivery4', goalVr: 'objDeliveryVr4', slow: 'tooSlow4', carry: 'carrying4' },
+  { host: 'niaTalk', job: 'prPizza5', hurry: 'pizzaHurry5', start: 'delStartVr5', goal: 'objDelivery5', goalVr: 'objDeliveryVr5', slow: 'tooSlow5', carry: 'carrying5' },
+  { host: 'abeTalk', job: 'prPizza6', hurry: 'pizzaHurry6', start: 'delStartVr6', goal: 'objDelivery6', goalVr: 'objDeliveryVr6', slow: 'tooSlow6', carry: 'carrying6' },
+  { host: 'melTalk', job: 'prPizza7', hurry: 'pizzaHurry7', start: 'delStartVr7', goal: 'objDelivery7', goalVr: 'objDeliveryVr7', slow: 'tooSlow7', carry: 'carrying7' },
+  { host: 'gusTalk', job: 'prPizza8', hurry: 'pizzaHurry8', start: 'delStartVr8', goal: 'objDelivery8', goalVr: 'objDeliveryVr8', slow: 'tooSlow8', carry: 'carrying8' },
+  { host: 'kimTalk', job: 'prPizza9', hurry: 'pizzaHurry9', start: 'delStartVr9', goal: 'objDelivery9', goalVr: 'objDeliveryVr9', slow: 'tooSlow9', carry: 'carrying9' },
+  { host: 'ritaTalk', job: 'prPizza10', hurry: 'pizzaHurry10', start: 'delStartVr10', goal: 'objDelivery10', goalVr: 'objDeliveryVr10', slow: 'tooSlow10', carry: 'carrying10' },
 ];
 
 /**

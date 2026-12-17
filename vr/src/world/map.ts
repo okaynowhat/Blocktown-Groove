@@ -29,6 +29,18 @@ export const Tile = {
   Rock: 23,
   /** A post with a lightning sign (Lightning Hills). */
   Bolt: 24,
+  /** A neon sign post (Neon Night). */
+  Neon: 25,
+  /** A puff of cloud on a post, as a garden hedge (Cloud Harbour). */
+  Cloud: 26,
+  /** A cactus (Desert Circuit). */
+  Cactus: 27,
+  /** A glowing lava rock (Volcano Valley). */
+  Lava: 28,
+  /** A coral (Coral Deep). */
+  Coral: 29,
+  /** A small satellite dish (Star Station). */
+  Dish: 30,
 } as const;
 export type TileId = (typeof Tile)[keyof typeof Tile];
 
@@ -140,6 +152,54 @@ export function genHills(): TileMap {
   });
 }
 
+/**
+ * Districts five to ten (genNeon to genStar, play.html lines 173 to 250) share one shape: the street
+ * grid, a stage block in the middle (with a district pattern of wooden planks), and garden blocks
+ * whose props are the district's own. The seeds, hashes and order of random draws are the 2D ones.
+ */
+function genGarden(seed: number, stage: (x: number, y: number) => boolean, hash: (bx: number, by: number) => number, under: number, garden: (rnd: Rnd) => TileId): TileMap {
+  return generate(seed, (x, y, rnd) => {
+    const { bx, by } = blockOf(x, y);
+    if (x === 0 || y === 0 || x === MAP_W - 1 || y === MAP_H - 1) return Tile.Water;
+    const s = street(x, y);
+    if (s !== null) return s;
+    if (bx === 3 && by === 2) return stage(x, y) ? Tile.Wood : Tile.Stage;
+    if (hash(bx, by) % 10 < under) return garden(rnd);
+    return Tile.Building;
+  });
+}
+
+/** Neon Night (genNeon): neon sign posts and a few trees in the gardens, a plain stage. */
+export function genNeon(): TileMap {
+  return genGarden(5150, () => false, (bx, by) => bx * 13 + by * 7 + bx * by * 5, 3, (rnd) => (rnd() < 0.13 ? Tile.Neon : rnd() < 0.07 ? Tile.Tree : Tile.Grass));
+}
+
+/** Cloud Harbour (genCloud): cloud puffs and trees, a checkered stage. */
+export function genCloud(): TileMap {
+  return genGarden(6021, (x, y) => (x + y) % 2 === 1, (bx, by) => bx * 3 + by * 11 + bx * by * 9, 4, (rnd) => (rnd() < 0.14 ? Tile.Cloud : rnd() < 0.05 ? Tile.Tree : Tile.Grass));
+}
+
+/** Desert Circuit (genDesert): cacti, palms and rocks, a striped stage. */
+export function genDesert(): TileMap {
+  return genGarden(7707, (x) => x % 3 === 0, (bx, by) => bx * 9 + by * 5 + bx * by * 11, 5,
+    (rnd) => (rnd() < 0.1 ? Tile.Cactus : rnd() < 0.08 ? Tile.Palm : rnd() < 0.04 ? Tile.Rock : Tile.Grass));
+}
+
+/** Volcano Valley (genVolcano): lava rocks and plain rocks. */
+export function genVolcano(): TileMap {
+  return genGarden(8128, (x, y) => (x + 2 * y) % 3 === 0, (bx, by) => bx * 5 + by * 9 + bx * by * 13, 4, (rnd) => (rnd() < 0.14 ? Tile.Lava : rnd() < 0.1 ? Tile.Rock : Tile.Grass));
+}
+
+/** Coral Deep (genCoral): corals and rocks. */
+export function genCoral(): TileMap {
+  return genGarden(9349, (x, y) => (x * y) % 4 === 0, (bx, by) => bx * 7 + by * 3 + bx * by * 17, 4, (rnd) => (rnd() < 0.16 ? Tile.Coral : rnd() < 0.05 ? Tile.Rock : Tile.Grass));
+}
+
+/** Star Station (genStar): satellite dishes and rocks. */
+export function genStar(): TileMap {
+  return genGarden(1010, (x, y) => (x + y) % 3 === 0, (bx, by) => bx * 11 + by * 7 + bx * by * 19, 4, (rnd) => (rnd() < 0.12 ? Tile.Dish : rnd() < 0.05 ? Tile.Rock : Tile.Grass));
+}
+
 /** The city block a tile belongs to (blocks are 10 by 9 tiles, offset as in the 2D game). */
 export function blockOf(x: number, y: number): { bx: number; by: number } {
   return { bx: Math.floor((x + 4) / 10), by: Math.floor((y + 3) / 9) };
@@ -151,16 +211,16 @@ export function tileAt(map: TileMap, x: number, y: number): TileId {
 }
 
 /** Tiles the 2D game treats as solid (SOLID, play.html line 102), among the ones these districts use. */
-const SOLID_TILES: ReadonlySet<number> = new Set([Tile.Building, Tile.Water, Tile.Tree, Tile.Palm, Tile.Pine, Tile.Rock, Tile.Bolt]);
+const SOLID_TILES: ReadonlySet<number> = new Set([Tile.Building, Tile.Water, Tile.Tree, Tile.Palm, Tile.Pine, Tile.Rock, Tile.Bolt, Tile.Neon, Tile.Cloud, Tile.Cactus, Tile.Lava, Tile.Coral, Tile.Dish]);
 
 /** Ground a person can stand on (before props and placed blocks are considered). */
 export function isWalkableTile(t: TileId): boolean {
   return !SOLID_TILES.has(t);
 }
 
-/** Solid ground features that are drawn as props: trees, palms, pines, rocks and lightning posts. */
+/** Solid ground features that are drawn as props: trees, palms, pines, rocks, posts and the later districts' props. */
 export function isPlantTile(t: TileId): boolean {
-  return t === Tile.Tree || t === Tile.Palm || t === Tile.Pine || t === Tile.Rock || t === Tile.Bolt;
+  return t === Tile.Tree || t === Tile.Palm || t === Tile.Pine || t === Tile.Rock || t === Tile.Bolt || t >= Tile.Neon;
 }
 
 /** Where the 2D game puts a character at a block corner. */
@@ -187,4 +247,5 @@ export function worldToTile(v: number): number {
 export const MINI_COLORS: Readonly<Record<number, string>> = {
   0: '#6cbf5a', 1: '#4a4a52', 2: '#b0b0c0', 3: '#3b8fd9', 5: '#ff00ff', 6: '#c9c4b8', 7: '#2f7d32', 8: '#9a8f80', 9: '#2f7d32',
   10: '#b98b57', 11: '#f0dca0', 12: '#e4572e', 19: '#eef3f8', 20: '#bfe3ff', 21: '#2f6d4a', 23: '#8a8f9c', 24: '#ffd43b',
+  25: '#ff4dd2', 26: '#ffffff', 27: '#2f9e44', 28: '#ff7a00', 29: '#ff8fab', 30: '#cfd3dc',
 };

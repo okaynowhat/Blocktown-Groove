@@ -160,7 +160,7 @@ function readHook(g: Game): Record<string, unknown> {
         aiming: g.locomotion.aimHand, audioClock: c.audio.usingAudioClock,
         controllers: { left: c.controllers.connected('left'), right: c.controllers.connected('right') },
         teleporting: g.teleporting, pointerLocked: c.desktop.locked,
-        darkness: c.comfort.darkness, vignette: c.comfort.vignetteStrength,
+        darkness: c.comfort.darkness, vignette: c.comfort.vignetteStrength, driftClock: g.drift.clock,
         hover: g.pointer.hoverPanel ? g.pointer.hoveredButton : null, pointerHand: c.xr ? c.pointerHand() : null,
         controllerHint: g.huds.controllerHint.visible, wrist: g.huds.wrist.visible && g.huds.wrist.mesh.parent !== null,
         vrDialog: g.overlays.vrPanel.visible, saveBlocked: c.store.blocked, dirty: g.saving.dirty,

@@ -6,8 +6,10 @@ import { COLORS } from './palette';
 
 const SKY_RADIUS = 420;
 
-/** Gradient sky dome plus a few blocky clouds. Follows the player so it never gets closer. */
-export function buildSky(look: { skyTop: string; skyHorizon: string }): Group {
+type Mood = 'night' | 'sky' | 'ember' | 'sea' | 'space' | null;
+
+/** Gradient sky dome plus a few blocky clouds (or steady stars at night and in space). Follows the player so it never gets closer. */
+export function buildSky(look: { skyTop: string; skyHorizon: string }, mood: Mood = null): Group {
   const group = new Group();
   group.name = 'sky';
   const geo = new SphereGeometry(SKY_RADIUS, 24, 12);
@@ -17,14 +19,20 @@ export function buildSky(look: { skyTop: string; skyHorizon: string }): Group {
   dome.renderOrder = -1;
   group.add(dome);
   group.add(buildClouds());
-  paintSky(group, look);
+  group.add(buildStars());
+  paintSky(group, look, mood);
   return group;
 }
 
 /** Recolours the dome for a district (in place: nothing is allocated on the GPU again but the colours). */
-export function paintSky(sky: Group, look: { skyTop: string; skyHorizon: string }): void {
+export function paintSky(sky: Group, look: { skyTop: string; skyHorizon: string }, mood: Mood = null): void {
   const dome = sky.getObjectByName('dome') as Mesh | undefined;
   if (!dome) return;
+  // Clouds in daylight; steady stars (they never twinkle) at night and in space; under the sea neither.
+  const clouds = sky.getObjectByName('clouds');
+  const stars = sky.getObjectByName('stars');
+  if (clouds) clouds.visible = mood !== 'night' && mood !== 'space' && mood !== 'sea';
+  if (stars) stars.visible = mood === 'night' || mood === 'space';
   const pos = dome.geometry.getAttribute('position');
   const col = dome.geometry.getAttribute('color') as BufferAttribute;
   const top = new Color(look.skyTop);
@@ -36,6 +44,26 @@ export function paintSky(sky: Group, look: { skyTop: string; skyHorizon: string 
     col.setXYZ(i, c.r, c.g, c.b);
   }
   col.needsUpdate = true;
+}
+
+/** About two hundred small, steady stars over the upper sky (one draw call). */
+function buildStars(): Mesh {
+  const g = new GeometryBuilder();
+  for (let i = 0; i < 200; i++) {
+    const h = hash2(i * 13 + 5, i * 29 + 7);
+    const a = (h % 6283) / 1000;
+    const e = 0.15 + ((h >> 4) % 1000) / 1000 * 1.3;
+    const r = SKY_RADIUS * 0.9;
+    const x = Math.cos(a) * Math.cos(e) * r;
+    const z = Math.sin(a) * Math.cos(e) * r;
+    const y = Math.sin(e) * r;
+    const s = 0.6 + (h % 3) * 0.4;
+    g.box(x - s, y - s, z - s, x + s, y + s, z + s, i % 7 === 0 ? '#ffe9a8' : '#ffffff', []);
+  }
+  const m = new Mesh(g.build(), skyMaterial);
+  m.name = 'stars';
+  m.visible = false;
+  return m;
 }
 
 function buildClouds(): Mesh {

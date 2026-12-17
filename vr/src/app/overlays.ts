@@ -65,9 +65,13 @@ export class Overlays implements Feature {
     this.onShow(this.core.overlay);
   }
 
+  /** Called when the menu turns to a page (What's new then starts at its first page). */
+  onPage: (o: Overlay) => void = () => undefined;
+
   /** Shows a different page of the open menu. */
   switchTo(o: Overlay): void {
     this.core.overlay = o;
+    this.onPage(o);
     this.show();
   }
 

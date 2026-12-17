@@ -272,7 +272,9 @@ describe('wardrobe and shop', () => {
   });
 
   it('knows every item and its price', () => {
-    expect(ALL_ITEMS.length).toBe(31);
+    // Fifty district pieces (five in each of ten districts), five shop items and six academy pieces.
+    expect(ALL_ITEMS.length).toBe(61);
+    expect(isItemId('starcrown')).toBe(true);
     expect(isItemId('visor')).toBe(true);
     expect(isItemId('straw')).toBe(true);
     expect(isItemId('stormcape')).toBe(false);

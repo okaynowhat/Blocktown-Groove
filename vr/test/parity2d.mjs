@@ -183,7 +183,7 @@ export function hunts2d(src, tiles, name, randoms) {
   const proxy = new Proxy(scope, { has: (t, k) => k in t });
   // eslint-disable-next-line no-new-func
   new Function('scope', `with (scope) { ${fn(src, name)}; ${name}(); }`)(proxy);
-  return scope.hunt.shells.map((s) => [s.x, s.y]);
+  return scope.hunt.shells.map((s) => (s.k === undefined ? [s.x, s.y] : [s.x, s.y, s.k]));
 }
 
 export function load2d() {
@@ -196,8 +196,15 @@ export function load2d() {
     ${fn(src, 'genShore')}
     ${fn(src, 'genFrost')}
     ${fn(src, 'genHills')}
+    ${fn(src, 'genNeon')}
+    ${fn(src, 'genCloud')}
+    ${fn(src, 'genDesert')}
+    ${fn(src, 'genVolcano')}
+    ${fn(src, 'genCoral')}
+    ${fn(src, 'genStar')}
     ${fn(src, 'genNotes')}
-    return { genDown: genDown, genShore: genShore, genFrost: genFrost, genHills: genHills, genNotes: genNotes, BEAT: BEAT };`)();
+    return { genDown: genDown, genShore: genShore, genFrost: genFrost, genHills: genHills, genNeon: genNeon, genCloud: genCloud, genDesert: genDesert,
+      genVolcano: genVolcano, genCoral: genCoral, genStar: genStar, genNotes: genNotes, BEAT: BEAT };`)();
   const tpos = (tx, ty) => ({ x: tx * T + 16, y: ty * T + 16 });
   const dist = evalWith(balanced(src, 'var DIST=[', '['), { T, corner, tpos });
   const down = dist[0];
@@ -219,9 +226,9 @@ export function load2d() {
     return out;
   };
 
-  const gens = [core.genDown, core.genShore, core.genFrost, core.genHills];
-  // Districts one to four (DIST[0] to DIST[3]): everything 0.5.0 ports, read as data.
-  const districts = dist.slice(0, 4).map((d, i) => {
+  const gens = [core.genDown, core.genShore, core.genFrost, core.genHills, core.genNeon, core.genCloud, core.genDesert, core.genVolcano, core.genCoral, core.genStar];
+  // Every district (DIST[0] to DIST[9]): districts one to four from 0.5.0, five to ten from 0.7.0, read as data.
+  const districts = dist.map((d, i) => {
     const people = [];
     d.npcs((type, name, pos, look, o) => people.push({ type, name, px: pos.x, py: pos.y, look, o }));
     const { gen, npcs: _n, ...rest } = d;
@@ -230,22 +237,32 @@ export function load2d() {
   // The event of each of those districts (startHunt, startLanterns, startTx), with its numbers.
   const hunt = (name) => {
     const body = fn(src, name);
-    const m = /hunt=\{t:(\d+),t0:\d+,total:(\d+),(?:\w+:1,)?shells:sh,item:'(\w+)',obj:'(\w+)',win:'(\w+)',win2:'(\w+)',fail:'(\w+)'\};toast\(tr\('(\w+)'\)/.exec(body);
+    const m = /hunt=\{t:(\d+),t0:\d+,total:(\d+),((?:\w+:\d+,)*)shells:sh,item:'(\w+)',obj:'(\w+)',win:'(\w+)',win2:'(\w+)',fail:'(\w+)'\};toast\(tr\('(\w+)'\)/.exec(body);
     if (!m) throw new Error(`hunt numbers not found in ${name}`);
     const spots = /spots=(\[\[[\d,\[\]]+\]\])/.exec(body);
-    return { fn: name, t: +m[1], total: +m[2], item: m[3], obj: m[4], win: m[5], win2: m[6], fail: m[7], start: m[8], spots: spots ? JSON.parse(spots[1]) : null };
+    // The flags between total and shells (order:1, fee:1, cap:6, need:38 and so on).
+    const flags = Object.fromEntries(m[3].split(',').filter(Boolean).map((kv) => kv.split(':')).map(([k, v]) => [k, +v]));
+    return { fn: name, t: +m[1], total: +m[2], flags, item: m[4], obj: m[5], win: m[6], win2: m[7], fail: m[8], start: m[9], spots: spots ? JSON.parse(spots[1]) : null };
   };
   const hunts = {
     shore: { ...hunt('startHunt'), rule: num(src, /while\(sh\.length<(\d+)&&g<(\d+)\)\{g\+\+;x=(\d+)\+Math\.floor\(Math\.random\(\)\*(\d+)\);y=(\d+)\+Math\.floor\(Math\.random\(\)\*(\d+)\);if\(tget\(x,y\)===(11)\)/) },
     frost: hunt('startLanterns'),
     hills: { ...hunt('startTx'), rule: num(/function startTx\(\)\{[^}]*\}/.exec(src)?.[0] ?? '', /while\(sh\.length<(\d+)&&g<(\d+)\)\{g\+\+;x=(\d+)\+Math\.floor\(Math\.random\(\)\*(\d+)\);y=(\d+)\+Math\.floor\(Math\.random\(\)\*(\d+)\);if\(tget\(x,y\)===(6)\)/) },
+    // Districts five to ten (0.7.0).
+    neon: hunt('startSigns'),
+    cloud: hunt('startNodes'),
+    desert: hunt('startFlags'),
+    volcano: hunt('startConf'),
+    coral: hunt('startSeed'),
+    star: hunt('startFees'),
     // Walking within this many 2D pixels of a shell, lantern or payment collects it; a win pays these coins.
     radius: num(src, /if\(\(b\.x-P\.x\)\*\(b\.x-P\.x\)\+\(b\.y-P\.y\)\*\(b\.y-P\.y\)<(\d+)\*\d+\)\{if\(hunt\.fee\)/)[0],
     coins: num(src, /else toast\(tr\(b\.win2\),4\);\s*save\.coins\+=(\d+);/)[0],
   };
   // Where the 2D game puts each event's things for a few scripted random sequences.
   const seq = (seed) => Array.from({ length: 6000 }, (_, k) => ((Math.sin(seed * 9301 + k * 49297) + 1) / 2) % 1);
-  hunts.runs = [1, 2, 3].flatMap((seed) => [['shore', 'startHunt', 1], ['frost', 'startLanterns', 2], ['hills', 'startTx', 3]].map(([id, f, i]) => ({
+  hunts.runs = [1, 2, 3].flatMap((seed) => [['shore', 'startHunt', 1], ['frost', 'startLanterns', 2], ['hills', 'startTx', 3],
+    ['neon', 'startSigns', 4], ['cloud', 'startNodes', 5], ['desert', 'startFlags', 6], ['volcano', 'startConf', 7], ['coral', 'startSeed', 8], ['star', 'startFees', 9]].map(([id, f, i]) => ({
     id, seed, spots: hunts2d(src, gens[i](), f, seq(seed)),
   })));
   const solid = Object.keys(evalWith(balanced(src, 'var SOLID=', '{'), {})).map(Number);

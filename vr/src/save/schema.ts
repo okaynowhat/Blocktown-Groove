@@ -26,7 +26,13 @@ export const SAVE_KEY = 'blocktown-groove-vr-v1';
  * pieces and rivals. Placed blocks change shape (a list per district instead of one list), which
  * 0.4.0 would reset, so the number goes up: 0.4.0 then leaves a format 5 save alone.
  */
-export const SAVE_FORMAT = 5;
+/**
+ * Format 6 (0.7.0) adds districts five to ten: their placed blocks, pieces, rivals and "district
+ * complete" pages, and a district index up to 9. Nothing older changes shape, but 0.6.0 would read
+ * a format 5 save made by 0.7.0 and drop everything from the new districts the next time it saved,
+ * so the number goes up: 0.6.0 then leaves a format 6 save alone.
+ */
+export const SAVE_FORMAT = 6;
 export const PROFILE_SLOTS = 3;
 /** A new player's blocks, as the 2D game's newSlot() (play.html line 767). */
 export const START_BLOCKS = 10;
@@ -135,7 +141,7 @@ export function newProfile(ni = 0, slot = 0): Profile {
     coins: 0,
     blocks: START_BLOCKS,
     d: 0,
-    placed: { down: [], shore: [], frost: [], hills: [] },
+    placed: emptyPlaced(),
     items: flags(DISTRICT_ITEMS, false),
     owned: flags(OWNED_ITEMS, false),
     wear: flags(ALL_IDS, true),
@@ -265,9 +271,14 @@ function nodePlaceOk(n: NodeState, done: Readonly<Partial<Record<RivalId, boolea
   return nodeTileFree(buildLayout(districtAt(n.d), null), n.x, n.y);
 }
 
+/** No placed blocks in any district. */
+function emptyPlaced(): Record<DistrictId, [number, number, number][]> {
+  return Object.fromEntries(DISTRICT_IDS.map((id) => [id, []])) as unknown as Record<DistrictId, [number, number, number][]>;
+}
+
 /** Placed blocks per district (format 5), or the one list of earlier formats, which were all in Downtown. */
 function readPlacedAll(v: unknown, fmt: number, issues: Issue[]): Record<DistrictId, [number, number, number][]> {
-  const out: Record<DistrictId, [number, number, number][]> = { down: [], shore: [], frost: [], hills: [] };
+  const out = emptyPlaced();
   if (fmt < 5) {
     out.down = readPlaced(v, 'placed', issues);
     return out;

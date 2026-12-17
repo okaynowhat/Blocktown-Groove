@@ -1,5 +1,4 @@
-// Writes src/i18n/districtStrings.ts: the 2D game's strings for districts two to four (Sunset
-// Shore, Frosty Harbour, Lightning Hills), the district guide, the new outfit pieces and the node
+// Writes src/i18n/districtStrings.ts: the 2D game's strings for districts two to ten, the district guide, the new outfit pieces and the node
 // carrying, copied exactly from play.html's L.en and L.et. Only strings that are true in VR as
 // written are listed; where the 2D text speaks of cars or of its own timers, the VR wording is in
 // strings.ts instead. Run after the 2D game changes one: node scripts/make-district-strings.mjs
@@ -16,6 +15,14 @@ export const DISTRICT_KEYS = [
   'huntWin', 'huntWin2', 'huntFail', 'lanWin', 'lanWin2', 'lanFail', 'txWin', 'txWin2', 'txFail',
   'dblHint', 'adjHint',
   'nodeCarryB', 'nodePut',
+  // Districts five to ten (0.7.0).
+  'dNeon', 'dCloud', 'dDesert', 'dVolcano', 'dCoral', 'dStar',
+  ...['5', '6', '7', '8', '9', '10'].flatMap((s) => ['objBoss', 'bossNeed', 'king', 'kingP', 'prPizza', 'pizzaHurry', 'tooSlow', 'locked'].map((k) => k + s)),
+  'objSue', 'prSue', 'objRae', 'prRae', 'objRosa', 'prRosa', 'objCora', 'prCora', 'objDara', 'prDara', 'objTess', 'prTess',
+  ...['neon', 'node', 'flag', 'conf', 'seed', 'fee'].flatMap((k) => [`${k}Win`, `${k}Win2`, `${k}Fail`]), 'feeLow',
+  'swayHint', 'stormHint', 'bubbleHint', 'spinHint', 'g6',
+  ...['glowcap', 'specs', 'lightj', 'glowkicks', 'neoncrown', 'aviator', 'goggles', 'flightj', 'windboots', 'skycrown', 'rhelmet', 'dscarf', 'racesuit', 'dshoes', 'suncrown',
+    'lavahat', 'heatgog', 'ashcoat', 'lavaboots', 'firecrown', 'divecap', 'divemask', 'wetsuit', 'fins', 'pearlcrown', 'spacehelm', 'starvisor', 'spacesuit', 'moonboots', 'starcrown'].map((k) => `i_${k}`),
   ...['straw', 'lei', 'palm', 'sandals', 'shell', 'beanie', 'scarf', 'parka', 'skates', 'icecrown', 'miner', 'keyneck', 'vest', 'boots', 'blockcrown', 'stormcape'].map((k) => `i_${k}`),
 ];
 

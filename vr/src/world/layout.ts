@@ -49,6 +49,7 @@ export const TREE_HEIGHT = 4;
 /** How tall each kind of plant or prop tile stands (metres), for walking and the head-in-a-wall dimming. */
 export const PLANT_HEIGHT: Partial<Record<TileId, number>> = {
   [Tile.Tree]: TREE_HEIGHT, [Tile.Palm]: 5, [Tile.Pine]: 4.5, [Tile.Rock]: 1.3, [Tile.Bolt]: 3,
+  [Tile.Neon]: 3, [Tile.Cloud]: 2.4, [Tile.Cactus]: 2.4, [Tile.Lava]: 1.4, [Tile.Coral]: 1.8, [Tile.Dish]: 2.1,
 };
 export const SPEAKER_HEIGHT = 2.6;
 export const NODE_HEIGHT = 1.4;

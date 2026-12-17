@@ -10,13 +10,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const IDS = ['down', 'shore', 'frost', 'hills'];
+const IDS = ['down', 'shore', 'frost', 'hills', 'neon', 'cloud', 'desert', 'volcano', 'coral', 'star'];
 /** An angle brought into -pi to pi. */
 const angle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const flags = (keys, v) => Object.fromEntries(keys.map((k) => [k, v]));
 const ALL_WON = {
   items: flags(['cap', 'shades', 'jacket', 'shoes', 'crown', 'straw', 'lei', 'palm', 'sandals', 'shell', 'beanie', 'scarf', 'parka', 'skates', 'icecrown'], true),
-  done: flags(['r1', 'r2', 'r3', 'boss', 's1', 's2', 's3', 'sboss', 'f1', 'f2', 'f3', 'fboss'], true),
+  done: flags(['r', 's', 'f', 'h', 'e', 'k', 'd', 'w', 'u', 'x'].flatMap((p) => [`${p}1`, `${p}2`, `${p}3`, p === 'r' ? 'boss' : `${p}boss`]), true),
 };
 /** The cells under Downtown's first 2D car (tile 28,22): a 0.5.0 block there keeps that car away. */
 const BLOCK_ON_CAR0 = [57, 0, 45];
@@ -29,7 +29,7 @@ function player({ drive = false, d = 0, posture = 'standing', ni = 4, ...over } 
     coins: 60, blocks: 10, d,
     items: flags(['cap', 'shades', 'jacket', 'shoes', 'crown'], true), owned: {}, wear: {},
     done: flags(['r1', 'r2', 'r3', 'boss'], true), best: {},
-    crownSeen: { down: true, shore: true, frost: true, hills: true }, ...over,
+    crownSeen: flags(IDS, true), ...over,
   };
 }
 /** A format 5 save with these players (the first one playing). */
@@ -156,9 +156,15 @@ export async function vehicleTests(h) {
     check('with driving off, E where a car would stand does nothing (no car, no warning, no move)',
       after.overlay === null && after.activity === 'none' && after.drive.phase === 'none' && after.head.x === before.x && after.head.z === before.z);
     await menu(page, 'menu:news');
-    const news = await page.textContent('.dialog-box');
-    check('with driving off, What\'s new does not present driving: one neutral line that an experimental option is off (review 7)',
-      !/driv|car\b|cars/i.test(news) && news.includes('off'), news.slice(0, 160));
+    // Every page of What's new, from the first (0.7.0's districts) to the last.
+    let news = await page.textContent('.dialog-box');
+    for (let k = 0; k < 4 && !(await page.isDisabled('[data-id="news:page:1"]')); k++) {
+      await page.click('[data-id="news:page:1"]');
+      await sleep(200);
+      news += ` | ${await page.textContent('.dialog-box')}`;
+    }
+    check('with driving off, no page of What\'s new presents driving: one neutral line that an experimental option is off (review 7; every page since 0.7.0)',
+      !/driv|car\b|cars/i.test(news) && news.includes('off') && news.includes('Six more districts'), news.slice(0, 200));
     await resume(page);
     // Switching driving on while standing where a car would park: that car stays away, the view stays clear (review 4).
     await menu(page, 'menu:settings');
@@ -167,6 +173,8 @@ export async function vehicleTests(h) {
     await sleep(200);
     await resume(page);
     await menu(page, 'menu:news');
+    await page.click('[data-id="news:page:1"]');
+    await sleep(200);
     const newsOn = await page.textContent('.dialog-box');
     check('with driving on, What\'s new lists the driving lines, marked experimental', newsOn.includes('experimental') && /driv/i.test(newsOn), newsOn.slice(0, 120));
     await resume(page);
@@ -512,7 +520,8 @@ export async function vehicleTests(h) {
   // ---------- desktop budgets while driving, in every district ----------
   async function budgetsTest() {
     const { context, page, errors } = await newPage(undefined, { noPointerLock: true });
-    for (const d of [0, 1, 2, 3]) {
+    // Every district, the six of 0.7.0 included: desktop driving works there too.
+    for (const d of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
       await load(page, saveWith({ drive: true, d, ...ALL_WON }));
       await play(page);
       await getIn(page, 0);
@@ -1088,7 +1097,8 @@ export async function vehicleTests(h) {
 
   // ---------- VR budgets with driving on (cars shown, the note open), Downtown and the heaviest district ----------
   async function vrLockBudgetsTest() {
-    for (const d of [0, 2]) {
+    // Downtown, Frosty Harbour (the heaviest of 0.5.0) and Desert Circuit (the most parked cars, seven, of 0.7.0).
+    for (const d of [0, 2, 6]) {
       const { context, page, errors } = await newPage(h.iwerBundle());
       await load(page, saveWith({ drive: true, d, ...ALL_WON }));
       await enterVr(page);

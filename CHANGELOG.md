@@ -20,6 +20,7 @@ in [docs/FORMATS.md](docs/FORMATS.md).
   board beside Professor Block.
 - VR 0.5.0 "Districts two to four": Sunset Shore, Frosty Harbour and Lightning Hills in VR, with
 - VR 0.6.0 "Vehicles (experimental, computer only)": the parked cars can be driven slowly on a computer screen, off by default. Driving inside a headset is locked until it has been tried on a real headset with a grown-up present. See `vr/CHANGELOG.md`.
+- VR 0.7.0 "Districts five to ten": Neon Night, Cloud Harbour, Desert Circuit, Volcano Valley, Coral Deep and Star Station in VR, each with its rivals, boss, event on foot, deliveries and outfit. Battle effects are calm: nothing flashes or shakes. See `vr/CHANGELOG.md`.
   travel by fade through Captain Coral's guide, tours of locked districts, events on foot and a
   node that can be carried between districts. See `vr/CHANGELOG.md`.
 

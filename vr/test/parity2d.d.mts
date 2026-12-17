@@ -122,6 +122,8 @@ export interface Hunt2d {
   fn: string;
   t: number;
   total: number;
+  /** The flags between total and shells: order, fee, cap, need and so on. */
+  flags: Record<string, number>;
   item: string;
   obj: string;
   win: string;
@@ -132,10 +134,13 @@ export interface Hunt2d {
   /** For random spots: count, tries, x0, x range, y0, y range, the tile they must be on. */
   rule?: number[];
 }
-export function hunts2d(src: string, tiles: number[], name: string, randoms: number[]): [number, number][];
+export function hunts2d(src: string, tiles: number[], name: string, randoms: number[]): number[][];
 export interface Snapshot {
   districts: District2d[];
-  hunts: { shore: Hunt2d; frost: Hunt2d; hills: Hunt2d; radius: number; coins: number; runs: { id: string; seed: number; spots: [number, number][] }[] };
+  hunts: {
+    shore: Hunt2d; frost: Hunt2d; hills: Hunt2d; neon: Hunt2d; cloud: Hunt2d; desert: Hunt2d; volcano: Hunt2d; coral: Hunt2d; star: Hunt2d;
+    radius: number; coins: number; runs: { id: string; seed: number; spots: number[][] }[];
+  };
   solid: number[];
   mini: Record<string, string>;
   distOpenRule: boolean;

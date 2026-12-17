@@ -229,10 +229,48 @@ function addPlant(g: GeometryBuilder, p: Plant): void {
       g.box(cx - 0.45, 2.2, cz - 0.08, cx + 0.45, 3, cz + 0.08, '#5c6078');
       g.box(cx - 0.12, 2.35, cz + 0.08, cx + 0.12, 2.85, cz + 0.12, '#ffd43b');
       break;
+    case Tile.Neon: {
+      // A steady sign (never flashing), its colour from the 2D neon palette.
+      const sign = NEON_COLORS[h % NEON_COLORS.length] ?? NEON_COLORS[0];
+      g.box(cx - 0.12, 0, cz - 0.12, cx + 0.12, 2.2, cz + 0.12, '#22252e');
+      g.box(cx - 0.7, 2.2, cz - 0.1, cx + 0.7, 3, cz + 0.1, sign);
+      break;
+    }
+    case Tile.Cloud:
+      g.box(cx - 0.1, 0, cz - 0.1, cx + 0.1, 1, cz + 0.1, '#b9d4ee');
+      g.box(cx - 0.9, 1, cz - 0.7, cx + 0.9, 1.9, cz + 0.7, '#ffffff', []);
+      g.box(cx - 0.5, 1.9, cz - 0.45, cx + 0.6, 2.4, cz + 0.45, '#f2f6fb');
+      break;
+    case Tile.Cactus:
+      g.box(cx - 0.25, 0, cz - 0.25, cx + 0.25, 2.4, cz + 0.25, '#2f9e44');
+      g.box(cx - 0.8, 1, cz - 0.15, cx - 0.25, 1.3, cz + 0.15, '#2f9e44', []);
+      g.box(cx - 0.8, 1.3, cz - 0.15, cx - 0.55, 1.9, cz + 0.15, '#37b24d');
+      g.box(cx + 0.25, 1.4, cz - 0.15, cx + 0.7, 1.7, cz + 0.15, '#2f9e44', []);
+      break;
+    case Tile.Lava:
+      // A dark rock with a steady warm glow in its cracks (no pulsing).
+      g.box(cx - 0.8, 0, cz - 0.7, cx + 0.8, 0.9, cz + 0.7, '#3f3a44');
+      g.box(cx - 0.55, 0.9, cz - 0.15, cx + 0.5, 0.96, cz + 0.15, '#ff7a00', []);
+      g.box(cx - 0.4, 0.9, cz - 0.4, cx + 0.35, 1.4, cz + 0.35, '#5c4a4a');
+      break;
+    case Tile.Coral:
+      g.box(cx - 0.15, 0, cz - 0.15, cx + 0.15, 1.6, cz + 0.15, '#ff8fab');
+      g.box(cx - 0.7, 0.6, cz - 0.12, cx - 0.15, 0.85, cz + 0.12, '#ff8fab', []);
+      g.box(cx - 0.7, 0.85, cz - 0.12, cx - 0.45, 1.3, cz + 0.12, '#ffa8c0');
+      g.box(cx + 0.15, 0.9, cz - 0.12, cx + 0.6, 1.1, cz + 0.12, '#ff8fab', []);
+      g.box(cx + 0.35, 1.1, cz - 0.12, cx + 0.6, 1.8, cz + 0.12, '#ffa8c0');
+      break;
+    case Tile.Dish:
+      g.box(cx - 0.12, 0, cz - 0.12, cx + 0.12, 1.4, cz + 0.12, '#8a93a3');
+      g.box(cx - 0.8, 1.4, cz - 0.8, cx + 0.8, 1.55, cz + 0.8, '#cfd3dc', []);
+      g.box(cx - 0.06, 1.55, cz - 0.06, cx + 0.06, 2.1, cz + 0.06, '#f7931a');
+      break;
     default:
       addTree(g, p.x, p.y, h);
   }
 }
+
+const NEON_COLORS = ['#ff4dd2', '#39ff88', '#00e5ff', '#ffd43b'] as const;
 
 const UMBRELLA_COLORS = [['#ff4d6d', '#ffffff'], ['#4dabf7', '#ffffff'], ['#ffd43b', '#ff8a3d']] as const;
 

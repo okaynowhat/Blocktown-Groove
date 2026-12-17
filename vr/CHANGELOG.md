@@ -4,6 +4,78 @@ All notable changes to Blocktown Groove VR are recorded here. This app has its o
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-17
+
+"Districts five to ten": the last six districts of the 2D game, Neon Night, Cloud Harbour, Desert Circuit, Volcano Valley, Coral Deep and Star Station, so all ten districts are now in. Like the releases before it, it has not been run on a real headset; everything VR was tested only in headless Chromium and the IWER emulator, with software rendering (see Known limits).
+
+### Added
+
+The six new districts
+- Each is built from its own 2D map, tile for tile, and keeps the 2D unlock chain: winning a district's boss opens the next one, through all ten. Each has three rivals and a boss with the 2D charts, songs and rewards, five outfit pieces (the boss gives the crown), a "district complete" page shown once, a card in Captain Coral's guide, tours while it is still locked, travel by the same calm fade, the node carried and put down there, and its own placed blocks.
+- Neon Night (Flicker Finn, Glow Gwen, Laser Leo, Empress Aurora), Cloud Harbour (Genesis Gia, Halving Hank, Hodl Holly, Captain Consensus), Desert Circuit (Drift Dina, Turbo Tariq, Mirage Mira, Duke Dune), Volcano Valley (Hash Harriet, Confirm Connor, Multisig Milo, Baroness Blockheight), Coral Deep (Seed Sasha, Pool Pablo, Invoice Ivy, Admiral Entropy) and Star Station (Orbit Opal, Satellite Sid, Halley Height, Commander Cosmos).
+- Each has a delivery job (noodles, airmail, melon juice, ice, seaweed snacks, space mail). Desert Circuit, like Lightning Hills, has a short 2D clock, so it gets 2.6 times the 2D time; the others get twice.
+- Copycat Cody visits every district except Sunset Shore, as in 2D. Professor Block stands where the 2D game has him, now also in Cloud Harbour, Volcano Valley, Coral Deep and Star Station (not in Sunset Shore, Neon Night or Desert Circuit); the whole Block Academy is offered at every Professor Block, as in 2D, so no course moved and no save changes. Stylist Sky is in every district.
+- Six new solid prop tiles in the maps: neon posts, cloud puffs, cacti, lava rocks, corals and dishes.
+- A last goal line when every boss is beaten: "You rule every district! Build, deliver and dance."
+
+Events on foot, with the 2D rule kept and the time stretched so that every run can be walked at no more than 1.5 metres a second (distance sums, not tried by a child):
+- Neon Night: Sparky Sue's sign rush, 9 dark signs to switch on, 4.2 times the 2D time.
+- Cloud Harbour: Relay Rae's block relay, 8 nodes, 2.5 times.
+- Desert Circuit: Rally Rosa's flag rally, 10 flags, 5 times. In 2D it is done by car; here it is on foot, on a computer and in the headset.
+- Volcano Valley: Confirm Cora's six confirmations, collected in order 1 to 6, 3.7 times.
+- Coral Deep: Diver Dara's backup dive, 12 words in order, 2.5 times.
+- Star Station: Tally Tess's block fill. Ten fee parcels lie about; take six whose fees add up to 38 or more. 7 times the 2D time (raised from 3 after the review).
+- Number cards hang over the numbered things (beacons, words, fee parcels). They are 0.5 m by 0.36 m, readable from about ten metres, hang above head height (bottom edge 2.05 m up), turn towards you about the vertical only (eased, never faster than 2 radians a second), hold still while you stand within a metre of them, and the beam over a thing starts above its card. In ordered events only the next thing has a beam. Nothing sounds an alarm or turns red when time is short.
+- Star Station only: a parcel is taken only by stepping onto its tile (within 0.8 m; 2D uses 1.75 m), and no two parcels share a tile, because every parcel looks alike except for its number.
+
+Calm battle twists. The 2D twists flash, shake or cover the arrows, so VR keeps each idea in a calm form (the table with the 2D original beside each is in `docs/DESIGN.md`):
+- Neon Night: the arrows dim smoothly to 70 percent and back over four beats (about once every two seconds), instead of blinking.
+- Cloud Harbour: the arrows sway at most 6 cm sideways and settle well before the pads.
+- Desert Circuit: a see-through sand band (30 percent) drifts along the track, always at least 0.35 m beyond the farthest pad.
+- Volcano Valley: no shaking; the arrows take a warm orange tint on two beats in eight, easing in and out.
+- Coral Deep: five see-through bubbles (35 percent) beyond the pads that grow in from nothing and shrink away.
+- Star Station: each arrow turns once on its way and is upright for the last 15 percent.
+- Each new rival shows a short hint about its twist (VR's own wording where the 2D hint speaks of flashing or shaking).
+
+Moods of the districts. Only the sky, the fog and slow small things in the world, never in front of the eyes and never moving you: a dark sky with steady stars in Neon Night, a bright sky in Cloud Harbour, 160 warm specks rising in Volcano Valley, underwater colours and rising bubbles in Coral Deep, steady stars in Star Station (no shooting stars; low gravity is not used on foot). The embers and bubbles keep their own clock, which stops under any menu, the pause or the break reminder.
+
+Paging, because there are now ten districts
+- Captain Coral's guide shows four cards a page (three pages), with arrows at the foot, and opens at the page of the district you are in. The panel is a little larger (1.8 m by 1.95 m) and the small maps are drawn smaller (1.5 pixels a tile); no text was made smaller.
+- Stylist Sky's wardrobe has twelve tabs (ten districts, Shop, Academy), four a page. What's new is in pages. The outfit piece count is out of 61.
+
+Strings
+- New VR-own lines: rival taunts, hosts, delivery lines, event lines, two twist hints, guide cards, What's new and the final goal line. The strings copied from the 2D game come through the generator unchanged. All VR-own Estonian is the build agent's own translation, not read by a native speaker.
+
+### Changed
+
+- Save format 6 (from 5). Nothing older changes shape: each per-district record gains the six new districts (empty, not won, not seen), and the district you are in can now be up to 9. A 0.5.0 or 0.6.0 save is converted with everything kept, after its original text is copied to a backup once. Please note: once a save has been played in 0.7.0 it does not go back to 0.6.0, which refuses a format 6 save as newer and leaves it alone.
+- Driving is unchanged: still off by default, still computer only, still locked in the headset. On a computer it now works in all ten districts. Desert Circuit's flag rally is on foot.
+- The bundle size is 981 KiB (925 KiB in 0.6.0).
+
+### Fixed during review
+
+An independent review of this release found one serious problem, two medium ones and several small ones. All are fixed and tested.
+- Serious: event numbers could be read from one side only, which could have stalled the story at Star Station. The number cards now turn to face you, and Star Station's time factor was raised from 3 to 7.
+- Medium: the sand band and bubbles could stand in front of the pads, mainly on a computer screen; they now stay beyond the pads. World effects (embers, bubbles) kept moving under a menu; they now stop.
+- A second review of those fixes found two more medium problems and some small ones, also fixed and tested. Medium: in Coral Deep battles the bubbles appeared oversized in the seconds before the music starts; the backup-word number cards hung at head height and could turn right beside your face (all number cards now hang above head height and hold still when you are close). Small: Star Station's parcels have the 2D colours again (orange for a fee of 5 or more, brown below); cards face you at once after a teleport; embers and bubbles are placed before they are first shown.
+- Small: wording lines that promised something VR does differently, hosts that hurried the player before a job was taken, and one Estonian word that differed between lines.
+
+### Known limits
+
+- **Never run on a real headset.** Only headless desktop Chromium and the IWER WebXR emulator (an emulated Quest 3), in software rendering, were used. Not verified without a headset: whether Neon Night's dark sky and dimming arrows, the sand band, the spinning arrows, the embers and bubbles are comfortable and readable (a world bubble can pass through the head); the larger guide panel and its small maps; frame rate on a Quest 2 (target 72 fps); and whether the event time factors suit a real child.
+- Software rendering figures from the build run, both eyes, against the limits of 60 draw calls and 80,000 triangles: the highest scene is Coral Deep's event at 50 draw calls and 51,080 triangles, and every city, battle and event scene in the six new districts was within the limits. These are emulator figures, not headset figures. The VR CPU check in the new end-to-end file takes the lower of two readings a second apart, a loosening made because the software renderer sometimes stalls late in a long run (draw calls and triangles are unchanged).
+- Not built: a "calm battles" setting to turn the twists off. The settings page is full; it is planned for 0.9.0 with a layout that has room.
+- Driving in the headset is still locked (see 0.6.0). 2D car tag, quests and seasons are still not in VR. Marshal Max and Foreman Flo still say their activities come later.
+- The Estonian text of VR's own strings is a translation by the build agent and has not been read by a native speaker.
+- One end-to-end check, the notice board one, failed intermittently in an earlier release; it has not recurred and its cause is not known.
+- Touch controllers are required in VR; hand tracking is not supported. Only placed blocks can be broken. The save is separate from the 2D game's save. Browsers do not offer VR on `file://` pages.
+
+### Tests
+
+- New unit test files `twists.test.ts`, `huntCards.test.ts` and `wording.test.ts`; changed `districts`, `hunt`, `save`, `downtown` and the panel layout check; a new real 0.6.0 save fixture, `test/fixtures/save-0.6.0.json`. The parity fixture covers all ten districts and all events.
+- New end-to-end file `test/e2e/districts7.mjs`: `E2E_ONLY=districts7`, with `E2E_PART=story|vr|leak|calm` and `E2E_DISTRICTS=4,7`. Ten trips across all ten districts leave the geometry and texture counts unchanged (materials are not counted). A Downtown delivery test now retakes a delivery when its random drop-off lands beside a rival.
+- 2,628 unit tests and 584 end-to-end checks pass on a clean install; 47 more end-to-end checks for driving in a headset are skipped, with a printed line, while it is locked.
+
 ## [0.6.0] - 2026-12-16
 
 "Vehicles (experimental, computer only)": the 2D game's parked cars can be driven, slowly, on a computer screen with the keyboard and mouse. Driving is off unless a player switches it on, and inside a headset it is locked in this release (see Known limits). Like the releases before it, it has not been run on a real headset; everything VR was tested only in headless Chromium and the IWER emulator.

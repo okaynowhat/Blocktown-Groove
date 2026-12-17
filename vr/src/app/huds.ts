@@ -1,4 +1,5 @@
 import { piecesOwned } from '../game/story';
+import { ALL_ITEMS } from '../game/items';
 import { Panel } from '../ui/panel';
 import { PANEL_SIZES } from '../ui/panelSizes';
 import type { Handedness } from '../xr/controllers';
@@ -126,7 +127,7 @@ export class Huds implements Feature {
     this.key = key;
     const goal = c.t('goal', this.goalText());
     const pieces = piecesOwned(p);
-    const cap = c.t('piecesN', pieces);
+    const cap = c.t('piecesN', pieces, ALL_ITEMS.length);
     const district = c.t(c.district.name);
     if (!c.xr) {
       c.hud.setStats({

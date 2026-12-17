@@ -22,7 +22,7 @@ import { PANEL_SIZES } from '../ui/panelSizes';
 import type { TileMap } from '../world/map';
 import type { Cast, Character, Talk } from './cast';
 import type { Core, Feature } from './core';
-import { paintGuide, type GuideCard } from './guidePanels';
+import { GUIDE_ABOUT, GUIDE_PAGE, guidePages, paintGuide, type GuideCard } from './guidePanels';
 import { placePose, type Pose } from './placement';
 import { paintMessage } from './worldPanels';
 
@@ -35,7 +35,6 @@ export const GUIDE_LEAVE = 5.5;
  */
 export const TRAVEL_HOLD = 1.4;
 /** What each district's card says it has: VR's own line for Downtown, the 2D g1 and g3, and VR's own g2vr. */
-const ABOUT: readonly StringKey[] = ['g0vr', 'g1', 'g2vr', 'g3'];
 
 const pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
 const scratch = new Vector3();
@@ -45,6 +44,8 @@ export class TravelFeature implements Feature {
   /** "Sailing to ..." while the view is dark: it rides with the player's rig (not the head) and shows above the fade. */
   readonly sailing: Panel;
   open = false;
+  /** The guide's page of four cards (it opens at the page of the district the player is in). */
+  private page = 0;
   private readonly coral = { x: 0, z: 0 };
   /** The little maps of the guide's cards, made once. */
   private readonly maps: TileMap[] = DISTRICTS.map((d) => d.gen());
@@ -87,7 +88,7 @@ export class TravelFeature implements Feature {
       const open = districtOpen(p.done, i);
       return {
         name: d.name,
-        about: ABOUT[i] ?? 'g1',
+        about: GUIDE_ABOUT[i] ?? 'g1',
         map: this.maps[i] ?? this.maps[0]!,
         won: d.items.filter((k) => p.items[k]).length,
         state: i === here && !this.core.tour ? 'here' : open ? 'go' : 'locked',
@@ -98,7 +99,7 @@ export class TravelFeature implements Feature {
 
   private redraw(): void {
     if (!this.open || !this.core.hasProfile) return;
-    const view = { cards: this.cards() };
+    const view = { cards: this.cards(), page: this.page };
     this.panel.draw((pt) => paintGuide(pt, (k, ...a) => this.core.t(k, ...a), view));
   }
 
@@ -106,11 +107,20 @@ export class TravelFeature implements Feature {
     if (id === 'guide:open') {
       if (!this.core.modes.begin('guide')) return true;
       this.open = true;
+      this.page = Math.floor(this.core.district.index / GUIDE_PAGE);
       this.panel.visible = true;
       // Coral's own talk panel steps aside while his guide is open.
       this.cast.quietTalk = 'ferry';
       this.redraw();
       this.place();
+      return true;
+    }
+    if (id === 'guide:page:prev' || id === 'guide:page:next') {
+      const to = this.page + (id === 'guide:page:next' ? 1 : -1);
+      if (this.open && to >= 0 && to < guidePages(DISTRICTS.length)) {
+        this.page = to;
+        this.redraw();
+      }
       return true;
     }
     if (id === 'guide:close') {

@@ -10,4 +10,10 @@ export const ITEM_NAME: Record<WornId, StringKey> = {
   phones: 'i_phones', cape: 'i_cape', pack: 'i_pack', party: 'i_party', visor: 'i_visor',
   hoodie: 'i_hoodie', gown: 'i_gown', medal: 'i_medal', sash: 'i_sash', laurel: 'i_laurel', starcape: 'i_starcape',
   stormcape: 'i_stormcape',
+  glowcap: 'i_glowcap', specs: 'i_specs', lightj: 'i_lightj', glowkicks: 'i_glowkicks', neoncrown: 'i_neoncrown',
+  aviator: 'i_aviator', goggles: 'i_goggles', flightj: 'i_flightj', windboots: 'i_windboots', skycrown: 'i_skycrown',
+  rhelmet: 'i_rhelmet', dscarf: 'i_dscarf', racesuit: 'i_racesuit', dshoes: 'i_dshoes', suncrown: 'i_suncrown',
+  lavahat: 'i_lavahat', heatgog: 'i_heatgog', ashcoat: 'i_ashcoat', lavaboots: 'i_lavaboots', firecrown: 'i_firecrown',
+  divecap: 'i_divecap', divemask: 'i_divemask', wetsuit: 'i_wetsuit', fins: 'i_fins', pearlcrown: 'i_pearlcrown',
+  spacehelm: 'i_spacehelm', starvisor: 'i_starvisor', spacesuit: 'i_spacesuit', moonboots: 'i_moonboots', starcrown: 'i_starcrown',
 };

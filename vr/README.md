@@ -1,6 +1,6 @@
 # Blocktown Groove VR
 
-Version 0.6.0 (alpha), "Vehicles (experimental)". A 3D WebXR version of [Blocktown Groove](../README.md) for Meta Quest headsets
+Version 0.7.0 (alpha), "Districts five to ten". A 3D WebXR version of [Blocktown Groove](../README.md) for Meta Quest headsets
 (Quest 2, 3, 3S and Pro) in the Meta Quest Browser, with a keyboard and mouse fallback on any desktop browser.
 
 You arrive in Downtown, the same blocky city as the 2D game (built from the same map rules), and play its
@@ -12,13 +12,16 @@ Bitcoin idea in it: the miner's hut, the buried chest, the two-key vault, the Li
 board and Copycat Cody. Professor Block runs the Block Academy: six courses of seven short lessons each
 about how money and Bitcoin work, with the 2D game's text, questions and mini-games.
 
-Winning a district's crown opens the next one: Sunset Shore, Frosty Harbour and Lightning Hills, each
-built from its own 2D map rules, with three new rivals and a boss, its own song, an event played on foot
-(a shell hunt, a lantern run, a payment rush) and its own delivery job. Captain Coral's district guide is
+Winning a district's crown opens the next one, all the way through the 2D game's ten districts: Sunset
+Shore, Frosty Harbour, Lightning Hills, then (new in 0.7.0) Neon Night, Cloud Harbour, Desert Circuit,
+Volcano Valley, Coral Deep and Star Station. Each is built from its own 2D map rules, with three new rivals
+and a boss, its own song and battle twist (always calm in VR), an event played on foot (a shell hunt, a
+lantern run, a payment rush, a sign rush, a block relay, a flag rally, six confirmations in order, a backup
+dive for twelve words in order, a block filled with the best fees) and its own delivery job. Captain Coral's district guide is
 how you travel: the view fades out and in, and you never ride anything. A district that is not open yet
 can be looked round on a tour. Up to three players can share one browser.
 
-Driving is **experimental, off by default, and in 0.6.0 for a computer screen only**. A player who
+Driving is **experimental, off by default, and for a computer screen only** (since 0.6.0; desktop driving works in all ten districts). A player who
 switches on "Driving (experimental, computer only)" in Settings finds the 2D game's parked cars on the streets and,
 on a computer (keyboard and mouse), can drive them slowly, turning in steps; E gets them out at any
 moment. **Inside a headset driving is locked:** the parked cars stand as scenery, beside one a note
@@ -89,7 +92,14 @@ dependency). It writes screenshots to `test-results/` (or to the folder in `E2E_
   frame, at most 400 kB of texture uploads per judged note in a battle, and none while hovering buttons.
   The draw call and triangle budgets are also checked during the event and a delivery.
 
-`E2E_ONLY=districts npm run e2e` runs only the 0.5.0 checks: a real 0.4.0 save converted
+`E2E_ONLY=districts7 npm run e2e` runs only the 0.7.0 checks: each of districts five to ten played on
+desktop from its arrival to its crown (the boss refusing without the four pieces, three rivals, the event
+lost and won, a delivery, the boss and the crown page), the paged guide travelling from Lightning Hills to
+Neon Night, in emulated VR the city, a battle with the district's twist and the event in each new district
+within the VR budget, and ten trips across all ten districts with no growth in what the renderer holds.
+`E2E_PART=story|vr|leak` picks one part and `E2E_DISTRICTS=4,7` picks districts (indexes 4 to 9).
+
+`E2E_ONLY=districts npm run e2e` runs the checks from 0.5.0 on: a real 0.4.0 save converted
 (`test/fixtures/save-0.4.0.json`); each new district's whole story on desktop (three rivals, the event lost
 and won, a delivery, the boss and its crown page); Freeplay of a song from another district; a tour of a
 locked district (no battles, no building); travel refused during a delivery; the node carried to Sunset
@@ -135,7 +145,7 @@ with `?debug=1`, on `localhost` or on `file://` pages.
 | Pizza | During a delivery the box rides in your other hand, with the seconds left on its lid (the same box for ice cream, cocoa and parcels). |
 | Travel | Talk to Captain Coral (A or X), then point at a district's card in his guide and pull the trigger: Travel here, or Take a tour of a district that is not open yet. |
 | Your node | On the node's panel, Carry the node: a small copy rides in your other hand. Press A or X where you want it to stand (in any open district) and it is set down on the free tile ahead. |
-| Driving (experimental, if switched on) | Not in 0.6.0: locked in the headset (the cars are scenery and a note beside them says so). Drive on a computer. |
+| Driving (experimental, if switched on) | Not in VR yet: locked in the headset (the cars are scenery and a note beside them says so). Drive on a computer. |
 | Academy | Point at the board and pull the trigger to choose courses, lessons and answers. Touch the big round orange GO button on the small table in front of you (or point at Next or GO on the board, or press A or X) to turn pages and play the mini-games. "Page before" and "Read again" are on the board. |
 
 Hand tracking is not supported yet: if only hands are tracked, a panel asks the player to pick up the controllers.
@@ -184,15 +194,38 @@ The menu has Resume, Settings, Language, Goals, Freeplay, Switch player, What's 
   teleport or walking works during the trip. If a menu opens or the headset comes off during the trip,
   the view comes back and the trip waits; leaving VR, switching player or another tab's progress calls
   it off.
-- The other districts' events are walked, with plenty of time (3.5, 3 and 4.6 times the 2D time:
-  every run can be walked at 1.5 m/s, even round the player's own blocks and the node). Things to collect stand still with a faint beam above them;
-  walking past collects them. Running out of time just ends the run.
+- The other districts' events are walked, with plenty of time (Sunset Shore 3.5, Frosty Harbour 3,
+  Lightning Hills 4.6, Neon Night 4.2, Cloud Harbour 2.5, Desert Circuit 5, Volcano Valley 3.7, Coral
+  Deep 2.5 and Star Station 7 times the 2D time: every run can be walked at no more than 1.5 m/s along
+  the streets, even round the player's own blocks and the node; test/unit/hunt.test.ts). Desert Circuit's
+  flag rally is by car in 2D; here it is on foot, on a computer as in the headset. Things to collect stand still with a faint beam above them;
+  walking past collects them. Running out of time just ends the run. Numbered things (beacons, backup
+  words, fee parcels) carry a number card, under the beam, hung with its bottom edge at 2.05 m (above a
+  tall adult's head, never in the way of walking or across the eyes). It turns slowly towards you (about
+  the vertical only, never faster than about 115 degrees a second, and not while a menu is open), holds
+  still while you are within 1 m of it (it turns again beyond 1.3 m), and faces you at once after a
+  teleport or a snap turn; its 0.18 m number is about 1.3 degrees tall from 8 m. In Star Station the
+  parcels keep the 2D colours (orange for a fee of 5 or more, brown below) and the number card is the
+  exact cue; a parcel is taken only by stepping onto its tile (within 0.8 m, not the 2D 1.75 m) and no
+  two share a tile: walking past one on the way to a better one never takes it. Its
+  time allows reading every card from 8 m first and then fetching the six best (the 2D rule stays: six
+  payments, 38 sats or more).
 - Frosty Harbour's icy streets look frosted but never slide you, and its snow gusts never cover the
   arrows: a few flakes drift past beside the track now and then, fading in and out over two seconds.
+- Districts five to ten keep the idea of each 2D battle twist in a calm form: Neon Night's arrows (which
+  blink with the beat in 2D) slowly dim to 70 percent and back over about two seconds; Cloud Harbour's
+  sway up to 6 cm sideways and settle before the pads; Desert Circuit's sandstorm is a see-through band
+  (30 percent) drifting slowly along the track, always at least 35 cm beyond the farthest pad (never
+  between your eyes and the pads, on every track length from 2 to 4 m); Volcano Valley's arrows (which shake in 2D) take a warm
+  orange tint on the rumbling beats, easing in and out; Coral Deep's bubbles are see-through, rise
+  slowly beyond the pads, and grow in from nothing and shrink away (nothing pops); Star Station's arrows turn once on the way and arrive upright. Nothing flashes, shakes or moves
+  the player. The district moods are only the sky, the fog and slow small things: steady stars at night
+  and in space, embers in Volcano Valley and bubbles in Coral Deep rising in the world (never in front
+  of the eyes, and standing still under any menu, the pause or the break reminder); no full-view tints or light pools. Star Station's low gravity changes nothing on foot.
 - Lightning Hills' arrows speed up with your combo (as in 2D, up to 1.6 times); only the arrows move.
   Unlike 2D, a change of speed eases in over about 0.3 s, so a miss after a long combo does not make
   every arrow jump nearer at once.
-- Driving (experimental) is off unless a player switches it on, and in 0.6.0 it works on a computer
+- Driving (experimental) is off unless a player switches it on, and since 0.6.0 it works on a computer
   screen only; everything below about the headset describes the VR driving code that stays in the
   tree, locked (`VR_DRIVING` false), for a later release. The switch has a plain-words warning beside it, and the first drive of each session (per
   player) shows a warning again, with "Not now" as the highlighted choice. Driving is seated only
@@ -241,7 +274,7 @@ All numbers are the 2D game's and are checked against it (see `test/unit/content
 | DJ Zone's Shrinking Dance Floor | the plaza | Gold Shoes the first time, 15 coins every time, a node block |
 | The Groovemaster (needs cap, shades, jacket and shoes) | the plaza | Groove Crown, 20 coins, a node block |
 
-Each other district has the same shape (DIST[1] to DIST[3] in the 2D game): three rivals who each give a
+Each other district has the same shape (DIST[1] to DIST[9] in the 2D game): three rivals who each give a
 piece and 20 coins, an event that gives the fourth piece the first time and 15 coins every time, and a
 boss who dances once you own those four and gives the district's crown, which opens the next district.
 
@@ -250,12 +283,23 @@ boss who dances once you own those four and gives the district's crown, which op
 | Sunset Shore | Wavy Wes (Straw Hat), Limbo Lena (Flower Garland), Sunny Sol (Palm Shirt) | Lifeguard Lulu's shell hunt: 10 shells on the beach (Wave Sandals) | Queen Tide on the pier stage (Shell Crown) | Double arrows |
 | Frosty Harbour | Glide Greta (Bobble Hat), Shiver Shaun (Stripy Scarf), Blizzard Bea (Puffer Parka) | Keeper Kai's lantern run: 8 lanterns (Ice Skates) | Baron Frost on the ice rink (Frost Crown) | Double arrows, calm snow |
 | Lightning Hills | Nonce Nora (Miner Helmet), Mempool Mo (Key Necklace), Fee Fiona (Lightning Vest) | Miner Mila's payment rush: 10 payments (Node Boots) | Dame Difficulty on the block stage (Block Crown) | Double arrows, arrows speed up |
+| Neon Night | Flicker Finn (Glow Cap), Glow Gwen (Light Specs), Laser Leo (Light-Up Jacket) | Sparky Sue's sign rush: 9 dark signs to switch on (Glow Kicks) | Empress Aurora on the light stage (Neon Crown) | Double arrows, arrows slowly dim and brighten |
+| Cloud Harbour | Genesis Gia (Aviator Cap), Halving Hank (Sky Goggles), Hodl Holly (Flight Jacket) | Relay Rae's block relay: 8 nodes (Wind Boots) | Captain Consensus on the sky deck (Sky Crown) | Double arrows, swaying arrows |
+| Desert Circuit | Drift Dina (Racing Helmet), Turbo Tariq (Desert Scarf), Mirage Mira (Racing Suit) | Rally Rosa's flag rally, on foot: 10 flags on the roads (Driving Shoes) | Duke Dune on the oasis stage (Sun Crown) | Double arrows, a see-through sand band |
+| Volcano Valley | Hash Harriet (Lava Hat), Confirm Connor (Heat Goggles), Multisig Milo (Ash Coat) | Confirm Cora's six confirmations: beacons 1 to 6 in order (Lava Boots) | Baroness Blockheight at the crater stage (Fire Crown) | Double arrows, a warm tint when the ground rumbles |
+| Coral Deep | Seed Sasha (Diver Cap), Pool Pablo (Dive Mask), Invoice Ivy (Wetsuit) | Diver Dara's backup dive: 12 words in order (Fins) | Admiral Entropy in the great dome (Pearl Crown) | Double arrows, see-through bubbles |
+| Star Station | Orbit Opal (Space Helmet), Satellite Sid (Star Visor), Halley Height (Space Suit) | Tally Tess's block fill: 6 payments worth 38 sats or more (Moon Boots) | Commander Cosmos on the star deck (Star Crown) | Double arrows, arrows turn once on the way |
 
 Each district plays its own 2D song, in the city and in its battles. The delivery job is Gelato Gia's ice
-cream at the Shore, Cocoa Coco's hot cocoa at the Harbour and Zap Zoe's parcels in the Hills. Professor
-Block teaches in Frosty Harbour and Lightning Hills too (the 2D Shore has no Professor Block); Stylist
-Sky is in every district and her wardrobe has a tab for each district's pieces; DJ Zone and the six places
-are Downtown's, except Copycat Cody, who also visits Frosty Harbour and Lightning Hills (as in 2D).
+cream at the Shore, Cocoa Coco's hot cocoa at the Harbour, Zap Zoe's parcels in the Hills, Noodle Nia's
+noodles, Airmail Abe's airmail, Melon Mel's melon juice (a short 2D clock, as in the Hills), Geyser Gus's
+ice, Kelp Kim's seaweed snacks and Rocket Rita's space mail. Professor Block teaches the whole Block
+Academy wherever the 2D game has him (Downtown, Frosty Harbour, Lightning Hills, Cloud Harbour, Volcano
+Valley, Coral Deep and Star Station; the 2D game offers every course at every Professor Block, so no
+course moved and nothing in a save changes). Stylist Sky is in every district; her wardrobe has a tab for
+each district's pieces, four tabs at a time (the arrows turn the page). Captain Coral's guide shows four
+districts a page. DJ Zone and the six places are Downtown's, except Copycat Cody, who visits every
+district but Sunset Shore (as in 2D).
 
 A beaten rival does not battle again in the story; their song is then in Freeplay (best scores and grades
 per song; no coins, a node block for grade B or better). A delivery pays 10 coins and 5 blocks on time,
@@ -349,7 +393,7 @@ src/
                         (menus), huds, pointer, saving; pages.ts and dialogs.ts (menu pages as data),
                         worldPanels.ts, placePanels.ts, academyPanels.ts and guidePanels.ts (panel painters),
                         placement.ts (panel poses)
-  world/                map generation (map.ts: the four districts' 2D rules), city layout, collision,
+  world/                map generation (map.ts: the ten districts' 2D rules), city layout, collision,
                         placed-block grid and ray, meshing, sky, figures with outfits, node, confetti,
                         the places' props, signs, die and key, the parked cars and the cockpit (carMesh.ts)
   game/                 the districts as data (districts.ts), rivals and characters, story, the six places
@@ -365,21 +409,21 @@ src/
                         districtStrings.ts are generated from the 2D game)
   save/                 save format (players, validation, migration), player slots, safe storage
 test/unit/              vitest tests for the pure logic, parity with ../play.html, and panel layouts
-test/fixtures/          downtown-parity.json (the 2D game's data and rules for districts one to four and
-                        the academy) and real 0.1.0, 0.2.0, 0.3.0 and 0.4.0 saves
+test/fixtures/          downtown-parity.json (the 2D game's data and rules for all ten districts and
+                        the academy) and real 0.1.0 to 0.6.0 saves
 test/parity2d.mjs       reads the 2D game's data and rules out of ../play.html, and runs its places,
                         academy and event starters in a sandbox
 test/placeScenarios.mjs scripted visits to the places, replayed through the 2D and the VR rules
 test/academyScenarios.mjs  scripted lessons of every course, replayed through the 2D and the VR rules
 test/e2e/               headless Chromium checks (run.mjs, downtown.mjs, places.mjs, academy.mjs,
-                        districts.mjs) and the IWER emulator entry
+                        districts.mjs, vehicles.mjs, districts7.mjs) and the IWER emulator entry
 scripts/                build.mjs (esbuild build and dev server), make-parity-fixture.mjs,
                         make-academy-strings.mjs, make-district-strings.mjs
 ```
 
 ## Save data
 
-`localStorage` key `blocktown-groove-vr-v1`, JSON with `fmt: 5`: the language, the current player, three
+`localStorage` key `blocktown-groove-vr-v1`, JSON with `fmt: 6`: the language, the current player, three
 player slots and the buried chest (shared by every player on the device). Each player has a preset name and look, their own settings, coins, blocks, the district they play in (where in it is not saved: play starts at its spawn), placed blocks per district,
 outfit pieces (won, bought and worn), beaten rivals, best scores per song, node state and the places'
 state (the hut's rolls today, the vault, the Lightning lane, the board, Cody), the academy lessons
@@ -394,7 +438,13 @@ reserved tiles, floating) are dropped and returned to the block supply.
   newest), and the same text is never backed up twice.
 - A finished course always owns its piece: if the progress says a course is finished but the piece is
   missing, the piece is filled in on load (nothing is paid and nothing is taken away).
-- 0.6.0 keeps format 5. Its only new saved value is the driving switch, `settings.drive` (a boolean,
+- 0.7.0 moves to format 6. Nothing older changes shape: placed blocks, pieces, beaten rivals, best
+  scores and crown pages simply gain the six new districts (empty, not won, not seen), and the district
+  index may now be up to 9. The number goes up only so that 0.6.0, which would read a format 5 save
+  made by 0.7.0 and drop the new districts' progress the next time it saved, leaves a format 6 save
+  alone instead. A 0.5.0 or 0.6.0 save is converted on load after its original text is backed up
+  (`test/fixtures/save-0.6.0.json` and `save-0.5.0.json`, checked in `test/unit/save.test.ts`).
+- 0.6.0 kept format 5. Its only new saved value is the driving switch, `settings.drive` (a boolean,
   false when missing). A 0.5.0 build reads settings key by key and leaves this one out when it saves,
   which only switches driving off, so a new format number was not needed. Where the cars are is not
   saved: as in 2D, they keep where they were left for the session and start at their 2D places on the
@@ -438,7 +488,7 @@ This is an alpha. What has and has not been checked:
   pizza box in the hand, the event board, touching the die, the node key and the academy's GO button, the
   seated offset, audio latency, and what happens when the
   headset is taken off.
-- **Driving in the headset is locked in 0.6.0** (`VR_DRIVING` false in `src/game/drive.ts`): the
+- **Driving in the headset is locked (since 0.6.0)** (`VR_DRIVING` false in `src/game/drive.ts`): the
   car never moves in an XR session, with two layers (every way in refuses, and the car's own update
   stands it still and takes the player out). Driving on a computer is experimental and off by
   default. Before VR driving is unlocked, the observed headset test must re-check: (1) the seat watch
@@ -459,20 +509,26 @@ This is an alpha. What has and has not been checked:
   triangles, Sunset Shore 4 and 15,700, Frosty Harbour 9 and 20,700, Lightning Hills 9 and 19,700; the
   heaviest VR scene in a new district is a Frosty Harbour battle (56 draw calls, about 43,000 triangles,
   about 55 MB of canvas textures in the scene). Changing district (freeing the old city and building the
-  new one) took 7 to 22 ms (the new textures are sent to the GPU while the view is dark, about 8 ms more); ten round trips leave no geometry or texture behind. The bundle is 891 KiB
-  (840 KiB in 0.4.0; 925 KiB in 0.6.0). Driving (switched on): on desktop 11 to 16 draw calls, about
-  17,600 to 23,200 triangles and 1.5 to 1.9 ms of our own CPU time per frame across the four districts;
+  new one) took 7 to 22 ms (the new textures are sent to the GPU while the view is dark, about 8 ms more); ten round trips leave no geometry or texture behind. The bundle is 981 KiB
+  (840 KiB in 0.4.0; 925 KiB in 0.6.0; 981 KiB in 0.7.0). Districts five to ten in emulated VR (both
+  eyes, our CPU time per frame in brackets): the city 34 to 36 draw calls and about 35,900 to 50,700
+  triangles (1.5 to 2.6 ms); a battle with the district's twist 44 to 48 (1.1 to 2.5 ms); the event 30 to
+  50, the most in Coral Deep (twelve numbered word cards, about 51,100 triangles). Ten trips across all
+  ten districts leave the renderer at the same 20 geometries and 21 textures; a district swap took 8 to
+  23 ms. Driving (switched on): on desktop 11 to 16 draw calls, about
+  17,600 to 23,200 triangles and 1.5 to 1.9 ms of our own CPU time per frame across the four districts of 0.6.0;
   in emulated VR 26 to 36 draw calls and about 35,300 to 46,500 triangles (both eyes). The parked cars are
   one draw call, the cockpit one and its dashboard card one. The academy board's canvas is 893 x 788 pixels (laid out at 1190 x 1050), so a page
   turn uploads at most 2.8 MB, and an action that changes nothing on the board uploads nothing.
 - The academy's board and GO table were checked only in the emulator and with layout maths: the reading
   distance, the 1.0 degree letter size, and the GO button's reach for a 140 cm child need a real headset.
-- Four districts of the 2D game's ten (Downtown, Sunset Shore, Frosty Harbour, Lightning Hills). Their
-  parked cars are there only with driving switched on; 2D's car tag and the Desert Circuit rally are
-  not. The guide shows these four and says more come later. Marshal Max and Foreman Flo stand
-  where the 2D map puts them and say their activities come later. Every Professor Block opens the same
-  academy, as in 2D.
-  Other districts, quests and online play from the 2D game are not here either.
+- All ten districts of the 2D game. Their parked cars are there only with driving switched on (on a
+  computer); 2D's car tag is not, and Desert Circuit's rally is on foot. Marshal Max and Foreman Flo
+  stand where the 2D map puts them and say their activities come later. Every Professor Block opens the
+  same academy, as in 2D. Quests, seasons and online play from the 2D game are not here.
+- Districts five to ten were checked only in software rendering and the emulator: whether Neon Night's
+  night sky and slow dimming arrows, Desert Circuit's sand band, the embers and bubbles and the starry
+  sky are comfortable and readable in a headset needs a real one.
 - Only placed blocks can be broken; the city's buildings cannot.
 - Hand tracking is not supported: the game needs Touch controllers in VR (it says so when only hands are tracked).
 - The save is separate from the 2D game's save; progress is not shared.
