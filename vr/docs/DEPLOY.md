@@ -25,18 +25,19 @@ For development, `npm run dev` rebuilds on every change and serves `dist/` at ht
 | File | What it is |
 |---|---|
 | `index.html` | The page: all CSS inline, a content security policy, the version in `<meta name="version">`, and one script tag. |
-| `app-<10 hex digits>.js` | The whole app and three.js as one minified script (about 981 KiB at 0.7.0, 925 KiB at 0.6.0, 891 KiB at 0.5.0, 840 KiB at 0.4.0). The name is a hash of the contents, so it changes whenever the code changes. The licence texts of bundled code are at the end of the file. |
+| `net-<10 hex digits>.js` | The online worker (0.8.0): it signs and checks signatures for online play and has no network code. The app finds it by its hashed name, so it must be served from the same origin as the page (the content security policy has `worker-src 'self'`). |
+| `app-<10 hex digits>.js` | The whole app and three.js as one minified script (about 1,046 KiB at 0.8.0, 981 KiB at 0.7.0, 925 KiB at 0.6.0, 891 KiB at 0.5.0, 840 KiB at 0.4.0). The name is a hash of the contents, so it changes whenever the code changes. The licence texts of bundled code are at the end of the file. |
 
-There is nothing else: no images, fonts, audio files, workers, service worker or manifest.
+There is nothing else: no images, fonts, audio files, service worker or manifest.
 
 ### Why it works under any path and from `file://`
 
 - The script is referenced by a relative URL (`app-xxxxxxxxxx.js`, no leading slash), so the folder can be anywhere: the site root, `/vr/`, `/games/blocktown/`.
 - It is a classic script (an IIFE bundle), not an ES module. Browsers refuse to load modules from `file://`; a classic script is fine.
-- The app makes no requests at all: no `fetch`, no external fonts, images, analytics or scripts. The content security policy in `vr/src/index.html` enforces this (`default-src 'none'`, `script-src 'self'`, `connect-src 'none'`). The end-to-end tests load the built page from `file://` and check that it starts with no console errors, and the desktop test checks that nothing is requested from another origin.
+- The app makes no requests while online play is off (the default): no `fetch`, no external fonts, images, analytics or scripts. The only network connections it can ever make are WebSockets to the three relays of the 2D game's online play, and only while online play is on for the player being played. The content security policy in `vr/src/index.html` enforces this: `default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src wss://relay.primal.net wss://relay.ditto.pub wss://relay.coinos.io; base-uri 'none'; form-action 'none'`. The end-to-end tests load the built page from `file://` and check that it starts with no console errors, and the desktop test checks that nothing is requested from another origin.
 - Saves use `localStorage`, which is per origin; see section 6 about moving between hosts.
 
-Two limits: VR needs a secure context, so "Enter VR" is not offered on a `file://` page (it plays on the screen only). And the address of the app must end with a slash (`.../vr/`). Without the slash, a plain static host serves `index.html` but the relative script URL then points one folder up and the page fails to load. GitHub Pages redirects `/vr` to `/vr/` for you; other hosts may not.
+Three limits: online play needs the worker file, which a `file://` page cannot start, so it is refused there (everything else works). VR needs a secure context, so "Enter VR" is not offered on a `file://` page (it plays on the screen only). And the address of the app must end with a slash (`.../vr/`). Without the slash, a plain static host serves `index.html` but the relative script URL then points one folder up and the page fails to load. GitHub Pages redirects `/vr` to `/vr/` for you; other hosts may not.
 
 ## 2. GitHub Pages
 
@@ -57,15 +58,15 @@ Consequences worth knowing:
 
 ## 3. Releases
 
-The VR app has its own version (semantic versioning; 0.1.0 was the first release, 0.2.0 "Downtown complete" the second, 0.3.0 "Downtown places" the third, 0.4.0 "Block Academy" the fourth, 0.5.0 "Districts two to four" the fifth, 0.6.0 "Vehicles (experimental, computer only)" the sixth and 0.7.0 "Districts five to ten" the seventh), independent of the 2D game's. Tags are `vr-v<version>`.
+The VR app has its own version (semantic versioning; 0.1.0 was the first release, 0.2.0 "Downtown complete" the second, 0.3.0 "Downtown places" the third, 0.4.0 "Block Academy" the fourth, 0.5.0 "Districts two to four" the fifth, 0.6.0 "Vehicles (experimental, computer only)" the sixth and 0.7.0 "Districts five to ten" the seventh and 0.8.0 "Online" the eighth), independent of the 2D game's. Tags are `vr-v<version>`.
 
 To make a release:
 
-1. Choose the new version, for example `0.7.1`.
+1. Choose the new version, for example `0.8.1`.
 2. Change it in all of these, in one commit:
    - `vr/VERSION`
-   - `vr/package.json` (`"version"`); `npm version 0.7.1 --no-git-tag-version` in `vr/` also updates `vr/package-lock.json`, which carries the version in two places. The release workflow does not check the lock file, so keep it in step.
-   - `vr/CHANGELOG.md`: move the entries from `## [Unreleased]` under a new heading `## [0.7.1] - <date>`, in exactly that form.
+   - `vr/package.json` (`"version"`); `npm version 0.8.1 --no-git-tag-version` in `vr/` also updates `vr/package-lock.json`, which carries the version in two places. The release workflow does not check the lock file, so keep it in step.
+   - `vr/CHANGELOG.md`: move the entries from `## [Unreleased]` under a new heading `## [0.8.1] - <date>`, in exactly that form.
 3. Merge to `main`.
 
 The workflow `.github/workflows/vr-release.yml` then runs, because `vr/VERSION` changed. It can also be started by hand. Job `build` (read-only):
@@ -84,7 +85,8 @@ Two things follow: a version number can be released only once (fix a mistake wit
 
 - **HTTPS**, or `localhost`. WebXR works only in a secure context. Over plain `http://` from another machine the page loads but the browser has no VR, so only "Play on this screen" works.
 - **Any static file host.** There is no server code. A web server, a CDN, an object storage bucket with static website hosting, a folder on a school server: all fine.
-- **A correct JavaScript MIME type** for the `.js` file (`text/javascript` or `application/javascript`) and `text/html` for the page. Most hosts do this by default; a host that sends `application/octet-stream` and `X-Content-Type-Options: nosniff` will break the page.
+- **For online play: the policy must name the relays, and the worker must be on the same origin.** Keep `connect-src` in `index.html` as shipped (the three `wss://` relays), do not add a stricter header that blocks WebSockets to them, and serve the `net-*.js` file next to the page with a JavaScript MIME type. Use `https://` for online play, as for VR; it is refused on a `file://` page because the worker cannot start there. (Online play was only tested from `http://127.0.0.1` against a test relay; nothing else was tried.) A host that adds its own `Content-Security-Policy` header must allow the same: `worker-src 'self'` and the three relay hosts in `connect-src`. Without them the game still plays offline; the Online page says it cannot connect.
+- **A correct JavaScript MIME type** for the `.js` files (`text/javascript` or `application/javascript`) and `text/html` for the page. Most hosts do this by default; a host that sends `application/octet-stream` and `X-Content-Type-Options: nosniff` will break the page.
 - **The address ends in a slash**, or the host redirects to it (section 1).
 - **Not inside an iframe**, unless the iframe allows `xr-spatial-tracking`. This has not been tested here.
 - **Cache headers** (suggested): the script's file name contains a hash of its contents, so it can be cached for a long time; `index.html` must not be, so a new version is picked up.
@@ -92,6 +94,7 @@ Two things follow: a version number can be released only once (fix a mistake wit
 | File | Suggested `Cache-Control` |
 |---|---|
 | `app-<hash>.js` | `public, max-age=31536000, immutable` |
+| `net-<hash>.js` | `public, max-age=31536000, immutable` |
 | `index.html` | `no-cache` (the browser checks every time and gets a quick "not modified") |
 
 The security policy is inside the page, so no extra security headers are needed. GitHub Pages sets its own cache headers, which cannot be changed.
@@ -187,10 +190,10 @@ Other things that break when the folder moves:
 
 Pick the case that fits.
 
-**You host it yourself.** Download the zip of the previous release (Releases page, tag `vr-v<older version>`; for example `vr-v0.6.0` if 0.7.0 must be withdrawn), unzip it over the same folder, and upload it. Because the script's file name is a hash, the old and new scripts can sit side by side; the page decides which one is used, so switching `index.html` back is what matters. Delete the newer `app-*.js` afterwards.
+**You host it yourself.** Download the zip of the previous release (Releases page, tag `vr-v<older version>`; for example `vr-v0.7.0` if 0.8.0 must be withdrawn), unzip it over the same folder, and upload it. Because the script's file name is a hash, the old and new scripts can sit side by side; the page decides which one is used, so switching `index.html` back is what matters. Delete the newer `app-*.js` afterwards.
 
 **GitHub Pages.** Either revert the bad commit on `main` (`git revert <commit>`, push) and let `pages.yml` redeploy, or open Actions, choose an earlier successful "Deploy to GitHub Pages" run and re-run all of its jobs, which rebuilds that commit. The second route has not been tried here. The site can take a few minutes to show the change, and browsers that kept `index.html` may need a reload.
 
 **A bad release.** A tag, once made, stays, and the release workflow skips versions whose tag exists. Do not try to re-release the same number. Fix forward: revert or repair the code, then release the next version (for example 0.1.2) with a new changelog entry. If you must withdraw a release, edit it on the GitHub Releases page; deleting a tag is a manual step done by the repository owner.
 
-**Saves and rollback.** A save is `fmt: 6` since 0.7.0 (0.5.0 and 0.6.0 wrote `fmt: 5`, 0.4.0 `fmt: 4`, 0.3.0 `fmt: 3`, 0.2.0 `fmt: 2`, 0.1.0 `fmt: 1`). Once a save has been played in 0.7.0 it does not go back: if you roll back from 0.7.0 to 0.6.0 or older, that older app reads a `fmt: 6` save as newer, leaves it exactly as it is, starts a new game that is not saved, and tells the player (see [ARCHITECTURE.md](ARCHITECTURE.md) section 9). The 0.7.0 save, with all ten districts' progress, the blocks placed in each district, where the node stands, the Block Academy progress and pieces and a buried chest, is safe and comes back when 0.7.0 or a newer version is served again, but progress made in the older version meanwhile is not kept. The format was raised on purpose each time something worth keeping was added (the chest in 3, the academy's progress and pieces in 4, the districts and per-district blocks in 5, the six new districts in 6): an older build must leave such a save alone rather than drop it and save over it. The other way round is safe: 0.7.0 converts a 0.6.0, 0.5.0, 0.4.0, 0.3.0, 0.2.0 or 0.1.0 save after copying the original to a backup key. Do not change the save format without a migration, and mention format changes in the changelog.
+**Saves and rollback.** A save is `fmt: 7` since 0.8.0 (0.7.0 wrote `fmt: 6`, 0.5.0 and 0.6.0 `fmt: 5`, 0.4.0 `fmt: 4`, 0.3.0 `fmt: 3`, 0.2.0 `fmt: 2`, 0.1.0 `fmt: 1`). Once a save has been played in 0.8.0 it does not go back: if you roll back from 0.8.0 to 0.7.0 or older, that older app reads a `fmt: 7` save as newer, leaves it exactly as it is, starts a new game that is not saved, and tells the player (see [ARCHITECTURE.md](ARCHITECTURE.md) section 9). The 0.8.0 save, with every player's progress, online switch and signing key, is safe and comes back when 0.8.0 or a newer version is served again, but progress made in the older version meanwhile is not kept. The signing key matters because a player's published scores and builds are tied to it. The other way round is safe: 0.8.0 converts a 0.7.0, 0.6.0 or older save after copying the original to a backup key. Do not change the save format without a migration, and mention format changes in the changelog.

@@ -63,6 +63,22 @@ export class Building implements Feature {
     this.onAdopt();
   }
 
+  /**
+   * Shows a visited build (online play) instead of the player's own blocks: the district's own
+   * placement rules drop any cell they would refuse (inside buildings, on kept-clear tiles, floating).
+   * Nothing of it is ever written to the save. Returns how many cells were dropped.
+   */
+  showVisit(cells: readonly [number, number, number][]): number {
+    this.syncContext();
+    this.loadedFor = null;
+    const { grid, dropped } = rebuildPlaced(this.core.layout, cells, this.core.layout.reserved);
+    this.core.grid.clear();
+    for (const [x, y, z] of grid.cells()) this.core.grid.add(x, y, z);
+    this.meshes.sync(this.core.grid);
+    this.onAdopt();
+    return dropped;
+  }
+
   /** How many blocks adoption has given back since this was last asked (the boot warning). */
   takeDropped(): number {
     const n = this.droppedCount;
@@ -126,6 +142,8 @@ export class Building implements Feature {
 
   /** Places a block where the last aim pointed. Returns true if a block was placed. */
   place(): boolean {
+    // Never on a tour or a visited build (the pointer does not build there either; this is the second layer).
+    if (this.core.tour || this.core.visit) return false;
     const c = this.placeCell();
     if (!c) return false;
     const p = this.core.profile;
@@ -145,7 +163,8 @@ export class Building implements Feature {
 
   /** Breaks the block the last aim pointed at. Returns true if one was broken. */
   break(): boolean {
-    if (blockHit.kind !== 'block') return false;
+    // A visited build can never be edited, and breaking its blocks would pay blocks.
+    if (this.core.tour || this.core.visit || blockHit.kind !== 'block') return false;
     const [x, y, z] = blockHit.cell;
     this.core.profile.blocks += breakWithFallout(this.core.layout, this.core.grid, this.core.layout.reserved, x, y, z);
     this.changed();

@@ -195,8 +195,8 @@ export async function districtTests(h) {
     const st = await page.evaluate(() => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')));
     const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('-backup-')));
     const o = JSON.parse(old);
-    check('a real 0.4.0 save becomes format 6: its blocks are Downtown\'s, it plays in Downtown, and the original is backed up once',
-      st.fmt === 6 && st.slots[0].d === 0 && JSON.stringify(st.slots[0].placed.down) === JSON.stringify(o.slots[0].placed)
+    check('a real 0.4.0 save becomes format 7: its blocks are Downtown\'s, it plays in Downtown, and the original is backed up once',
+      st.fmt === 7 && st.slots[0].d === 0 && JSON.stringify(st.slots[0].placed.down) === JSON.stringify(o.slots[0].placed)
       && st.slots[0].coins === o.slots[0].coins && JSON.stringify(st.slots[0].acad) === JSON.stringify(o.slots[0].acad)
       && keys.length === 1 && (await page.evaluate((k) => localStorage.getItem(k), keys[0])) === old);
     await play(page);

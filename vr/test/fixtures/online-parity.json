@@ -1,0 +1,1209 @@
+{
+ "source": "play.html (2D game), run by vr/test/onlineScenarios.mjs",
+ "consts": {
+  "NS": "btg1",
+  "RELAY_DEF": [
+   "wss://relay.primal.net",
+   "wss://relay.ditto.pub",
+   "wss://relay.coinos.io"
+  ],
+  "EMOTES": 6,
+  "ROOM_MAX": 12,
+  "THEMES": 8,
+  "KIND": 30078,
+  "TEAM_SHARE": 0.62,
+  "TEAM_COINS": 10,
+  "RESEND": [
+   9000,
+   2500
+  ],
+  "GONE": 40000
+ },
+ "charts": [
+  "r1",
+  "r2",
+  "r3",
+  "boss",
+  "s1",
+  "s2",
+  "s3",
+  "sboss",
+  "f1",
+  "f2",
+  "f3",
+  "fboss",
+  "h1",
+  "h2",
+  "h3",
+  "hboss",
+  "e1",
+  "e2",
+  "e3",
+  "eboss",
+  "k1",
+  "k2",
+  "k3",
+  "kboss",
+  "d1",
+  "d2",
+  "d3",
+  "dboss",
+  "w1",
+  "w2",
+  "w3",
+  "wboss",
+  "u1",
+  "u2",
+  "u3",
+  "uboss",
+  "x1",
+  "x2",
+  "x3",
+  "xboss"
+ ],
+ "maxScores": {
+  "r1": 2280,
+  "r2": 3400,
+  "r3": 5360,
+  "boss": 6760,
+  "s1": 4100,
+  "s2": 5500,
+  "s3": 7180,
+  "sboss": 9280,
+  "f1": 5080,
+  "f2": 7040,
+  "f3": 7460,
+  "fboss": 9700,
+  "h1": 6760,
+  "h2": 7600,
+  "h3": 9840,
+  "hboss": 11240,
+  "e1": 8160,
+  "e2": 9980,
+  "e3": 10820,
+  "eboss": 14460,
+  "k1": 8860,
+  "k2": 9420,
+  "k3": 10820,
+  "kboss": 15440,
+  "d1": 10960,
+  "d2": 10400,
+  "d3": 12080,
+  "dboss": 16700,
+  "w1": 11520,
+  "w2": 14740,
+  "w3": 12500,
+  "wboss": 17820,
+  "u1": 14040,
+  "u2": 14600,
+  "u3": 13900,
+  "uboss": 17960,
+  "x1": 16420,
+  "x2": 15160,
+  "x3": 16420,
+  "xboss": 19500
+ },
+ "encode": [
+  {
+   "sender": {
+    "ni": 0,
+    "look": {
+     "skin": 0,
+     "hair": 1,
+     "hairc": 0,
+     "shirt": 0,
+     "pants": 0
+    }
+   },
+   "sent": [
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:r1"
+      ],
+      [
+       "t",
+       "btg1-s-r1"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":0,\"l\":[0,1,0,0,0],\"p\":0,\"s\":1}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:r1"
+      ],
+      [
+       "t",
+       "btg1-s-r1"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":0,\"l\":[0,1,0,0,0],\"p\":0,\"s\":1234}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:xboss"
+      ],
+      [
+       "t",
+       "btg1-s-xboss"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":0,\"l\":[0,1,0,0,0],\"p\":0,\"s\":4321}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:s2"
+      ],
+      [
+       "t",
+       "btg1-s-s2"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":0,\"l\":[0,1,0,0,0],\"p\":0,\"s\":2000}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:r:54321"
+      ],
+      [
+       "t",
+       "btg1-r-54321"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":0,\"l\":[0,1,0,0,0],\"p\":0,\"h\":1,\"g\":0,\"st\":\"lobby\",\"c\":0,\"s\":0,\"m\":0,\"t\":0,\"e\":0,\"ec\":0}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:r:54321"
+      ],
+      [
+       "t",
+       "btg1-r-54321"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":0,\"l\":[0,1,0,0,0],\"p\":0,\"h\":0,\"g\":3,\"st\":\"play\",\"c\":39,\"s\":1500,\"m\":3,\"t\":1,\"e\":6,\"ec\":12}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:r:54321"
+      ],
+      [
+       "t",
+       "btg1-r-54321"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":0,\"l\":[0,1,0,0,0],\"p\":0,\"h\":1,\"g\":100000,\"st\":\"done\",\"c\":12,\"s\":0,\"m\":2,\"t\":0,\"e\":1,\"ec\":100000}"
+    }
+   ]
+  },
+  {
+   "sender": {
+    "ni": 15,
+    "look": {
+     "skin": 5,
+     "hair": 3,
+     "hairc": 7,
+     "shirt": 7,
+     "pants": 5
+    }
+   },
+   "sent": [
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:r1"
+      ],
+      [
+       "t",
+       "btg1-s-r1"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":15,\"l\":[5,3,7,7,5],\"p\":0,\"s\":1}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:r1"
+      ],
+      [
+       "t",
+       "btg1-s-r1"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":15,\"l\":[5,3,7,7,5],\"p\":0,\"s\":1234}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:xboss"
+      ],
+      [
+       "t",
+       "btg1-s-xboss"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":15,\"l\":[5,3,7,7,5],\"p\":0,\"s\":4321}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:s2"
+      ],
+      [
+       "t",
+       "btg1-s-s2"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":15,\"l\":[5,3,7,7,5],\"p\":0,\"s\":2000}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:r:54321"
+      ],
+      [
+       "t",
+       "btg1-r-54321"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":15,\"l\":[5,3,7,7,5],\"p\":0,\"h\":1,\"g\":0,\"st\":\"lobby\",\"c\":0,\"s\":0,\"m\":0,\"t\":0,\"e\":0,\"ec\":0}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:r:54321"
+      ],
+      [
+       "t",
+       "btg1-r-54321"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":15,\"l\":[5,3,7,7,5],\"p\":0,\"h\":0,\"g\":3,\"st\":\"play\",\"c\":39,\"s\":1500,\"m\":3,\"t\":1,\"e\":6,\"ec\":12}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:r:54321"
+      ],
+      [
+       "t",
+       "btg1-r-54321"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":15,\"l\":[5,3,7,7,5],\"p\":0,\"h\":1,\"g\":100000,\"st\":\"done\",\"c\":12,\"s\":0,\"m\":2,\"t\":0,\"e\":1,\"ec\":100000}"
+    }
+   ]
+  },
+  {
+   "sender": {
+    "ni": 7,
+    "look": {
+     "skin": 2,
+     "hair": 0,
+     "hairc": 4,
+     "shirt": 3,
+     "pants": 1
+    }
+   },
+   "sent": [
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:r1"
+      ],
+      [
+       "t",
+       "btg1-s-r1"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":7,\"l\":[2,0,4,3,1],\"p\":0,\"s\":1}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:r1"
+      ],
+      [
+       "t",
+       "btg1-s-r1"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":7,\"l\":[2,0,4,3,1],\"p\":0,\"s\":1234}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:xboss"
+      ],
+      [
+       "t",
+       "btg1-s-xboss"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":7,\"l\":[2,0,4,3,1],\"p\":0,\"s\":4321}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:s2"
+      ],
+      [
+       "t",
+       "btg1-s-s2"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":7,\"l\":[2,0,4,3,1],\"p\":0,\"s\":2000}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:r:54321"
+      ],
+      [
+       "t",
+       "btg1-r-54321"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":7,\"l\":[2,0,4,3,1],\"p\":0,\"h\":1,\"g\":0,\"st\":\"lobby\",\"c\":0,\"s\":0,\"m\":0,\"t\":0,\"e\":0,\"ec\":0}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:r:54321"
+      ],
+      [
+       "t",
+       "btg1-r-54321"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":7,\"l\":[2,0,4,3,1],\"p\":0,\"h\":0,\"g\":3,\"st\":\"play\",\"c\":39,\"s\":1500,\"m\":3,\"t\":1,\"e\":6,\"ec\":12}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:r:54321"
+      ],
+      [
+       "t",
+       "btg1-r-54321"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":7,\"l\":[2,0,4,3,1],\"p\":0,\"h\":1,\"g\":100000,\"st\":\"done\",\"c\":12,\"s\":0,\"m\":2,\"t\":0,\"e\":1,\"ec\":100000}"
+    }
+   ]
+  },
+  {
+   "sender": {
+    "ni": 99,
+    "look": {
+     "skin": -1,
+     "hair": 9,
+     "hairc": 1.5,
+     "shirt": 8,
+     "pants": 6
+    }
+   },
+   "sent": [
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:r1"
+      ],
+      [
+       "t",
+       "btg1-s-r1"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":0,\"l\":[0,1,0,0,0],\"p\":0,\"s\":1}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:r1"
+      ],
+      [
+       "t",
+       "btg1-s-r1"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":0,\"l\":[0,1,0,0,0],\"p\":0,\"s\":1234}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:xboss"
+      ],
+      [
+       "t",
+       "btg1-s-xboss"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":0,\"l\":[0,1,0,0,0],\"p\":0,\"s\":4321}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:s:s2"
+      ],
+      [
+       "t",
+       "btg1-s-s2"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":0,\"l\":[0,1,0,0,0],\"p\":0,\"s\":2000}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:r:54321"
+      ],
+      [
+       "t",
+       "btg1-r-54321"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":0,\"l\":[0,1,0,0,0],\"p\":0,\"h\":1,\"g\":0,\"st\":\"lobby\",\"c\":0,\"s\":0,\"m\":0,\"t\":0,\"e\":0,\"ec\":0}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:r:54321"
+      ],
+      [
+       "t",
+       "btg1-r-54321"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":0,\"l\":[0,1,0,0,0],\"p\":0,\"h\":0,\"g\":3,\"st\":\"play\",\"c\":39,\"s\":1500,\"m\":3,\"t\":1,\"e\":6,\"ec\":12}"
+    },
+    {
+     "tags": [
+      [
+       "d",
+       "btg1:r:54321"
+      ],
+      [
+       "t",
+       "btg1-r-54321"
+      ]
+     ],
+     "content": "{\"v\":1,\"n\":0,\"l\":[0,1,0,0,0],\"p\":0,\"h\":1,\"g\":100000,\"st\":\"done\",\"c\":12,\"s\":0,\"m\":2,\"t\":0,\"e\":1,\"ec\":100000}"
+    }
+   ]
+  }
+ ],
+ "parse": [
+  {
+   "name": "valid",
+   "ok": true,
+   "n": 3,
+   "l": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "p": 0
+  },
+  {
+   "name": "valid, no companion",
+   "ok": true,
+   "n": 3,
+   "l": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "p": null
+  },
+  {
+   "name": "companion 6",
+   "ok": true,
+   "n": 3,
+   "l": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "p": 6
+  },
+  {
+   "name": "companion 7",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "companion as text",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "version 2",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "name 16",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "name -1",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "name 1.5",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "name as text",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "name as free text",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "look of four",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "look of six",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "hair style 4",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "skin 6",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "pants 6",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "look as an object with a length",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "not JSON",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "null",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "a list",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "a number",
+   "ok": false,
+   "n": null,
+   "l": null,
+   "p": null
+  },
+  {
+   "name": "extra fields are kept out",
+   "ok": true,
+   "n": 3,
+   "l": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "p": 0
+  }
+ ],
+ "scoreDecode": [
+  {
+   "id": "r1",
+   "s": 0,
+   "ok": false
+  },
+  {
+   "id": "r1",
+   "s": 1,
+   "ok": true
+  },
+  {
+   "id": "r1",
+   "s": 2280,
+   "ok": true
+  },
+  {
+   "id": "r1",
+   "s": 2281,
+   "ok": false
+  },
+  {
+   "id": "r1",
+   "s": 1.5,
+   "ok": false
+  },
+  {
+   "id": "r1",
+   "s": "10",
+   "ok": false
+  },
+  {
+   "id": "xboss",
+   "s": 19500,
+   "ok": true
+  },
+  {
+   "id": "xboss",
+   "s": -5,
+   "ok": false
+  }
+ ],
+ "build": [
+  {
+   "name": "one block",
+   "ok": true
+  },
+  {
+   "name": "all block tiles",
+   "ok": true
+  },
+  {
+   "name": "tile 12",
+   "ok": false
+  },
+  {
+   "name": "tile 19",
+   "ok": false
+  },
+  {
+   "name": "edge column",
+   "ok": false
+  },
+  {
+   "name": "last row",
+   "ok": false
+  },
+  {
+   "name": "index past the map",
+   "ok": false
+  },
+  {
+   "name": "empty list",
+   "ok": false
+  },
+  {
+   "name": "601 tiles",
+   "ok": false
+  },
+  {
+   "name": "600 tiles",
+   "ok": true
+  },
+  {
+   "name": "district 10",
+   "ok": false
+  },
+  {
+   "name": "district 9",
+   "ok": true
+  },
+  {
+   "name": "pair of three",
+   "ok": false
+  },
+  {
+   "name": "code of four",
+   "ok": false
+  },
+  {
+   "name": "code as number",
+   "ok": false
+  },
+  {
+   "name": "theme 8",
+   "ok": false
+  },
+  {
+   "name": "theme 7, week 2900",
+   "ok": true
+  },
+  {
+   "name": "node",
+   "ok": true
+  },
+  {
+   "name": "node too high",
+   "ok": false
+  },
+  {
+   "name": "tile as text",
+   "ok": false
+  }
+ ],
+ "room": [
+  {
+   "desc": "a member in the lobby",
+   "members": 1,
+   "host": "",
+   "twoHosts": false,
+   "g": 0,
+   "c": 0,
+   "m": 0,
+   "t": 0,
+   "st": "lobby",
+   "starts": 0
+  },
+  {
+   "desc": "the host picks a song, a twist and the team goal",
+   "members": 2,
+   "host": "H",
+   "twoHosts": false,
+   "g": 0,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "lobby",
+   "starts": 0
+  },
+  {
+   "desc": "the host starts game 1",
+   "members": 2,
+   "host": "H",
+   "twoHosts": false,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "an older message from the host is ignored",
+   "members": 2,
+   "host": "H",
+   "twoHosts": false,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "a member dances",
+   "members": 2,
+   "host": "H",
+   "twoHosts": false,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "a song index out of range is ignored",
+   "members": 2,
+   "host": "H",
+   "twoHosts": false,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "a score over the song's best is ignored",
+   "members": 2,
+   "host": "H",
+   "twoHosts": false,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "a state that is not lobby, play or done is ignored",
+   "members": 2,
+   "host": "H",
+   "twoHosts": false,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "an emote of 7 is ignored",
+   "members": 2,
+   "host": "H",
+   "twoHosts": false,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "the host jumps more than 50 games: not followed",
+   "members": 2,
+   "host": "H",
+   "twoHosts": false,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "a second key says it is host: the guest is warned",
+   "members": 3,
+   "host": "H",
+   "twoHosts": true,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "the first host starts game 2: not followed any more",
+   "members": 3,
+   "host": "H",
+   "twoHosts": true,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "member 1 more",
+   "members": 4,
+   "host": "H",
+   "twoHosts": true,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "member 2 more",
+   "members": 5,
+   "host": "H",
+   "twoHosts": true,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "member 3 more",
+   "members": 6,
+   "host": "H",
+   "twoHosts": true,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "member 4 more",
+   "members": 7,
+   "host": "H",
+   "twoHosts": true,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "member 5 more",
+   "members": 8,
+   "host": "H",
+   "twoHosts": true,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "member 6 more",
+   "members": 9,
+   "host": "H",
+   "twoHosts": true,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "member 7 more",
+   "members": 10,
+   "host": "H",
+   "twoHosts": true,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "member 8 more",
+   "members": 11,
+   "host": "H",
+   "twoHosts": true,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "member 9 more",
+   "members": 12,
+   "host": "H",
+   "twoHosts": true,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "member 10 more",
+   "members": 12,
+   "host": "H",
+   "twoHosts": true,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "member 11 more",
+   "members": 12,
+   "host": "H",
+   "twoHosts": true,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  },
+  {
+   "desc": "member 12 more",
+   "members": 12,
+   "host": "H",
+   "twoHosts": true,
+   "g": 1,
+   "c": 7,
+   "m": 1,
+   "t": 1,
+   "st": "play",
+   "starts": 1
+  }
+ ],
+ "team": [
+  {
+   "desc": "everyone done, goal and your share reached",
+   "coins": 10,
+   "note": "teamWin",
+   "paid": 1
+  },
+  {
+   "desc": "everyone done, goal reached, your share not",
+   "coins": 0,
+   "note": "teamWin0",
+   "paid": 1
+  },
+  {
+   "desc": "everyone done, goal missed",
+   "coins": 0,
+   "note": "teamMiss",
+   "paid": 1
+  },
+  {
+   "desc": "someone still dancing",
+   "coins": 0,
+   "note": "",
+   "paid": -1
+  }
+ ],
+ "medals": [
+  {
+   "desc": "three done, one dancing",
+   "rows": [
+    {
+     "s": 2000,
+     "medal": 0
+    },
+    {
+     "s": 1200,
+     "medal": 1
+    },
+    {
+     "s": 900,
+     "medal": 2
+    },
+    {
+     "s": 300,
+     "medal": 3
+    }
+   ]
+  },
+  {
+   "desc": "one from an older game",
+   "rows": [
+    {
+     "s": 500,
+     "medal": 0
+    },
+    {
+     "s": 100,
+     "medal": 1
+    },
+    {
+     "s": 50,
+     "medal": 2
+    }
+   ]
+  },
+  {
+   "desc": "ties keep places in order",
+   "rows": [
+    {
+     "s": 500,
+     "medal": 1
+    },
+    {
+     "s": 500,
+     "medal": 2
+    },
+    {
+     "s": 500,
+     "medal": 3
+    },
+    {
+     "s": 500,
+     "medal": 0
+    }
+   ]
+  }
+ ]
+}

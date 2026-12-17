@@ -17,7 +17,7 @@ const RIVALS = ['r', 's', 'f', 'h', 'e', 'k', 'd', 'w', 'u', 'x'].map((p) => [`$
 /** The piece each event gives (the fourth of the district's five). */
 const EVENT_PIECE = (i) => PIECES[i][3];
 
-/** A format 6 save: one player who has won every district before `d` and stands in `d`. */
+/** A format 6 save (converted on load since 0.8.0): one player who has won every district before `d` and stands in `d`. */
 function saveIn(d, lang = 'en', over = {}) {
   const flags = (keys, v) => Object.fromEntries(keys.map((k) => [k, v]));
   const won = Array.from({ length: d }, (_, i) => i);

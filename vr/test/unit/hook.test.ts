@@ -14,13 +14,13 @@ function fakeGame(): Game {
 
 const PUBLIC = [
   'battleNotes', 'blockedAt', 'boardSeen', 'buttonInRig', 'buttonOnScreen', 'canPlaceAt', 'cars', 'chestWords', 'dancers',
-  'dieInRig', 'goInRig', 'inView', 'keyHookInRig', 'keyOffer', 'memory', 'padsInRig', 'panelAt', 'people', 'placePanelSeen',
+  'dieInRig', 'goInRig', 'inView', 'keyHookInRig', 'keyOffer', 'memory', 'online', 'padsInRig', 'panelAt', 'people', 'placePanelSeen',
   'snapshot', 'stats', 'talkText', 'toRig',
 ];
 
 const LOCAL_ONLY = [
-  'act', 'blockAhead', 'breakDue', 'darkPeak', 'deliverySeconds', 'driveFor', 'driveSeen', 'enterVr', 'failSpawn', 'failSteps', 'fixedStep', 'goNear',
-  'huntSeconds', 'litJumps', 'look', 'open', 'placeCar', 'setDay', 'warp', 'warpTo',
+  'act', 'blockAhead', 'breakDue', 'breakWorker', 'darkPeak', 'deliverySeconds', 'drawList', 'driveFor', 'driveSeen', 'enterVr', 'failSpawn', 'failSteps', 'fixedStep', 'goNear',
+  'huntSeconds', 'litJumps', 'look', 'open', 'placeCar', 'refuseBattles', 'setDay', 'warp', 'warpTo',
 ];
 
 describe('the test hook', () => {

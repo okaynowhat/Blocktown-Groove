@@ -23,6 +23,20 @@ export function buildHook(g: Game, local: boolean): Record<string, unknown> {
 function localHook(g: Game): Record<string, unknown> {
   const c = g.core;
   return {
+    /** Visible meshes by name (each is a draw call, two in a headset), for checking the budgets. */
+    drawList: () => {
+      const out: Record<string, number> = {};
+      c.scene.traverseVisible((o) => {
+        if ((o as { isMesh?: boolean }).isMesh) out[o.name || o.type] = (out[o.name || o.type] ?? 0) + 1;
+      });
+      return out;
+    },
+    /** Makes every battle refuse to start (as if there were no room to dance anywhere), or allows them again. */
+    refuseBattles: (on: boolean) => {
+      g.refuseBattles = on;
+    },
+    /** Online play: the signing worker fails, as if it had crashed. */
+    breakWorker: () => g.online.breakWorker(),
     /** Runs an action as a button or key would (for checking what is refused while driving). */
     act: (id: string) => g.action(id),
     /** Makes the break reminder due now (it opens when play allows). */
@@ -137,6 +151,8 @@ function readHook(g: Game): Record<string, unknown> {
   const c = g.core;
   const battle = g.battles.battle;
   return {
+    /** Online play: whether it is on, the connections, the room, the leaderboard and a visit (never the key). */
+    online: () => g.online.snapshot(),
     snapshot: () => {
       const p = c.hasProfile ? c.profile : null;
       return {

@@ -202,3 +202,15 @@ export const hasPlay: boolean;
 export function load2d(): Loaded;
 export function academyKeys(en: Record<string, string>): string[];
 export function snapshot(o: Loaded): Snapshot;
+
+export interface Online2d {
+  CHARTS: { id: string; name: string; type: string; dens: number; len: number; dbl?: number }[];
+  consts: { NS: string; RELAY_DEF: string[]; EMOTES: number; ROOM_MAX: number; THEMES: number; KIND: number; TEAM_SHARE: number; TEAM_COINS: number; RESEND: number[]; GONE: number };
+  make(now?: number): {
+    scope: Record<string, unknown> & { clock: number; started: { id: string; mode: string }[]; room: Record<string, unknown> | null; save: Record<string, unknown> };
+    api: Record<string, (...a: unknown[]) => unknown>;
+    sent: { kind: number; tags: string[][]; content: string }[];
+    subs: Record<string, { f: Record<string, unknown>; on: (ev: unknown) => void }>;
+  };
+}
+export function online2d(): Online2d;

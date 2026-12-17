@@ -8,21 +8,52 @@ in [docs/FORMATS.md](docs/FORMATS.md).
 
 ## [Unreleased]
 
+## [1.0.0-rc.14] - 2026-12-17
+
+A security fix for online play in the 2D game. Nothing else in the 2D game changes.
+
+### Security
+
+- The game's own signature check could be skipped. It remembered its answer in a field on the
+  message, and a relay could send a message with that field already filled in. The check now trusts
+  only a mark that cannot arrive in a message. A dishonest relay could have used this to forge
+  leaderboard rows, build codes and room hosts.
+- Leaderboard rows had a second way round the check: a "checked" flag inside the message content was
+  believed. Fields the game sets itself are now reset on every message that arrives.
+- Dance rooms: after a game, a player's message carried the host's next song beside the score from the
+  song just danced. When the next song was shorter, other players refused the message, the player
+  dropped out of the room list and the team goal could not finish. A score is now always sent with
+  the song it was earned on, and the next song travels with the next start. Guests see the host's
+  new choice when the rematch starts.
+- `tests/crypto-check.js` sends a forged "already checked" message and fails if it is accepted.
+- Both problems were found while building and reviewing online play for the VR version. Known limit,
+  unchanged: in a dance room only hosts and newly seen players have every message checked.
+
+### Changed
+
+- The parents page now says plainly that room and build codes are not secret, and describes what
+  the VR version sends when its online play is on.
+
 ### Added
 
-- The landing page and README link to the new VR version (alpha), which lives in `vr/` with its own
-  version and changelog ([vr/CHANGELOG.md](vr/CHANGELOG.md)).
+- The landing page and README link to the VR version (alpha), which lives in `vr/` with its own
+  version and changelog ([vr/CHANGELOG.md](vr/CHANGELOG.md)). VR releases since rc.13:
 - VR 0.2.0 "Downtown complete": all four Downtown rivals, the DJ Zone event, deliveries on foot,
-  the wardrobe and shop, and three players. Details are in the VR changelog.
+  the wardrobe and shop, and three players.
 - VR 0.3.0 "Downtown places": the miner's hut, buried chest, two-key vault, Lightning kiosk,
   notice board and Copycat Cody as hands-on games.
 - VR 0.4.0 "Block Academy": all six courses of seven lessons with their mini-games, taught on a
   board beside Professor Block.
 - VR 0.5.0 "Districts two to four": Sunset Shore, Frosty Harbour and Lightning Hills in VR, with
-- VR 0.6.0 "Vehicles (experimental, computer only)": the parked cars can be driven slowly on a computer screen, off by default. Driving inside a headset is locked until it has been tried on a real headset with a grown-up present. See `vr/CHANGELOG.md`.
-- VR 0.7.0 "Districts five to ten": Neon Night, Cloud Harbour, Desert Circuit, Volcano Valley, Coral Deep and Star Station in VR, each with its rivals, boss, event on foot, deliveries and outfit. Battle effects are calm: nothing flashes or shakes. See `vr/CHANGELOG.md`.
   travel by fade through Captain Coral's guide, tours of locked districts, events on foot and a
-  node that can be carried between districts. See `vr/CHANGELOG.md`.
+  node that can be carried between districts.
+- VR 0.6.0 "Vehicles (experimental, computer only)": the parked cars can be driven slowly on a
+  computer screen, off by default. Driving inside a headset is locked until it has been tried on a
+  real headset.
+- VR 0.7.0 "Districts five to ten": Neon Night, Cloud Harbour, Desert Circuit, Volcano Valley,
+  Coral Deep and Star Station in VR. Battle effects are calm: nothing flashes or shakes.
+- VR 0.8.0 "Online": dance rooms, leaderboards and build visiting by friend code in VR, playing
+  together with the 2D game. Off by default, behind the same ask-a-grown-up notice.
 
 ## [1.0.0-rc.13] - 2026-12-13
 

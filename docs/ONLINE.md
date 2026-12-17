@@ -42,6 +42,8 @@ Everyone plays the same deterministic chart locally, so network delay does not a
 - From 1.0.0-rc.4 the game checks event ids and signatures itself (`BTGNet.verifyEvent`) for everything
   that changes what a player sees or does: leaderboard rows, codes, room hosts and new room members.
   It no longer relies on the relay for this.
+- Until 1.0.0-rc.14 that check could be skipped by a relay that sent a message already marked as
+  checked. Both ways of doing so are closed and covered by a test.
 - There is no open gallery. A build is reached only by its five-digit code. A build is an arrangement
   of blocks, and blocks can be arranged into shapes or letters, so players should only enter codes
   from people they know. Visiting a build is look-only.

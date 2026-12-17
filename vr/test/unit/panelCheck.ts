@@ -26,6 +26,11 @@ import { paintPlace, type PlaceView } from '../../src/app/placePanels';
 import type { PlaceId, PlaceMsg } from '../../src/game/places';
 import { paintDialog } from '../../src/ui/dialog';
 import { Painter } from '../../src/ui/panel';
+import {
+  buildCodePage, keypadPage, leaderboardPage, onlinePage, paintNotice, paintRoom, paintRoomBoard, paintVisitAsk, pickPage, searchingPage,
+  visitAskPage, type RoomView,
+} from '../../src/app/onlinePanels';
+import type { RoomRow } from '../../src/game/room';
 import { LESSON_TEXT_DEG, MIN_TARGET_DEG, MIN_TEXT_DEG, PANEL_SIZES, capDegrees, pxDegrees, type PanelSize } from '../../src/ui/panelSizes';
 
 export interface TextRec {
@@ -240,6 +245,49 @@ function placeViews(): [string, PlaceId, PlaceView, PlaceMsg | null][] {
   ];
 }
 
+/** Every online page (0.8.0), filled to its longest. */
+function onlinePages(t: T): [string, DialogModel][] {
+  const long = t('onConn', 4, 4);
+  const rows = Array.from({ length: 8 }, (_, i) => ({ n: NAMES.indexOf(LONG_PLAYER), s: 999999 - i }));
+  return [
+    ['off', onlinePage(t, { on: false, status: null, inRoom: false, visiting: false, note: null })],
+    ['off visiting', onlinePage(t, { on: false, status: null, inRoom: false, visiting: true, note: t('onVrOffDone') })],
+    ['on', onlinePage(t, { on: true, status: long, inRoom: false, visiting: false, note: t('needDistrict', t('dVolcano')) })],
+    ['on in a room', onlinePage(t, { on: true, status: t('onSlow'), inRoom: true, visiting: false, note: t('buildVrNone') })],
+    ['on visiting', onlinePage(t, { on: true, status: t('onRefused'), inRoom: false, visiting: true, note: t('notFound') })],
+    ['visit ask (screen)', visitAskPage(t, { maker: NAMES.indexOf(LONG_PLAYER), look: [5, 3, 7, 7, 5] })],
+    ['keypad join empty', keypadPage(t, 'join', '', null)],
+    ['keypad visit full', keypadPage(t, 'visit', '12345', t('codeShort'))],
+    ['leaderboard loading', leaderboardPage(t, { song: LONG_NAME, best: 999999, rows: [], loading: true, note: null })],
+    ['leaderboard empty', leaderboardPage(t, { song: LONG_NAME, best: 0, rows: [], loading: false, note: t('lbNoBest') })],
+    ['leaderboard full', leaderboardPage(t, { song: LONG_NAME, best: 999999, rows, loading: false, note: t('lbVrSent') })],
+    ['build code', buildCodePage(t, '01234', t('dVolcano'))],
+    ['searching', searchingPage(t)],
+    ['pick', pickPage(t, [NAMES.indexOf(LONG_PLAYER), 0, 1, 2])],
+  ];
+}
+
+/** A dance room in VR: host and guest, seven rows of the longest name with emotes and medals, every note. */
+function roomViews(t: T): [string, RoomView][] {
+  const long = NAMES.indexOf(LONG_PLAYER);
+  const row = (i: number, st: RoomRow['st']): RoomRow => ({ me: i === 0, n: long, look: [i % 6, i % 4, i % 8, i % 8, i % 6], st, s: 99999 - i, host: i === 1, g: 1, e: (i % 6) + 1, medal: st === 'done' && i < 3 ? i + 1 : 0 });
+  const rows = (st: RoomRow['st']) => Array.from({ length: 13 }, (_, i) => row(i, st));
+  const v = (host: boolean, st: RoomRow['st'], note: string | null, twist = 3): RoomView => ({
+    code: '01234', host, song: LONG_NAME, twist, team: true, started: true, rows: rows(st), note,
+  });
+  return [
+    ['host lobby alone', { ...v(true, 'lobby', t('roomAlone'), 0), rows: [row(0, 'lobby')], started: false, team: false }],
+    ['host done team', v(true, 'done', t('teamBar', 99999, 99999))],
+    ['host two hosts', v(true, 'play', t('roomTwoHosts'))],
+    ['guest waiting', v(false, 'lobby', t('roomWait'))],
+    ['guest team miss', v(false, 'done', t('teamMiss'))],
+    ['guest team win', v(false, 'done', t('teamWin'), 1)],
+    ['guest lost', v(false, 'play', t('roomVrLost'), 2)],
+    ['host daily cap', v(true, 'done', t('roomVrCap'))],
+    ['guest just for fun', v(false, 'lobby', t('roomVrFun'))],
+  ];
+}
+
 /** Every 0.2.0 menu page, filled to its longest. */
 function pages(t: T): [string, DialogModel][] {
   const fresh = newProfile(0, 0);
@@ -345,6 +393,7 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
     const goals: readonly string[] = [
       ...(['objZoneVr', 'objDeliveryVr', 'objBoss', 'objDj', 'doneAll', 'acadGoalAway', 'goalNodeAway', 'nodeCarryGoal', 'objBoss2', 'objBoss3', 'objBoss4', 'objGuard', 'objKeeper', 'objMila', 'objDeliveryVr2', 'objDeliveryVr3', 'objDeliveryVr4'] as const).map((k) => t(k)),
       t('objFerryTo', t('dHills')), t('tourObj', t('dFrost')), t('objHuntVr', 10), t('objLanVr', 8), t('objTxVr', 10),
+      t('roomVrGoal', '01234'), t('visitVrGoal'),
     ];
     for (const [i, g] of goals.entries()) {
       out.push(check(`${lang} wrist ${i}`, S.wrist, makeCtx, (p) => paintWrist(p, t, {
@@ -394,7 +443,22 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
       out.push(check(`${lang} place ${name}`, S.place, makeCtx, (p) => paintPlace(p, t, id, view, msg)));
     }
     for (const [name, page] of pages(t)) out.push(check(`${lang} page ${name}`, S.dialog, makeCtx, (p) => paintDialog(p, page)));
-    for (const k of ['needControllers', 'saveWarnOtherTab', 'saveWarnNewer', 'halvFest', 'carryKey', 'keyFirst', 'noRoomToDance', 'noBlocks', 'saveWarnFail', 'zoneStart', 'zoneWin', 'zoneWin2', 'leftFloor', 'delivered', 'tooSlow', 'delStartVr', 'notEnough', 'king', 'kingP', 'districtDone', 'bought', 'welcomeBack', 'carSlow', 'carNoTurn', 'carNodeFirst', 'driveGoal', 'carSitNow', 'carStandFirst', 'carStandStill', 'carSitFirst', 'carAgain', 'carVrLocked'] as const) {
+    for (const [name, page] of onlinePages(t)) out.push(check(`${lang} online ${name}`, S.dialog, makeCtx, (p) => paintDialog(p, page)));
+    for (const [name, view] of roomViews(t)) out.push(check(`${lang} room ${name}`, S.dialog, makeCtx, (p) => paintRoom(p, t, view)));
+    out.push(check(`${lang} online notice (VR)`, S.dialog, makeCtx, (p) => paintNotice(p, t)));
+    out.push(check(`${lang} visit ask (VR)`, S.dialog, makeCtx, (p) => paintVisitAsk(p, t, { maker: NAMES.indexOf(LONG_PLAYER), look: [5, 3, 7, 7, 5] })));
+    for (const [name, view] of roomViews(t)) {
+      const tm = view.team ? t('teamBar', 99999, 99999) : null;
+      out.push(check(`${lang} room board ${name}`, S.roomBoard, makeCtx, (p) => paintRoomBoard(p, t, { rows: view.rows, team: tm, lost: name.includes('lost') })));
+    }
+    // Arriving at a build from the 2D game: who made it, and what VR shows of it (one toast).
+    out.push(check(`${lang} message visit from 2D`, S.toast, makeCtx, (p) => paintMessage(p, `${t('visitingT', LONG_PLAYER)} ${t('buildVrFlat')}`)));
+    for (const inBattle of [false, true]) {
+      const d = overlayDialog('menu', { t, settings: defaultSettings(), lang, xr: true, breakMinutes: 20, inBattle, online: true });
+      out.push(check(`${lang} dialog menu (online on${inBattle ? ', battle' : ''})`, S.dialog, makeCtx, (p) => paintDialog(p, d)));
+    }
+    for (const k of ['needControllers', 'saveWarnOtherTab', 'saveWarnNewer', 'halvFest', 'carryKey', 'keyFirst', 'noRoomToDance', 'noBlocks', 'saveWarnFail', 'zoneStart', 'zoneWin', 'zoneWin2', 'leftFloor', 'delivered', 'tooSlow', 'delStartVr', 'notEnough', 'king', 'kingP', 'districtDone', 'bought', 'welcomeBack', 'carSlow', 'carNoTurn', 'carNodeFirst', 'driveGoal', 'carSitNow', 'carStandFirst', 'carStandStill', 'carSitFirst', 'carAgain', 'carVrLocked',
+      'onVrOffDone', 'onFirst', 'buildVrNone', 'busyNow', 'onVrNoKey', 'onNoWs', 'backHome', 'buildVrEdge', 'onVrNoWorker'] as const) {
       out.push(check(`${lang} message ${k}`, S.toast, makeCtx, (p) => paintMessage(p, t(k, LONG_PLAYER, 188, 60))));
     }
   }

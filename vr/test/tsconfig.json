@@ -13,6 +13,8 @@
     "parity2d.d.mts",
     "placeScenarios.d.mts",
     "academyScenarios.d.mts",
-    "../scripts/make-district-strings.d.mts"
+    "../scripts/make-district-strings.d.mts",
+    "onlineScenarios.d.mts",
+    "../scripts/make-online-strings.d.mts"
   ]
 }

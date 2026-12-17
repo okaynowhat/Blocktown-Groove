@@ -19,8 +19,10 @@ export type Mode = 'start' | 'play' | 'battle';
  * 'lesson': the Block Academy board is open. 'guide': Captain Coral's district guide is open.
  * 'travel': the view is fading to another district (nothing starts until it has arrived).
  * 'drive': the player is in a car (experimental driving): nothing else starts until they get out.
+ * 'room': the player is in an online dance room (0.8.0): only the room's own song can start a battle,
+ * and nothing else starts until they leave the room.
  */
-export type Activity = 'none' | 'zone' | 'hunt' | 'delivery' | 'place' | 'key' | 'lesson' | 'guide' | 'travel' | 'drive';
+export type Activity = 'none' | 'zone' | 'hunt' | 'delivery' | 'place' | 'key' | 'lesson' | 'guide' | 'travel' | 'drive' | 'room';
 
 export const MODE_TRANSITIONS: Readonly<Record<Mode, readonly Mode[]>> = {
   start: ['play'],

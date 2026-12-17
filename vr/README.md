@@ -1,6 +1,6 @@
 # Blocktown Groove VR
 
-Version 0.7.0 (alpha), "Districts five to ten". A 3D WebXR version of [Blocktown Groove](../README.md) for Meta Quest headsets
+Version 0.8.0 (alpha), "Online". A 3D WebXR version of [Blocktown Groove](../README.md) for Meta Quest headsets
 (Quest 2, 3, 3S and Pro) in the Meta Quest Browser, with a keyboard and mouse fallback on any desktop browser.
 
 You arrive in Downtown, the same blocky city as the 2D game (built from the same map rules), and play its
@@ -34,8 +34,32 @@ the review findings listed under "Status" below. With the setting off the game i
 drive, and What's new only says that Settings has an experimental option that is off. Everything can be
 done on foot: nothing else can be done from a car.
 
-Everything is in this folder. The app is plain static files: no server code, no network requests, no
-analytics and nothing loaded from other sites. Progress is saved in the browser (`localStorage`).
+Online play (new in 0.8.0) is **off by default and switched on per player**. Under Menu, Online, a
+grown-up reads the 2D game's notice (what is sent, and that anyone can read it on public relays) and
+VR's own lines (VR sends only the preset name and look, best scores, dance-room state and emotes, and
+builds the player chooses to share; never voice, typed words, head or hand movements, the room's size or
+the headset), and presses "A grown-up said yes". It uses the 2D game's own messages and relays, so VR
+and 2D players meet in the same places: dance rooms by a five-digit code (lobby with each member
+standing in their look, the host's song, twist and team goal, live scores on a calm board beside the
+battle, medals, rematch, six preset emotes), leaderboards per song, and builds shared and visited by
+code (look only, never edited, earning nothing; a page always asks first, showing who shared it and the
+2D caution "If you are not sure, go back."). Codes are typed on a keypad on the panel; the notice and
+the keypad say plainly that codes are not secret, so other people could find a room or a build, and
+anyone can see when you play online. A room song earns (a node block, the team goal's 10 coins) only on
+a song the player has already beaten, the team goal needs at least two players who finished, and it
+pays at most five times a player and day (2D has none of these limits); otherwise the room plays just
+for fun and says so. As in 2D, a member who never finishes (or a stranger who joins) can keep the team
+goal from completing. Signatures are checked one at a time per key, and a relay that delivers three
+events with bad signatures is not read again until online play is switched on again (never the last
+relay still read). Menu, Go offline (two presses from the wrist) leaves any room and closes every
+connection at once. Reactions, the district vote and challenge codes are not in VR yet. Online play has
+only been tried against a local test relay, never against the public relays and never on a headset.
+
+Everything is in this folder. The app is plain static files: no server code, no analytics and nothing
+loaded from other sites. With online play off (the default) it makes no network requests at all; the
+page's content security policy allows connections only to the three relays (`wss://relay.primal.net`,
+`wss://relay.ditto.pub`, `wss://relay.coinos.io`), and the app opens one only while online play is on for
+the player being played. Progress is saved in the browser (`localStorage`).
 
 ## Run it
 
@@ -61,7 +85,7 @@ For a headset, WebXR needs HTTPS (or `localhost`). Two ways that work:
 
 | Command | What it does |
 |---|---|
-| `npm run build` | Bundles `src/` with esbuild into `dist/` (`index.html` plus one hashed script). |
+| `npm run build` | Bundles `src/` with esbuild into `dist/` (`index.html`, one hashed script and the hashed online worker). |
 | `npm run dev` | Rebuilds on change and serves `dist/` on port 8080 (set `PORT` to change it). |
 | `npm run typecheck` | TypeScript in strict mode, for the app and the tests. |
 | `npm test` | Unit tests (vitest) for the pure logic. |
@@ -91,6 +115,18 @@ dependency). It writes screenshots to `test-results/` (or to the folder in `E2E_
   triangles in VR (both eyes), 30 draw calls and 40,000 triangles on desktop, 4 ms of our own CPU time per
   frame, at most 400 kB of texture uploads per judged note in a battle, and none while hovering buttons.
   The draw call and triangle budgets are also checked during the event and a delivery.
+
+`E2E_ONLY=online npm run e2e` runs only the 0.8.0 checks, against a test relay on 127.0.0.1
+(`test/relay.mjs`; every page's WebSocket is wrapped so no test can reach any other host): online play
+off by default with no WebSocket constructed, the shipped page's content security policy, the notice,
+two players in one room (join by keypad, twist and team goal, emotes, the song started by the host, live
+scores, medals, rematch, leaving), a 2D player (the real `../play.html`) and a VR player in one room both
+ways with scores both ways, leaderboards both ways, a build shared and visited (VR to VR, VR to 2D and
+2D to VR), a relay that drops mid-song, hostile input (a flood of forged events, oversized, out of
+range, wrong kind, a forged id, two hosts), and in emulated VR the keypad, a full room of twelve, the
+room scoreboard and the budgets, and going offline in two presses from the wrist.
+`E2E_PART=off|migrate|room|mixed|lb|drop|hostile|vr` picks one part. A real 0.7.0 save is converted
+there too, with its backup.
 
 `E2E_ONLY=districts7 npm run e2e` runs only the 0.7.0 checks: each of districts five to ten played on
 desktop from its arrival to its crown (the boss refusing without the four pieces, three rivals, the event
@@ -178,6 +214,10 @@ The menu has Resume, Settings, Language, Goals, Freeplay, Switch player, What's 
   A battle freezes exactly where it was and continues after Resume.
 - If you walk into a wall or a block in your room, the view dims almost to black until you step out.
 - After 20 minutes of play it suggests a break.
+- Online play never moves you, never opens a panel during a battle and never flashes. A room's song
+  starts only while you have the room's page open, and the battle is laid out where you stand, as any
+  battle. If the relays drop, the room's scoreboard says "Connection lost. Your dance goes on." and the
+  song goes on; everything works offline exactly as before.
 - Panels stay in the world (never stuck to your face), within reach and at a comfortable reading distance.
 - Seated play lowers the world so you see it from standing height; the dance pads are placed relative
   to where your head is when the battle starts (about 33 to 35 degrees below eye level, within reach of a
@@ -389,9 +429,10 @@ src/
                         battleFlow, nodeFeature, storyFeature, zoneFeature, deliveryFeature, shopFeature,
                         profilesFeature, placesFeature, academyFeature, travelFeature (Captain Coral's guide
                         and the fade between districts), huntFeature (the other districts' events),
-                        carsFeature (experimental driving: the parked cars, the cockpit, getting in and out), overlays
+                        carsFeature (experimental driving: the parked cars, the cockpit, getting in and out),
+                        onlineFeature (online play: the Online pages, rooms, leaderboards, builds by code), overlays
                         (menus), huds, pointer, saving; pages.ts and dialogs.ts (menu pages as data),
-                        worldPanels.ts, placePanels.ts, academyPanels.ts and guidePanels.ts (panel painters),
+                        worldPanels.ts, placePanels.ts, academyPanels.ts, guidePanels.ts and onlinePanels.ts (panel painters),
                         placement.ts (panel poses)
   world/                map generation (map.ts: the ten districts' 2D rules), city layout, collision,
                         placed-block grid and ray, meshing, sky, figures with outfits, node, confetti,
@@ -401,29 +442,37 @@ src/
                         (zone.ts, hunt.ts), deliveries, items and shop, looks, node rules, progress, the
                         academy's lessons and mini-games (academy.ts), battle (3D), the car motion model
                         and its limits (drive.ts)
+  net/                  online play: crypto.ts (the 2D net.js, kept as an exact copy in vendor/net.cjs, with VR's
+                        rules on key making and checking), protocol.ts (namespace, kind, relays, limits),
+                        messages.ts (every message encoded and decoded as in 2D), client.ts (the socket gate
+                        and the relay client), signer.ts and worker.ts (signatures in a Web Worker)
   audio/                Web Audio synth and the pausable game clock
   xr/                   session start, controllers, teleport arc maths and visuals, comfort vignette and fade
   desktop/              keyboard and mouse
   ui/                   canvas-texture panels, dialogs, start screen, desktop HUD
-  i18n/                 every visible string in English and Estonian (academyStrings.ts and
-                        districtStrings.ts are generated from the 2D game)
+  i18n/                 every visible string in English and Estonian (academyStrings.ts,
+                        districtStrings.ts and onlineStrings.ts are generated from the 2D game)
   save/                 save format (players, validation, migration), player slots, safe storage
 test/unit/              vitest tests for the pure logic, parity with ../play.html, and panel layouts
 test/fixtures/          downtown-parity.json (the 2D game's data and rules for all ten districts and
-                        the academy) and real 0.1.0 to 0.6.0 saves
+                        the academy), online-parity.json (the 2D online code's outcomes), the BIP-340
+                        vectors, and real 0.1.0 to 0.7.0 saves
 test/parity2d.mjs       reads the 2D game's data and rules out of ../play.html, and runs its places,
                         academy and event starters in a sandbox
 test/placeScenarios.mjs scripted visits to the places, replayed through the 2D and the VR rules
 test/academyScenarios.mjs  scripted lessons of every course, replayed through the 2D and the VR rules
+test/onlineScenarios.mjs   online messages, rooms, team goals and medals, run through the 2D and the VR code
+test/relay.mjs          a tiny Nostr relay for the tests, on 127.0.0.1 only
 test/e2e/               headless Chromium checks (run.mjs, downtown.mjs, places.mjs, academy.mjs,
-                        districts.mjs, vehicles.mjs, districts7.mjs) and the IWER emulator entry
+                        districts.mjs, vehicles.mjs, districts7.mjs, online.mjs) and the IWER emulator entry
 scripts/                build.mjs (esbuild build and dev server), make-parity-fixture.mjs,
-                        make-academy-strings.mjs, make-district-strings.mjs
+                        make-academy-strings.mjs, make-district-strings.mjs, make-online-strings.mjs,
+                        make-online-fixture.mjs
 ```
 
 ## Save data
 
-`localStorage` key `blocktown-groove-vr-v1`, JSON with `fmt: 6`: the language, the current player, three
+`localStorage` key `blocktown-groove-vr-v1`, JSON with `fmt: 7`: the language, the current player, three
 player slots and the buried chest (shared by every player on the device). Each player has a preset name and look, their own settings, coins, blocks, the district they play in (where in it is not saved: play starts at its spawn), placed blocks per district,
 outfit pieces (won, bought and worn), beaten rivals, best scores per song, node state and the places'
 state (the hut's rolls today, the vault, the Lightning lane, the board, Cody), the academy lessons
@@ -438,6 +487,12 @@ reserved tiles, floating) are dropped and returned to the block supply.
   newest), and the same text is never backed up twice.
 - A finished course always owns its piece: if the progress says a course is finished but the piece is
   missing, the piece is filled in on load (nothing is paid and nothing is taken away).
+- 0.8.0 moves to format 7. Each player gains the online switch (`settings.online`, false when missing)
+  and online play's signing key (`sk`: 64 hex digits made with `crypto.getRandomValues` the first time
+  online play is switched on, or null; never shown, deleted with the player; a damaged key is dropped).
+  The number goes up because 0.7.0 would drop the key the next time it saved, and a player's published
+  scores and builds are tied to it. A 0.6.0 or 0.7.0 save is converted on load after its original text is
+  backed up (`test/fixtures/save-0.7.0.json` is a real 0.7.0 save).
 - 0.7.0 moves to format 6. Nothing older changes shape: placed blocks, pieces, beaten rivals, best
   scores and crown pages simply gain the six new districts (empty, not won, not seen), and the district
   index may now be up to 9. The number goes up only so that 0.6.0, which would read a format 5 save
@@ -471,7 +526,7 @@ reserved tiles, floating) are dropped and returned to the block supply.
   `blocktown-groove-vr-v1-backup-<time>`, then the converted save is written once.
 - Data that is not readable JSON is first copied to a backup key in the same way; if even the copy fails,
   the game does not save at all and says so.
-- A save from a newer version of the game (`fmt` above 5) is never touched: the game runs without saving
+- A save from a newer version of the game (`fmt` above 7) is never touched: the game runs without saving
   and tells the player.
 - The game remembers the exact save it last read or wrote. If another tab has saved since, it does not
   write over it: a tab with nothing unsaved takes over the newer progress (keeping its own current
@@ -525,7 +580,17 @@ This is an alpha. What has and has not been checked:
 - All ten districts of the 2D game. Their parked cars are there only with driving switched on (on a
   computer); 2D's car tag is not, and Desert Circuit's rally is on foot. Marshal Max and Foreman Flo
   stand where the 2D map puts them and say their activities come later. Every Professor Block opens the
-  same academy, as in 2D. Quests, seasons and online play from the 2D game are not here.
+  same academy, as in 2D. Quests and seasons from the 2D game are not here; of its online play, rooms,
+  leaderboards and builds by code are (0.8.0), reactions, the district vote and challenge codes are not.
+- **Online play (0.8.0) was tested only against a local test relay** (`test/relay.mjs`), in headless
+  Chromium and the IWER emulator, with a 2D player in the same room; never against the public relays and
+  never on a headset. In emulated VR a full room's song (twelve other members) was 58 draw calls (both
+  eyes) and about 44,600 triangles, with 1.2 ms of our own CPU time per frame (software rendering). Signatures
+  are checked in a Web Worker (about 12 ms each in desktop Chromium); on a `file://` page, where a worker
+  cannot start, they are checked in the frame loop, one a frame (one in eight frames during a battle). The
+  bundle is 1,046 KiB plus the 14 KiB worker. The secret signing key is used only inside that worker, which
+ends when online play goes off, another player is chosen or play ends; a page opened from a file (where
+no worker can start) can show online play but cannot send anything.
 - Districts five to ten were checked only in software rendering and the emulator: whether Neon Night's
   night sky and slow dimming arrows, Desert Circuit's sand band, the embers and bubbles and the starry
   sky are comfortable and readable in a headset needs a real one.

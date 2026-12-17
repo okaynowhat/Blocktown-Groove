@@ -206,6 +206,16 @@ export class BattleView {
     this.group.add(this.bubbles);
   }
 
+  /**
+   * A room's fading twist in VR: the arrows are a little dimmer for the whole song (steady, never
+   * below 85 percent). With a district twist that already changes their brightness or tint (strobe,
+   * quake) it adds nothing, so the arrows never get darker than C35 allows.
+   */
+  setDim(k: number): void {
+    if (this.twist === 'strobe' || this.twist === 'quake') return;
+    this.arrowMat.color.setScalar(Math.max(0.85, Math.min(1, k)));
+  }
+
   /** Moves Desert Circuit's sand and Coral Deep's bubbles, and sets the arrows' brightness or tint. */
   private updateTwist(t: number, l: PadLayout): void {
     switch (this.twist) {

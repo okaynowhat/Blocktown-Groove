@@ -16,3 +16,10 @@ for(let i=0;i<40;i++){const sk=N.randomKeyHex();const ev=N.makeEvent(sk,30078,[[
   const id=crypto.createHash('sha256').update(JSON.stringify([0,ev.pubkey,ev.created_at,ev.kind,ev.tags,ev.content]),'utf8').digest('hex');
   if(id===ev.id&&Buffer.from(schnorr.getPublicKey(Buffer.from(sk,'hex'))).toString('hex')===ev.pubkey&&schnorr.verify(Buffer.from(ev.sig,'hex'),Buffer.from(ev.id,'hex'),Buffer.from(ev.pubkey,'hex')))good++;}
 console.log('noble verify',good+'/40','avg ms per event',((Date.now()-t0)/40).toFixed(1));
+
+// a message that arrives claiming it was already checked must still be checked
+{const sk=N.randomKeyHex();const ev=N.makeEvent(sk,30078,[['d','x'],['t','test']],JSON.stringify({v:1,s:10}));
+ const wire=JSON.parse(JSON.stringify({id:ev.id,pubkey:ev.pubkey,created_at:ev.created_at,kind:ev.kind,tags:ev.tags,content:ev.content,sig:ev.sig}));
+ const forged=JSON.parse(JSON.stringify(wire));forged.content=forged.content.replace('"s":10','"s":99');forged._ok=true;forged._vt={};
+ const okReal=N.verifyEvent(wire)===true&&N.verifyEvent(wire)===true,okForged=N.verifyEvent(forged)===false&&N.verifyEvent(forged)===false;
+ console.log('forged _ok field',okReal&&okForged?'REJECTED OK':'FAIL');if(!(okReal&&okForged))process.exitCode=1;}

@@ -4,6 +4,83 @@ All notable changes to Blocktown Groove VR are recorded here. This app has its o
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-17
+
+"Online": dance rooms, leaderboards and shared builds, using the same messages as the 2D game. Online play is off by default, is switched on per player by a grown-up, and has been tried only against a test relay on the same computer. It has never been used with the real public relays and never on a real headset (see Known limits).
+
+### Added
+
+Online play (off by default; Menu, Online)
+- Switching it on: on the Online page a notice says what is sent and that anyone can read it on public relays, and the button "A grown-up said yes" is the only way on. Nothing connects before that, and with online play off the app makes no network request at all. It is per player, so each player has their own switch.
+- Going offline: Menu, then "Go offline" (two presses from the wrist) leaves any room and closes every connection at once. It also happens when another player is chosen or play ends.
+- Dance rooms by a five-digit code, made on the page or joined on a keypad. A lobby shows each member standing in their own look, with six preset emotes; the host chooses the song and a twist (fast arrows, mirrored lanes, or arrows that only dim a little to 85 percent, never fade out) and a team goal; everyone dances the same chart on their own device, so network delay never changes the dancing. A calm scoreboard hangs 1.3 m to the left of the battle's own board, is redrawn at most every 2.5 seconds, and the results show medals and a rematch button. Up to 12 other players.
+- Leaderboards for every song, showing the best eight; your best score is sent when you set a new best, or on the button "Send my best score".
+- Build sharing and visiting by code: share the blocks of the district you are in and get a five-digit code; visit a friend's code on the keypad. A visit is look only (a tour of that district, nothing can be built or earned) and a page always comes first, showing who shared it, in their name and look, with "Go back" as the highlighted button.
+- Not built, and shown as "coming later" on the Online page: reactions and the district vote. Also not built: challenge codes, requests to delete a published message, and a What's new page for this release.
+- Same protocol as the 2D game (event kind 30078, namespace `btg1`) and the 2D game's default relays, `relay.primal.net`, `relay.ditto.pub` and `relay.coinos.io`. `nos.lol`, which the 2D game removed from its defaults, is not included. VR and 2D players meet in the same rooms and see the same leaderboards, both ways.
+
+What goes out, and what can be seen (also in `docs/DESIGN.md`)
+- Every message holds a version, your preset name number and five look numbers, and a zero where the 2D game keeps a companion. A score adds the score. A room adds host, game number, state, song, score, twist, team goal and emote. A build adds the district, the 2D footprint (at most 600 tiles) and the VR cells (at most 2,000).
+- Never sent: voice, typed text (none exists), head or hand movement, the size of the play space, the headset or fine timing.
+- Also visible to the relays and to anyone watching them: which codes and songs are looked up, when you are online, your internet address (to the relay operator), and one long-lived key per player that links their rooms, scores and builds. Codes are not secret: other people can find a room or a build. The notice and the keypad say so.
+
+Safe against what relays send (every received message is treated as hostile; limits are in `docs/ARCHITECTURE.md`)
+- Size, shape, kind, tags, every number and the time are checked first; a frame over 2,500 characters is dropped unread for rooms and leaderboards (100,000 for a build search), and each relay is limited in messages and bytes a second.
+- Signatures are checked in a Web Worker, on a clean copy of the seven fields of the event, before a message changes anything on screen. A leaderboard row appears only after its signature is good. Only preset names and numbers are ever drawn.
+- The only place in the app that opens a network connection is one gate, which refuses unless online play is on for the player being played and the address is one of the three relays. The page's content security policy allows connections only to those three relays.
+- The secret key is made only from `crypto.getRandomValues` (if a browser has none, online play stays off), kept only in the save and the signing worker, and the worker is ended when you go offline, switch player or leave play. From a `file://` page the worker cannot start and online play is refused.
+
+Interop with 2D
+- Rooms, scores, medals and leaderboards work both ways. A VR build shown in 2D appears as a footprint of wooden blocks (height and colours are lost). A 2D build shown in VR appears as one layer, and what was broken in 2D is not shown. 2D companions are not drawn in VR.
+
+Deviations from the 2D game, on purpose
+- The team goal needs at least two players who finished.
+- A room song gives a node block, a best score and team coins only on a song you have already beaten; otherwise the room plays just for fun and says so.
+- The "fading arrows" twist is a steady slight dim.
+- A visit to a build always asks first, naming the maker.
+- The team goal pays at most 5 times a player and day (the day the Downtown places count, which cannot go backwards).
+- Keys come only from the secure random source, with no weak fallback.
+
+### Changed
+
+- Save format 7 (from 6). Each player gains `settings.online` (off when missing) and a signing key `sk` (made the first time online play is switched on, never shown or sent, deleted with the player). A 0.6.0 or 0.7.0 save is converted with everything kept, after its original text is copied to a backup once. Please note: once a save has been played in 0.8.0 it does not go back, because 0.7.0 and older builds refuse a format 7 save as newer and leave it alone.
+- Online play is switched off when a save is loaded if the key is not usable.
+- During a room song the city's name labels are hidden (each is a draw call).
+- The bundle size is 1,046 KiB (981 KiB in 0.7.0), plus a small separate worker file for signatures (`net-<hash>.js`).
+
+### Fixed during review
+
+An independent review of this release found one serious problem, six medium ones and eight small ones. All are fixed and tested.
+- Serious: a guest who opened the room page in the middle of a song could have been reported as finishing the host's next game.
+- Medium: an unsigned forgery could hide a leaderboard row; a build search could settle on the first relay that answered; large hostile frames were parsed before being rejected; a room of one could farm team coins; builds were visited without a confirmation; and some wording suggested codes were private.
+- A second independent review of the fixes confirmed 13 of the 15 first-round fixes and found one new serious bug: after a game, a finished player's message carried the host's next song beside the old score, so with a shorter next song everyone refused it, the player dropped out of the room and the team goal could not finish. It also found leftovers. All are fixed with tests. These second-round fixes were checked by the build agent's tests and by the owner's own test run, not by a third independent review.
+- Second-round fixes: the song sent while playing and when done is the song danced (the host's next choice travels only with the next start, so guests see it when the rematch starts); each queued event carries its relay, with one signature check per key at a time, at most one waiting event per key per relay, room, leaderboard and build-search checks capped at 6, 4 and 6 at once, and a relay closed after 3 bad signatures and not reopened until online play is switched on again (the last relay still being read is never dropped); the leaderboard stores only checked scores; every leaderboard and search gets a fresh subscription, and a search is not settled while a relay is still connecting; a game start is announced only after the battle really started; a failed signing worker closes every connection and shows the "cannot send from here" message; a visit chosen from the pick list keeps the searched code.
+
+### Also in this release, outside `vr/`
+
+- The 2D game's signature check trusted an `_ok` field arriving with a message, so a hostile relay could have skipped the check. Fixed in 2D 1.0.0-rc.14. VR was never affected: it checks a clean copy of each event itself.
+- A second bypass in the 2D game: a "checked" flag inside the content of a leaderboard message was believed. Fixed in 2D 1.0.0-rc.14.
+- The same room song fix as above, in 2D 1.0.0-rc.14. An older 2D host can still send the old shape; it is then refused when its score is too high for the song.
+
+### Known limits
+
+- **Never run on a real headset, and never used with the real public relays.** Every online test used a relay on `127.0.0.1` only. Not verified without a headset or the real relays: whether the notice, the keypad, the lobby figures and the room scoreboard are readable and within reach, how real relays behave (rate limits, dropped connections), and frame rate in a room on a Quest 2.
+- The notice's first line is the unchanged 2D wording, which names companions, votes and reactions; VR sends none of those (VR's own lines below it say what VR really sends). This is a known wording limit.
+- A hostile relay can still slow updates, withhold events, and fill the waiting keys (24 for a room, 64 for a leaderboard) with forged fresh keys, which delays new members or rows but does not hide the host or a known member. A stuck or hostile member can keep the team goal from completing, as in 2D.
+- Team coins can still be farmed a little: a second device or a scripted member can help collect up to the 5 payouts a day.
+- Not built: a "calm battles" setting to switch twists off (planned for 0.9.0), reactions, the district vote, challenge codes, and requests to delete published messages. Rooms and builds cannot be taken back once published.
+- One long-lived key per player links their rooms, scores and builds; there are no per-room throwaway keys yet.
+- A visited build can be one from a stranger's code. The confirmation page names the maker but cannot say who they are.
+- A backup of an unreadable save can still hold the keys of players who were deleted later.
+- The Estonian text of VR's own online strings is the build agent's translation, not read by a native speaker. The 2D strings come through the generator unchanged.
+- Driving in the headset is still locked, and everything in the 0.7.0 limits still applies.
+
+### Tests
+
+- New unit test files `nostr.test.ts`, `messages.test.ts`, `netPolicy.test.ts` and `onlineStrings.test.ts`; a real 0.7.0 save fixture `test/fixtures/save-0.7.0.json`; the official BIP-340 vectors; `online-parity.json`, the outcomes of the 2D game's own online code that VR's code must agree with.
+- New end-to-end file `test/e2e/online.mjs`: `E2E_ONLY=online`, with `E2E_PART=off|migrate|room|mixed|lb|drop|hostile|vr`, run against a tiny relay on 127.0.0.1 (`test/relay.mjs`). Every page's WebSocket is wrapped so no test can reach any other host. The `mixed` part runs the real 2D game and a VR player in one room.
+- 3,064 unit tests pass on a clean install. The full end-to-end run on the final code passed 652 of 653 checks; the one failure was a timing fault in a new check (it expected a fresh room message within 3 seconds where the game resends every 9), the check now waits for the next message, and its part of the run then passed three times in a row. 47 more end-to-end checks for driving in a headset are skipped, with a printed line, while it is locked.
+
 ## [0.7.0] - 2026-12-17
 
 "Districts five to ten": the last six districts of the 2D game, Neon Night, Cloud Harbour, Desert Circuit, Volcano Valley, Coral Deep and Star Station, so all ten districts are now in. Like the releases before it, it has not been run on a real headset; everything VR was tested only in headless Chromium and the IWER emulator, with software rendering (see Known limits).

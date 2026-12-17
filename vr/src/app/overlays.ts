@@ -1,5 +1,5 @@
 import { paintDialog, DIALOG_PANEL, type DialogModel } from '../ui/dialog';
-import { Panel } from '../ui/panel';
+import { Panel, type Painter } from '../ui/panel';
 import type { Core, Feature } from './core';
 import { overlayDialog, type Overlay } from './dialogs';
 
@@ -18,6 +18,8 @@ export class Overlays implements Feature {
   onOpen: () => void = () => undefined;
   /** Pages that other features describe (players, goals, freeplay, the fee choice ...). */
   readonly pages: Partial<Record<Overlay, () => DialogModel>> = {};
+  /** Pages that paint the VR panel themselves (the dance room with its figures); on a screen they use their page. */
+  readonly paints: Partial<Record<Overlay, (p: Painter) => void>> = {};
   /** Called when a page that belongs to a feature is shown, so it can place things beside it. */
   onShow: (o: Overlay) => void = () => undefined;
   private openedAt = 0;
@@ -79,10 +81,17 @@ export class Overlays implements Feature {
     const o = this.core.overlay;
     if (!o) return;
     const c = this.core;
+    const paint = this.paints[o];
+    if (c.xr && paint) {
+      this.vrPanel.visible = true;
+      this.vrPanel.draw(paint);
+      this.onShow(o);
+      return;
+    }
     const page = this.pages[o];
     const d = page ? page() : overlayDialog(o, {
       t: (k, ...a) => c.t(k, ...a), settings: c.profile.settings, lang: c.save.lang, xr: c.xr, breakMinutes: BREAK_MINUTES,
-      inBattle: c.modes.mode === 'battle', driving: c.modes.activity === 'drive',
+      inBattle: c.modes.mode === 'battle', driving: c.modes.activity === 'drive', online: c.hasProfile && c.profile.settings.online,
     });
     if (c.xr) {
       this.vrPanel.visible = true;

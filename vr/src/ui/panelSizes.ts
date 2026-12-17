@@ -34,6 +34,9 @@ export const PANEL_SIZES = {
   // The car's dashboard card (experimental driving): its middle is 0.84 m from the seated eye
   // (DASH_AT), so it is checked as read from 0.9 m.
   dash: { widthM: 0.52, heightM: 0.26, pxPerM: 1800, distanceM: 0.9 },
+  // A dance room's scoreboard in a battle (online play): beside the score board, 1.3 m to the left
+  // and 2 m ahead of where the battle started (Battle.side), so read from about 2.4 m.
+  roomBoard: { widthM: 0.8, heightM: 0.8, pxPerM: 700, distanceM: 2.4 },
 } as const satisfies Record<string, PanelSize>;
 
 /**

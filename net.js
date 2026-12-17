@@ -250,11 +250,15 @@ function validShape(ev){
   for(i=0;i<ev.tags.length;i++){if(!isArr(ev.tags[i])||ev.tags[i].length>6)return false;for(j=0;j<ev.tags[i].length;j++)if(typeof ev.tags[i][j]!=='string'||ev.tags[i][j].length>200)return false;}
   return true;
 }
-/* True only if the id matches the content and the signature matches the id. The result is cached on the event. */
+/* True only if the id matches the content and the signature matches the id. The result is cached on the event,
+   marked with a private object that no message from a relay can carry, so an "_ok" field that arrives
+   in a message is never trusted. */
+var VTOK={};
 function verifyEvent(ev){
   var idb;
-  if(ev._ok!==undefined)return ev._ok;
-  ev._ok=false;
+  if(!ev||typeof ev!=='object')return false;
+  if(ev._vt===VTOK)return ev._ok===true;
+  ev._vt=VTOK;ev._ok=false;
   try{
     if(!validShape(ev))return false;
     idb=sha256(utf8(JSON.stringify([0,ev.pubkey,ev.created_at,ev.kind,ev.tags,ev.content])));

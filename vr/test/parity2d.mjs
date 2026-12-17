@@ -406,3 +406,86 @@ export function snapshot(o) {
     districtItemColors: Object.fromEntries(o.districts.flatMap((d) => d.items).concat(['stormcape']).map((k) => [k, o.ICOL[k]])),
   };
 }
+
+/**
+ * The 2D game's online code (play.html: pubTags, parseMsg, validBuild, roomSend, roomEnter, roomTick,
+ * roomList, roomTeam, maxScore, genNotes), run in a sandbox with stand-ins only for the relay
+ * client, the clock-free parts of the screen and the signature check (which is compared separately,
+ * byte for byte, in test/unit/nostr.test.ts). Used by scripts/make-online-fixture.mjs and
+ * test/unit/messages.test.ts.
+ */
+export function online2d() {
+  const src = readFileSync(PLAY_PATH, 'utf8');
+  const T = 32;
+  const corner = (bx, by) => ({ x: (10 * bx - 4) * T + 16, y: (9 * by - 3) * T + 16 });
+  const tpos = (tx, ty) => ({ x: tx * T + 16, y: ty * T + 16 });
+  const dist = evalWith(balanced(src, 'var DIST=[', '['), { T, corner, tpos });
+  const CHARTS = [];
+  for (const d of dist) {
+    d.npcs((type, name, pos, look, o) => {
+      if (type !== 'rival' && type !== 'boss') return;
+      CHARTS.push({ type, name, look, ...o });
+    });
+  }
+  const arr = (name) => evalWith(balanced(src, `var ${name}=`, '['), {});
+  const names = ['RNG', 'isList', 'nni', 'inti', 'num', 'ival', 'isArr', 'has', 'opt', 'parseMsg', 'lookArr', 'pubTags', 'pub', 'genNotes', 'maxScore',
+    'validBuild', 'okTile', 'roomSong', 'roomSend', 'roomDirty', 'roomEnter', 'roomPlay', 'roomList', 'roomTeam', 'roomTick', 'roomEmote', 'roomAct', 'shareBuild'];
+  // Read by lines (comments in these functions hold lone quotes, which the brace matcher cannot
+  // skip): a top-level function is one line, or runs to the first line that is a lone "}".
+  const fnLines = (n) => {
+    const i = src.indexOf(`\nfunction ${n}(`);
+    if (i < 0) throw new Error(`not found in play.html: function ${n}`);
+    const lines = src.slice(i + 1).split('\n');
+    const first = lines[0];
+    try {
+      new Function(first);
+      return first;
+    } catch {
+      const end = lines.findIndex((l) => l === '}');
+      return lines.slice(0, end + 1).join('\n');
+    }
+  };
+  const code = names.map(fnLines).join('\n');
+  const consts = {
+    NS: /return\(m&&LOCAL\)\?m\[1\]:'(\w+)';\}\)\(\);/.exec(src)?.[1],
+    RELAY_DEF: JSON.parse((/var RELAY_DEF=(\[[^\]]+\])/.exec(src)?.[1] ?? '[]').replace(/'/g, '"')),
+    EMOTES: Number(/var EMOTES=(\d+),ROOM_MAX=(\d+);/.exec(src)?.[1]),
+    ROOM_MAX: Number(/var EMOTES=(\d+),ROOM_MAX=(\d+);/.exec(src)?.[2]),
+    THEMES: Number(/,THEMES=(\d+);/.exec(src)?.[1]),
+    KIND: Number(/BTGNet\.makeEvent\(ident\(\),(\d+),tg,JSON\.stringify\(o\)\)/.exec(src)?.[1]),
+    TEAM_SHARE: Number(/target:n\*Math\.round\(([\d.]+)\*maxScore\(CHARTS\[roomSong\(\)\]\)\)/.exec(src)?.[1]),
+    TEAM_COINS: Number(/save\.coins\+=(\d+);persist\(\);sfx\('win'\);room\.note='teamWin'/.exec(src)?.[1]),
+    RESEND: /if\(now-room\.lastSend>(\d+)\|\|\(room\.dirty&&now-room\.lastSend>(\d+)\)\)roomSend\(\);/.exec(src)?.slice(1).map(Number),
+    GONE: Number(/now-room\.members\[k\]\.seen>(\d+)\)\{delete room\.members\[k\];/.exec(src)?.[1]),
+  };
+  /** A fresh sandbox: the 2D functions with their globals, a recording relay client and a fixed clock. */
+  const make = (now = 1_800_000_000_000) => {
+    const sent = [];
+    const subs = {};
+    const scope = {
+      NAMES: arr('NAMES'), SKINS: arr('SKINS'), HAIRC: arr('HAIRC'), SHIRTS: arr('SHIRTS'), PANTS: arr('PANTS'),
+      CHARTS, DIST: dist, NS: consts.NS, MW: 60, MH: 44, T, THEMES: consts.THEMES, BEAT: 60 / 112, EMOTES: consts.EMOTES, ROOM_MAX: consts.ROOM_MAX,
+      save: { ni: 0, look: { skin: 0, hair: 1, hairc: 0, shirt: 0, pants: 0 }, pet: 0, sk: 'k', coins: 0, pubd: [], mods: {}, node: { d: 9, x: 0, y: 0, carry: false, h: 0 } },
+      store: { online: true }, P: { look: {} }, state: 'online', menuT: 0, rsel: 0, room: null, battle: null, visiting: null, tour: false, DI: 0, D: { nameK: 'dDown' }, info: null,
+      net: { publish: (ev) => sent.push(ev), sub: (id, f, on) => { subs[id] = { f, on }; }, unsub: (id) => { delete subs[id]; } },
+      BTGNet: { pubKey: () => 'mine', verifyEvent: (ev) => ev.sig !== 'bad', makeEvent: (sk, kind, tags, content) => ({ kind, tags, content }) },
+      ident: () => 'k', persist: () => undefined, sfx: () => undefined, toast: () => undefined, tr: (k) => k,
+      showInfo: (o) => { scope.info = o; }, genCode: () => '12345', weekNum: () => 2900, themeNow: () => 4,
+      started: [], startBattle: (n, mode) => { scope.started.push({ id: n.id, mode }); },
+      Date: { now: () => scope.clock },
+      clock: now,
+      Math,
+    };
+    const proxy = new Proxy(scope, {
+      has: () => true,
+      get: (t, k) => (k === Symbol.unscopables ? undefined : k in t ? t[k] : globalThis[k]),
+      set: (t, k, v) => {
+        t[k] = v;
+        return true;
+      },
+    });
+    const api = new Function('scope', `with (scope) { ${code}; return { ${names.join(', ')} }; }`)(proxy);
+    return { scope, api, sent, subs };
+  };
+  return { CHARTS, consts, make };
+}

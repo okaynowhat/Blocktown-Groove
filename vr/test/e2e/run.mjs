@@ -14,6 +14,8 @@ import { academyTests } from './academy.mjs';
 import { vehicleTests } from './vehicles.mjs';
 import { districtTests } from './districts.mjs';
 import { district7Tests } from './districts7.mjs';
+import { onlineTests } from './online.mjs';
+import { startRelay } from '../relay.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dist = join(root, 'dist');
@@ -24,12 +26,33 @@ await mkdir(out, { recursive: true });
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
+// Online play is tested against this relay on 127.0.0.1 only (test/relay.mjs), never a public one.
+const relay = await startRelay(0);
+const twoD = join(root, '..');
+
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 const server = createServer(async (req, res) => {
-  const path = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^(\.\.[/\\])+/, '');
-  const file = join(dist, path.endsWith('/') ? `${path}index.html` : path);
+  let path = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^(\.\.[/\\])+/, '');
+  // /online/ is the built app with its content security policy pointed at the local test relay
+  // instead of the public relays (a meta policy cannot be widened at run time, so the test serves
+  // its own copy); / is the build exactly as it ships.
+  const online = path.startsWith('/online/');
+  if (online) path = path.slice('/online'.length);
+  // /2d/ serves the 2D game (play.html and net.js only) for the mixed 2D and VR room.
+  const is2d = path === '/2d/play.html' || path === '/2d/net.js';
+  const file = is2d ? join(twoD, path.slice(4)) : join(dist, path.endsWith('/') ? `${path}index.html` : path);
   try {
-    const body = await readFile(file);
+    let body = await readFile(file);
+    // The 2D game's code runs inside one function; the test reaches into it with a direct eval added
+    // at its end (only in this test server's copy), so the mixed tests drive the real 2D code.
+    if (is2d && file.endsWith('play.html')) {
+      const src = body.toString('utf8');
+      const at = src.lastIndexOf('})();');
+      body = Buffer.from(`${src.slice(0, at)}window.__2d={e:function(s){return eval(s);}};\n${src.slice(at)}`);
+    }
+    if (online && file.endsWith('index.html')) {
+      body = Buffer.from(body.toString('utf8').replace(/connect-src [^;]+;/, `connect-src ${relay.url};`));
+    }
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
     res.end(body);
   } catch {
@@ -39,6 +62,7 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}/`;
+const onlineBase = `${base}online/?relay=${encodeURIComponent(relay.url)}`;
 const VERSION = readFileSync(join(root, 'VERSION'), 'utf8').trim();
 
 /**
@@ -94,9 +118,36 @@ const browser = await chromium.launch({
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'],
 });
 
+/**
+ * Every page's WebSocket is wrapped: each construction is recorded in window.__ws, and an address
+ * that is not this machine never connects (it fails at once, as a blocked relay would), so no test
+ * can reach a public relay even by mistake.
+ */
+function guardSockets() {
+  const Real = window.WebSocket;
+  window.__ws = [];
+  function Guarded(url, protocols) {
+    const u = String(url);
+    window.__ws.push(u);
+    if (!/^ws:\/\/127\.0\.0\.1:\d+$/.test(u)) {
+      const fake = { url: u, readyState: 3, send() {}, close() {}, onopen: null, onmessage: null, onclose: null, onerror: null };
+      setTimeout(() => {
+        fake.onerror?.(new Event('error'));
+        fake.onclose?.(new Event('close'));
+      }, 0);
+      return fake;
+    }
+    return protocols === undefined ? new Real(u) : new Real(u, protocols);
+  }
+  Guarded.prototype = Real.prototype;
+  Object.assign(Guarded, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 });
+  window.WebSocket = Guarded;
+}
+
 /** A fresh page that records console errors and network requests to other origins. */
 async function newPage(init, { noPointerLock = false, uploads = false } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  await context.addInitScript(guardSockets);
   const page = await context.newPage();
   const errors = [];
   const foreign = [];
@@ -282,7 +333,7 @@ async function desktopTest() {
   await shot(page, 'a6-after-reload');
 
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')));
-  check('save is versioned, with three player slots', stored.fmt === 6 && stored.slots.length === 3 && Array.isArray(stored.slots[stored.cur].placed.down));
+  check('save is versioned, with three player slots', stored.fmt === 7 && stored.slots.length === 3 && Array.isArray(stored.slots[stored.cur].placed.down));
 
   // A corrupt save is backed up, never overwritten silently. Close the game first so it
   // cannot save over the test data, then corrupt the save from a blank page on the same origin.
@@ -777,9 +828,9 @@ async function measure() {
 
 // E2E_ONLY=downtown runs only the checks from 0.2.0 on, E2E_ONLY=places only those from 0.3.0 on,
 // E2E_ONLY=academy only those from 0.4.0 on, E2E_ONLY=districts those from 0.5.0 on,
-// E2E_ONLY=vehicles only the 0.6.0 ones, E2E_ONLY=districts7 only the 0.7.0 ones.
+// E2E_ONLY=vehicles only the 0.6.0 ones, E2E_ONLY=districts7 only the 0.7.0 ones, E2E_ONLY=online only the 0.8.0 ones.
 const only = process.env.E2E_ONLY;
-const onlyDowntown = only === 'downtown' || only === 'places' || only === 'academy' || only === 'districts' || only === 'vehicles' || only === 'districts7';
+const onlyDowntown = only === 'downtown' || only === 'places' || only === 'academy' || only === 'districts' || only === 'vehicles' || only === 'districts7' || only === 'online';
 try {
   await buildIwer();
   if (!onlyDowntown) {
@@ -797,19 +848,21 @@ try {
       m.calls <= BUDGET.desktopDrawCalls && m.triangles <= BUDGET.desktopTriangles && m.cpuMs <= BUDGET.cpuMsPerFrame,
       `${m.calls} calls, ${m.triangles} triangles, cpu ${m.cpuMs.toFixed(2)} ms, frame ${m.frameMs.toFixed(1)} ms (software GL)`);
   }
-  const helpers = { newPage, play, snap, shot, check, sleep, waitFor, aim, press, vrDoneCreator, base, BUDGET, root, iwerBundle: () => iwerBundle };
+  const helpers = { newPage, play, snap, shot, check, sleep, waitFor, aim, press, vrDoneCreator, base, onlineBase, relay, BUDGET, root, iwerBundle: () => iwerBundle };
   const later = (...ids) => ids.includes(only);
-  if (!later('places', 'academy', 'districts', 'vehicles', 'districts7')) await downtownTests(helpers);
-  if (!later('academy', 'districts', 'vehicles', 'districts7')) await placesTests(helpers);
-  if (!later('districts', 'vehicles', 'districts7')) await academyTests(helpers);
-  if (!later('vehicles', 'districts7')) await districtTests(helpers);
-  if (!later('districts7')) await vehicleTests(helpers);
-  await district7Tests(helpers);
+  if (!later('places', 'academy', 'districts', 'vehicles', 'districts7', 'online')) await downtownTests(helpers);
+  if (!later('academy', 'districts', 'vehicles', 'districts7', 'online')) await placesTests(helpers);
+  if (!later('districts', 'vehicles', 'districts7', 'online')) await academyTests(helpers);
+  if (!later('vehicles', 'districts7', 'online')) await districtTests(helpers);
+  if (!later('districts7', 'online')) await vehicleTests(helpers);
+  if (!later('online')) await district7Tests(helpers);
+  await onlineTests(helpers);
 } catch (e) {
   check('e2e run finished', false, String(e?.stack ?? e));
 } finally {
   await browser.close();
   server.close();
+  await relay.close();
 }
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed. Screenshots in ${out}`);

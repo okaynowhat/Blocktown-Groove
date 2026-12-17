@@ -32,7 +32,14 @@ export const SAVE_KEY = 'blocktown-groove-vr-v1';
  * a format 5 save made by 0.7.0 and drop everything from the new districts the next time it saved,
  * so the number goes up: 0.6.0 then leaves a format 6 save alone.
  */
-export const SAVE_FORMAT = 6;
+/**
+ * Format 7 (0.8.0) adds online play: each player's switch (`settings.online`, off by default) and
+ * signing key (`sk`). Nothing older changes shape, but 0.7.0 would read a format 6 save made by
+ * 0.8.0 and drop the key the next time it saved, and a player's published scores and builds are
+ * tied to that key, so the number goes up: 0.7.0 then leaves a format 7 save alone, and a format 5
+ * or 6 save is converted once, with a backup of its original text first.
+ */
+export const SAVE_FORMAT = 7;
 export const PROFILE_SLOTS = 3;
 /** A new player's blocks, as the 2D game's newSlot() (play.html line 767). */
 export const START_BLOCKS = 10;
@@ -57,6 +64,11 @@ export interface Settings {
    * a 0.5.0 build reads settings key by key and drops this one, which only switches driving off.
    */
   drive: boolean;
+  /**
+   * Online play (0.8.0, format 7): off unless a grown-up agreed on the Online page. Per player. A
+   * missing value (a format 6 save or older) is off.
+   */
+  online: boolean;
 }
 
 /** A look as indexes into the 2D creator's palettes (play.html lines 757 to 760). */
@@ -103,6 +115,15 @@ export interface Profile {
   fun: PlaceState;
   /** Block Academy: for each of the six courses, one bit per lesson passed (0 to 127). */
   acad: number[];
+  /**
+   * Online play's signing key (0.8.0, format 7): 64 hex digits made with crypto.getRandomValues the
+   * first time online play is switched on, or null. It is kept only here, is never shown or sent
+   * (only signatures made with it are), and goes when the player is deleted. A key that is not
+   * 64 lowercase hex digits for a number from 1 to the curve order minus one is dropped (listed as `sk`).
+   */
+  sk: string | null;
+  /** Team goal payouts in dance rooms today (0.8.0): the day (as the places count days) and how many (at most 5). */
+  teamPay: { day: number; n: number };
 }
 
 export interface SaveData {
@@ -116,7 +137,7 @@ export interface SaveData {
 }
 
 export function defaultSettings(): Settings {
-  return { posture: 'standing', move: 'teleport', turn: 30, vignette: true, hand: 'right', drive: false };
+  return { posture: 'standing', move: 'teleport', turn: 30, vignette: true, hand: 'right', drive: false, online: false };
 }
 
 const flags = <K extends string>(keys: readonly K[], v: boolean): Record<K, boolean> =>
@@ -151,7 +172,17 @@ export function newProfile(ni = 0, slot = 0): Profile {
     crownSeen: flags(DISTRICT_IDS, false),
     fun: newPlaceState(),
     acad: [0, 0, 0, 0, 0, 0],
+    sk: null,
+    teamPay: { day: -1, n: 0 },
   };
+}
+
+/** The order of secp256k1: a signing key is a number from 1 to this minus one. */
+const CURVE_N = 'fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141';
+
+/** A signing key as stored: 64 lowercase hex digits for a number from 1 to the curve order minus one. */
+export function isStoredKey(x: unknown): x is string {
+  return typeof x === 'string' && /^[0-9a-f]{64}$/.test(x) && x < CURVE_N && /[1-9a-f]/.test(x);
 }
 
 /** A node standing at its first place in Downtown, with nothing checked yet. */
@@ -214,6 +245,7 @@ function readSettings(v: unknown, issues: Issue[]): Settings {
     vignette: field(o, 'vignette', isBool, d.vignette, s),
     hand: field(o, 'hand', (x): x is Hand => oneOf(x, ['right', 'left'] as const), d.hand, s),
     drive: field(o, 'drive', isBool, d.drive, s),
+    online: field(o, 'online', isBool, d.online, s),
   }), d);
 }
 
@@ -396,7 +428,7 @@ export function validateProfile(raw: Record<string, unknown>, issues: Issue[], f
   ACADEMY_PIECES.forEach((piece, c) => {
     if (acad[c] === 127) owned[piece] = true;
   });
-  return {
+  const p: Profile = {
     pid: field(raw, 'pid', isPid, d.pid, issues),
     ni: field(raw, 'ni', (x): x is number => count(x, NAMES.length - 1), d.ni, issues),
     look: readLook(raw['look'], issues, d.look),
@@ -414,7 +446,18 @@ export function validateProfile(raw: Record<string, unknown>, issues: Issue[], f
     crownSeen: readCrowns(raw['crownSeen'], done, issues),
     fun: readPlaces(raw['fun'], issues),
     acad,
+    sk: raw['sk'] === undefined || raw['sk'] === null ? null : field(raw, 'sk', isStoredKey, null as string | null, issues),
+    teamPay: sub(raw['teamPay'], 'teamPay', issues, (o, s) => ({
+      day: field(o, 'day', isDay, -1, s),
+      n: Math.min(5, field(o, 'n', isWhole, 0, s)),
+    }), { day: -1, n: 0 }),
   };
+  // Online play without a usable key would only say "Connecting..." for ever: it is switched off (and listed).
+  if (p.settings.online && p.sk === null) {
+    p.settings.online = false;
+    issues.push('settings.online');
+  }
+  return p;
 }
 
 /** The district played in: one that exists and is open to this player (a closed one is Downtown). */

@@ -52,6 +52,11 @@ export class Core {
   layout: Layout = buildLayout(DOWNTOWN, null);
   /** Looking round a district that is not open yet (the 2D tour): no rivals, events, academy, building or jobs. */
   tour = false;
+  /**
+   * Visiting a build shared by code (online play, 0.8.0): a tour of its district with the build's
+   * blocks instead of the player's own, look only. Cleared whenever another district is shown.
+   */
+  visit: { code: string; maker: number } | null = null;
   /** The placed blocks of the district on show. */
   readonly grid = new BlockGrid();
   readonly blocked: BlockedFn;
@@ -77,6 +82,8 @@ export class Core {
   persist: () => void = () => undefined;
   /** Set by the HUD feature: a short message (HTML on desktop, a panel in VR). */
   toast: (text: string, seconds: number) => void = () => undefined;
+  /** Is the game hidden or the headset's view taken away (the page hidden, the session not visible)? Set by the game. */
+  hidden: () => boolean = () => typeof document !== 'undefined' && document.hidden;
   /** Set by the overlay feature: opens a menu page. */
   openOverlay: (o: Overlay) => void = () => undefined;
 
@@ -103,6 +110,7 @@ export class Core {
   setDistrict(index: number, tour: boolean): void {
     this.district = districtAt(index);
     this.tour = tour;
+    this.visit = null;
     const n = this.hasProfile ? this.profile.node : null;
     this.layout = buildLayout(this.district, n && !n.carry && n.d === this.district.index ? { x: n.x, y: n.y } : null);
     // The lanterns stand at fixed 2D spots: no block may hide one.

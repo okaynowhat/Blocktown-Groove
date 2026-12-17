@@ -57,7 +57,10 @@ describe('applySettingAction', () => {
     for (const id of ['set:posture:seated', 'set:move:smooth', 'set:turn:45', 'set:vignette:false', 'set:hand:left', 'set:drive:true']) {
       expect(applySettingAction(id, s)).toBe(true);
     }
-    expect(s).toEqual({ posture: 'seated', move: 'smooth', turn: 45, vignette: false, hand: 'left', drive: true });
+    // Online play (0.8.0) is not a settings action: it is switched on only through the notice for grown-ups.
+    expect(s).toEqual({ posture: 'seated', move: 'smooth', turn: 45, vignette: false, hand: 'left', drive: true, online: false });
+    expect(applySettingAction('set:online:true', s)).toBe(false);
+    expect(s.online).toBe(false);
     expect(applySettingAction('set:drive:false', s)).toBe(true);
     expect(s.drive).toBe(false);
     expect(applySettingAction('set:drive:yes', s)).toBe(false);

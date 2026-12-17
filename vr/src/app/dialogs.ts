@@ -6,7 +6,10 @@ import type { DialogModel } from '../ui/dialog';
 export type Overlay =
   | 'menu' | 'settings' | 'language' | 'break' | 'paused'
   | 'goals' | 'freeplay' | 'news' | 'profiles' | 'confirmDelete' | 'creator' | 'fee' | 'crown'
-  | 'driving' | 'driveWarn';
+  | 'driving' | 'driveWarn'
+  // Online play (0.8.0): the Online page, the notice for grown-ups, the code keypad, a leaderboard,
+  // a dance room, a shared build's code, a search and the choice between builds under one code.
+  | 'online' | 'onlineNotice' | 'keypad' | 'leaderboard' | 'room' | 'buildCode' | 'searching' | 'pickBuild' | 'visitAsk';
 
 export interface DialogContext {
   t(key: StringKey, ...args: (string | number)[]): string;
@@ -18,6 +21,8 @@ export interface DialogContext {
   inBattle: boolean;
   /** In a car (experimental driving): the cars cannot be put back from inside one. */
   driving?: boolean;
+  /** Online play is on for this player: the menu offers Go offline (two presses from the wrist: Menu, Go offline). */
+  online?: boolean;
 }
 
 /** The pause menu and its pages, as dialog models shared by the VR panel and the HTML overlay. */
@@ -37,6 +42,8 @@ export function overlayDialog(o: Overlay, c: DialogContext): DialogModel {
           { id: 'menu:goals', label: t('goals') },
           { id: 'menu:freeplay', label: t('freeplay') },
           { id: 'menu:profiles', label: t('switchP') },
+          { id: 'menu:online', label: t('online') },
+          ...(c.online ? [{ id: 'menu:offline', label: t('goOffline') }] : []),
           { id: 'menu:news', label: t('news') },
           { id: 'menu:exit', label: c.xr ? t('exitVr') : t('exitToStart') },
         ],
@@ -86,6 +93,15 @@ export function overlayDialog(o: Overlay, c: DialogContext): DialogModel {
     case 'fee':
     case 'crown':
     case 'driveWarn':
+    case 'online':
+    case 'onlineNotice':
+    case 'keypad':
+    case 'leaderboard':
+    case 'room':
+    case 'buildCode':
+    case 'searching':
+    case 'pickBuild':
+    case 'visitAsk':
       throw new Error(`the ${o} page is described by its feature`);
     case 'break':
       return {

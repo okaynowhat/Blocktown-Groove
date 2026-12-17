@@ -50,7 +50,7 @@ describe('parseSave', () => {
     ['{"fmt":"1"}', 'shape'],
     ['{"fmt":0}', 'shape'],
     ['{"fmt":1.5}', 'shape'],
-    ['{"fmt":7}', 'newer'],
+    ['{"fmt":8}', 'newer'],
   ])('refuses %s as %s', (text, reason) => {
     expect(parseSave(text, 'en')).toEqual({ kind: 'unreadable', reason });
   });
@@ -70,9 +70,9 @@ describe('parseSave', () => {
   });
 
   it('fills missing fields with defaults without calling them damaged', () => {
-    const r = parseSave('{"fmt":6}', 'et');
+    const r = parseSave('{"fmt":7}', 'et');
     expect(r).toEqual({ kind: 'ok', data: defaultSave('et'), issues: [], migrated: false });
-    const p = parseSave('{"fmt":6,"slots":[{},null,null]}', 'et');
+    const p = parseSave('{"fmt":7,"slots":[{},null,null]}', 'et');
     // Every field a new player has (a new player id is made for one that has none).
     expect(p.kind === 'ok' && p.data.slots[0]).toEqual({ ...newProfile(), pid: expect.any(Number) });
   });
@@ -94,7 +94,7 @@ describe('validateSave field checks', () => {
     expect(data.cur).toBe(0);
     expect(p.coins).toBe(0);
     expect(p.blocks).toBe(START_BLOCKS);
-    expect(p.settings).toEqual({ posture: 'seated', move: 'teleport', turn: 30, vignette: true, hand: 'left', drive: false });
+    expect(p.settings).toEqual({ posture: 'seated', move: 'teleport', turn: 30, vignette: true, hand: 'left', drive: false, online: false });
     expect(p.items.cap).toBe(false);
     expect(p.done.r1).toBe(true);
     expect(p.best.r1).toBe(0);
@@ -161,7 +161,7 @@ describe('migrating a 0.1.0 save (format 1)', () => {
     expect(r.data.cur).toBe(0);
     expect(r.data.slots[1]).toBeNull();
     // Every 0.1.0 setting kept; driving (0.6.0) is off, as for every save that never had it.
-    expect(p.settings).toEqual({ ...old.settings, drive: false });
+    expect(p.settings).toEqual({ ...old.settings, drive: false, online: false });
     expect(p.coins).toBe(old.coins);
     expect(p.blocks).toBe(old.blocks);
     expect(p.placed.down).toEqual(old.placed);
@@ -214,7 +214,7 @@ describe('SaveStore', () => {
 
   it('never touches a save from a newer version: no backup, no writes', () => {
     const st = new MemStorage();
-    const newer = '{"fmt":7,"coins":3}';
+    const newer = '{"fmt":8,"coins":3}';
     st.map.set(SAVE_KEY, newer);
     const store = new SaveStore(st, () => 9);
     const r = store.load('en');
@@ -599,7 +599,7 @@ describe('format 5: districts (0.5.0)', () => {
     expect(r.issues).toEqual([]);
     const old = JSON.parse(real);
     const p = r.data.slots[0]!;
-    expect(p.settings).toEqual({ ...old.slots[0].settings, drive: false });
+    expect(p.settings).toEqual({ ...old.slots[0].settings, drive: false, online: false });
     expect(p.placed).toMatchObject(old.slots[0].placed);
     expect(p.blocks).toBe(old.slots[0].blocks);
     expect(p.node).toEqual(old.slots[0].node);
@@ -680,5 +680,102 @@ describe('format 5: districts (0.5.0)', () => {
     const r = validateSave({ fmt: 4, slots: [{ crownSeen: true, done: { boss: true, sboss: true } }, null, null] }, 'en');
     expect(r.data.slots[0]!.crownSeen).toEqual({ ...Object.fromEntries(DISTRICT_IDS.map((id) => [id, false])), down: true, shore: true });
     expect(validateSave({ fmt: 5, slots: [{ crownSeen: { down: 1 } }, null, null] }, 'en').issues).toEqual(['slots.0.crownSeen.down']);
+  });
+});
+
+describe('format 7: online play (0.8.0)', () => {
+  const read = (name: string) => readFileSync(fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url)), 'utf8').trim();
+
+  it('converts a real 0.7.0 save (format 6) without loss, online play off and no key, keeping a backup first', () => {
+    const real = read('save-0.7.0.json');
+    const old = JSON.parse(real);
+    expect(old.fmt).toBe(6);
+    const r = parseSave(real, 'en');
+    expect(r.kind).toBe('ok');
+    if (r.kind !== 'ok') return;
+    expect(r.migrated).toBe(true);
+    expect(r.issues).toEqual([]);
+    expect(r.data.lang).toBe(old.lang);
+    for (const [i, o] of old.slots.entries()) {
+      const p = r.data.slots[i];
+      if (!o) {
+        expect(p).toBeNull();
+        continue;
+      }
+      expect(p).toEqual({ ...o, settings: { ...o.settings, online: false }, sk: null, teamPay: { day: -1, n: 0 } });
+    }
+    const st = new MemStorage();
+    st.map.set(SAVE_KEY, real);
+    const loaded = new SaveStore(st).load('en');
+    expect(loaded.migrated).toBe(true);
+    expect(loaded.backupKey).not.toBeNull();
+    expect(st.map.get(loaded.backupKey!)).toBe(real);
+  });
+
+  it('converts a real 0.6.0 save (format 5) with online play off and no key, too', () => {
+    const r = parseSave(read('save-0.6.0.json'), 'en');
+    expect(r.kind === 'ok' && r.migrated && r.data.slots.every((p) => !p || (p.settings.online === false && p.sk === null))).toBe(true);
+  });
+
+  it('keeps a player\'s switch and key; each player has their own', () => {
+    const s = defaultSave('en');
+    s.slots[0] = newProfile(1, 0);
+    s.slots[1] = newProfile(2, 1);
+    s.slots[0].settings.online = true;
+    s.slots[0].sk = 'b7e151628aed2a6abf7158809cf4f3c762e7160f38b4da56a784d9045190cfef';
+    const r = parseSave(JSON.stringify(s), 'en');
+    expect(r.kind === 'ok' && r.data.slots[0]?.settings.online && r.data.slots[0].sk === s.slots[0].sk).toBe(true);
+    expect(r.kind === 'ok' && r.data.slots[1]?.settings.online === false && r.data.slots[1].sk === null).toBe(true);
+    expect(r.kind === 'ok' && r.issues).toEqual([]);
+  });
+
+  it.each([
+    ['too short', 'abc'],
+    ['capitals', 'B7E151628AED2A6ABF7158809CF4F3C762E7160F38B4DA56A784D9045190CFEF'],
+    ['zero', '0'.repeat(64)],
+    ['the curve order', 'fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141'],
+    ['a number', 12345],
+    ['free text', '<script>'],
+  ])('drops a damaged key (%s) and says so; online play then makes a new one', (_name, sk) => {
+    const s = defaultSave('en');
+    s.slots[0] = newProfile(1, 0);
+    const raw = JSON.parse(JSON.stringify(s));
+    raw.slots[0].sk = sk;
+    const r = parseSave(JSON.stringify(raw), 'en');
+    expect(r.kind === 'ok' && r.data.slots[0]?.sk).toBeNull();
+    expect(r.kind === 'ok' && r.issues).toEqual(['slots.0.sk']);
+  });
+
+  it('a switch that is not true or false is off, and listed', () => {
+    const s = JSON.parse(JSON.stringify({ ...defaultSave('en'), slots: [newProfile(1, 0), null, null] }));
+    s.slots[0].settings.online = 'yes';
+    const r = parseSave(JSON.stringify(s), 'en');
+    expect(r.kind === 'ok' && r.data.slots[0]?.settings.online).toBe(false);
+    expect(r.kind === 'ok' && r.issues).toEqual(['slots.0.settings.online']);
+  });
+
+  it('deleting a player deletes their key with them', async () => {
+    const { deleteProfile } = await import('../../src/save/profiles');
+    const s = defaultSave('en');
+    s.slots[0] = newProfile(1, 0);
+    s.slots[1] = newProfile(2, 1);
+    s.slots[1].sk = 'b7e151628aed2a6abf7158809cf4f3c762e7160f38b4da56a784d9045190cfef';
+    deleteProfile(s, 1);
+    expect(JSON.stringify(s)).not.toContain('b7e151628aed');
+  });
+});
+
+describe('L2: online play without a key', () => {
+  it('is switched off on load and listed, so the player is never stuck on "Connecting..."', () => {
+    const s = JSON.parse(JSON.stringify({ ...defaultSave('en'), slots: [newProfile(1, 0), null, null] }));
+    s.slots[0].settings.online = true;
+    s.slots[0].sk = null;
+    const r = parseSave(JSON.stringify(s), 'en');
+    expect(r.kind === 'ok' && r.data.slots[0]?.settings.online).toBe(false);
+    expect(r.kind === 'ok' && r.issues).toEqual(['slots.0.settings.online']);
+    s.slots[0].sk = 'ab';
+    const r2 = parseSave(JSON.stringify(s), 'en');
+    expect(r2.kind === 'ok' && r2.data.slots[0]?.settings.online).toBe(false);
+    expect(r2.kind === 'ok' && r2.issues).toEqual(['slots.0.sk', 'slots.0.settings.online']);
   });
 });

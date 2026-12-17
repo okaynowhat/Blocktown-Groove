@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { Battle, type BattleResult } from '../game/battle';
+import { Battle, type BattleResult, type RoomTwist } from '../game/battle';
 import { findBattleSpot } from '../game/battleSpot';
 import type { Lane } from '../game/chart';
 import type { Judgement } from '../game/judge';
@@ -29,11 +29,11 @@ export class BattleFlow implements Feature {
   private guest: Figure | null = null;
   private mode: BattleMode = 'story';
   /** Called when a battle ends with its result applied (for the story and the HUD). */
-  onResult: (rival: RivalSpec, mode: BattleMode, r: BattleResult) => void = () => undefined;
-  /** Called when the battle is closed and play goes on. */
-  onClosed: () => void = () => undefined;
-  /** Whether a battle may start now (not during DJ Zone's event, which needs the plaza). */
-  canStart: () => boolean = () => true;
+  onResult: (rival: RivalSpec, mode: BattleMode, r: BattleResult, newBest: boolean) => void = () => undefined;
+  /** Called when the battle is closed and play goes on, with the kind of battle it was. */
+  onClosed: (mode: BattleMode) => void = () => undefined;
+  /** Whether a battle of this kind may start now (not during DJ Zone's event, which needs the plaza). */
+  canStart: (mode: BattleMode) => boolean = () => true;
 
   constructor(private readonly core: Core, private readonly cast: Cast) {
     this.battle = new Battle(core.audio, { t: (k, ...a) => core.t(k, ...a) });
@@ -52,9 +52,9 @@ export class BattleFlow implements Feature {
   }
 
   /** Starts a battle against a rival, laid out where there is room. Returns false if there is none. */
-  start(id: RivalId, mode: BattleMode): boolean {
+  start(id: RivalId, mode: BattleMode, room: RoomTwist = {}): boolean {
     const c = this.core;
-    if (c.modes.mode !== 'play' || !this.canStart()) return false;
+    if (c.modes.mode !== 'play' || !this.canStart(mode)) return false;
     const pads = c.xr ? VR_PADS : DESKTOP_PADS;
     const padDepth = Math.max(...pads.pads.map((p) => -p[2]));
     const spot = findBattleSpot(c.blocked, c.head.x, c.head.z, c.player.headYaw(), padDepth);
@@ -78,7 +78,7 @@ export class BattleFlow implements Feature {
       c.player.yaw = spot.yaw;
       c.player.pitch = 0;
     }
-    this.battle.start(this.rival, figure, c.head.x, c.head.z, spot.yaw, c.head.y, spot.track, c.xr ? 'xr' : 'desktop');
+    this.battle.start(this.rival, figure, c.head.x, c.head.z, spot.yaw, c.head.y, spot.track, c.xr ? 'xr' : 'desktop', room);
     return true;
   }
 
@@ -110,13 +110,14 @@ export class BattleFlow implements Feature {
     const rival = this.rival;
     if (!rival) return;
     const reward = applyBattleResult(this.core.profile, rival, this.mode, r.won, r.score, r.grade);
-    this.onResult(rival, this.mode, r);
+    this.onResult(rival, this.mode, r, reward.newBest);
     const lines: string[] = [];
     const t = (k: Parameters<Core['t']>[0], ...a: (string | number)[]) => this.core.t(k, ...a);
     if (reward.item) lines.unshift(t('gotItem', t(ITEM_NAME[reward.item])));
     if (reward.coins > 0) lines.push(t('coinsWon', reward.coins));
     if (reward.nodeBlock) lines.push(t('blockSent'));
-    if (reward.newBest && this.mode === 'free') lines.push(t('newBest'));
+    if (reward.newBest && this.mode !== 'story') lines.push(t('newBest'));
+    if (this.mode === 'room' && !this.core.profile.done[rival.id]) lines.push(t('roomVrFun'));
     this.battle.showResult(lines);
     this.core.persist();
   }
@@ -124,6 +125,7 @@ export class BattleFlow implements Feature {
   /** Ends the battle (after Continue, or when play ends) and sends the rival home. */
   close(): void {
     if (!this.battle.active) return;
+    const mode = this.mode;
     this.battle.close();
     if (this.who) this.cast.sendHome(this.who);
     this.guest?.dispose();
@@ -132,7 +134,7 @@ export class BattleFlow implements Feature {
     this.rival = null;
     if (this.core.modes.mode === 'battle') this.core.modes.to('play');
     this.core.desktop.clear();
-    this.onClosed();
+    this.onClosed(mode);
   }
 
   reset(): void {
@@ -159,6 +161,7 @@ export class BattleFlow implements Feature {
       this.close();
       return true;
     }
+    // A room's song starts only through the room (onlineFeature.ts), never from a button id.
     const m = /^battle:(story|free):(\w+)$/.exec(id);
     const rid = m?.[2];
     if (!m || !rid || !isRivalId(rid)) return false;

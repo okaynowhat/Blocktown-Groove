@@ -1,4 +1,5 @@
-// Builds the app into dist/: one hashed script plus index.html. With --dev, rebuilds on change and serves it.
+// Builds the app into dist/: one hashed script, the hashed online worker (signatures for online play,
+// src/net/worker.ts) and index.html. With --dev, rebuilds on change and serves it.
 import { build, context } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -18,7 +19,7 @@ const options = {
   minify: !dev,
   sourcemap: dev ? 'inline' : false,
   legalComments: 'eof',
-  define: { __VERSION__: JSON.stringify(version) },
+  define: { __VERSION__: JSON.stringify(version), __NET_WORKER__: '"net-worker.js"' },
   logLevel: 'warning',
   write: false,
 };
@@ -35,14 +36,25 @@ async function writeOutput(js) {
   return name;
 }
 
+/** The online worker: built first, so the app knows its hashed name. */
+async function buildWorker() {
+  const result = await build({ ...options, entryPoints: [join(root, 'src/net/worker.ts')], define: { __VERSION__: JSON.stringify(version) } });
+  const js = result.outputFiles[0].contents;
+  const name = dev ? 'net-worker.js' : `net-${createHash('sha256').update(js).digest('hex').slice(0, 10)}.js`;
+  await writeFile(join(dist, name), js);
+  return { name, size: js.length };
+}
+
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
+const worker = await buildWorker();
+options.define.__NET_WORKER__ = JSON.stringify(worker.name);
 
 if (!dev) {
   const result = await build(options);
   const js = result.outputFiles[0].contents;
   const name = await writeOutput(js);
-  console.log(`built dist/${name} (${(js.length / 1024).toFixed(0)} KiB) and dist/index.html, version ${version}`);
+  console.log(`built dist/${name} (${(js.length / 1024).toFixed(0)} KiB), dist/${worker.name} (${(worker.size / 1024).toFixed(0)} KiB) and dist/index.html, version ${version}`);
 } else {
   // Dev: esbuild writes dist/app.js on every change and serves dist/ (it waits for a rebuild to finish).
   const ctx = await context({ ...options, write: true, outfile: join(dist, 'app.js') });

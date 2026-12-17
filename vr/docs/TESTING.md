@@ -1,18 +1,18 @@
 # Testing
 
-How Blocktown Groove VR 0.7.0 is tested, what that proves, and what it cannot prove. The last section is a checklist for the first session on a real Meta Quest.
+How Blocktown Groove VR 0.8.0 is tested, what that proves, and what it cannot prove. The last section is a checklist for the first session on a real Meta Quest.
 
-Read this first (it is true of 0.7.0 as it was of every earlier release): everything automatic here runs on a desktop, in headless Chromium, and the VR part uses the IWER WebXR emulator (an emulated Quest 3 with Touch controllers). The app has never run on a real headset. A green test run says the logic and the code paths work. It says nothing about frame rate on a Quest 2, comfort, how far the pads are from a child's hands, how readable the text is, haptics, or audio delay. Those are what the device checklist is for.
+Read this first (it is true of 0.8.0 as it was of every earlier release): everything automatic here runs on a desktop, in headless Chromium, and the VR part uses the IWER WebXR emulator (an emulated Quest 3 with Touch controllers). The app has never run on a real headset. A green test run says the logic and the code paths work. It says nothing about frame rate on a Quest 2, comfort, how far the pads are from a child's hands, how readable the text is, haptics, or audio delay. Those are what the device checklist is for.
 
 ## 1. The test pyramid
 
 | Layer | Command | Count today | Runs in CI | What it proves |
 |---|---|---|---|---|
 | Typecheck | `npm run typecheck` | whole app and tests | yes | Strict TypeScript compiles; every Estonian string exists |
-| Unit tests | `npm test` | 2,628 tests in 29 files (0.7.0) | yes | Pure rules and data: the car motion model, the dark queue, the sit gate and the VR lock, the ten districts (maps, characters, story numbers, the events on foot, the calm battle twists, the number cards, the strings copied from 2D), the Block Academy (its rules, unlocks and rewards, the lesson text, the board's and the GO table's placement), the six places, timing, score, story, the event, deliveries, the shop, players, the mode machine, save, migration and two-tab handling, map, layout, collision, building, teleport arc, pad comfort and reach, panel placement, where a battle fits, strings, dialogs, panel layout |
+| Unit tests | `npm test` | 3,064 tests in 33 files (0.8.0) | yes | Pure rules and data: the car motion model, the dark queue, the sit gate and the VR lock, the ten districts (maps, characters, story numbers, the events on foot, the calm battle twists, the number cards, the strings copied from 2D), the Block Academy (its rules, unlocks and rewards, the lesson text, the board's and the GO table's placement), the six places, timing, score, story, the event, deliveries, the shop, players, the mode machine, save, migration and two-tab handling, map, layout, collision, building, teleport arc, pad comfort and reach, panel placement, where a battle fits, strings, dialogs, panel layout |
 | Parity tests | part of `npm test` (`map`, `chart`, `fixture`, `content`, `places`) | 45 tests plus the 76 scripted place steps, the 411 scripted academy steps and a few dozen more in `places.test.ts` and `academy.test.ts` (the live ones need `play.html`) | yes | The 3D city, the four charts, the characters, items, prices, palettes, event and delivery numbers, grade cuts, the music, the six places' rules and the Block Academy's rules and sounds, step by step, equal the 2D game's, through a committed snapshot and, when `play.html` is present, live |
-| End to end | `npm run e2e` | 584 checks (the whole run takes about an hour; 47 vehicle checks are skipped while driving in a headset is locked) | no | The built app loads and plays in a browser, desktop and emulated VR: the whole Downtown story, the six places and a Block Academy course, the event, deliveries, the shop, players, saves, a 0.1.0 migration and a 0.4.0 migration, and the story, event and delivery of each of the nine other districts, travel, tours and the node carried; it stays within draw call, triangle, CPU and texture upload budgets and makes no outside requests |
-| Device checklist | by hand | 56 steps, plus a separate "Before unlocking VR driving" protocol | no | Everything that depends on a real headset |
+| End to end | `npm run e2e` | 653 checks (the whole run takes about an hour; 47 vehicle checks are skipped while driving in a headset is locked) | no | The built app loads and plays in a browser, desktop and emulated VR: the whole Downtown story, the six places and a Block Academy course, the event, deliveries, the shop, players, saves, a 0.1.0 migration and a 0.4.0 migration, and the story, event and delivery of each of the nine other districts, travel, tours and the node carried; it stays within draw call, triangle, CPU and texture upload budgets and makes no outside requests |
+| Device checklist | by hand | 64 steps, plus a separate "Before unlocking VR driving" protocol | no | Everything that depends on a real headset |
 
 `npm run check` runs typecheck, unit tests and build. It is what CI runs.
 
@@ -41,6 +41,10 @@ Vitest, in `vr/test/unit/`. No configuration file: defaults apply. The per-file 
 | `academy.test.ts` | about 430 | The academy's data against the 2D game's (courses, answers and mini-games; the scam and fingerprint lists, with the fingerprints checked against SHA-256 from `node:crypto`); every lesson string and academy text equals the 2D one in both languages (a digest in the snapshot, and key by key against `play.html` when it is present); every lesson has its title, three story pages, a question, three answers and an explanation, and courses 2 to 6 a note for grown-ups; every one of the 411 scripted academy sessions in `vr/test/academyScenarios.mjs` replayed through `vr/src/game/academy.ts` and compared with what the 2D code did (step, wrong flag, sound, coins, lesson bits, pieces, mini-game state); the rules at the edges (course 1 open, the next course opening when the one before is finished, a lesson paid once and a piece once, the player's fee in the 2D queue); and the VR additions (the page before goes back one story page only; reading again keeps the mini-game, stores and pays nothing; one sound per press) |
 | `academyReach.test.ts` | about 12 | The board stands beside Professor Block in plain view from every standing spot, 1.6 to 1.9 m away, with Block beside it and not behind or in it; its bottom row stays above the GO table standing or seated (140 cm child); it is placed again only after the eye has moved 0.6 m; it does not close at the edge of where Professor Block offers it; every spot the table may take is within easy reach of a 140 cm child and not far below the eye; it is never put where a pointing hand is, nor in a wall; there is no table when nothing is open; a seated child's table is no lower than 0.6 m; no lesson page is longer than 50 words, and story pages no longer than 45, in either language |
 | `districts.test.ts` | not counted separately (many tests are run once per district) | The ten districts against the 2D game (all ten since 0.7.0; Professor Block is at Downtown, Frosty Harbour, Lightning Hills, Cloud Harbour, Volcano Valley, Coral Deep and Star Station, and Copycat Cody in every district but Sunset Shore): ids, names, spawns, flags and palettes in 2D order; each map tile for tile; everyone's place, look and outfit; Professor Block where 2D has him (not at Sunset Shore); a district opens with the previous crown and the boss wants four pieces; every piece's icon colour; the solid tile set; `districtStrings.ts` lists exactly the generator's keys and (with `play.html`) is word for word the 2D text in both languages; the spawn, the ferry landing and everyone's tile are open ground; Stylist Sky's mirror and Professor Block's board find a clear place in every district; arriving by ferry the player faces the longest clear way of eight, at least 6 m open; the places per district (the 2D `spotOn`) |
+| `nostr.test.ts` | not counted here | The cryptography of online play (0.8.0): the 2D `net.js` is an exact copy; SHA-256 against Node; the official BIP-340 vectors; signed events (a VR event passes the 2D check and a 2D event passes VR's; the id is the SHA-256 of the NIP-01 serialisation; any changed field fails; an `_ok` field is ignored; rubbish never throws); keys come only from `crypto.getRandomValues`, are not made without a secure source, and must be from 1 to the curve order minus one; two signatures of one event differ and both check |
+| `messages.test.ts` | not counted here | Every online message VR sends is the 2D message character for character; decoding agrees with the 2D game case by case (against the stored 2D outcomes, `online-parity.json`, and against `play.html` when it is present); VR is stricter in three stated ways (the right tags, a code that matches, VR's own cells checked); a room, step by step, as a 2D guest sees it; builds' footprint (at most 600 tiles); codes are five digits from the secure source |
+| `netPolicy.test.ts` | not counted here | The network policy and hostile input: the content security policy names the relays and nothing else; one socket gate and no other network API in any source file (the vendored module and the worker included); nothing opens with online play off, and `close()` shuts everything; relays come from the shipped list except `ws://` on localhost; every limit in ARCHITECTURE.md section 4 (flood, queue, big frames, rate limits, repeats, forged ids), rooms (12 others, no own or older state, a closed room page starts no song, two hosts warned), leaderboards (a forgery never hides a row, 4 unchecked a key, 400 keys), signature checks waiting, visited builds (at most 2,000 cells) and the review fixes (H1, M1 to M5, L1 to L7) |
+| `onlineStrings.test.ts` | not counted here | The 2D online strings copied by `scripts/make-online-strings.mjs` (the file lists exactly the generator's keys and, with `play.html`, is word for word the 2D text); VR's own lines exist in both languages, never hurry a child, say plainly what VR sends and never sends and that codes are not secret, say a lost connection calmly, and use no en or em dashes |
 | `twists.test.ts` | not counted here | The six calm battle twists (0.7.0): every rival of districts five to ten has its district's twist; Neon Night only dims the arrows to 70 percent and back, with an exact bound on the fastest change; Volcano Valley's warm tint is on two beats in eight, easing in and out, never darker than 60 percent in any colour; Cloud Harbour and Star Station arrows arrive exactly on their pad and upright; Cloud Harbour's sway is at most 6 cm and under 0.2 m/s sideways; Star Station is upright for the whole last 15 percent; the sand band and the bubbles are always beyond the pads by 0.35 m and inside the track, for every track length from 2 to 4 m; each bubble grows in from nothing and shrinks away; the world's embers and bubbles (`Drift`) never appear or vanish at more than a speck's size, all stand in the district, and their clock stops when they are not updated, with no jump after |
 | `huntCards.test.ts` | not counted here | The number cards (0.7.0 review): a player who walks round to the far side of a parcel still sees its number within three seconds (the card turns, yaw only, eased); a card turns only a small step a frame; the beam over a thing starts above its card in every numbered event; every card's bottom edge is at 2.05 m or higher; a card does not turn while the player is within 1 m; cards face the player at once after a teleport; Star Station's parcels are orange for a fee of 5 or more and brown below. It runs the real `HuntFeature` against a stand-in core |
 | `wording.test.ts` | not counted here | VR-own lines stay true for ten districts: the last goal line is right for all of them, no guide card promises a numbered academy course, no delivery host hurries the player before the job is taken, and the Estonian snacks use one word ("suupisted") |
@@ -163,6 +167,21 @@ Six parts (the names are the `E2E_PART` values). All in headless Chromium; `vr` 
 | `vrLock` | In the emulated headset with driving on the parked cars are scenery with the note and no button; A, X and the Drive actions do nothing (not seated, no warning, no fade, the car where it was); the stick held for 3 s moves no car and seats nobody; driving on a computer then Exit and Enter VR leaves the player on foot in the headset; if placing the player at a new spawn fails the view still comes back Also: a headset session that starts while a car is in use on screen (driving, and getting in) leaves the player on foot with no cockpit; "Play on screen" does nothing while the session is being requested; the travel fade still clears when the arrival move fails; and the draw call, triangle and frame budgets hold beside a car with the note open in Downtown and Frosty Harbour. |
 | `vr`, `vrRandom`, `vrBudgets` | Skipped while locked (47 checks in all): the observed sit gate, standing up, the dark stops, random input and the headset budgets |
 
+### The 0.8.0 checks (`vr/test/e2e/online.mjs`)
+
+`E2E_ONLY=online npm run e2e` runs only these; `E2E_PART=off`, `migrate`, `room`, `mixed`, `lb`, `drop`, `hostile` or `vr` picks one part. They run against a tiny Nostr relay on `127.0.0.1` (`vr/test/relay.mjs`; the app under `/online/` has its policy pointed at it). `run.mjs` wraps every page's WebSocket, records each construction and refuses any address but `127.0.0.1`, so no test can reach another host. Nothing ever connected to a public relay, and nothing ran on a real headset. The fake members and the hostile input are signed with the 2D game's own `net.js`.
+
+| Part | What it proves |
+|---|---|
+| `off` | Online play is off by default and no WebSocket is constructed; the shipped page's content security policy names only the three relays; switching it on needs the notice for grown-ups |
+| `migrate` | A real 0.7.0 save becomes format 7 with a backup, and online play is off |
+| `room` | Two VR players in one room: join by keypad, twist and team goal, emotes, the song started by the host, live scores, medals, rematch, leaving |
+| `mixed` | The real `../play.html` (a 2D player) and a VR player in one room, both ways, with scores both ways; leaderboards both ways; a build shared and visited VR to VR, VR to 2D and 2D to VR |
+| `lb` | Leaderboards per song |
+| `drop` | A relay that drops in the middle of a song: the song goes on and the board says so |
+| `hostile` | (Also, in the second round: rematch on a shorter song with either side hosting, with a 2D player and with VR, and the N4 and N5 flows; the local test hook has `refuseBattles` and `breakWorker`.) A flood of forged events, oversized frames, out-of-range values, the wrong kind, a forged id and two hosts: nothing changes on screen that should not |
+| `vr` (emulated) | The keypad, a full room of twelve, the room scoreboard and the VR budgets, and going offline in two presses from the wrist |
+
 ### The 0.7.0 checks (`vr/test/e2e/districts7.mjs`)
 
 `E2E_ONLY=districts7 npm run e2e` runs only these. `E2E_PART=story`, `vr`, `leak` or `calm` runs one part, and `E2E_DISTRICTS=4,7` runs only some of the six districts (indexes 4 to 9: Neon Night, Cloud Harbour, Desert Circuit, Volcano Valley, Coral Deep, Star Station; all six by default). Each check starts from a format 6 save of a player who has won every district before the one tested.
@@ -219,6 +238,7 @@ npm run e2e            # builds, then runs the browser checks; screenshots in te
 E2E_OUT=/tmp/shots npm run e2e   # send screenshots somewhere else
 E2E_ONLY=districts npm run e2e   # only the 0.5.0 checks (the others: downtown, places, academy, vehicles)
 E2E_ONLY=vehicles npm run e2e    # only the 0.6.0 checks; expect the three `skipped: VR driving locked` lines
+E2E_ONLY=online npm run e2e      # only the 0.8.0 checks, against a relay on 127.0.0.1; E2E_PART=off|migrate|room|mixed|lb|drop|hostile|vr picks one part
 E2E_ONLY=districts7 npm run e2e  # only the 0.7.0 checks; E2E_PART=story|vr|leak|calm picks a part, E2E_DISTRICTS=4,7 picks districts (indexes 4 to 9)
 E2E_PART=travel E2E_ONLY=districts npm run e2e   # one part: migrate, travel, story, panels, vr, vrTour
 ```
@@ -268,13 +288,15 @@ Neither runs the e2e tests (they need a browser and Playwright), so the budgets 
 - One end-to-end check, the notice board one, failed intermittently in an earlier release and has not recurred; its cause is not known.
 - Driving in a headset: the sit gate on real people (a chair, a squat, a deep bend, a handed-over headset), the cockpit frame, the 3 m/s limit, the ramps, the fades and the step turns. All of it is locked and unproven; the protocol is at the end of the checklist.
 - Driving on a computer has only been tried by automatic tests, not by people.
+- Online play on real relays and on a headset: the public relays (primal, ditto, coinos) have never been used by VR, only a test relay on the same computer, so rate limits, dropped connections, slow relays and what strangers send are untested. Also unchecked: whether the notice, the keypad, the lobby figures and the room scoreboard are readable and within reach, and frame rate in a room on a Quest 2.
+- Online play was never tried by a child. Whether a grown-up finds the notice clear, and whether "Codes are not secret" is understood, is for the first session.
 - The six new districts in a headset: Neon Night's dark sky and dimming arrows, the sand band, the spinning arrows, the embers and bubbles (a world bubble can pass through the head), the larger guide panel and its small maps, whether the event time factors suit a real child (they are distance maths only), and frame rate on a Quest 2. Everything in 0.7.0 was run only in software rendering and the emulator.
 - The Estonian of the new VR-own strings (taunts, hosts, delivery and event lines, twist hints, guide cards, What's new, the final line) is the build agent's translation, not read by a native speaker.
 - The feature modules `travelFeature.ts`, `huntFeature.ts` and `guidePanels.ts` have no unit tests of their own; the end-to-end `districts.mjs` covers them.
 
 ## 11. Device test checklist (first session on a real Quest)
 
-For a parent or helper: steps 1 to 18 take about 15 minutes, steps 19 to 22 (new in 0.2.0) about 6 more and steps 23 to 28 (new in 0.3.0) about 8 more and steps 29 to 34 (new in 0.4.0) about 9 more and steps 35 to 41 (new in 0.5.0) about 17 more step 42 (new in 0.6.0) about 2 more and steps 43 to 56 (new in 0.7.0) about 35 more, so do them in further sittings if the player is tired. Steps 35 and 36 can be done on a tour of a district that is not open yet. Steps 37 to 41 need the story played up to the district they use (Sunset Shore needs Downtown's boss beaten, Frosty Harbour the Shore's, Lightning Hills Frosty Harbour's); the app has no shortcut, so plan those for a later sitting. Steps 43 to 56 need the story played up to Neon Night and beyond (the districts after Lightning Hills open one at a time with each crown); step 43 can be done on a tour. Do them over several sittings. You need a Meta Quest 2 or newer with Touch controllers, a clear play space, and Wi-Fi. Nobody has done this yet, so any result is new information and every failure is useful. Stop at once if the player feels dizzy, sick or tired; the notes at the end are still valuable.
+For a parent or helper: steps 1 to 18 take about 15 minutes, steps 19 to 22 (new in 0.2.0) about 6 more and steps 23 to 28 (new in 0.3.0) about 8 more and steps 29 to 34 (new in 0.4.0) about 9 more and steps 35 to 41 (new in 0.5.0) about 17 more step 42 (new in 0.6.0) about 2 more and steps 43 to 56 (new in 0.7.0) about 35 more and steps 57 to 64 (new in 0.8.0) about 25 more (with a grown-up and two devices), so do them in further sittings if the player is tired. Steps 35 and 36 can be done on a tour of a district that is not open yet. Steps 37 to 41 need the story played up to the district they use (Sunset Shore needs Downtown's boss beaten, Frosty Harbour the Shore's, Lightning Hills Frosty Harbour's); the app has no shortcut, so plan those for a later sitting. Steps 43 to 56 need the story played up to Neon Night and beyond (the districts after Lightning Hills open one at a time with each crown); step 43 can be done on a tour. Do them over several sittings. You need a Meta Quest 2 or newer with Touch controllers, a clear play space, and Wi-Fi. Nobody has done this yet, so any result is new information and every failure is useful. Stop at once if the player feels dizzy, sick or tired; the notes at the end are still valuable.
 
 Address: https://okaynowhat.github.io/Blocktown-Groove/vr/
 
@@ -637,7 +659,55 @@ Keep "Sitting" for step 11 if the player will sit for the battle, or set it back
 - Pass: the embers or bubbles stop while the menu is open and go on from where they were with no jump.
 - If it fails, report: whether anything moved under the menu or jumped when it closed.
 
-### Before unlocking VR driving (a separate protocol, not part of the 56 steps)
+### 57. The notice for grown-ups and switching online play on (2 min, new in 0.8.0)
+
+- [ ] With a grown-up beside you: Menu, Online. Read the notice. Press "Not now", then open it again and press "A grown-up said yes". Real public relays are used from here on: they have never been used by VR before, so do this step and the next ones only with a grown-up and only with a throwaway player.
+- Pass: the whole notice and both buttons are on one panel and readable from where you stand, without scrolling or leaning; "Not now" connects nothing; after "A grown-up said yes" the page says it is connecting and then how many relays it reached.
+- If it fails, report: what could not be read, whether the lines made sense to the grown-up (the first line is the 2D game's wording), and the status line.
+
+### 58. The keypad (1.5 min, new in 0.8.0)
+
+- [ ] On the Online page choose "Dance room: join with a code" and enter a five-digit code with the pointer, standing, then sitting. Use the delete button once.
+- Pass: every digit is easy to hit, the entered code is large and clear, and the page says plainly that codes are not secret.
+- If it fails, report: standing or seated, which keys were hard to reach or hit, and anything unclear.
+
+### 59. The lobby figures and emotes (2 min, new in 0.8.0)
+
+- [ ] Create a dance room and, from a second device (another headset or a computer), join it with the code. Look at the lobby page on both; press the emote button a few times.
+- Pass: each member is shown as a figure in their own look with a preset name; the code and the host are clear; emotes show beside a name for a few seconds and then go; nothing moves or flashes.
+- If it fails, report: whether the figures and names were readable, and what was confusing.
+
+### 60. A room song and the scoreboard (3 min, new in 0.8.0)
+
+- [ ] As host choose a song you have beaten and each twist in turn (fast arrows, mirror, the steady dim) and start it. Dance one song with the second device dancing too.
+- Pass: the song starts on both at about the same time; the room scoreboard hangs to the left of the battle's own board, turned towards you, and is readable without turning your head far; it changes calmly (not more than every couple of seconds); the arrows in each twist are easy to read; the results show medals; the city's name labels are gone during the song.
+- If it fails, report: the scoreboard's place and readability, standing and seated, which twist was hard, the frame time with `?debug=1`, and any stutter.
+
+### 61. A room with a 2D player (3 min, new in 0.8.0)
+
+- [ ] Have a 2D player join the same room code from the 2D game (https://okaynowhat.github.io/Blocktown-Groove/), and dance together.
+- Pass: the 2D player appears in the lobby and on the scoreboard with the right look and name; scores both ways match; medals and the rematch work.
+- If it fails, report: what did not appear on which side.
+
+### 62. Go offline in two presses (1 min, new in 0.8.0)
+
+- [ ] While in a room, open the menu from the wrist and press "Go offline".
+- Pass: that is two presses in all; the room is left, the page says online play is off and nothing is sent, and the second device stops hearing from you (a member not heard from for 40 seconds leaves its list).
+- If it fails, report: how many presses it took, and whether anything stayed connected.
+
+### 63. A leaderboard (1.5 min, new in 0.8.0)
+
+- [ ] Online, Leaderboards. Look at a song's rows, turn to another song, and press "Send my best score".
+- Pass: rows show a preset name and a score each, up to eight; the page says when there are none; sending says it was sent.
+- If it fails, report: how long rows took to appear and what was unclear.
+
+### 64. Sharing a build, visiting it, and coming back (3 min, new in 0.8.0)
+
+- [ ] Place a few blocks. Online, "Share my build" and read the code. From the second device, visit that code. Read the question page, press "Go back" once, then do it again and press the visit button. Look round, then go home with the Online page's leave button.
+- Pass: the question page shows who shared it, in their look, with "Go back" highlighted; the visit shows the blocks (a look-only tour); you can come back to your own district; nothing was built or earned during the visit.
+- If it fails, report: whether the question page was clear, what the build looked like, and how coming back worked.
+
+### Before unlocking VR driving (a separate protocol, not part of the 64 steps)
 
 Do not do this as part of the checklist above. Driving in the headset is locked in 0.6.0 (`VR_DRIVING` is false), so it cannot be tried until someone builds a copy with the constant set to true for this test. It is run once, by an adult, to decide whether the constant may ever be set to true in a release.
 
@@ -717,3 +787,11 @@ Send back: the headset model, the Browser version, the player's age group and he
 | 54 Backup dive and frame rate | | |
 | 55 Block fill: numbers from behind | | |
 | 56 Embers and bubbles under the menu | | |
+| 57 Notice and switching on | | |
+| 58 The keypad | | |
+| 59 Lobby figures and emotes | | |
+| 60 A room song and the scoreboard | | |
+| 61 A room with a 2D player | | |
+| 62 Go offline in two presses | | |
+| 63 A leaderboard | | |
+| 64 Share a build, visit, come back | | |

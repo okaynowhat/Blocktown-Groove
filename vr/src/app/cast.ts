@@ -176,6 +176,12 @@ export class Cast implements Feature {
    * Idle bob, facing the player, labels, and the nearest character's talk panel. Not called
    * while a menu is open, so nothing moves under it (C9).
    */
+  /**
+   * Hides every name label (a dance room's song, 0.8.0: the room's own scoreboard is in view, and
+   * each label is a draw call, two in a headset).
+   */
+  hideLabels = false;
+
   update(now: number, showTalk: boolean): void {
     const head = this.core.head;
     let best: Character | null = null;
@@ -198,7 +204,7 @@ export class Cast implements Feature {
       }
       c.label.mesh.rotation.y = Math.atan2(head.x - c.home.x, head.z - c.home.z);
       // While the wardrobe is open its mirror's label is the only one, so none overlap it.
-      c.label.visible = !c.busy && here && d < LABEL_RANGE * LABEL_RANGE && this.quietTalk === null;
+      c.label.visible = !c.busy && here && d < LABEL_RANGE * LABEL_RANGE && this.quietTalk === null && !this.hideLabels;
     }
     if (this.shown && this.shown !== best) this.shown.talk.visible = false;
     this.shown = best;

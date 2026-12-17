@@ -39,6 +39,16 @@ import { TRAVEL_HOLD, TravelFeature } from './travelFeature';
 import { CarsFeature } from './carsFeature';
 import { HuntFeature } from './huntFeature';
 import { nameOf } from '../save/profiles';
+import { OnlineFeature } from './onlineFeature';
+import type { Cell } from '../net/messages';
+
+/** A trip to a build shared by code: its cells and who made it (online play). */
+interface VisitTrip {
+  cells: Cell[];
+  code: string;
+  maker: number;
+  fromTwoD: boolean;
+}
 
 /** Everything the game needs at startup that comes from the page. */
 export interface GameEnv {
@@ -81,6 +91,8 @@ export class Game {
   readonly hunt: HuntFeature;
   /** Driving (experimental, off unless switched on). */
   readonly cars: CarsFeature;
+  /** Online play (off unless a grown-up agreed): rooms, leaderboards, builds by code. */
+  readonly online: OnlineFeature;
   /** The slot of a player created this session who still chooses their look when play begins. */
   private lookPendingSlot: number | null = null;
   private readonly start: StartScreen;
@@ -90,7 +102,7 @@ export class Game {
   /** The district's city mesh (one draw call), replaced when another district is shown. */
   private city: Mesh;
   /** A trip to another district, waiting for the view to go dark (VR), and how long it has been dark. */
-  private trip: { index: number; tour: boolean; dark: number } | null = null;
+  private trip: { index: number; tour: boolean; dark: number; visit: VisitTrip | null } | null = null;
   /** Where the player arrives when placed: the district's spawn (play starts) or the ferry's landing (travel). */
   private arrival: 'spawn' | 'ferry' = 'spawn';
   /** How long the last district swap took (milliseconds), for the test hook. */
@@ -129,11 +141,12 @@ export class Game {
     this.travel = new TravelFeature(c, this.cast);
     this.hunt = new HuntFeature(c);
     this.cars = new CarsFeature(c, this.overlays, this.cast);
+    this.online = new OnlineFeature(c, this.overlays, this.battles);
     this.pointer = new Pointer(c, this.building, (out) => this.collectPanels(out), (id) => this.action(id),
       () => c.modes.mode === 'play' && !c.overlay && !this.locomotion.aimHand && c.modes.activity !== 'lesson' && c.modes.activity !== 'drive' && !c.tour);
     this.features = [
       this.overlays, this.huds, this.building, this.cars, this.locomotion, this.cast, this.node, this.battles,
-      this.story, this.zone, this.delivery, this.shop, this.profiles, this.places, this.academy, this.travel, this.hunt,
+      this.story, this.zone, this.delivery, this.shop, this.profiles, this.places, this.academy, this.travel, this.hunt, this.online,
     ];
 
     const look = c.district.look;
@@ -146,6 +159,9 @@ export class Game {
     c.scene.add(this.sky, this.city, this.drift.mesh, c.player.rig);
     this.wire();
     this.travel.go = (i, tour) => this.goTo(i, tour);
+    c.hidden = () => document.hidden || (this.session !== null && this.session.visibilityState !== 'visible');
+    this.online.visitBuild = (d, cells, maker, code, fromTwoD) => this.goTo(d, true, { cells, code, maker, fromTwoD });
+    this.online.goHome = () => this.goTo(this.core.profile.d, false);
     this.start = new StartScreen(env.startRoot, {
       t: (k, ...a) => c.t(k, ...a),
       lang: () => c.save.lang,
@@ -226,10 +242,12 @@ export class Game {
         + (this.delivery.running ? 2000 + (xr ? 0 : this.delivery.secondsLeft) : 0)
         // The lesson count is in the goal line, and passing a lesson at the coin cap changes nothing else.
         + (c.modes.activity === 'lesson' ? 3000 + this.academy.lessonsPassed : 0)
-        + (this.hunt.running ? 4000 + this.hunt.count * 100 + (xr ? 0 : this.hunt.secondsLeft) : 0);
+        + (this.hunt.running ? 4000 + this.hunt.count * 100 + (xr ? 0 : this.hunt.secondsLeft) : 0)
+        // In a dance room or on a visited build (online play) the goal line says so.
+        + (this.online.room ? 5000 : 0) + (c.visit ? 6000 : 0);
     };
-    // No battles (story or freeplay) while the event or a delivery runs.
-    this.battles.canStart = () => c.modes.activity === 'none';
+    // No battles (story or freeplay) while the event or a delivery runs; a room's song only in its room.
+    this.battles.canStart = (mode) => !this.refuseBattles && (mode === 'room' ? c.modes.activity === 'room' : c.modes.activity === 'none');
     // Leaving play (a battle starts, or back to the start screen) cancels any teleport aim,
     // so a stale arc can never fire once play resumes.
     c.modes.onMode = (to) => {
@@ -240,12 +258,13 @@ export class Game {
       this.node.redraw();
       this.huds.invalidate();
     };
-    this.battles.onResult = (rival, mode, r) => {
+    this.battles.onResult = (rival, mode, r, newBest) => {
       if (mode === 'story' && r.won) this.story.afterWin(rival);
+      this.online.onBattleResult(mode, rival.id, r, newBest);
     };
-    this.battles.onClosed = () => {
+    this.battles.onClosed = (mode) => {
       this.progressChanged();
-      this.story.showCrownIfDue();
+      if (!this.story.showCrownIfDue()) this.online.onBattleClosed(mode);
     };
     this.zone.onEnd = () => this.progressChanged();
     this.delivery.onEnd = () => this.progressChanged();
@@ -264,7 +283,7 @@ export class Game {
     if (c.modes.activity === 'key') return c.t('keyGoal');
     if (c.modes.activity === 'drive') return c.t('driveGoal');
     if (c.modes.activity === 'lesson') return c.t('acadGoal', this.academy.lessonsPassed);
-    return null;
+    return this.online.goalLine();
   }
 
   /** Something in the player's progress changed: characters, the node, the mirror and the HUD show it. */
@@ -625,34 +644,43 @@ export class Game {
    * fades out, the swap happens while it is dark behind the "Sailing to" panel, and it fades in
    * at the ferry's landing. Nothing starts meanwhile (the 'travel' activity).
    */
-  goTo(index: number, tour: boolean): void {
+  goTo(index: number, tour: boolean, visit: VisitTrip | null = null): void {
     const c = this.core;
     if (!c.modes.begin('travel')) return;
     if (!c.xr) {
-      this.arrive(index, tour);
+      this.arrive(index, tour, visit);
       this.placeAtSpawn();
       return;
     }
     // No teleport or walking carries over into the trip: a jump landing in the dark would fade
     // the view in early, and one landing after the swap would use the old district's ground.
     this.locomotion.reset();
-    this.trip = { index, tour, dark: 0 };
+    this.trip = { index, tour, dark: 0, visit };
     this.respawn = 'fade';
     this.travel.showSailing(index);
   }
 
   /** The swap itself: the district, the ferry's landing, the save, and a calm welcome. */
-  private arrive(index: number, tour: boolean): void {
+  private arrive(index: number, tour: boolean, visit: VisitTrip | null = null): void {
     const c = this.core;
+    const wasVisit = c.visit !== null;
     // Asked again on arrival: a district not open (any more) to this player is only toured.
     if (!tour && !districtOpen(c.profile.done, index)) tour = true;
-    this.showDistrict(index, tour);
+    // A visited build is shown as a tour of its district (and only if that district is open to this player).
+    if (visit && !districtOpen(c.profile.done, index)) visit = null;
+    this.showDistrict(index, tour || visit !== null);
+    if (visit) {
+      this.building.showVisit(visit.cells);
+      c.visit = { code: visit.code, maker: visit.maker };
+    }
     this.arrival = 'ferry';
-    if (!tour) c.profile.d = index;
+    if (!tour && !visit) c.profile.d = index;
     if (c.modes.activity === 'travel') c.modes.end();
     c.persist();
     this.progressChanged();
-    c.toast(tour ? c.t('tourObj', c.t(c.district.name)) : c.t('arrived', c.t(c.district.name)), 4);
+    if (visit) c.toast(`${c.t('visitingT', nameOf(visit.maker))}${visit.fromTwoD ? ` ${c.t('buildVrFlat')}` : ''}`, 5);
+    else if (wasVisit && !tour) c.toast(c.t('backHome'), 4);
+    else c.toast(tour ? c.t('tourObj', c.t(c.district.name)) : c.t('arrived', c.t(c.district.name)), 4);
     const t0 = performance.now();
     this.uploadShown();
     this.lastUploadMs = performance.now() - t0;
@@ -734,7 +762,7 @@ export class Game {
       trip.dark += dt;
       if (trip.dark < TRAVEL_HOLD) return;
       this.trip = null;
-      this.arrive(trip.index, trip.tour);
+      this.arrive(trip.index, trip.tour, trip.visit);
       this.travel.hideSailing();
     }
     const faded = this.respawn === 'fade';
@@ -840,6 +868,8 @@ export class Game {
   failSteps = false;
   /** The test hook can make placing the VR player at a new spawn fail, to check the respawn still gives the fade back. */
   failSpawn = false;
+  /** The test hook can make every battle refuse to start (as with no room to dance). */
+  refuseBattles = false;
   /** Head jumps seen in a lit view (for the test hook). */
   litJumps = 0;
 
@@ -855,11 +885,15 @@ export class Game {
     }
     c.player.headPosition(c.head);
     c.audio.update();
+    // Online play reads and sends every frame of play, menus open or not (it is closed on the start screen).
+    if (c.modes.mode !== 'start') this.online.update();
     if (c.modes.mode === 'play') this.cars.watchEyes(dt);
     if (c.modes.mode !== 'start') this.updatePlay(dt);
     // Under a menu the world stands still (C9): no bobbing, mirror or confetti.
     if (!c.overlay) {
       const playing = c.modes.mode === 'play' && c.modes.activity !== 'drive';
+      // A dance room's song keeps its budget room for the room's scoreboard: no name labels meanwhile.
+      this.cast.hideLabels = c.modes.mode === 'battle' && this.battles.currentMode === 'room';
       this.cast.update(time / 1000, playing);
       // Embers and bubbles stand still under a menu, the pause or the break reminder (C9).
       this.drift.update(dt);
@@ -1026,11 +1060,11 @@ export class Game {
   }
 
   /** Panels by name, for the test hook (tests aim controllers at their buttons). */
-  panelByName(name: 'vrDialog' | 'wrist' | 'node' | 'sam' | 'battle' | 'shop' | 'talk' | 'place' | 'board' | 'guide' | 'carOffer' | 'dash'): Panel {
+  panelByName(name: 'vrDialog' | 'wrist' | 'node' | 'sam' | 'battle' | 'shop' | 'talk' | 'place' | 'board' | 'guide' | 'carOffer' | 'dash' | 'roomBoard'): Panel {
     // Every district has rivals, and the first character is always its first rival.
     const first = this.cast.characters[0]!;
     const near = this.cast.near ?? first;
     const sam = this.cast.find('r1') ?? first;
-    return { vrDialog: this.overlays.vrPanel, wrist: this.huds.wrist, node: this.node.panel, sam: sam.talk, battle: this.battles.battle.panel, shop: this.shop.panel, talk: near.talk, place: this.places.panel, board: this.academy.board, guide: this.travel.panel, carOffer: this.cars.offer, dash: this.cars.dash }[name];
+    return { vrDialog: this.overlays.vrPanel, wrist: this.huds.wrist, node: this.node.panel, sam: sam.talk, battle: this.battles.battle.panel, shop: this.shop.panel, talk: near.talk, place: this.places.panel, board: this.academy.board, guide: this.travel.panel, carOffer: this.cars.offer, dash: this.cars.dash, roomBoard: this.online.board }[name];
   }
 }

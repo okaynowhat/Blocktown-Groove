@@ -35,6 +35,7 @@ the end.
 | 1.0.0-rc.11 | Release candidate 11 | Tenth district, Star Station, and academy Course 6 | Shipped |
 | 1.0.0-rc.12 | Release candidate 12 | Bitcoin ideas in ordinary play: the player's node, delivery fees, the coin limit | Shipped |
 | 1.0.0-rc.13 | Release candidate 13 | Six places in Downtown, the halving festival and node neighbours | Shipped |
+| 1.0.0-rc.14 | Release candidate 14 | Security fix: the game's signature check could be skipped by a dishonest relay | Shipped |
 | 1.0.0 | Stable | Promote the release candidate once it has been played on a PS4 Pro | Open: needs the console |
 
 Sizes are relative: small is about a day of focused work, medium two to three, large four or more.

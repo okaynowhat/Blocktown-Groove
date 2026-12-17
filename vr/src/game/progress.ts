@@ -15,7 +15,8 @@ export function addCoins(p: Profile, n: number): void {
   p.coins = Math.min(COIN_CAP, p.coins + n);
 }
 
-export type BattleMode = 'story' | 'free';
+/** 'room': a song in an online dance room (0.8.0), with the 2D room's rewards (see applyBattleResult). */
+export type BattleMode = 'story' | 'free' | 'room';
 
 export interface BattleReward {
   coins: number;
@@ -33,6 +34,18 @@ export interface BattleReward {
  * and a node block for grade B or better.
  */
 export function applyBattleResult(p: Profile, rival: RivalSpec, mode: BattleMode, won: boolean, score: number, grade: Grade): BattleReward {
+  if (mode === 'room') {
+    // A room song (the 2D updateBattle for mode 'room'): the best score counts only on a song this
+    // player has beaten in the story, and so does the node block for grade B or better (2D sends it
+    // for any song; VR pays nothing on a song the player has not opened, so a room cannot be used to
+    // farm). No coins and no pieces; the room's team goal pays its own coins.
+    const open = p.done[rival.id];
+    const best = open && score > p.best[rival.id];
+    if (best) p.best[rival.id] = score;
+    const nodeBlock = open && GRADE_ORDER.indexOf(grade) >= GRADE_ORDER.indexOf(FREEPLAY_NODE_GRADE);
+    if (nodeBlock) addPending(p.node, 1);
+    return { coins: 0, item: null, newBest: best, nodeBlock };
+  }
   const newBest = score > p.best[rival.id];
   if (newBest) p.best[rival.id] = score;
   if (mode === 'free') {

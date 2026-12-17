@@ -31,6 +31,21 @@ export interface BattleText {
 
 type Phase = 'off' | 'playing' | 'result';
 
+/** The arrows of a room's "fast arrows" twist: the 2D speeds, 430 against 270 pixels a second. */
+export const ROOM_FAST = 430 / 270;
+
+/**
+ * A dance room's twist (0.8.0; the 2D room `m`): fast arrows (a shorter, steady lead, never a jump),
+ * mirrored lanes (the chart's lanes swapped left for right, as the 2D game does), or fading arrows
+ * (in VR only a slight steady dimming, see BattleView.setDim). `hints` are shown before the first arrow.
+ */
+export interface RoomTwist {
+  fast?: boolean;
+  mirror?: boolean;
+  dim?: boolean;
+  hints?: readonly StringKey[];
+}
+
 const local = new Vector3();
 
 /** Districts five to ten: the 2D hint, or VR's own where the 2D one speaks of flashing or shaking. */
@@ -58,6 +73,11 @@ export function twistHints(r: RivalSpec): StringKey[] {
 export class Battle {
   readonly group = new Group();
   readonly view = new BattleView();
+  /**
+   * Beside the score board, to its left and turned towards the player: where a dance room's own
+   * scoreboard hangs during a room song (online play). Placed with the board when a battle starts.
+   */
+  readonly side = new Group();
   private readonly hud = new BattleHud();
   /** The score board; it shows the result and its Continue button at the end. */
   readonly panel = this.hud.board;
@@ -83,7 +103,7 @@ export class Battle {
   private readonly inside = [[false, false, false, false], [false, false, false, false]];
 
   constructor(private readonly audio: AudioEngine, private readonly text: BattleText) {
-    this.group.add(this.view.group, this.hud.group);
+    this.group.add(this.view.group, this.hud.group, this.side);
     this.group.visible = false;
   }
 
@@ -100,6 +120,11 @@ export class Battle {
     return this.audio.heardTime() - this.t0;
   }
 
+  /** The score so far (a dance room shares it while the song plays). */
+  get currentScore(): number {
+    return this.score?.score ?? 0;
+  }
+
   /** Upcoming notes for the test hook. */
   notes(): readonly { t: number; lane: number; state: number }[] {
     return this.score?.notes ?? [];
@@ -109,15 +134,17 @@ export class Battle {
    * Starts a battle in front of the player: (x, z) is where they stand, yaw where they face,
    * headY their eye height. trackLength is the free distance ahead for the rival and arrows.
    */
-  start(rival: RivalSpec, figure: Figure, x: number, z: number, yaw: number, headY: number, trackLength: number, mode: 'xr' | 'desktop'): void {
-    const chart = generateChart(rival);
+  start(rival: RivalSpec, figure: Figure, x: number, z: number, yaw: number, headY: number, trackLength: number, mode: 'xr' | 'desktop', room: RoomTwist = {}): void {
+    // The 2D mirror twist: lane = 3 - lane (play.html startBattle), so scores stay comparable.
+    const chart = room.mirror ? generateChart(rival).map((n) => ({ t: n.t, lane: (3 - n.lane) as Lane })) : generateChart(rival);
     this.rivalName = rival.name;
     this.mode = mode;
     this.score = newBattleScore(chart, rival.diff);
     this.layout = padLayout(mode, headY, trackLength);
-    this.speed = trackLength / LEAD;
+    this.speed = (trackLength / LEAD) * (room.fast ? ROOM_FAST : 1);
     this.end = battleEndTime(chart);
     this.view.build(this.layout, chart.length, rival.gust, rival.twist);
+    if (room.dim) this.view.setDim(0.85);
     this.adj = rival.adj;
     this.fast = 1;
     this.view.colorArrows(this.score.notes);
@@ -129,6 +156,9 @@ export class Battle {
     // About 2 m away and just above the line of sight, clear of the arrows below it.
     this.hud.group.position.set(0, headY + 0.3, -2);
     this.hud.group.rotation.set(-0.15, 0, 0);
+    // Left of the board, its near edge clear of it from the player's eye, and turned to face them.
+    this.side.position.set(-1.3, headY + 0.3, -2);
+    this.side.rotation.set(0, Math.atan2(1.3, 2), 0);
     figure.group.position.set(0, 0, far - 0.7);
     figure.group.rotation.set(0, 0, 0);
     this.group.add(figure.group);
@@ -141,7 +171,7 @@ export class Battle {
     this.result = null;
     this.audio.setMusic('battle');
     for (const h of this.inside) h.fill(false);
-    this.twists = twistHints(rival);
+    this.twists = [...twistHints(rival), ...(room.hints ?? [])];
     this.hud.prepare((k, ...a) => this.text.t(k, ...a), mode === 'xr', this.twists);
   }
 
