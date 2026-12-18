@@ -63,7 +63,8 @@ Performance
 ### Tests
 
 - New unit test file `test/unit/access.test.ts` (settings pages, calm mode, arrows without colour, one-touch double arrows, captions, seated reach at every lift, the pinch and the palm), a real 0.8.0 save fixture, and a new end-to-end file `test/e2e/access.mjs`: `E2E_ONLY=access`, with `E2E_PART=desktop|vr|hands|alloc`.
-- 3,191 unit tests and 720 end-to-end checks pass on a clean install, run on the final code; 47 more end-to-end checks for driving in a headset are skipped, with a printed line, while it is locked.
+- The unit tests' time limit is raised from 5 to 30 seconds (`vitest.config.mjs`): three long tests timed out on the release build machine, which stopped the first release attempt. No assertion changed.
+- 3,192 unit tests and 720 end-to-end checks pass on a clean install, run on the final code; 47 more end-to-end checks for driving in a headset are skipped, with a printed line, while it is locked.
 
 ## [0.8.0] - 2026-12-17
 
