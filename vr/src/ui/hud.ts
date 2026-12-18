@@ -18,6 +18,8 @@ export class DesktopHud {
   private readonly menuBtn: HTMLButtonElement;
   private readonly carry: HTMLElement;
   private toastUntil = 0;
+  private readonly captionEl: HTMLElement;
+  private captionUntil = 0;
   private last = '';
 
   /** Called when the Menu button is clicked. */
@@ -30,11 +32,13 @@ export class DesktopHud {
       <button type="button" class="hud-menu"></button>
       <div class="crosshair" aria-hidden="true"></div>
       <div class="hud-toast" role="status" hidden></div>
+      <div class="hud-caption" role="status" hidden></div>
       <ul class="hud-hints"></ul>
       <pre class="hud-debug" hidden></pre>`;
     this.stats = root.querySelector('.hud-stats')!;
     this.hints = root.querySelector('.hud-hints')!;
     this.toastEl = root.querySelector('.hud-toast')!;
+    this.captionEl = root.querySelector('.hud-caption')!;
     this.debugEl = root.querySelector('.hud-debug')!;
     this.menuBtn = root.querySelector('.hud-menu')!;
     this.carry = root.querySelector('.hud-carry')!;
@@ -82,8 +86,18 @@ export class DesktopHud {
     this.toastUntil = performance.now() + seconds * 1000;
   }
 
+  /** A caption for a sound (0.9.0), at the bottom middle of the screen, apart from the toasts. */
+  /** A caption for a sound; in a battle at the bottom right, away from the arrows' lanes (C44). */
+  caption(text: string, seconds: number, side = false): void {
+    this.captionEl.textContent = text;
+    this.captionEl.classList.toggle('side', side);
+    this.captionEl.hidden = false;
+    this.captionUntil = performance.now() + seconds * 1000;
+  }
+
   update(): void {
     if (!this.toastEl.hidden && performance.now() > this.toastUntil) this.toastEl.hidden = true;
+    if (!this.captionEl.hidden && performance.now() > this.captionUntil) this.captionEl.hidden = true;
   }
 
   setDebug(text: string | null): void {

@@ -1,9 +1,9 @@
-import { Group, Vector3 } from 'three';
+import { Group, Mesh, Vector3, type Object3D } from 'three';
 import type { AudioEngine } from '../audio/audio';
 import type { Figure } from '../world/figure';
 import { LANE_NAMES, adjSpeed, easeSpeed, generateChart, type Lane } from './chart';
 import {
-  battleEndTime, gradeOf, isWin, newBattleScore, pressLane, sweepMisses, type BattleScore, type Grade, type Judgement,
+  battleEndTime, gradeOf, isWin, newBattleScore, pressLane, pressPair, sweepMisses, type BattleScore, type Grade, type Judgement,
 } from './judge';
 import type { RivalSpec, Twist } from './rivals';
 import { BattleHud } from './battleHud';
@@ -44,9 +44,65 @@ export interface RoomTwist {
   mirror?: boolean;
   dim?: boolean;
   hints?: readonly StringKey[];
+  /** High-contrast arrows (the player's setting, 0.9.0): white arrows, told apart by direction. */
+  contrast?: boolean;
+}
+
+/**
+ * Calm battles (0.9.0): calm mode takes away what a battle only shows, never what it asks of the
+ * player. A district's visual twist (Neon Night's dimming, Cloud Harbour's sway, Desert Circuit's
+ * sand band, Volcano Valley's tint, Coral Deep's bubbles, Star Station's spin) and Frosty Harbour's
+ * snow are off. What changes the play stays, so a score means the same with or without it and in a
+ * shared room every player plays the same song: Lightning Hills' arrows that speed up with the
+ * combo, and a room's fast or mirrored arrows (calmRoom). The chart is the same.
+ */
+export function calmRival(r: RivalSpec): RivalSpec {
+  return { ...r, twist: null, gust: false };
+}
+
+/** A room twist's hints that only describe its dimming (taken away by calm battles). */
+export const DIM_HINTS: readonly StringKey[] = ['mod3', 'roomVrFade'];
+
+/**
+ * A room's twist in a calm battle: its dimming is off (a visual effect) and so are the hints that
+ * describe it; fast and mirrored arrows stay, with their hints, so the hints shown are exactly the
+ * twists this player has.
+ */
+export function calmRoom(room: RoomTwist): RoomTwist {
+  return { ...room, dim: false, hints: (room.hints ?? []).filter((k) => !DIM_HINTS.includes(k)) };
 }
 
 const local = new Vector3();
+
+/** The score board stands this far ahead of where the battle started (metres). */
+export const HUD_DIST = 2;
+/** The gap left between the score board and a panel beside it, as seen from the eye (degrees). */
+export const SIDE_GAP_DEG = 2;
+
+/**
+ * How far to the side (metres) a panel `sideHalf` wide (half its width) stands beside a score board
+ * `boardHalf` wide, both HUD_DIST ahead, so that seen from the eye (the panel turned to face it)
+ * its near edge stays SIDE_GAP_DEG clear of the board's edge, at every text size.
+ */
+export function sideX(boardHalf: number, sideHalf: number, dist = HUD_DIST): number {
+  const edge = Math.atan2(boardHalf, dist) + (SIDE_GAP_DEG * Math.PI) / 180;
+  let x = boardHalf;
+  for (let i = 0; i < 400; i++) {
+    if (Math.atan2(x, dist) - Math.atan2(sideHalf, Math.hypot(x, dist)) >= edge) return x;
+    x += 0.01;
+  }
+  return x;
+}
+
+/** Half the width (metres, as grown by the text size) of the widest panel in a group (0 if none). */
+function widestHalf(g: Object3D): number {
+  let w = 0;
+  for (const o of g.children) {
+    const geo = (o as Mesh).geometry as { parameters?: { width?: number } } | undefined;
+    if (o instanceof Mesh && geo?.parameters?.width) w = Math.max(w, geo.parameters.width * o.scale.x);
+  }
+  return w / 2;
+}
 
 /** Districts five to ten: the 2D hint, or VR's own where the 2D one speaks of flashing or shaking. */
 const TWIST_HINT: Readonly<Record<Twist, StringKey>> = {
@@ -78,7 +134,9 @@ export class Battle {
    * scoreboard hangs during a room song (online play). Placed with the board when a battle starts.
    */
   readonly side = new Group();
-  private readonly hud = new BattleHud();
+  /** The same on the right of the score board: where a caption for a sound shows in a battle (0.9.0). */
+  readonly sideRight = new Group();
+  readonly hud = new BattleHud();
   /** The score board; it shows the result and its Continue button at the end. */
   readonly panel = this.hud.board;
   private phase: Phase = 'off';
@@ -103,7 +161,7 @@ export class Battle {
   private readonly inside = [[false, false, false, false], [false, false, false, false]];
 
   constructor(private readonly audio: AudioEngine, private readonly text: BattleText) {
-    this.group.add(this.view.group, this.hud.group, this.side);
+    this.group.add(this.view.group, this.hud.group, this.side, this.sideRight);
     this.group.visible = false;
   }
 
@@ -145,6 +203,7 @@ export class Battle {
     this.end = battleEndTime(chart);
     this.view.build(this.layout, chart.length, rival.gust, rival.twist);
     if (room.dim) this.view.setDim(0.85);
+    this.view.contrast = !!room.contrast;
     this.adj = rival.adj;
     this.fast = 1;
     this.view.colorArrows(this.score.notes);
@@ -154,11 +213,10 @@ export class Battle {
     this.view.group.visible = true;
     const far = (this.layout.pads[1]?.z ?? -0.4) - trackLength;
     // About 2 m away and just above the line of sight, clear of the arrows below it.
-    this.hud.group.position.set(0, headY + 0.3, -2);
+    this.hud.group.position.set(0, headY + 0.3, -HUD_DIST);
     this.hud.group.rotation.set(-0.15, 0, 0);
-    // Left of the board, its near edge clear of it from the player's eye, and turned to face them.
-    this.side.position.set(-1.3, headY + 0.3, -2);
-    this.side.rotation.set(0, Math.atan2(1.3, 2), 0);
+    this.sideY = headY + 0.3;
+    this.layoutSides();
     figure.group.position.set(0, 0, far - 0.7);
     figure.group.rotation.set(0, 0, 0);
     this.group.add(figure.group);
@@ -166,6 +224,7 @@ export class Battle {
     // Times are in heard time, so a note lands when its beat is heard.
     this.t0 = this.audio.nextBarStart(1.2);
     this.phase = 'playing';
+    this.pairGrace.lane = -1;
     this.rivalNext = 0;
     this.feedback = null;
     this.result = null;
@@ -181,10 +240,14 @@ export class Battle {
     return (this.layout?.pads ?? []).map((p) => this.group.localToWorld(p.clone()));
   }
 
+  /** One-handed play: a double arrow counts with one touch (set by the caller before start). */
+  oneHand = false;
+  private readonly pairGrace = { lane: -1, t: Number.NEGATIVE_INFINITY };
+
   /** A pad was hit (key, or controller touch). Returns the judgement for haptics. */
   press(lane: Lane): Judgement {
     if (this.phase !== 'playing' || !this.score) return 'empty';
-    const j = pressLane(this.score, lane, this.time());
+    const j = this.oneHand ? pressPair(this.score, lane, this.time(), this.pairGrace) : pressLane(this.score, lane, this.time());
     if (j === 'perfect' || j === 'good') {
       this.view.glow(lane);
       this.audio.sfx('hit');
@@ -223,8 +286,26 @@ export class Battle {
   }
 
   /** Advances the battle. Returns the result once, on the frame the song ends. */
+  private sideY = 1.5;
+
+  /**
+   * Beside the score board, left (a dance room's scoreboard) and right (a caption): each clear of
+   * the board from the player's eye and turned to face them, from the sizes they have now (a text
+   * size can change in a battle's menu, a caption can come and go).
+   */
+  layoutSides(): void {
+    const board = this.hud.board.worldBox().w / 2;
+    const l = sideX(board, widestHalf(this.side));
+    const r = sideX(board, widestHalf(this.sideRight));
+    this.side.position.set(-l, this.sideY, -HUD_DIST);
+    this.side.rotation.set(0, Math.atan2(l, HUD_DIST), 0);
+    this.sideRight.position.set(r, this.sideY, -HUD_DIST);
+    this.sideRight.rotation.set(0, -Math.atan2(r, HUD_DIST), 0);
+  }
+
   update(dt: number, figure: Figure): BattleResult | null {
     if (this.phase !== 'playing' || !this.score) return null;
+    this.layoutSides();
     const t = this.time();
     if (sweepMisses(this.score, t) > 0) {
       this.audio.sfx('miss');

@@ -8,6 +8,13 @@ export interface PanelSize {
   pxPerM: number;
   /** The furthest distance it is normally read from (metres). */
   distanceM: number;
+  /**
+   * The most it grows with the text size, when less than the largest size (1.4): for a panel fixed
+   * to something (the pizza box's lid). Where a world panel is placed, its Placer (placement.ts) may
+   * also hold it smaller, for that eye and that spot, so that its text never looks smaller than at
+   * 100 percent and it stays clear of walls and characters (test/unit/placementScale.test.ts).
+   */
+  maxScale?: number;
 }
 
 export const PANEL_SIZES = {
@@ -20,7 +27,8 @@ export const PANEL_SIZES = {
   toast: { widthM: 1.4, heightM: 0.42, pxPerM: 700, distanceM: 1.7 },
   label: { widthM: 0.9, heightM: 0.18, pxPerM: 500, distanceM: 4 },
   zone: { widthM: 1.0, heightM: 0.4, pxPerM: 500, distanceM: 2.5 },
-  lid: { widthM: 0.26, heightM: 0.13, pxPerM: 600, distanceM: 0.5 },
+  // The pizza box's own lid: it keeps its size at every text size.
+  lid: { widthM: 0.26, heightM: 0.13, pxPerM: 600, distanceM: 0.5, maxScale: 1 },
   // Read from up to hypot(NEAR_MAX, SHOP_SIDE, PANEL_DROP) = 1.94 m (placement.ts).
   // Tall enough for two rows of tabs and the academy tab's six pieces.
   shop: { widthM: 1.5, heightM: 1.55, pxPerM: 800, distanceM: 1.95 },
@@ -37,6 +45,9 @@ export const PANEL_SIZES = {
   // A dance room's scoreboard in a battle (online play): beside the score board, 1.3 m to the left
   // and 2 m ahead of where the battle started (Battle.side), so read from about 2.4 m.
   roomBoard: { widthM: 0.8, heightM: 0.8, pxPerM: 700, distanceM: 2.4 },
+  // A caption for a sound (0.9.0): in a battle on the right of the score board, as far as the room
+  // board on the left (2.4 m); elsewhere 1.5 m ahead and well below the eye, under any toast.
+  caption: { widthM: 1.1, heightM: 0.2, pxPerM: 700, distanceM: 2.4 },
 } as const satisfies Record<string, PanelSize>;
 
 /**
@@ -45,6 +56,9 @@ export const PANEL_SIZES = {
  * more texels than a Quest 2 shows pixels at that size.
  */
 export const BOARD_TEX_SCALE = 0.75;
+
+/** How much larger every panel is drawn for each text size (0.9.0): normal, large, extra large. */
+export const TEXT_SCALES = [1, 1.2, 1.4] as const;
 
 /** Smallest button a pointer ray held by a child should have to hit: its smaller side, in degrees. */
 export const MIN_TARGET_DEG = 3;

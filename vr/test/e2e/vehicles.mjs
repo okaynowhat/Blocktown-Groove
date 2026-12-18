@@ -156,7 +156,7 @@ export async function vehicleTests(h) {
     check('with driving off, E where a car would stand does nothing (no car, no warning, no move)',
       after.overlay === null && after.activity === 'none' && after.drive.phase === 'none' && after.head.x === before.x && after.head.z === before.z);
     await menu(page, 'menu:news');
-    // Every page of What's new, from the first (0.7.0's districts) to the last.
+    // Every page of What's new, from the first (0.9.0 and 0.8.0 since 0.9.0) to the last.
     let news = await page.textContent('.dialog-box');
     for (let k = 0; k < 4 && !(await page.isDisabled('[data-id="news:page:1"]')); k++) {
       await page.click('[data-id="news:page:1"]');
@@ -173,6 +173,9 @@ export async function vehicleTests(h) {
     await sleep(200);
     await resume(page);
     await menu(page, 'menu:news');
+    // Since 0.9.0 the first page is 0.9.0 and 0.8.0, the second 0.7.0's districts, the third the driving lines.
+    await page.click('[data-id="news:page:1"]');
+    await sleep(200);
     await page.click('[data-id="news:page:1"]');
     await sleep(200);
     const newsOn = await page.textContent('.dialog-box');

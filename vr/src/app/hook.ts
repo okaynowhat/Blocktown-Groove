@@ -9,6 +9,8 @@ import type { Overlay } from './dialogs';
 import { panelSeen } from './placement';
 import type { Game } from './game';
 import { BREAK_MINUTES } from './overlays';
+import { Panel } from '../ui/panel';
+import { SKY_RADIUS } from '../world/sky';
 
 /**
  * The automated-test hook (window.__btg), exposed only with ?debug=1, on localhost or on file
@@ -34,6 +36,13 @@ function localHook(g: Game): Record<string, unknown> {
     /** Makes every battle refuse to start (as if there were no room to dance anywhere), or allows them again. */
     refuseBattles: (on: boolean) => {
       g.refuseBattles = on;
+    },
+    /** Shows a caption (as a sound would), to check where it goes and that it stays put. */
+    caption: (key: 'capWin' | 'capMiss' | 'capCoin' | 'capBlock' | 'capStart') => g.captions.show(key),
+    /** Watches for slow frames (the lower-detail hint), which is off on this machine by default. */
+    speedHint: (on: boolean) => {
+      g.speedHint = on;
+      g.slowHinted = false;
     },
     /** Online play: the signing worker fails, as if it had crashed. */
     breakWorker: () => g.online.breakWorker(),
@@ -153,6 +162,33 @@ function readHook(g: Game): Record<string, unknown> {
   return {
     /** Online play: whether it is on, the connections, the room, the leaderboard and a visit (never the key). */
     online: () => g.online.snapshot(),
+    /** Accessibility, lower detail and hand tracking (0.9.0): what the settings changed in the world. */
+    access: () => {
+      const hand = (h: 'left' | 'right') => {
+        const x = c.controllers.hands[h];
+        return { isHand: x.isHand, pinch: x.pinch.state.down, palmUp: x.palmUp, connected: c.controllers.connected(h) };
+      };
+      const fog = c.scene.fog as { far?: number } | null;
+      return {
+        settingsPage: g.overlays.settingsPage, textScale: Panel.scale, volume: c.audio.level,
+        caption: g.captions.panel.visible ? g.captions.last : null, captionInBattle: g.captions.panel.mesh.parent === g.battles.battle.sideRight,
+        captionDesktop: document.querySelector('.hud-caption:not([hidden])')?.textContent ?? null,
+        floatingWrist: g.huds.floating, wristVisible: g.huds.wrist.visible, wristOn: ((w) => w === c.controllers.hands.left.grip ? 'left' : w === c.controllers.hands.right.grip ? 'right' : w === c.scene ? 'world' : null)(g.huds.wrist.mesh.parent),
+        usingHands: c.controllers.usingHands, handsSeen: c.controllers.handsSeen, left: hand('left'), right: hand('right'),
+        carry: c.hasProfile ? c.carryHand() : null, rigY: c.player.rig.position.y, seatLift: c.player.seatLift,
+        fogFar: fog?.far ?? null, figureRange: g.cast.figureRange, labelRange: g.cast.labelRange,
+        drift: g.drift.mesh.visible, frameScale: g.frameScale, slowHinted: g.slowHinted,
+        track: g.battles.battle.view.extras(),
+        sides: {
+          board: g.battles.battle.hud.board.worldBox().w / 2, right: g.battles.battle.sideRight.position.x, left: -g.battles.battle.side.position.x,
+          caption: g.captions.panel.worldBox().w / 2, room: g.online.board.worldBox().w / 2,
+        },
+        floatShown: g.huds.floatShown, toastText: g.huds.toastText, toasts: g.huds.toasts,
+        academyBoard: g.academy.open ? { y: g.academy.board.mesh.position.y, h: g.academy.board.worldBox().h, scale: g.academy.board.mesh.scale.x } : null, handBreak: c.handBreak, carried: g.delivery.carriedAt(),
+        handDots: c.controllers.dots.visible, leftTracked: c.controllers.hands.left.tracked, rightTracked: c.controllers.hands.right.tracked,
+        sky: { r: SKY_RADIUS * g.sky.scale.x, far: c.player.camera.far, visible: g.sky.visible, clouds: g.sky.getObjectByName('clouds')?.visible ?? false, stars: g.sky.getObjectByName('stars')?.visible ?? false },
+      };
+    },
     snapshot: () => {
       const p = c.hasProfile ? c.profile : null;
       return {
@@ -274,12 +310,12 @@ function readHook(g: Game): Record<string, unknown> {
     /** Whether the open place panel is in plain view: nothing solid under or in front of it. */
     placePanelSeen: () => {
       const m = g.places.panel.mesh;
-      return panelSeen(c.head, { x: m.position.x, y: m.position.y, z: m.position.z, yaw: m.rotation.y, pitch: 0 }, g.places.panel.widthM / 2, c.solidAt);
+      return panelSeen(c.head, { x: m.position.x, y: m.position.y, z: m.position.z, yaw: m.rotation.y, pitch: 0 }, g.places.panel.worldBox().w / 2, c.solidAt);
     },
     /** The academy board in plain view from the eye (map solids), and the distance to it. */
     boardSeen: () => {
       const m = g.academy.board.mesh;
-      const seen = panelSeen(c.head, { x: m.position.x, y: m.position.y, z: m.position.z, yaw: m.rotation.y, pitch: 0 }, g.academy.board.widthM / 2, c.solidAt);
+      const seen = panelSeen(c.head, { x: m.position.x, y: m.position.y, z: m.position.z, yaw: m.rotation.y, pitch: 0 }, g.academy.board.worldBox().w / 2, c.solidAt);
       return { seen, dist: Math.hypot(m.position.x - c.head.x, m.position.y - c.head.y, m.position.z - c.head.z) };
     },
     /** The academy's GO button in the VR reference space, so a test can press it with a controller. */

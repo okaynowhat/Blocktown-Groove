@@ -1,4 +1,4 @@
-import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
+import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry, Vector3 } from 'three';
 import { makeRng, type Rng } from '../core/rng';
 import {
   ARRIVE_RADIUS, applyDelivered, deliveryTime, destinationWorld, payFee, pickDestination, type Destination,
@@ -8,7 +8,6 @@ import type { StringKey } from '../i18n/strings';
 import type { Spot2d } from '../game/rivals';
 import { Panel } from '../ui/panel';
 import { PANEL_SIZES } from '../ui/panelSizes';
-import type { Handedness } from '../xr/controllers';
 import type { Character, Talk } from './cast';
 import type { Core, Feature } from './core';
 import type { Overlays } from './overlays';
@@ -52,7 +51,8 @@ const TEXTS: readonly DeliveryText[] = [
 export class DeliveryFeature implements Feature {
   private readonly marker = new Group();
   private readonly box = new Group();
-  private readonly lid = new Panel(PANEL_SIZES.lid.widthM, PANEL_SIZES.lid.heightM, PANEL_SIZES.lid.pxPerM);
+  // The lid is the box's own top: it keeps its size at every text size (its seconds are 0.5 m from the eye).
+  private readonly lid = new Panel(PANEL_SIZES.lid.widthM, PANEL_SIZES.lid.heightM, PANEL_SIZES.lid.pxPerM, { maxScale: PANEL_SIZES.lid.maxScale });
   private dest: Destination | null = null;
   private target = { x: 0, z: 0 };
   private left = 0;
@@ -91,6 +91,13 @@ export class DeliveryFeature implements Feature {
   /** Test hook only: shortens the time left, so a late delivery can be tested quickly. */
   setSecondsLeft(s: number): void {
     if (this.dest) this.left = Math.min(this.left, s);
+  }
+
+  /** Where the box is in the world and what holds it (for the test hook), or null when it is not shown. */
+  carriedAt(): { x: number; y: number; z: number; on: string } | null {
+    if (!this.box.visible || !this.box.parent) return null;
+    const v = this.box.getWorldPosition(new Vector3());
+    return { x: v.x, y: v.y, z: v.z, on: this.box.parent.name || this.box.parent.type };
   }
 
   /** The pizza box is in the off hand (VR only). */
@@ -172,10 +179,12 @@ export class DeliveryFeature implements Feature {
       this.box.visible = false;
       return;
     }
-    const off: Handedness = c.profile.settings.hand === 'right' ? 'left' : 'right';
-    const grip = c.controllers.hands[off].grip;
+    const carry = c.carryHand();
+    const grip = c.controllers.hands[carry.hand].grip;
     if (this.box.parent !== grip) grip.add(this.box);
-    this.box.position.set(0, 0.04, -0.12);
+    // Under the controller when it is also the pointing hand (one-handed play), clear of the ray.
+    if (carry.under) this.box.position.set(0, -0.08, 0.04);
+    else this.box.position.set(0, 0.04, -0.12);
     this.box.visible = true;
   }
 

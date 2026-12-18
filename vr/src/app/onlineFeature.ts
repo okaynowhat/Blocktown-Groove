@@ -4,7 +4,7 @@ import { addCoins } from '../game/progress';
 import { Room, TEAM_COINS, teamPaid, teamPayLeft } from '../game/room';
 import { visitCells } from '../game/visit';
 import type { BattleMode } from '../game/progress';
-import type { BattleResult, RoomTwist } from '../game/battle';
+import { DIM_HINTS, type BattleResult, type RoomTwist } from '../game/battle';
 import type { StringKey } from '../i18n/strings';
 import { RelayClient, SocketGate, type Inbound } from '../net/client';
 import { KeyedChecks, type Candidate } from '../net/checks';
@@ -506,7 +506,7 @@ export class OnlineFeature implements Feature {
     // Checked before anything in the room changes: never from a battle, and never twice.
     if (!r || this.core.modes.mode !== 'play' || r.st === 'play') return false;
     this.overlays.resume();
-    const hints: StringKey[] = r.m === 1 ? ['mod1'] : r.m === 2 ? ['mod2'] : r.m === 3 ? ['mod3', 'roomVrFade'] : [];
+    const hints: StringKey[] = r.m === 1 ? ['mod1'] : r.m === 2 ? ['mod2'] : r.m === 3 ? [...DIM_HINTS] : [];
     const twist: RoomTwist = { fast: r.m === 1, mirror: r.m === 2, dim: r.m === 3, hints };
     this.boardKey = '';
     if (!this.battles.start(CHARTS[r.c]!.id, 'room', twist)) {

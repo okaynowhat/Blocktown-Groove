@@ -34,6 +34,86 @@ export const NODE_DROP = 0.1;
 export const NODE_HALF = 0.55;
 export const NODE_TOP = 1.8;
 
+/**
+ * A panel's size in the world (metres), grown by the text size (Panel.worldBox). Placement given a
+ * Box fits every pose it tries (fitPose) before checking it is clear; given a plain number (half a
+ * width) it only does the layout maths, as before 0.9.0's text sizes.
+ */
+export interface Box {
+  readonly w: number;
+  readonly h: number;
+}
+type Size = number | Box;
+
+/**
+ * The largest a panel may look, across or up and down (degrees). The wardrobe at its nearest
+ * (1.55 m tall at 0.9 m from the eye, 81 degrees) was the largest before text sizes; at 80 it moves
+ * back by 2 cm, and a larger text size moves a panel back instead of letting it grow past this.
+ */
+export const MAX_PANEL_DEG = 80;
+/** A panel's top edge is never more than this far above the eye's level (degrees). */
+export const MAX_TOP_DEG = 35;
+/** A panel's bottom edge is never lower than this above the floor (metres). */
+export const FLOOR_CLEAR = 0.3;
+
+const TAN_HALF_MAX = Math.tan(((MAX_PANEL_DEG / 2) * Math.PI) / 180);
+const TAN_TOP = Math.tan((MAX_TOP_DEG * Math.PI) / 180);
+
+/**
+ * Keeps a panel of this size comfortable where it stands. Its top may be no more than MAX_TOP_DEG
+ * above eye level: it is lowered first, as far as the floor allows (its bottom stays at least
+ * FLOOR_CLEAR above the floor, the only hard limit, and it is raised to that if needed). Only then,
+ * if it is still too tall or looks larger than MAX_PANEL_DEG, it is moved straight away from the
+ * eye. Lowering before moving back keeps larger text larger for a short child (review N1). Faces it
+ * to the eye. Never moves a panel nearer.
+ */
+export function fitPose(eye: Eye, out: Pose, box: Box): Pose {
+  const dx = out.x - eye.x;
+  const dz = out.z - eye.z;
+  const d = Math.hypot(dx, dz);
+  const lowest = FLOOR_CLEAR + box.h / 2;
+  const topAllowed = eye.y + d * TAN_TOP - box.h / 2;
+  out.y = Math.max(lowest, Math.min(out.y, topAllowed));
+  const need = Math.max(Math.max(box.w, box.h) / 2 / TAN_HALF_MAX, (out.y + box.h / 2 - eye.y) / TAN_TOP);
+  if (d < need) {
+    const k = d > 1e-6 ? need / d : 0;
+    out.x = d > 1e-6 ? eye.x + dx * k : eye.x;
+    out.z = d > 1e-6 ? eye.z + dz * k : eye.z - need;
+  }
+  return face(out, eye);
+}
+
+const halfOf = (s: Size): number => (typeof s === 'number' ? s : s.w / 2);
+
+/**
+ * What the last placement call found (no allocation): whether the pose it left in `out` passed every
+ * check (clear of solids, in plain view, not behind the character it belongs to), and on which side
+ * of the character it went (1 or -1 as asked first, 0 between). Placer reads it.
+ */
+export const fitResult = { ok: true, side: 1 as 1 | -1 | 0 };
+
+/** A character's footprint as the panels see it (metres): a panel never stands behind it. */
+export const CHARACTER_RADIUS = 0.35;
+
+/**
+ * Whether a panel stands behind a character as seen from the eye: further away than the character,
+ * with the character standing in front of the panel's face (her direction within the panel's width
+ * from the eye). A panel nearer than the character, or beside her with at most an edge behind her
+ * (as when the player stands right next to her), is fine.
+ */
+export function behindCharacter(eye: Eye, p: Pose, halfWidth: number, at: { x: number; z: number }): boolean {
+  const dc = Math.hypot(at.x - eye.x, at.z - eye.z);
+  const dp = Math.hypot(p.x - eye.x, p.z - eye.z);
+  if (dp <= dc + CHARACTER_RADIUS * 0.5) return false;
+  let diff = Math.atan2(at.x - eye.x, at.z - eye.z) - Math.atan2(p.x - eye.x, p.z - eye.z);
+  diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+  return Math.abs(diff) < Math.atan2(halfWidth, dp);
+}
+/** Faces the panel to the eye, first fitting it when its size is known. */
+function settle(out: Pose, eye: Eye, s: Size): Pose {
+  return typeof s === 'number' ? face(out, eye) : fitPose(eye, out, s);
+}
+
 /** Faces a panel at (x, y, z) towards the eye, with a tilt matching the height difference. */
 function face(out: Pose, eye: Eye): Pose {
   const dx = eye.x - out.x;
@@ -74,11 +154,29 @@ export function panelClear(p: Pose, halfWidth: number, solid: (x: number, z: num
  * A panel beside a character on the open side: offset by `side`, else by -side, else straight
  * between the player and the character (when something solid is on both sides).
  */
-export function openSidePose(eye: Eye, at: { x: number; z: number }, side: number, halfWidth: number,
-  solid: (x: number, z: number) => boolean, out: Pose): Pose {
-  if (panelClear(nearPose(eye, at, side, out), halfWidth, solid)) return out;
-  if (panelClear(nearPose(eye, at, -side, out), halfWidth, solid)) return out;
-  return nearPose(eye, at, 0, out);
+export function openSidePose(eye: Eye, at: { x: number; z: number }, side: number, size: Size,
+  solid: (x: number, z: number) => boolean, out: Pose, prefer: 1 | -1 = 1): Pose {
+  const halfWidth = halfOf(size);
+  // Given a Box (the game), a pose must also be in plain view and not behind the character.
+  const sized = typeof size !== 'number';
+  for (const k of RIGHT_LEFT) {
+    const sign = (k * prefer) as 1 | -1;
+    settle(nearPose(eye, at, side * sign, out), eye, size);
+    if (sideGood(eye, out, halfWidth, solid, sized, at)) {
+      fitResult.ok = true;
+      fitResult.side = sign;
+      return out;
+    }
+  }
+  settle(nearPose(eye, at, 0, out), eye, size);
+  fitResult.ok = !sized || sideGood(eye, out, halfWidth, solid, sized, at);
+  fitResult.side = 0;
+  return out;
+}
+
+/** Clear of solids, and (with a Box) in plain view and not behind the character. */
+function sideGood(eye: Eye, out: Pose, halfWidth: number, solid: (x: number, z: number) => boolean, sized: boolean, at: { x: number; z: number }): boolean {
+  return panelClear(out, halfWidth, solid) && (!sized || (panelSeen(eye, out, halfWidth, solid) && !behindCharacter(eye, out, halfWidth, at)));
 }
 
 /**
@@ -87,8 +185,9 @@ export function openSidePose(eye: Eye, at: { x: number; z: number }, side: numbe
  * the eye, a little to the side of the line to the car, turning further round the player until it
  * is clear of `solid` (which must include the cars).
  */
-export function carPanelPose(eye: Eye, car: { x: number; z: number }, halfWidth: number,
+export function carPanelPose(eye: Eye, car: { x: number; z: number }, size: Size,
   solid: (x: number, z: number) => boolean, out: Pose): Pose {
+  const halfWidth = halfOf(size);
   const towards = Math.atan2(car.x - eye.x, car.z - eye.z);
   // From straight towards the car, turning further to either side until the panel is clear.
   for (const [dist, turn] of CAR_PANEL_SPOTS) {
@@ -97,15 +196,21 @@ export function carPanelPose(eye: Eye, car: { x: number; z: number }, halfWidth:
       out.x = eye.x + Math.sin(a) * dist;
       out.z = eye.z + Math.cos(a) * dist;
       out.y = eye.y - PANEL_DROP;
-      face(out, eye);
-      if (panelClear(out, halfWidth, solid)) return out;
+      settle(out, eye, size);
+      if (panelClear(out, halfWidth, solid) && (typeof size === 'number' || panelSeen(eye, out, halfWidth, solid))) {
+        fitResult.ok = true;
+        return out;
+      }
     }
   }
-  // Boxed in: straight ahead of the car's direction, as close as is comfortable.
+  // Boxed in: straight ahead of the car's direction, as close as is comfortable (not checked: a
+  // placement with a Box reports it, and Placer then tries a smaller size).
   out.x = eye.x + Math.sin(towards) * 0.8;
   out.z = eye.z + Math.cos(towards) * 0.8;
   out.y = eye.y - PANEL_DROP;
-  return face(out, eye);
+  settle(out, eye, size);
+  fitResult.ok = typeof size === 'number' || (panelClear(out, halfWidth, solid) && panelSeen(eye, out, halfWidth, solid));
+  return out;
 }
 
 /** Right, then left (kept here so placing the car's panel every frame allocates nothing). */
@@ -122,7 +227,8 @@ const CAR_PANEL_SPOTS: readonly (readonly [number, number])[] = [
  * so the machine never blocks the view of it.
  * panelHalfWidth is half the panel's width.
  */
-export function nodePose(eye: Eye, node: { x: number; z: number }, panelHalfWidth: number, out: Pose): Pose {
+export function nodePose(eye: Eye, node: { x: number; z: number }, size: Size, out: Pose): Pose {
+  const panelHalfWidth = halfOf(size);
   const dx = node.x - eye.x;
   const dz = node.z - eye.z;
   const d = Math.hypot(dx, dz) || 1;
@@ -137,7 +243,22 @@ export function nodePose(eye: Eye, node: { x: number; z: number }, panelHalfWidt
   out.x = eye.x + Math.sin(a) * dist;
   out.y = eye.y - NODE_DROP;
   out.z = eye.z + Math.cos(a) * dist;
-  return face(out, eye);
+  fitResult.ok = true;
+  return settle(out, eye, size);
+}
+
+/**
+ * A panel placed once in front of the head (a menu, a toast, a caption): `distance` ahead along the
+ * head's yaw and `dy` above the eye, fitted to its size (fitPose) and upright.
+ */
+export function inFrontPose(eye: Eye, headYaw: number, distance: number, dy: number, box: Box, out: Pose): Pose {
+  out.x = eye.x - Math.sin(headYaw) * distance;
+  out.y = eye.y + dy;
+  out.z = eye.z - Math.cos(headYaw) * distance;
+  fitPose(eye, out, box);
+  out.pitch = 0;
+  fitResult.ok = true;
+  return out;
 }
 
 /** The event board stands this far above eye level, so the floor ring stays in view below it. */
@@ -149,11 +270,12 @@ export const BOARD_MAX_ANGLE = (70 * Math.PI) / 180;
  * DJ Zone's countdown board: placed once `dist` metres in front of the head (by its yaw only),
  * upright and a little above eye level, then left where it is, like a menu (C11).
  */
-export function boardPose(eye: Eye, headYaw: number, dist: number, out: Pose): Pose {
+export function boardPose(eye: Eye, headYaw: number, dist: number, out: Pose, box?: Box): Pose {
   out.x = eye.x - Math.sin(headYaw) * dist;
   out.y = eye.y + BOARD_RISE;
   out.z = eye.z - Math.cos(headYaw) * dist;
-  face(out, eye);
+  settle(out, eye, box ?? 0);
+  fitResult.ok = true;
   out.pitch = 0;
   return out;
 }
@@ -213,7 +335,8 @@ const PROP_TURNS = [0, 0.26, -0.26, 0.52, -0.52, 0.79, -0.79, 1.05, -1.05, 1.31,
  * Like the node's panel, it never stands in or behind the prop. Returns whether a clear pose was
  * found (if none is, the widest turn to the right is used).
  */
-export function propPose(eye: Eye, at: { x: number; z: number }, halfWidth: number, solid: (x: number, z: number) => boolean, out: Pose): boolean {
+export function propPose(eye: Eye, at: { x: number; z: number }, size: Size, solid: (x: number, z: number) => boolean, out: Pose): boolean {
+  const halfWidth = halfOf(size);
   const base = Math.atan2(at.x - eye.x, at.z - eye.z);
   for (const turn of PROP_TURNS) {
     for (const dist of PROP_DISTS) {
@@ -221,28 +344,32 @@ export function propPose(eye: Eye, at: { x: number; z: number }, halfWidth: numb
       out.x = eye.x + Math.sin(a) * dist;
       out.y = eye.y - PANEL_DROP;
       out.z = eye.z + Math.cos(a) * dist;
-      face(out, eye);
-      if (panelSeen(eye, out, halfWidth, solid)) return true;
+      settle(out, eye, size);
+      if (panelSeen(eye, out, halfWidth, solid)) return (fitResult.ok = true);
     }
   }
   const a = base - Math.PI / 2;
   out.x = eye.x + Math.sin(a) * PROP_DISTS[0];
   out.y = eye.y - PANEL_DROP;
   out.z = eye.z + Math.cos(a) * PROP_DISTS[0];
-  face(out, eye);
-  return false;
+  settle(out, eye, size);
+  return (fitResult.ok = false);
 }
 
 /**
  * A place's panel: beside a keeper on the open side (like the wardrobe) when that is in plain
  * view; otherwise, and always beside a solid prop, turned until it is (propPose).
  */
-export function placePose(eye: Eye, at: { x: number; z: number }, halfWidth: number, keeper: boolean, solid: (x: number, z: number) => boolean, out: Pose): Pose {
+export function placePose(eye: Eye, at: { x: number; z: number }, size: Size, keeper: boolean, solid: (x: number, z: number) => boolean, out: Pose, prefer: 1 | -1 = 1): Pose {
   if (keeper) {
-    openSidePose(eye, at, SHOP_SIDE, halfWidth, solid, out);
-    if (panelSeen(eye, out, halfWidth, solid)) return out;
+    openSidePose(eye, at, SHOP_SIDE, size, solid, out, prefer);
+    if (panelSeen(eye, out, halfOf(size), solid) && (typeof size === 'number' || fitResult.ok)) {
+      fitResult.ok = true;
+      return out;
+    }
   }
-  propPose(eye, at, halfWidth, solid, out);
+  propPose(eye, at, size, solid, out);
+  fitResult.side = 0;
   return out;
 }
 
@@ -268,7 +395,8 @@ const CLASS_TURN_MAX = 2.4;
  * right-hand side first, then the left, turning further step by step. Returns false if no pose was
  * clear; `out` then holds the first one tried.
  */
-export function classroomPose(eye: Eye, keeper: { x: number; z: number }, halfWidth: number, solid: (x: number, z: number) => boolean, out: Pose): boolean {
+export function classroomPose(eye: Eye, keeper: { x: number; z: number }, size: Size, solid: (x: number, z: number) => boolean, out: Pose): boolean {
+  const halfWidth = halfOf(size);
   const solidOrKeeper = (x: number, z: number) => solid(x, z) || Math.hypot(x - keeper.x, z - keeper.z) < KEEPER_RADIUS;
   const dk = Math.max(0.3, Math.hypot(keeper.x - eye.x, keeper.z - eye.z));
   const base = Math.atan2(keeper.x - eye.x, keeper.z - eye.z);
@@ -278,19 +406,19 @@ export function classroomPose(eye: Eye, keeper: { x: number; z: number }, halfWi
     out.x = eye.x + Math.sin(a) * dist;
     out.y = eye.y - CLASS_DROP;
     out.z = eye.z + Math.cos(a) * dist;
-    face(out, eye);
+    settle(out, eye, size);
   };
   for (const dist of CLASS_DISTS) {
     const min = Math.atan2(halfWidth, dist) + keeperHalf + CLASS_GAP;
     for (let turn = min; turn <= CLASS_TURN_MAX; turn += CLASS_TURN_STEP) {
       for (const side of [-1, 1]) {
         at(side * turn, dist);
-        if (panelSeen(eye, out, halfWidth, solidOrKeeper)) return true;
+        if (panelSeen(eye, out, halfWidth, solidOrKeeper)) return (fitResult.ok = true);
       }
     }
   }
   at(-(Math.atan2(halfWidth, CLASS_DISTS[0]) + keeperHalf + CLASS_GAP), CLASS_DISTS[0]);
-  return false;
+  return (fitResult.ok = false);
 }
 
 /** Whether the board should be placed again: the eye walked or teleported away from where it was placed. */
@@ -361,3 +489,91 @@ function tableClear(x: number, z: number, fx: number, fz: number, solid: (x: num
   return true;
 }
 const TABLE_CORNERS = [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
+
+// ---------- one panel's placement over time: its text size, its side, its eye height ----------
+
+/** A placement: given the eye, the panel's size and the side to try first, leaves a pose and fitResult. */
+export type PlaceFn = (eye: Eye, box: Box, prefer: 1 | -1, out: Pose) => void;
+
+/** The eye height a panel is fitted from changes only when the eye moves up or down by more than this (metres). */
+export const EYE_LATCH = 0.15;
+/** Text sizes are stepped down by this when a panel does not fit at the size asked for. */
+export const SCALE_STEP = 0.05;
+/** A panel held smaller than asked tries the asked size again once the player has moved this far (metres). */
+export const RETRY_MOVE = 0.5;
+
+/**
+ * One panel's placement, frame after frame (or once). It fits the panel at the text size asked for
+ * when that passes every check (clear, in plain view, not behind its character) and its text looks
+ * at least as large as at 100 percent from the same eye; otherwise it steps the size down, to 100
+ * percent at least, rather than place the panel badly (review N1, N2). Steadiness (N2, N6): the
+ * eye height it fits from is latched (EYE_LATCH), the side last used is tried first, and a pose that
+ * still passes at the size last used is kept, so the panel does not jump between beside and behind,
+ * between sizes, or creep with a crouch.
+ */
+export class Placer {
+  readonly pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
+  /** The text size it was placed at (1 is 100 percent). */
+  scale = 1;
+  private side: 1 | -1 = 1;
+  private eyeY = Number.NaN;
+  private placed = false;
+  private wantedAt = 0;
+  private fromX = 0;
+  private fromZ = 0;
+  private readonly eye = { x: 0, y: 0, z: 0 };
+  private readonly box = { w: 0, h: 0 };
+  private readonly probe: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
+
+  /** Forgets the last placement (a panel placed once, or shown again). */
+  reset(): void {
+    this.placed = false;
+    this.eyeY = Number.NaN;
+  }
+
+  place(eye: Eye, base: Box, wanted: number, fn: PlaceFn): Pose {
+    if (Number.isNaN(this.eyeY) || Math.abs(eye.y - this.eyeY) > EYE_LATCH) this.eyeY = eye.y;
+    const e = this.eye;
+    e.x = eye.x;
+    e.y = this.eyeY;
+    e.z = eye.z;
+    const retry = !this.placed || wanted !== this.wantedAt
+      || (this.scale < wanted && Math.hypot(eye.x - this.fromX, eye.z - this.fromZ) > RETRY_MOVE);
+    if (!retry && this.tryAt(this.scale, base, fn)) return this.pose;
+    for (let s = wanted; s > 1 + 1e-9; s = Math.round((s - SCALE_STEP) * 100) / 100) {
+      if (this.tryAt(s, base, fn) && this.textHolds(s, base, fn)) return this.commit(s, wanted);
+    }
+    this.tryAt(1, base, fn);
+    return this.commit(1, wanted);
+  }
+
+  private commit(s: number, wanted: number): Pose {
+    this.scale = s;
+    this.placed = true;
+    this.wantedAt = wanted;
+    this.fromX = this.eye.x;
+    this.fromZ = this.eye.z;
+    return this.pose;
+  }
+
+  private tryAt(s: number, base: Box, fn: PlaceFn): boolean {
+    this.box.w = base.w * s;
+    this.box.h = base.h * s;
+    fn(this.eye, this.box, this.side, this.pose);
+    if (fitResult.side !== 0) this.side = fitResult.side;
+    return fitResult.ok;
+  }
+
+  /** At size s the text looks at least as large as at 100 percent from the same eye (N1). */
+  private textHolds(s: number, base: Box, fn: PlaceFn): boolean {
+    const side = this.side;
+    this.box.w = base.w;
+    this.box.h = base.h;
+    fn(this.eye, this.box, side, this.probe);
+    this.side = side;
+    const e = this.eye;
+    const d1 = Math.hypot(this.probe.x - e.x, this.probe.y - e.y, this.probe.z - e.z);
+    const ds = Math.hypot(this.pose.x - e.x, this.pose.y - e.y, this.pose.z - e.z);
+    return (s * d1) / ds >= 1 - 1e-9;
+  }
+}

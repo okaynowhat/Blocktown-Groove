@@ -1,18 +1,18 @@
 # Testing
 
-How Blocktown Groove VR 0.8.0 is tested, what that proves, and what it cannot prove. The last section is a checklist for the first session on a real Meta Quest.
+How Blocktown Groove VR 0.9.0 is tested, what that proves, and what it cannot prove. The last section is a checklist for the first session on a real Meta Quest.
 
-Read this first (it is true of 0.8.0 as it was of every earlier release): everything automatic here runs on a desktop, in headless Chromium, and the VR part uses the IWER WebXR emulator (an emulated Quest 3 with Touch controllers). The app has never run on a real headset. A green test run says the logic and the code paths work. It says nothing about frame rate on a Quest 2, comfort, how far the pads are from a child's hands, how readable the text is, haptics, or audio delay. Those are what the device checklist is for.
+Read this first (it is true of 0.9.0 as it was of every earlier release): everything automatic here runs on a desktop, in headless Chromium, and the VR part uses the IWER WebXR emulator (an emulated Quest 3 with Touch controllers). The app has never run on a real headset. A green test run says the logic and the code paths work. It says nothing about frame rate on a Quest 2, comfort, how far the pads are from a child's hands, how readable the text is, haptics, or audio delay. Those are what the device checklist is for.
 
 ## 1. The test pyramid
 
 | Layer | Command | Count today | Runs in CI | What it proves |
 |---|---|---|---|---|
 | Typecheck | `npm run typecheck` | whole app and tests | yes | Strict TypeScript compiles; every Estonian string exists |
-| Unit tests | `npm test` | 3,064 tests in 33 files (0.8.0) | yes | Pure rules and data: the car motion model, the dark queue, the sit gate and the VR lock, the ten districts (maps, characters, story numbers, the events on foot, the calm battle twists, the number cards, the strings copied from 2D), the Block Academy (its rules, unlocks and rewards, the lesson text, the board's and the GO table's placement), the six places, timing, score, story, the event, deliveries, the shop, players, the mode machine, save, migration and two-tab handling, map, layout, collision, building, teleport arc, pad comfort and reach, panel placement, where a battle fits, strings, dialogs, panel layout |
+| Unit tests | `npm test` | 3,191 tests in 36 files (0.9.0) | yes | Pure rules and data: the car motion model, the dark queue, the sit gate and the VR lock, the ten districts (maps, characters, story numbers, the events on foot, the calm battle twists, the number cards, the strings copied from 2D), the Block Academy (its rules, unlocks and rewards, the lesson text, the board's and the GO table's placement), the six places, timing, score, story, the event, deliveries, the shop, players, the mode machine, save, migration and two-tab handling, map, layout, collision, building, teleport arc, pad comfort and reach, panel placement, where a battle fits, strings, dialogs, panel layout |
 | Parity tests | part of `npm test` (`map`, `chart`, `fixture`, `content`, `places`) | 45 tests plus the 76 scripted place steps, the 411 scripted academy steps and a few dozen more in `places.test.ts` and `academy.test.ts` (the live ones need `play.html`) | yes | The 3D city, the four charts, the characters, items, prices, palettes, event and delivery numbers, grade cuts, the music, the six places' rules and the Block Academy's rules and sounds, step by step, equal the 2D game's, through a committed snapshot and, when `play.html` is present, live |
-| End to end | `npm run e2e` | 653 checks (the whole run takes about an hour; 47 vehicle checks are skipped while driving in a headset is locked) | no | The built app loads and plays in a browser, desktop and emulated VR: the whole Downtown story, the six places and a Block Academy course, the event, deliveries, the shop, players, saves, a 0.1.0 migration and a 0.4.0 migration, and the story, event and delivery of each of the nine other districts, travel, tours and the node carried; it stays within draw call, triangle, CPU and texture upload budgets and makes no outside requests |
-| Device checklist | by hand | 64 steps, plus a separate "Before unlocking VR driving" protocol | no | Everything that depends on a real headset |
+| End to end | `npm run e2e` | 720 checks (the whole run takes about an hour; 47 vehicle checks are skipped while driving in a headset is locked) | no | The built app loads and plays in a browser, desktop and emulated VR: the whole Downtown story, the six places and a Block Academy course, the event, deliveries, the shop, players, saves, a 0.1.0 migration and a 0.4.0 migration, and the story, event and delivery of each of the nine other districts, travel, tours and the node carried; it stays within draw call, triangle, CPU and texture upload budgets and makes no outside requests |
+| Device checklist | by hand | 75 steps, plus a separate "Before unlocking VR driving" protocol | no | Everything that depends on a real headset |
 
 `npm run check` runs typecheck, unit tests and build. It is what CI runs.
 
@@ -54,6 +54,8 @@ Vitest, in `vr/test/unit/`. No configuration file: defaults apply. The per-file 
 | `seatWatch.test.ts` | about 30 test blocks | The sit gate (a child presses standing then sits; steady standing never opens it; a short duck, a drop just under 0.25 m); the press is only from a standing eye (crouched, sitting, posture seated); the seated baseline and standing up; tracking glitches and dropouts; the review cases (a press at the top of a jump refused, a headset handed to a shorter child under a frozen watch) |
 | `vrLock.test.ts` | 3 | The constant is false; in a headset the driving page carries the note and the Settings row says computer only; on a computer nothing changes |
 | `carsLock.test.ts` | 3 | The real car code with a headset session and a player standing steadily beside a car: the note shows, every way in refuses, 216 frames with the stick pushed move nothing; a player forced into a car stands still and is taken out |
+| `placementScale.test.ts` | not counted here | World panels at every text size (0.9.0 reviews): all 15 world panels placed through the one placer, for every eye from 1.00 to 1.90 m in 5 cm steps at 100, 120 and 140 percent, with walls, characters and hysteresis; for each, the bottom edge stays 0.3 m above the floor, the panel looks no larger than 80 degrees, its top is at most 35 degrees above eye level, every corner is within the pointer's reach, and its text never looks smaller than at 100 percent |
+| `access.test.ts` | not counted here | Accessibility, performance and hand tracking (0.9.0): the settings are in four pages of at most six rows each, every new setting has a row and every button changes it; calm mode is one switch for all its parts and each part has a row; the seated lift cannot be changed in a battle; text sizes grow every panel by 20 and 40 percent; calm battles turn every twist, the snow and the speed-up off with the same chart; the lanes' arrows point their own way a quarter turn apart and high contrast makes them white; touching either pad of a double arrow hits both (one-handed) while a single arrow stays single and two hands still need both pads; which sounds are captioned; seated reach of the die, key hook, GO plate, table and pads at a lift of 30, 45 and 60 cm, and a thing out of reach is said so; the pinch (a recorded pinch presses once and releases once, hovering around the middle never presses, a passing tip does not press, a lost hand cancels, two hands keep their own state); the palm counts as turned to the eye within about 50 degrees |
 | `hook.test.ts` | 2 | With `?debug=1` on a host the hook has only members that read; on this machine or a file page it also has the members that change the game |
 | `arc.test.ts` | 4 | The teleport arc lands on open ground, is invalid where the player may not stand, stops at a wall, and gives up when pointed at the sky |
 | `dialogs.test.ts` | 9 | Exit VR on VR and "Back to the start screen" on desktop, the selected options, the paused and break texts, short option labels in VR with the explanation on its own line, the posture row hidden during a battle, the language page, each setting action, unknown settings ignored |
@@ -167,6 +169,19 @@ Six parts (the names are the `E2E_PART` values). All in headless Chromium; `vr` 
 | `vrLock` | In the emulated headset with driving on the parked cars are scenery with the note and no button; A, X and the Drive actions do nothing (not seated, no warning, no fade, the car where it was); the stick held for 3 s moves no car and seats nobody; driving on a computer then Exit and Enter VR leaves the player on foot in the headset; if placing the player at a new spawn fails the view still comes back Also: a headset session that starts while a car is in use on screen (driving, and getting in) leaves the player on foot with no cockpit; "Play on screen" does nothing while the session is being requested; the travel fade still clears when the arrival move fails; and the draw call, triangle and frame budgets hold beside a car with the note open in Downtown and Frosty Harbour. |
 | `vr`, `vrRandom`, `vrBudgets` | Skipped while locked (47 checks in all): the observed sit gate, standing up, the dark stops, random input and the headset budgets |
 
+### The 0.9.0 checks (`vr/test/e2e/access.mjs`)
+
+`E2E_ONLY=access npm run e2e` runs only these; `E2E_PART=desktop`, `vr`, `hands`, `alloc` or `academy` picks one part (check the header of `access.mjs` for the exact list; the `academy` part also runs with `vr`). The budgets are tighter in 0.9.0 (`BUDGET` in `run.mjs`, to just above the most any check measured): VR 54 draw calls and 56,000 triangles (60 and 80,000 before), desktop 24 and 28,000 (30 and 40,000), 300 kB of texture uploads per judged note in a battle (400 kB), our CPU time 4 ms (unchanged; software rendering sometimes stalls a single reading past 3 ms), and a new 20 kB of garbage a frame on a screen (measured about 7 kB in play and 6.5 kB in a battle; the middle of five readings counts). The panel layout check runs at every text size in both languages.
+
+| Part | What it proves |
+|---|---|
+| `desktop` | The four settings pages from the menu on a screen; calm mode on and off (the twist gone and back, the drifting specks gone and back, off clears only the calm parts); captions (a battle's start caption at the bottom right); text size 140 percent with the pointer still pressing buttons; high-contrast arrows; the volume; lower detail (fog, ranges, specks, the smaller frame, fewer draw calls) and its hint, never in a battle; What's new |
+| `vr` (emulated) | A one-handed VR battle; the settings pages from the wrist; captions beside the score board and right of every lane; one-handed play (the floating wrist panel, the main hand carrying, walking on the main stick); the left hand (the wrist panel on the right hand, the left stick teleports); the lift when sitting at 30, 45 and 60 cm |
+| `hands` (emulator's tracked hands) | Hands never used while the setting is off; pinch to press; the wrist panel on the palm; the other hand's pinch teleport, in the dark; a battle played with the index fingertips; the pause when the hands are lost |
+| `alloc` | The frame loop's garbage on a screen, in play and in a battle, measured in a browser of its own that can collect garbage on demand (there is no VR allocation budget) |
+
+Not covered by an end-to-end check: a delivery with tracked hands; a tracked hand that disappears (the emulator cannot keep an input source without joint poses, so it is unit-tested with recorded data only, and a frozen pose is not detected); the one-touch double arrow in the browser (unit-tested only); anything on a headset.
+
 ### The 0.8.0 checks (`vr/test/e2e/online.mjs`)
 
 `E2E_ONLY=online npm run e2e` runs only these; `E2E_PART=off`, `migrate`, `room`, `mixed`, `lb`, `drop`, `hostile` or `vr` picks one part. They run against a tiny Nostr relay on `127.0.0.1` (`vr/test/relay.mjs`; the app under `/online/` has its policy pointed at it). `run.mjs` wraps every page's WebSocket, records each construction and refuses any address but `127.0.0.1`, so no test can reach another host. Nothing ever connected to a public relay, and nothing ran on a real headset. The fake members and the hostile input are signed with the 2D game's own `net.js`.
@@ -238,6 +253,7 @@ npm run e2e            # builds, then runs the browser checks; screenshots in te
 E2E_OUT=/tmp/shots npm run e2e   # send screenshots somewhere else
 E2E_ONLY=districts npm run e2e   # only the 0.5.0 checks (the others: downtown, places, academy, vehicles)
 E2E_ONLY=vehicles npm run e2e    # only the 0.6.0 checks; expect the three `skipped: VR driving locked` lines
+E2E_ONLY=access npm run e2e      # only the 0.9.0 checks; E2E_PART=desktop|vr|hands|alloc picks a part
 E2E_ONLY=online npm run e2e      # only the 0.8.0 checks, against a relay on 127.0.0.1; E2E_PART=off|migrate|room|mixed|lb|drop|hostile|vr picks one part
 E2E_ONLY=districts7 npm run e2e  # only the 0.7.0 checks; E2E_PART=story|vr|leak|calm picks a part, E2E_DISTRICTS=4,7 picks districts (indexes 4 to 9)
 E2E_PART=travel E2E_ONLY=districts npm run e2e   # one part: migrate, travel, story, panels, vr, vrTour
@@ -288,6 +304,8 @@ Neither runs the e2e tests (they need a browser and Playwright), so the budgets 
 - One end-to-end check, the notice board one, failed intermittently in an earlier release and has not recurred; its cause is not known.
 - Driving in a headset: the sit gate on real people (a chair, a squat, a deep bend, a handed-over headset), the cockpit frame, the 3 m/s limit, the ramps, the fades and the step turns. All of it is locked and unproven; the protocol is at the end of the checklist.
 - Driving on a computer has only been tried by automatic tests, not by people.
+- Hand tracking, in any form, on a headset: it was tried only with the emulator's hands. Pinch reliability and false presses while dancing, the palm-up angle, the fingertip on the pads, pinch teleport and the pause when hands leave view are all unverified.
+- The 0.9.0 settings on a headset: the text sizes, the captions' place, high-contrast arrows in every sky, one-handed and left-handed play (the keypad, die and key hook mirrored), the seated lifts for a 130 to 145 cm child, whether the frame scale of 0.8 is acceptable, and the real frame rate with and without lower detail on a Quest 2. The frame rate cannot be confirmed without a headset.
 - Online play on real relays and on a headset: the public relays (primal, ditto, coinos) have never been used by VR, only a test relay on the same computer, so rate limits, dropped connections, slow relays and what strangers send are untested. Also unchecked: whether the notice, the keypad, the lobby figures and the room scoreboard are readable and within reach, and frame rate in a room on a Quest 2.
 - Online play was never tried by a child. Whether a grown-up finds the notice clear, and whether "Codes are not secret" is understood, is for the first session.
 - The six new districts in a headset: Neon Night's dark sky and dimming arrows, the sand band, the spinning arrows, the embers and bubbles (a world bubble can pass through the head), the larger guide panel and its small maps, whether the event time factors suit a real child (they are distance maths only), and frame rate on a Quest 2. Everything in 0.7.0 was run only in software rendering and the emulator.
@@ -296,7 +314,7 @@ Neither runs the e2e tests (they need a browser and Playwright), so the budgets 
 
 ## 11. Device test checklist (first session on a real Quest)
 
-For a parent or helper: steps 1 to 18 take about 15 minutes, steps 19 to 22 (new in 0.2.0) about 6 more and steps 23 to 28 (new in 0.3.0) about 8 more and steps 29 to 34 (new in 0.4.0) about 9 more and steps 35 to 41 (new in 0.5.0) about 17 more step 42 (new in 0.6.0) about 2 more and steps 43 to 56 (new in 0.7.0) about 35 more and steps 57 to 64 (new in 0.8.0) about 25 more (with a grown-up and two devices), so do them in further sittings if the player is tired. Steps 35 and 36 can be done on a tour of a district that is not open yet. Steps 37 to 41 need the story played up to the district they use (Sunset Shore needs Downtown's boss beaten, Frosty Harbour the Shore's, Lightning Hills Frosty Harbour's); the app has no shortcut, so plan those for a later sitting. Steps 43 to 56 need the story played up to Neon Night and beyond (the districts after Lightning Hills open one at a time with each crown); step 43 can be done on a tour. Do them over several sittings. You need a Meta Quest 2 or newer with Touch controllers, a clear play space, and Wi-Fi. Nobody has done this yet, so any result is new information and every failure is useful. Stop at once if the player feels dizzy, sick or tired; the notes at the end are still valuable.
+For a parent or helper: steps 1 to 18 take about 15 minutes, steps 19 to 22 (new in 0.2.0) about 6 more and steps 23 to 28 (new in 0.3.0) about 8 more and steps 29 to 34 (new in 0.4.0) about 9 more and steps 35 to 41 (new in 0.5.0) about 17 more step 42 (new in 0.6.0) about 2 more and steps 43 to 56 (new in 0.7.0) about 35 more and steps 57 to 64 (new in 0.8.0) about 25 more (with a grown-up and two devices) and steps 65 to 75 (new in 0.9.0) about 25 more, so do them in further sittings if the player is tired. Steps 35 and 36 can be done on a tour of a district that is not open yet. Steps 37 to 41 need the story played up to the district they use (Sunset Shore needs Downtown's boss beaten, Frosty Harbour the Shore's, Lightning Hills Frosty Harbour's); the app has no shortcut, so plan those for a later sitting. Steps 43 to 56 need the story played up to Neon Night and beyond (the districts after Lightning Hills open one at a time with each crown); step 43 can be done on a tour. Do them over several sittings. You need a Meta Quest 2 or newer with Touch controllers, a clear play space, and Wi-Fi. Nobody has done this yet, so any result is new information and every failure is useful. Stop at once if the player feels dizzy, sick or tired; the notes at the end are still valuable.
 
 Address: https://okaynowhat.github.io/Blocktown-Groove/vr/
 
@@ -707,7 +725,76 @@ Keep "Sitting" for step 11 if the player will sit for the battle, or set it back
 - Pass: the question page shows who shared it, in their look, with "Go back" highlighted; the visit shows the blocks (a look-only tour); you can come back to your own district; nothing was built or earned during the visit.
 - If it fails, report: whether the question page was clear, what the build looked like, and how coming back worked.
 
-### Before unlocking VR driving (a separate protocol, not part of the 64 steps)
+### 65. Text sizes 120 and 140 percent (2 min, new in 0.9.0)
+
+- [ ] Menu, Settings, "More settings", Seeing and hearing: set the text size to 120, then 140 percent. Open the menu, the node, a talk panel, the wardrobe and the guide.
+- Pass: every panel is larger and still fits its text, nothing is cut off or overlaps, and every button can still be hit with the ray.
+- If it fails, report: the size, which panel, and what was cut off or hard to press.
+
+### 66. Calm mode (2 min, new in 0.9.0)
+
+- [ ] Switch calm mode on (Calm page). Dance a rival from districts five to ten (for example Flicker Finn), then walk round Volcano Valley or Coral Deep. Switch it off again.
+- Pass: with it on, no twist (the arrows move straight to the pads), no drifting embers or bubbles, teleport and the vignette are on; switching it off brings the twist back and leaves teleport and the vignette as they were.
+- If it fails, report: what stayed on or what did not come back.
+
+### 67. Captions in a battle (1.5 min, new in 0.9.0)
+
+- [ ] Switch captions on (Seeing and hearing). Dance a song, finish it, and in the city collect some coins.
+- Pass: a short line such as "Sound: it starts" shows for a couple of seconds to the right of the score board, never over the lanes or pads; hits and misses have no caption; in the city the captions are below your eyes and calm.
+- If it fails, report: where the caption was, whether it ever covered an arrow, and whether it moved or flashed.
+
+### 68. High-contrast arrows in every sky (3 min, new in 0.9.0)
+
+- [ ] Switch high-contrast arrows on. Dance one song in Downtown, Neon Night (dark), Cloud Harbour (bright) and Desert Circuit.
+- Pass: the arrows are white and easy to see against each sky, and you can tell the lanes apart by the arrow's direction.
+- If it fails, report: which sky, and which arrows were hard to see.
+
+### 69. One-handed play (3 min, new in 0.9.0)
+
+- [ ] Switch one-handed play on (Body and hands) and put the other controller down. Turn and teleport with the main stick, press the stick to show and hide the wrist panel, place and break a block, talk to someone, carry a delivery, and dance a song with a double arrow.
+- Pass: everything above works with one controller; the floating panel appears in front of you and is easy to read; a carried thing rides in the main hand; touching either pad of a double arrow counts both.
+- If it fails, report: what needed the other hand, and whether the floating panel was in the way.
+
+### 70. Left-handed mirroring (3 min, new in 0.9.0)
+
+- [ ] Set the main hand to left. Use the keypad (Menu, Online, "Dance room: join with a code"; this needs online play switched on with a grown-up, so skip it if it is off), roll the hut's die, and take the node key from its hook.
+- Pass: the layout is the mirror of the right-handed one; the keypad's keys, the die and the key hook are all easy to reach with the left hand.
+- If it fails, report: which one was hard to reach, and from which side.
+
+### 71. Seated lift at 30 and 60 cm (3 min, new in 0.9.0)
+
+- [ ] Sit on a chair and set the lift to 30, then 60 cm (outside a battle). With a child of 130 to 145 cm if you can, reach the dance pads, the die, the key hook, the GO plate and the academy table.
+- Pass: each is within easy reach at the lift that fits the person; none needs leaning or stretching.
+- If it fails, report: the person's height, the chair height, the lift, and what was out of reach.
+
+### 72. Lower detail on a Quest 2 (5 min, new in 0.9.0)
+
+- [ ] Add `?debug=1` to the address. Watch the frame time on the wrist panel with lower detail off, then on (the smaller frame applies from the next headset session: leave VR and enter again). Do it in Downtown, in the Coral Deep event, in a full room's song and in a battle.
+- Pass: the frame time is at or near 13.9 ms (72 Hz) at least with lower detail on, and the world still looks acceptable at the 0.8 frame size, with a nearer fog and fewer far people.
+- If it fails, report: the frame times in each place with it off and on, and whether the picture was too soft or the fog too near. Say whether lower detail should be the default on Quest 2.
+
+### 73. Hand tracking: pinching and false presses (3 min, new in 0.9.0)
+
+- [ ] Switch hand tracking on (Body and hands, experimental), put the controllers down, and enter VR. Point and pinch at a menu button, then dance a song with your fingertips and watch for presses you did not mean.
+- Pass: a pinch presses once and a release ends it; no presses happen while you dance or move your hands about.
+- If it fails, report: how often a pinch was missed or doubled, and any false presses.
+
+### 74. Hand tracking: palm, fingertips and teleport (3 min, new in 0.9.0)
+
+- [ ] Turn one palm up towards you for the wrist panel; use the index fingertip on the dance pads, the die and the GO plate; aim a teleport with the other hand's pinch and let go.
+- Pass: the panel shows at a comfortable palm angle and hides again; the fingertip touches pads and plates; the teleport fades as always and a lost hand cancels the aim.
+- If it fails, report: the angle that worked, and what was hard to touch.
+
+### 75. Hand tracking: hands leaving view, and the setting off (2 min, new in 0.9.0)
+
+- [ ] With hand tracking on, take both hands out of view for two seconds. Then switch it off, put the controllers down and look at the panel that appears.
+- Pass: the game pauses after about a second (not in the middle of a teleport or with a menu open); with the setting off, hands are not used and the "pick up your controllers" panel says where the setting is.
+- If it fails, report: what happened when the hands left view, and what the panel said.
+- [ ] Also, one-handed with only the main hand tracked, in a battle: hold the palm towards your face, still, just below your eyes, for one second.
+- Pass (new, thresholds untested): the menu opens and the game pauses once, and does not fire again until the palm turns away; it never opens during normal dancing.
+- If it fails, report: whether it opened by accident while dancing, or never opened.
+
+### Before unlocking VR driving (a separate protocol, not part of the 75 steps)
 
 Do not do this as part of the checklist above. Driving in the headset is locked in 0.6.0 (`VR_DRIVING` is false), so it cannot be tried until someone builds a copy with the constant set to true for this test. It is run once, by an adult, to decide whether the constant may ever be set to true in a release.
 
@@ -795,3 +882,14 @@ Send back: the headset model, the Browser version, the player's age group and he
 | 62 Go offline in two presses | | |
 | 63 A leaderboard | | |
 | 64 Share a build, visit, come back | | |
+| 65 Text sizes | | |
+| 66 Calm mode | | |
+| 67 Captions | | |
+| 68 High-contrast arrows | | |
+| 69 One-handed play | | |
+| 70 Left-handed mirroring | | |
+| 71 Seated lift | | |
+| 72 Lower detail on Quest 2 | | |
+| 73 Hands: pinch and false presses | | |
+| 74 Hands: palm, fingertips, teleport | | |
+| 75 Hands: leaving view, setting off | | |

@@ -8,6 +8,9 @@ import { DISTRICT_IDS, DOWNTOWN, districtAt } from '../../src/game/districts';
 import { NODE_HOME, buildLayout, nodeTileFree, type Layout } from '../../src/world/layout';
 import { MAP_H, MAP_W, Tile, tileAt } from '../../src/world/map';
 
+/** The settings added in 0.9.0, at their defaults (an older save gets these). */
+const SETTINGS_09 = { calmBattles: false, calmWorld: false, textSize: 0, contrast: false, captions: false, volume: 3, oneHand: false, seatLift: 45, lowDetail: false, hands: false } as const;
+
 class MemStorage implements KeyValueStorage {
   readonly map = new Map<string, string>();
   failWrites = false;
@@ -94,7 +97,7 @@ describe('validateSave field checks', () => {
     expect(data.cur).toBe(0);
     expect(p.coins).toBe(0);
     expect(p.blocks).toBe(START_BLOCKS);
-    expect(p.settings).toEqual({ posture: 'seated', move: 'teleport', turn: 30, vignette: true, hand: 'left', drive: false, online: false });
+    expect(p.settings).toEqual({ posture: 'seated', move: 'teleport', turn: 30, vignette: true, hand: 'left', drive: false, online: false, ...SETTINGS_09 });
     expect(p.items.cap).toBe(false);
     expect(p.done.r1).toBe(true);
     expect(p.best.r1).toBe(0);
@@ -161,7 +164,7 @@ describe('migrating a 0.1.0 save (format 1)', () => {
     expect(r.data.cur).toBe(0);
     expect(r.data.slots[1]).toBeNull();
     // Every 0.1.0 setting kept; driving (0.6.0) is off, as for every save that never had it.
-    expect(p.settings).toEqual({ ...old.settings, drive: false, online: false });
+    expect(p.settings).toEqual({ ...old.settings, drive: false, online: false, ...SETTINGS_09 });
     expect(p.coins).toBe(old.coins);
     expect(p.blocks).toBe(old.blocks);
     expect(p.placed.down).toEqual(old.placed);
@@ -599,7 +602,7 @@ describe('format 5: districts (0.5.0)', () => {
     expect(r.issues).toEqual([]);
     const old = JSON.parse(real);
     const p = r.data.slots[0]!;
-    expect(p.settings).toEqual({ ...old.slots[0].settings, drive: false, online: false });
+    expect(p.settings).toEqual({ ...old.slots[0].settings, drive: false, online: false, ...SETTINGS_09 });
     expect(p.placed).toMatchObject(old.slots[0].placed);
     expect(p.blocks).toBe(old.slots[0].blocks);
     expect(p.node).toEqual(old.slots[0].node);
@@ -702,7 +705,7 @@ describe('format 7: online play (0.8.0)', () => {
         expect(p).toBeNull();
         continue;
       }
-      expect(p).toEqual({ ...o, settings: { ...o.settings, online: false }, sk: null, teamPay: { day: -1, n: 0 } });
+      expect(p).toEqual({ ...o, settings: { ...o.settings, online: false, ...SETTINGS_09 }, sk: null, teamPay: { day: -1, n: 0 } });
     }
     const st = new MemStorage();
     st.map.set(SAVE_KEY, real);
@@ -777,5 +780,38 @@ describe('L2: online play without a key', () => {
     const r2 = parseSave(JSON.stringify(s), 'en');
     expect(r2.kind === 'ok' && r2.data.slots[0]?.settings.online).toBe(false);
     expect(r2.kind === 'ok' && r2.issues).toEqual(['slots.0.sk', 'slots.0.settings.online']);
+  });
+});
+
+describe('0.9.0: the accessibility settings', () => {
+  it('a real 0.8.0 save (format 7) is read as it is, not converted (no backup needed), with the new settings at their defaults', () => {
+    const real = readFileSync(fileURLToPath(new URL('../fixtures/save-0.8.0.json', import.meta.url)), 'utf8').trim();
+    const old = JSON.parse(real);
+    expect(old.fmt).toBe(7);
+    const r = parseSave(real, 'en');
+    expect(r.kind === 'ok' && r.migrated).toBe(false);
+    expect(r.kind === 'ok' && r.issues).toEqual([]);
+    const p = r.kind === 'ok' ? r.data.slots[0]! : null;
+    expect(p).toEqual({ ...old.slots[0], settings: { ...old.slots[0].settings, ...SETTINGS_09 } });
+    const st = new MemStorage();
+    st.map.set(SAVE_KEY, real);
+    const loaded = new SaveStore(st).load('en');
+    expect(loaded.migrated ?? false).toBe(false);
+    expect(loaded.backupKey).toBeNull();
+  });
+
+  it('keeps every new setting, and resets only a bad one (listed)', () => {
+    const s = defaultSave('en');
+    s.slots[0] = newProfile(1, 0);
+    Object.assign(s.slots[0].settings, { calmBattles: true, calmWorld: true, textSize: 2, contrast: true, captions: true, volume: 1, oneHand: true, seatLift: 60, lowDetail: true, hands: true });
+    const r = parseSave(JSON.stringify(s), 'en');
+    expect(r.kind === 'ok' && r.data.slots[0]?.settings).toEqual(s.slots[0].settings);
+    const raw = JSON.parse(JSON.stringify(s));
+    raw.slots[0].settings.textSize = 3;
+    raw.slots[0].settings.seatLift = 50;
+    const r2 = parseSave(JSON.stringify(raw), 'en');
+    expect(r2.kind === 'ok' && r2.data.slots[0]?.settings.textSize).toBe(0);
+    expect(r2.kind === 'ok' && r2.data.slots[0]?.settings.seatLift).toBe(45);
+    expect(r2.kind === 'ok' && r2.issues).toEqual(['slots.0.settings.textSize', 'slots.0.settings.seatLift']);
   });
 });

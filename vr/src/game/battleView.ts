@@ -37,7 +37,9 @@ const warm = new Color('#ffb070');
 /** Lane colours (left, down, up, right); arrows also differ in direction, so colour is never the only cue. */
 export const LANE_COLORS = ['#ff6fb5', '#4dabf7', '#51cf66', '#ffd43b'] as const;
 /** Rotation (radians about the view axis) that turns an up-pointing arrow into each lane's arrow. */
-const LANE_ROT = [Math.PI / 2, Math.PI, 0, -Math.PI / 2] as const;
+export const LANE_ROT = [Math.PI / 2, Math.PI, 0, -Math.PI / 2] as const;
+/** High-contrast arrows (0.9.0): every lane's arrow is white; its direction alone tells the lane (C14). */
+export const CONTRAST_ARROW = '#ffffff';
 
 export interface PadLayout {
   /** Pad centres in battle-local space (metres). The player stands at the origin facing -Z. */
@@ -104,12 +106,17 @@ const v = new Vector3();
 const sc = new Vector3();
 const zAxis = new Vector3(0, 0, 1);
 const hidden = new Matrix4().makeScale(0, 0, 0);
+const white = new Color('#ffffff');
+const padColor = new Color();
 
 /** The 3D battle track: four pads, lane rails and the flying arrows (one instanced draw call). */
 export class BattleView {
   readonly group = new Group();
   private arrows: InstancedMesh | null = null;
-  private readonly padMats: MeshBasicMaterial[] = [];
+  /** One white material for the four pads; each pad's colour is its instance colour. */
+  private readonly padMat = new MeshBasicMaterial({ color: '#ffffff', fog: false });
+  private pads: InstancedMesh | null = null;
+  private marks: InstancedMesh | null = null;
   private readonly padGlow = [0, 0, 0, 0];
   private rails: Mesh | null = null;
   private padObjs: Group | null = null;
@@ -159,20 +166,29 @@ export class BattleView {
     this.padObjs = new Group();
     const arrowGeo = arrowGeometry(layout.padSize * 0.75);
     this.markGeo = arrowGeo;
+    // The four pads are one draw and their four arrows another (instances, two draws in place of eight
+    // per eye). A pad's glow is its instance colour.
+    const g = new GeometryBuilder();
+    const h = layout.padSize / 2;
+    g.box(-h, -h, -0.02, h, h, 0.02, '#ffffff', []);
+    const n = layout.pads.length;
+    const pads = new InstancedMesh(g.build(), this.padMat, n);
+    const marks = new InstancedMesh(arrowGeo, this.markMat, n);
+    pads.name = 'pads';
+    marks.name = 'pad-arrows';
+    pads.frustumCulled = false;
+    marks.frustumCulled = false;
     layout.pads.forEach((p, lane) => {
-      const mat = new MeshBasicMaterial({ color: this.base[lane] ?? 0xffffff, fog: false });
-      this.padMats.push(mat);
-      const g = new GeometryBuilder();
-      const h = layout.padSize / 2;
-      g.box(-h, -h, -0.02, h, h, 0.02, '#ffffff', []);
-      const pad = new Mesh(g.build(), mat);
-      pad.position.copy(p);
-      const mark = new Mesh(arrowGeo, this.markMat);
-      mark.position.set(0, 0, 0.025);
-      mark.rotation.z = LANE_ROT[lane] ?? 0;
-      pad.add(mark);
-      this.padObjs?.add(pad);
+      pads.setMatrixAt(lane, m4.makeTranslation(p.x, p.y, p.z));
+      pads.setColorAt(lane, this.base[lane] ?? white);
+      q.setFromAxisAngle(zAxis, LANE_ROT[lane] ?? 0);
+      v.set(p.x, p.y, p.z + 0.025);
+      sc.set(1, 1, 1);
+      marks.setMatrixAt(lane, m4.compose(v, q, sc));
     });
+    this.pads = pads;
+    this.marks = marks;
+    this.padObjs.add(pads, marks);
     this.group.add(this.padObjs);
     this.rails = this.buildRails(layout);
     this.group.add(this.rails);
@@ -291,10 +307,18 @@ export class BattleView {
   }
 
   /** Sets lane colours on the instanced arrows once the chart is known. */
+  /** What the track shows besides pads and arrows (for the test hook): the twist and its weather. */
+  extras(): { twist: Twist | null; snow: boolean; sand: boolean; bubbles: boolean; contrast: boolean } {
+    return { twist: this.twist, snow: this.snow !== null, sand: this.sand !== null, bubbles: this.bubbles !== null, contrast: this.contrast };
+  }
+
+  /** High-contrast arrows: white in every lane (set before colorArrows). */
+  contrast = false;
+
   colorArrows(notes: readonly NoteState[]): void {
     if (!this.arrows) return;
     const c = new Color();
-    notes.forEach((n, i) => this.arrows?.setColorAt(i, c.set(LANE_COLORS[n.lane])));
+    notes.forEach((n, i) => this.arrows?.setColorAt(i, c.set(this.contrast ? CONTRAST_ARROW : LANE_COLORS[n.lane])));
     if (this.arrows.instanceColor) this.arrows.instanceColor.needsUpdate = true;
   }
 
@@ -336,7 +360,8 @@ export class BattleView {
       if (g <= 0) continue;
       const ng = Math.max(0, g - dt * 4);
       this.padGlow[lane] = ng;
-      this.padMats[lane]?.color.copy(this.base[lane]!).lerp(this.bright[lane]!, ng);
+      this.pads?.setColorAt(lane, padColor.copy(this.base[lane]!).lerp(this.bright[lane]!, ng));
+      if (this.pads?.instanceColor) this.pads.instanceColor.needsUpdate = true;
     }
   }
 
@@ -346,8 +371,11 @@ export class BattleView {
   }
 
   private clear(): void {
-    for (const m of this.padMats) m.dispose();
-    this.padMats.length = 0;
+    this.pads?.dispose();
+    this.pads = null;
+    // The arrows on the pads: their instance buffers too (their shape is markGeo, freed below).
+    this.marks?.dispose();
+    this.marks = null;
     this.padGlow.fill(0);
     if (this.arrows) {
       this.arrows.geometry.dispose();

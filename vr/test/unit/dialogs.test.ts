@@ -3,6 +3,9 @@ import { applySettingAction, overlayDialog, type DialogContext } from '../../src
 import { translate } from '../../src/i18n/i18n';
 import { defaultSettings } from '../../src/save/schema';
 
+/** The settings added in 0.9.0, at their defaults (an older save gets these). */
+const SETTINGS_09 = { calmBattles: false, calmWorld: false, textSize: 0, contrast: false, captions: false, volume: 3, oneHand: false, seatLift: 45, lowDetail: false, hands: false } as const;
+
 const ctx = (over: Partial<DialogContext> = {}): DialogContext => ({
   t: (k, ...a) => translate('en', k, ...a), settings: defaultSettings(), lang: 'en', xr: false, breakMinutes: 20, inBattle: false, ...over,
 });
@@ -58,7 +61,7 @@ describe('applySettingAction', () => {
       expect(applySettingAction(id, s)).toBe(true);
     }
     // Online play (0.8.0) is not a settings action: it is switched on only through the notice for grown-ups.
-    expect(s).toEqual({ posture: 'seated', move: 'smooth', turn: 45, vignette: false, hand: 'left', drive: true, online: false });
+    expect(s).toEqual({ posture: 'seated', move: 'smooth', turn: 45, vignette: false, hand: 'left', drive: true, online: false, ...SETTINGS_09 });
     expect(applySettingAction('set:online:true', s)).toBe(false);
     expect(s.online).toBe(false);
     expect(applySettingAction('set:drive:false', s)).toBe(true);

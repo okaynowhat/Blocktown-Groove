@@ -80,11 +80,15 @@ export class Locomotion implements Feature {
     const main = s.hand;
     const off: Handedness = main === 'right' ? 'left' : 'right';
     const c = this.core.controllers.hands;
+    // One-handed play (0.9.0): everything on the main hand's stick. Smooth walking then walks forward
+    // and back on it, and turning stays in steps sideways; teleport is not aimed in that mode.
+    const one = s.oneHand;
     this.snapTurn(main, c[main].stickX);
-    if (s.move === 'teleport') this.snapTurn(off, c[off].stickX);
+    if (s.move === 'teleport' && !one) this.snapTurn(off, c[off].stickX);
     if (s.move === 'smooth') {
-      const x = c[off].stickX;
-      const y = c[off].stickY;
+      const walkHand = one ? main : off;
+      const x = one ? 0 : c[walkHand].stickX;
+      const y = c[walkHand].stickY;
       const mag = Math.min(1, Math.hypot(x, y));
       if (mag > DEAD_ZONE) {
         const yaw = this.core.player.headYaw();
@@ -96,12 +100,34 @@ export class Locomotion implements Feature {
       }
     }
     if (this.teleportTarget) return;
+    // An aim whose hand changed between a controller and a tracked hand is called off: the player
+    // did not finish it with the input that began it (review N10).
+    if (this.aimHand && c[this.aimHand].isHand !== this.aimWasHand) {
+      this.cancelAim();
+      return;
+    }
+    // Experimental hand tracking: the other hand's pinch aims a teleport and letting go makes it; a
+    // hand lost while aiming calls it off (no teleport is ever made from a lost hand).
+    const aiming = this.aimHand ? c[this.aimHand] : null;
+    if (aiming?.isHand || (aiming && !aiming.source)) {
+      if (!aiming.source || !aiming.tracked || aiming.pinch.state.cancelled) this.cancelAim();
+      else if (!aiming.pinch.state.down) this.releaseTeleport();
+      return;
+    }
+    // Never the hand that points (with only the other hand tracked, it points and presses instead).
+    if (!this.aimHand && c[off].isHand && c[off].pinch.state.pressed && s.move === 'teleport' && this.core.pointerHand() !== off) {
+      this.aimHand = off;
+      this.aimWasHand = c[off].isHand;
+      return;
+    }
     if (this.aimHand) {
       if (c[this.aimHand].stickY > -STICK_OFF) this.releaseTeleport();
-    } else if (pushedForward(c[main])) {
+    } else if (!(one && s.move === 'smooth') && pushedForward(c[main])) {
       this.aimHand = main;
-    } else if (s.move === 'teleport' && pushedForward(c[off])) {
+      this.aimWasHand = c[main].isHand;
+    } else if (s.move === 'teleport' && !one && pushedForward(c[off])) {
       this.aimHand = off;
+      this.aimWasHand = c[off].isHand;
     }
   }
 
@@ -136,6 +162,15 @@ export class Locomotion implements Feature {
     rayD.set(0, 0, -1).transformDirection(ray.matrixWorld);
     traceArc(this.arcWorld, rayO.x, rayO.y, rayO.z, rayD.x, rayD.y, rayD.z, 0, this.teleport.points, arc);
     this.teleport.show(arc);
+  }
+
+  /** Stops aiming without a teleport (a tracked hand was lost while it aimed). */
+  /** Whether the aim under way was begun by a tracked hand (else by a controller's stick). */
+  private aimWasHand = false;
+
+  private cancelAim(): void {
+    this.aimHand = null;
+    this.teleport.hide();
   }
 
   private releaseTeleport(): void {

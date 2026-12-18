@@ -1,7 +1,7 @@
 import { paintDialog, DIALOG_PANEL, type DialogModel } from '../ui/dialog';
 import { Panel, type Painter } from '../ui/panel';
 import type { Core, Feature } from './core';
-import { overlayDialog, type Overlay } from './dialogs';
+import { SETTINGS_PAGES, overlayDialog, type Overlay } from './dialogs';
 
 /** After this much play the game suggests a break (C10). */
 export const BREAK_MINUTES = 20;
@@ -23,6 +23,8 @@ export class Overlays implements Feature {
   /** Called when a page that belongs to a feature is shown, so it can place things beside it. */
   onShow: (o: Overlay) => void = () => undefined;
   private openedAt = 0;
+  /** The settings page shown (0.9.0: the settings come in pages). */
+  settingsPage = 0;
   /** Play time with no menu open since the last break reminder (seconds). */
   playSeconds = 0;
 
@@ -56,14 +58,19 @@ export class Overlays implements Feature {
     this.core.audio.pause();
     this.core.desktop.releaseLock();
     this.onOpen();
-    if (this.core.xr) this.core.placeInFront(this.vrPanel.mesh, DIALOG_PANEL.distanceM, -0.15);
+    if (this.core.xr) this.core.placeInFront(this.vrPanel, DIALOG_PANEL.distanceM, -0.15);
     this.show();
+  }
+
+  /** The text size changed: an open menu is fitted again where it is (review N3). */
+  refit(): void {
+    if (this.core.overlay && this.core.xr) this.core.placeInFront(this.vrPanel, DIALOG_PANEL.distanceM, -0.15, true);
   }
 
   /** After the player was moved (a new spawn in VR): puts an open menu in front of them again. */
   replace(): void {
     if (!this.core.overlay || !this.core.xr) return;
-    this.core.placeInFront(this.vrPanel.mesh, DIALOG_PANEL.distanceM, -0.15);
+    this.core.placeInFront(this.vrPanel, DIALOG_PANEL.distanceM, -0.15);
     this.onShow(this.core.overlay);
   }
 
@@ -91,7 +98,7 @@ export class Overlays implements Feature {
     const page = this.pages[o];
     const d = page ? page() : overlayDialog(o, {
       t: (k, ...a) => c.t(k, ...a), settings: c.profile.settings, lang: c.save.lang, xr: c.xr, breakMinutes: BREAK_MINUTES,
-      inBattle: c.modes.mode === 'battle', driving: c.modes.activity === 'drive', online: c.hasProfile && c.profile.settings.online,
+      inBattle: c.modes.mode === 'battle', driving: c.modes.activity === 'drive', online: c.hasProfile && c.profile.settings.online, settingsPage: this.settingsPage,
     });
     if (c.xr) {
       this.vrPanel.visible = true;
@@ -145,7 +152,13 @@ export class Overlays implements Feature {
 
   action(id: string): boolean {
     if (id === 'menu:resume' || id === 'break:ok') this.resume();
-    else if (id === 'menu:settings') this.switchTo('settings');
+    else if (id === 'menu:settings') {
+      this.settingsPage = 0;
+      this.switchTo('settings');
+    } else if (id === 'set:page:next') {
+      this.settingsPage = (this.settingsPage + 1) % SETTINGS_PAGES;
+      this.switchTo('settings');
+    }
     else if (id === 'menu:language') this.switchTo('language');
     else if (id === 'menu:driving') this.switchTo('driving');
     else if (id === 'nav:back') this.switchTo('menu');
@@ -154,6 +167,9 @@ export class Overlays implements Feature {
     else if (id === 'menu:news') this.switchTo('news');
     else if (id === 'menu:profiles') this.switchTo('profiles');
     else if (id === 'wrist:menu') this.open('menu');
+    else if (id === 'wrist:build') {
+      this.core.handBreak = !this.core.handBreak;
+    }
     else return false;
     return true;
   }

@@ -16,7 +16,8 @@ import type { Cast } from './cast';
 import type { Core, Feature } from './core';
 import type { Overlays } from './overlays';
 import type { Overlay } from './dialogs';
-import { carPanelPose, type Pose } from './placement';
+import { Placer, carPanelPose, type PlaceFn } from './placement';
+import { placePanel } from './panelPlace';
 import { paintCarOffer, paintDash } from './worldPanels';
 import { driveWarnPage } from './pages';
 
@@ -40,7 +41,6 @@ const CAR_REACH = Math.hypot(CAR.length / 2, CAR.width / 2);
 /** 'entering' waits for the view to be fully black before the player is seated (C3). */
 export type DrivePhase = 'none' | 'entering' | 'driving';
 
-const pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
 const head = new Vector3();
 const axes = { x: 0, y: 0 };
 /** This frame's driving input (reused, so driving allocates nothing per frame). */
@@ -249,6 +249,11 @@ export class CarsFeature implements Feature {
   }
 
   /** Another player, or play ending: on foot, and the session's cars start again (2D clears `worlds`). */
+  private readonly offerPlacer = new Placer();
+  private readonly offerPlace: PlaceFn = (e, b, _side, out) => {
+    if (this.offerCar) carPanelPose(e, this.offerCar, b, this.offerSolid, out);
+  };
+
   reset(): void {
     this.leaveAtOnce();
     this.eyes = new EyeHistory();
@@ -404,13 +409,12 @@ export class CarsFeature implements Feature {
       else this.offer.draw((p) => paintCarOffer(p, c.t('carTitle'), c.t(sit ? 'carSitVr' : 'carScreen'),
         { id: 'car:enter', label: c.t('driveGo') }));
       this.offered = i;
+      this.offerPlacer.reset();
     }
     this.offer.visible = true;
     // Clear of the car itself (and any other car), which solidAt alone does not know about.
     this.offerCar = car;
-    carPanelPose(c.head, car, PANEL_SIZES.sam.widthM / 2, this.offerSolid, pose);
-    this.offer.mesh.position.set(pose.x, pose.y, pose.z);
-    this.offer.mesh.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ');
+    placePanel(this.offer, this.offerPlacer, c.head, this.offerPlace);
   }
 
   /**

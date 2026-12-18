@@ -1,6 +1,6 @@
 # Blocktown Groove VR
 
-Version 0.8.0 (alpha), "Online". A 3D WebXR version of [Blocktown Groove](../README.md) for Meta Quest headsets
+Version 0.9.0 (alpha), "Hand tracking, accessibility and performance". A 3D WebXR version of [Blocktown Groove](../README.md) for Meta Quest headsets
 (Quest 2, 3, 3S and Pro) in the Meta Quest Browser, with a keyboard and mouse fallback on any desktop browser.
 
 You arrive in Downtown, the same blocky city as the 2D game (built from the same map rules), and play its
@@ -54,6 +54,49 @@ events with bad signatures is not read again until online play is switched on ag
 relay still read). Menu, Go offline (two presses from the wrist) leaves any room and closes every
 connection at once. Reactions, the district vote and challenge codes are not in VR yet. Online play has
 only been tried against a local test relay, never against the public relays and never on a headset.
+
+New in 0.9.0: the settings have four pages (Comfort, Calm, Seeing and hearing, Body and hands),
+reached from Menu, Settings or the wrist panel's Menu, with "More settings (1 of 4)" turning them.
+Everything from before stays on the first page. **Calm mode** is one switch for calm battles (no
+visual battle effects: no dimming, sway, sand band, tint, bubbles, spin or snow, and a room's dimming
+off; what changes the play stays: Lightning Hills' speed-up and a room's fast or mirrored arrows,
+with their hints, so a score means the same and a shared room plays the same song), a calm world (no
+drifting embers or bubbles), teleport and the comfort vignette; each part can also be set alone. **Captions for sounds** (off by default)
+show a short line for the sounds that carry news (well done, not this time, coins, a block, a song or
+an event starting), at the bottom of a screen or below the eye in VR, and in a battle beside the score
+board, right of every lane, never over the arrows. **Text size** 100, 120 or 140 percent grows every
+panel (the panel layout check passes at every size in both languages). Every panel is placed for its
+grown size: its bottom edge at least 0.3 m above the floor, its top at most 35 degrees above eye
+level (a panel is lowered first, as far as the floor allows), and never more than 80 degrees across
+or tall (only then does a larger panel stand further back). Where a panel at the size asked for
+would not fit (its text would look smaller than at 100 percent from that eye, or it would not be
+clear of walls, in plain view and beside its character rather than behind), it is drawn a little
+smaller, down to 100 percent, for that spot; the eye height it is fitted from changes only when the
+eye moves up or down by more than 15 cm, and it stays on the side of a character it was on while
+that side is clear, so it holds still as a child moves (checked for every eye from 1.00 to 1.90 m in
+5 cm steps). A panel placed once and on show (a menu, a toast, the academy board, the event board)
+is fitted again when the text size changes. A caption and a room's scoreboard in a battle move
+out beside the larger score board, 2 degrees clear of it as seen from the eye. **High-contrast arrows** are
+white in every lane (each lane's arrow already points its own way, so colour is never needed). The
+**volume** has four steps. **One-handed play** puts everything on the main controller: its stick
+turns in steps and teleports (or walks forward and back, with smooth walking), pressing the stick
+calls the wrist panel up in front of you and puts it away (only in play: never in a battle, and it
+goes away when a battle starts or a teleport begins), what you carry rides in that hand, and a
+double arrow counts with one touch on either of its pads. **Lift when sitting** is 30, 45 (as before)
+or 60 cm. **Lower detail** (for Quest 2) draws less far, shows people and name labels only nearer,
+stops the drifting specks and starts the next headset session with a smaller frame; after ten seconds
+of slow frames in play (never in a battle or a menu) the game suggests it once and never switches it
+by itself. **Hand tracking (experimental, off by default)**: with it on, a tracked hand stands in for a
+missing controller (pinch to press; the other hand's pinch aims a teleport and letting go makes it,
+in the dark as always; the palm turned up shows the wrist panel; the index fingertip touches the
+dance pads, the die and the GO button). Tracked hands are drawn as small balls on the wrist and
+fingertips (the index tip larger and orange: the touch point). A hand counts as there only while its
+joints are tracked; a hand that goes out of view shows nothing, presses nothing, and what it carried
+rests at the player's side. If both hands are lost for a second the game pauses. With it off, hands
+are never used and the "pick up your controllers" panel also says where the setting is. Scores made
+with calm battles, one-handed play or hand tracking count on the leaderboards like any other (players
+who need these settings are never left out).
+Hand tracking has been tried only with the emulator's hands, never on a headset.
 
 Everything is in this folder. The app is plain static files: no server code, no analytics and nothing
 loaded from other sites. With online play off (the default) it makes no network requests at all; the
@@ -111,10 +154,29 @@ dependency). It writes screenshots to `test-results/` (or to the folder in `E2E_
   the event kept up with by teleporting;
 - every VR panel laid out with real fonts in both languages (text fits, nothing overlaps, letters at
   least 0.9 degrees tall at the reading distance);
-- budgets, as named constants at the top of `test/e2e/run.mjs`: at most 60 draw calls and 80,000
-  triangles in VR (both eyes), 30 draw calls and 40,000 triangles on desktop, 4 ms of our own CPU time per
-  frame, at most 400 kB of texture uploads per judged note in a battle, and none while hovering buttons.
-  The draw call and triangle budgets are also checked during the event and a delivery.
+- budgets, as named constants at the top of `test/e2e/run.mjs` (tightened in 0.9.0 to just above the
+  most measured): at most 54 draw calls and 56,000 triangles in VR (both eyes), 24 draw calls and
+  28,000 triangles on desktop, 4 ms of our own CPU time per frame, at most 300 kB of texture uploads per
+  judged note in a battle, none while hovering buttons, and at most 20 kB of garbage a frame on a
+  screen (measured 6 to 7 kB). The draw call and triangle budgets are also checked during the event and
+  a delivery.
+
+`E2E_ONLY=access npm run e2e` runs only the 0.9.0 checks: the four settings pages on a screen and from
+the wrist in emulated VR, calm mode on and off (the visual twist gone and back, the drifting specks gone and
+back), captions (a battle's start caption at the bottom right on a screen, beside the score board and
+right of every lane in VR), text size 140 percent with the pointer still pressing buttons, high-contrast
+arrows, the volume, lower detail (fog, ranges, specks, the smaller frame, fewer draw calls) and its
+hint (never in a battle), What's new, one-handed play (the floating wrist panel, the main hand
+carrying, walking on the main stick), the left hand (wrist panel on the right hand, left stick
+teleports), the lift when sitting at 30, 45 and 60 cm, and with the emulator's tracked hands: hands
+never used while the setting is off, pinch to press, the wrist panel on the palm, the other hand's
+pinch teleport (in the dark), a battle played with the index fingertips, and the pause when the hands
+are lost (with no wrist panel or box left in the air, and not before a second). Also: the floating
+one-handed panel gone in a battle, a one-handed VR battle with one-touch double arrows, the caption
+clear of the score board at 140 percent, the sky kept in lower detail (a day and a night district),
+the hands drawn within budget, only the other hand tracked, and one-handed play with tracked hands.
+It also measures the frame loop's garbage on a screen (in a browser of its own that can
+collect garbage on demand). `E2E_PART=desktop|vr|hands|alloc` picks one part.
 
 `E2E_ONLY=online npm run e2e` runs only the 0.8.0 checks, against a test relay on 127.0.0.1
 (`test/relay.mjs`; every page's WebSocket is wrapped so no test can reach any other host): online play
@@ -184,7 +246,29 @@ with `?debug=1`, on `localhost` or on `file://` pages.
 | Driving (experimental, if switched on) | Not in VR yet: locked in the headset (the cars are scenery and a note beside them says so). Drive on a computer. |
 | Academy | Point at the board and pull the trigger to choose courses, lessons and answers. Touch the big round orange GO button on the small table in front of you (or point at Next or GO on the board, or press A or X) to turn pages and play the mini-games. "Page before" and "Read again" are on the board. |
 
-Hand tracking is not supported yet: if only hands are tracked, a panel asks the player to pick up the controllers.
+With **one-handed play** (Settings, Body and hands) everything is on the main controller: its stick
+turns in steps and, pushed forward, aims a teleport (with smooth walking it walks forward and back
+instead); pressing the stick calls the wrist panel up in front of you, and pressing it again puts it away;
+the trigger points and presses, the grip breaks blocks, A or X talks; a carried pizza box, node or key
+rides in that hand; a double arrow counts with one touch on either pad. What still wants two hands:
+nothing in the story; touching two pads at the same moment is simply not needed.
+
+**Hand tracking (experimental, off by default; Settings, Body and hands).** If only hands are
+tracked and the setting is off, a panel asks the player to pick up the controllers and says where the
+setting is. With it on:
+
+| Action | Tracked hand |
+|---|---|
+| Point and press | Main hand ray, pinch thumb and index finger. |
+| Teleport | Pinch with the other hand and hold: aim the arc, let go to teleport. |
+| Menu in a battle, one-handed with only the main hand tracked | Hold that palm up to your face, still, for a second (the menu opens and the battle waits). |
+| Wrist panel | Turn your other palm up towards your eyes. On it, Menu, and a switch between placing and breaking blocks with a pinch (it goes back to placing for another player). In one-handed play it stays on the other hand's palm; with only the main hand tracked, turning that palm up calls it in front. |
+| Dance, die, GO button | Touch with the tip of your index finger. |
+| Carry (pizza, node, key) | It rides on the palm of the hand that would hold it. |
+| Lost hands | A hand out of view is not used and shows nothing; what it carried rests at your side. If both hands are lost for a second, the game pauses (a teleport already under way finishes first). |
+| Only the other hand tracked | It points and presses (its pinch never aims a teleport then). |
+
+Turning and smooth walking have no hand gesture: with hands, move by teleporting and turn your body.
 
 ### Keyboard and mouse
 
@@ -219,6 +303,17 @@ The menu has Resume, Settings, Language, Goals, Freeplay, Switch player, What's 
   battle. If the relays drop, the room's scoreboard says "Connection lost. Your dance goes on." and the
   song goes on; everything works offline exactly as before.
 - Panels stay in the world (never stuck to your face), within reach and at a comfortable reading distance.
+- Calm mode (0.9.0) turns off every visual battle twist (the arrows move only straight towards the pads),
+  a room's dimming, and the drifting embers and bubbles; it also chooses teleport and the vignette.
+  Arrows that speed up (Lightning Hills, a room's fast arrows) and a room's mirrored lanes stay, as
+  they are part of the game; the hints before the first arrow name exactly the twists that are on.
+  Switching it off again turns off only its calm parts.
+- Captions (0.9.0) never flash, never move once shown (the same caption again only stays longer),
+  last 2.5 seconds and in a battle stand right of
+  the score board, beside the lanes, never over the arrows. The hits and misses in a battle have no
+  caption (the battle's own words say them).
+- Lower detail is suggested at most once a session and never during a battle or a menu; the game
+  never changes a setting by itself.
 - Seated play lowers the world so you see it from standing height; the dance pads are placed relative
   to where your head is when the battle starts (about 33 to 35 degrees below eye level, within reach of a
   140 cm child), so they are in reach either way. Sitting or standing cannot be changed during a battle.
@@ -487,6 +582,12 @@ reserved tiles, floating) are dropped and returned to the block supply.
   newest), and the same text is never backed up twice.
 - A finished course always owns its piece: if the progress says a course is finished but the piece is
   missing, the piece is filled in on load (nothing is paid and nothing is taken away).
+- 0.9.0 keeps format 7. Its new values are settings, each read key by key with its default when
+  missing or bad: `calmBattles`, `calmWorld`, `contrast`, `captions`, `oneHand`, `lowDetail` and `hands`
+  (booleans, false), `textSize` (0, 1 or 2: 100, 120 or 140 percent; 0), `volume` (0 to 3: 25 to 100
+  percent; 3), `seatLift` (30, 45 or 60 cm; 45). A 0.8.0 build reads settings key by key and leaves
+  these out when it saves, which only puts them back to their defaults, so a new format number was not
+  needed (`test/fixtures/save-0.8.0.json` is a real 0.8.0 save, read unchanged).
 - 0.8.0 moves to format 7. Each player gains the online switch (`settings.online`, false when missing)
   and online play's signing key (`sk`: 64 hex digits made with `crypto.getRandomValues` the first time
   online play is switched on, or null; never shown, deleted with the player; a damaged key is dropped).
@@ -538,7 +639,8 @@ reserved tiles, floating) are dropped and returned to the block supply.
 This is an alpha. What has and has not been checked:
 
 - **Not yet run on a real headset.** Everything VR was tested only in headless Chromium with the IWER
-  WebXR emulator (an emulated Quest 3). Real-device behaviour still needs checking: frame rate on Quest 2,
+  WebXR emulator (an emulated Quest 3). Real-device behaviour still needs checking: frame rate on Quest 2
+  (with and without lower detail), the text sizes, the captions' place, tracked hands,
   reach and height of the dance pads, how readable the panels are, haptics, the wrist panel angle, the
   pizza box in the hand, the event board, touching the die, the node key and the academy's GO button, the
   seated offset, audio latency, and what happens when the
@@ -555,6 +657,16 @@ This is an alpha. What has and has not been checked:
   held 0.5 s counts as sitting (eye height cannot see a chair). Whether the cockpit frame, the 3 m/s
   limit, the ramps, the fades and the step turns are comfortable is also for that test. The comfort limits are tested in code (unit tests for every input and frame time, e2e
   on desktop and in the emulated headset), not on people.
+- Performance in 0.9.0 (software rendering and the emulator, like everything here): the four dance
+  pads and their four arrows are now two instanced draws instead of eight, so every battle is 12 draw
+  calls lighter in VR (a Downtown battle 34 instead of 46, a Frosty Harbour battle 42 instead of 54, a
+  full room's song 46 instead of 58), and an empty placed-blocks mesh is no longer drawn. The heaviest VR
+  scene measured is now the Coral Deep event (50 draw calls, about 51,100 triangles). Lower detail at
+  the spawn in VR: Downtown 28 draw calls instead of 36 and Volcano Valley 30 instead of 36 (the city
+  mesh is one draw and keeps its triangles), and a 0.8 frame scale. The HUD's change check, the goal
+  stamp and the outfit count no longer make objects each frame; the frame loop leaves about 6 to 7 kB
+  of garbage a frame on a screen (mostly three.js and the browser). The bundle is 1,063 KiB plus the
+  14 KiB worker (1,046 KiB in 0.8.0).
 - Performance was measured only in software rendering (SwiftShader), which says little about a Quest.
   At the start position: 11 draw calls and about 21,900 triangles on desktop (under 1 ms of our own CPU
   time per frame); in emulated VR (both eyes) 32 draw calls and about 44,100 triangles. The heaviest
@@ -595,5 +707,7 @@ no worker can start) can show online play but cannot send anything.
   night sky and slow dimming arrows, Desert Circuit's sand band, the embers and bubbles and the starry
   sky are comfortable and readable in a headset needs a real one.
 - Only placed blocks can be broken; the city's buildings cannot.
-- Hand tracking is not supported: the game needs Touch controllers in VR (it says so when only hands are tracked).
+- Hand tracking (0.9.0) is experimental and off by default, and was tried only with the IWER
+  emulator's tracked hands: whether pinches are recognised reliably, how the palm-up wrist panel and
+  the fingertip on the pads feel, and how tracking loss behaves need a real headset.
 - The save is separate from the 2D game's save; progress is not shared.

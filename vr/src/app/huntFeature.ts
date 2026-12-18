@@ -115,7 +115,8 @@ export class HuntFeature implements Feature {
       core.scene.add(m);
     }
     for (let i = 0; i < MAX; i++) {
-      const card = new Panel(CARD_W, CARD_H, 400);
+      // Its bottom edge is hung at CARD_BOTTOM above the head and its digits are read from 8 m: it keeps its size at every text size.
+      const card = new Panel(CARD_W, CARD_H, 400, { maxScale: 1 });
       card.visible = false;
       this.cards.push(card);
       core.scene.add(card.mesh);
@@ -183,6 +184,8 @@ export class HuntFeature implements Feature {
     this.lastYaw = this.core.player.headYaw();
     this.show();
     this.core.toast(this.t(h.startVr, Math.round(this.run.left)), 5);
+    // (Optional: the event's unit tests build a core without the captions.)
+    this.core.caption?.('capStart');
     return true;
   }
 

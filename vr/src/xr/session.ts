@@ -26,7 +26,9 @@ export interface VrCallbacks {
  */
 export async function startVr(renderer: WebGLRenderer, cb: VrCallbacks): Promise<XRSession> {
   if (!navigator.xr) throw new Error('WebXR is not available');
-  const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
+  // Hand tracking is asked for as optional (0.9.0) so tracked hands can be seen: the game uses them
+  // only when the player has switched the experimental setting on (src/xr/controllers.ts, useHands).
+  const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
   session.addEventListener('end', () => cb.onEnd());
   session.addEventListener('visibilitychange', () => {
     const state = session.visibilityState;

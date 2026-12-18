@@ -25,8 +25,12 @@ export function has(p: Profile, k: ItemId): boolean {
 
 /** Rivals (not the boss) of a district beaten in the story. Loops, not filters: the HUD asks every frame. */
 export function rivalsBeaten(p: Profile, d: DistrictSpec): number {
+  // Asked every frame by the HUD's goal stamp: an index loop, so no iterator objects are made.
   let n = 0;
-  for (const r of d.rivals) if (r.kind === 'rival' && p.done[r.id]) n++;
+  for (let i = 0; i < d.rivals.length; i++) {
+    const r = d.rivals[i]!;
+    if (r.kind === 'rival' && p.done[r.id]) n++;
+  }
   return n;
 }
 
@@ -76,8 +80,9 @@ export function wornItems(p: Profile): ItemId[] {
 
 /** How many of the 61 pieces (fifty won in the districts, five bought, six from the academy) the player has. */
 export function piecesOwned(p: Profile): number {
+  // Asked every frame by the HUD: plain index loops, so no iterator objects are made.
   let n = 0;
-  for (const k of DISTRICT_ITEMS) if (p.items[k]) n++;
-  for (const k of OWNED_ITEMS) if (p.owned[k]) n++;
+  for (let i = 0; i < DISTRICT_ITEMS.length; i++) if (p.items[DISTRICT_ITEMS[i]!]) n++;
+  for (let i = 0; i < OWNED_ITEMS.length; i++) if (p.owned[OWNED_ITEMS[i]!]) n++;
   return n;
 }

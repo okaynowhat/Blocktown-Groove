@@ -46,8 +46,11 @@ export class Pointer {
     const c = this.core;
     const ok = this.ray();
     const hand = c.pointerHand();
-    const select = c.xr ? !!hand && c.controllers.justPressed(hand, Button.Trigger) : this.pendingClick === 'place';
-    const breakPress = c.xr ? !!hand && c.controllers.justPressed(hand, Button.Grip) : this.pendingClick === 'break';
+    const pressed = c.xr ? !!hand && c.controllers.justPressed(hand, Button.Trigger) : this.pendingClick === 'place';
+    // A tracked hand (experimental) has one pinch: its wrist panel switches it between placing and breaking.
+    const handBreak = c.xr && !!hand && c.controllers.hands[hand].isHand && c.handBreak;
+    const select = pressed && !handBreak;
+    const breakPress = c.xr ? (!!hand && c.controllers.justPressed(hand, Button.Grip)) || (pressed && handBreak) : this.pendingClick === 'break';
     this.pendingClick = null;
     if (!ok) {
       this.setHover(null, null);
@@ -60,7 +63,7 @@ export class Pointer {
       c.controllers.showPointer(hand, ui.dist);
       this.building.meshes.hideTargets();
       this.setHover(ui.panel, ui.button);
-      if (select && ui.button) this.act(ui.button);
+      if (pressed && ui.button) this.act(ui.button);
       return;
     }
     this.setHover(null, null);

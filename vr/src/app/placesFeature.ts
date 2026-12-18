@@ -23,9 +23,9 @@ import { PANEL_SIZES } from '../ui/panelSizes';
 import { BigDie, DIE_OFFSET, DIE_SIZE, PlaceSigns, buildKey } from '../world/placeProps';
 import type { Cast, Character, Talk } from './cast';
 import type { Core, Feature } from './core';
-import { placePose, type Pose } from './placement';
+import { Placer, placePose, type PlaceFn } from './placement';
+import { placePanel } from './panelPlace';
 import { PLACE_TITLES, paintPlace, type PlaceView } from './placePanels';
-import type { Handedness } from '../xr/controllers';
 
 /**
  * The panel closes when the player walks further than this from the place (metres): a metre more
@@ -51,7 +51,6 @@ const HANDS = ['left', 'right'] as const;
 const NEAR_DRAW = 15;
 const near = (a: { x: number; z: number }, b: { x: number; z: number }, r: number) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2 < r * r;
 
-const pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
 const tip = new Vector3();
 const TIP_OFFSET = 0.06;
 
@@ -161,6 +160,12 @@ export class PlacesFeature implements Feature {
 
   // ---------- opening and closing ----------
 
+  private readonly placer = new Placer();
+  private readonly placeFn: PlaceFn = (e, b, side, out) => {
+    const id = this.open;
+    if (id) placePose(e, this.where(id), b, placeById(id).keeper !== null, this.core.solidAt, out, side);
+  };
+
   private openPlace(id: PlaceId): void {
     const m = this.core.modes;
     if (id === 'cody' && !this.codyIsHere()) return;
@@ -168,6 +173,7 @@ export class PlacesFeature implements Feature {
     if (m.activity === 'key' && id === 'vault') m.end();
     if (!m.begin('place')) return;
     this.open = id;
+    this.placer.reset();
     this.msg = null;
     this.lastRoll = 0;
     this.chestMode = this.core.save.chest ? 'dig' : 'bury';
@@ -477,9 +483,7 @@ export class PlacesFeature implements Feature {
       this.close();
       return;
     }
-    placePose(h, at, PANEL_SIZES.place.widthM / 2, placeById(id).keeper !== null, c.solidAt, pose);
-    this.panel.mesh.position.set(pose.x, pose.y, pose.z);
-    this.panel.mesh.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ');
+    placePanel(this.panel, this.placer, h, this.placeFn);
     if (id === 'hut' && c.xr) this.touchDie();
     if (this.waitLeft > 0) {
       this.waitLeft = Math.max(0, this.waitLeft - dt);
@@ -503,9 +507,7 @@ export class PlacesFeature implements Feature {
   private nearestHand(p: Vector3): number {
     let nearest = Infinity;
     for (const hand of HANDS) {
-      const ctrl = this.core.controllers.hands[hand];
-      if (!ctrl.source) continue;
-      tip.set(0, 0, -TIP_OFFSET).applyMatrix4(ctrl.grip.matrixWorld);
+      if (!this.core.controllers.tip(hand, tip, TIP_OFFSET)) continue;
       nearest = Math.min(nearest, tip.distanceTo(p));
     }
     return nearest;
@@ -527,10 +529,12 @@ export class PlacesFeature implements Feature {
     const c = this.core;
     const show = this.carryingKey && c.xr && c.modes.mode === 'play';
     if (show) {
-      const off: Handedness = c.profile.settings.hand === 'right' ? 'left' : 'right';
-      const grip = c.controllers.hands[off].grip;
+      const carry = c.carryHand();
+      const grip = c.controllers.hands[carry.hand].grip;
       if (this.keyInHand.parent !== grip) grip.add(this.keyInHand);
-      this.keyInHand.position.set(0, 0.03, -0.1);
+      // Under the controller when it is also the pointing hand (one-handed play), clear of the ray.
+      if (carry.under) this.keyInHand.position.set(0, -0.08, 0.04);
+      else this.keyInHand.position.set(0, 0.03, -0.1);
     }
     this.keyInHand.visible = show;
   }

@@ -24,6 +24,8 @@ export class Player {
   yaw = 0;
   pitch = 0;
   private xr = false;
+  /** How much a seated player is lifted (the seated-lift setting, 0.9.0: 0.3, 0.45 or 0.6 m). */
+  seatLift = SEATED_OFFSET;
 
   constructor(aspect: number) {
     this.camera = new PerspectiveCamera(70, aspect, NEAR_PLANE, 500);
@@ -42,7 +44,7 @@ export class Player {
   }
 
   applyPosture(p: Posture): void {
-    this.rig.position.y = this.xr && p === 'seated' ? SEATED_OFFSET : 0;
+    this.rig.position.y = this.xr && p === 'seated' ? this.seatLift : 0;
   }
 
   /** Updates the desktop camera from yaw and pitch. */

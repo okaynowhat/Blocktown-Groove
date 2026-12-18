@@ -69,7 +69,33 @@ export interface Settings {
    * missing value (a format 6 save or older) is off.
    */
   online: boolean;
+  // Accessibility and performance (0.9.0). Optional keys with defaults: a 0.8.0 build drops them
+  // when it saves, which only puts them back to their defaults.
+  /** Calm battles: the district twists (dimming, sway, sand, tint, bubbles, spin), the snow and the speed-up are off. */
+  calmBattles: boolean;
+  /** Calm world: Volcano Valley's embers and Coral Deep's bubbles are off. */
+  calmWorld: boolean;
+  /** Text size: 0 normal, 1 large, 2 extra large (every panel grows with its text). */
+  textSize: TextSize;
+  /** High-contrast arrows: white arrows with a dark edge in every lane (the shape still shows the lane). */
+  contrast: boolean;
+  /** Captions for sounds that carry information. */
+  captions: boolean;
+  /** Volume of everything, in steps: 0 quiet to 3 full. */
+  volume: Volume;
+  /** One-handed play: everything on the main hand's controller, the wrist panel floats when called. */
+  oneHand: boolean;
+  /** How much a seated player is lifted, in centimetres (30, 45 or 60). */
+  seatLift: SeatLift;
+  /** Lower detail for slower headsets: shorter view, no drifting specks, fewer far figures, a smaller frame. */
+  lowDetail: boolean;
+  /** Hand tracking (experimental, off unless switched on). */
+  hands: boolean;
 }
+
+export type TextSize = 0 | 1 | 2;
+export type Volume = 0 | 1 | 2 | 3;
+export type SeatLift = 30 | 45 | 60;
 
 /** A look as indexes into the 2D creator's palettes (play.html lines 757 to 760). */
 export interface LookChoice {
@@ -137,7 +163,10 @@ export interface SaveData {
 }
 
 export function defaultSettings(): Settings {
-  return { posture: 'standing', move: 'teleport', turn: 30, vignette: true, hand: 'right', drive: false, online: false };
+  return {
+    posture: 'standing', move: 'teleport', turn: 30, vignette: true, hand: 'right', drive: false, online: false,
+    calmBattles: false, calmWorld: false, textSize: 0, contrast: false, captions: false, volume: 3, oneHand: false, seatLift: 45, lowDetail: false, hands: false,
+  };
 }
 
 const flags = <K extends string>(keys: readonly K[], v: boolean): Record<K, boolean> =>
@@ -246,6 +275,16 @@ function readSettings(v: unknown, issues: Issue[]): Settings {
     hand: field(o, 'hand', (x): x is Hand => oneOf(x, ['right', 'left'] as const), d.hand, s),
     drive: field(o, 'drive', isBool, d.drive, s),
     online: field(o, 'online', isBool, d.online, s),
+    calmBattles: field(o, 'calmBattles', isBool, d.calmBattles, s),
+    calmWorld: field(o, 'calmWorld', isBool, d.calmWorld, s),
+    textSize: field(o, 'textSize', (x): x is TextSize => oneOf(x, [0, 1, 2] as const), d.textSize, s),
+    contrast: field(o, 'contrast', isBool, d.contrast, s),
+    captions: field(o, 'captions', isBool, d.captions, s),
+    volume: field(o, 'volume', (x): x is Volume => oneOf(x, [0, 1, 2, 3] as const), d.volume, s),
+    oneHand: field(o, 'oneHand', isBool, d.oneHand, s),
+    seatLift: field(o, 'seatLift', (x): x is SeatLift => oneOf(x, [30, 45, 60] as const), d.seatLift, s),
+    lowDetail: field(o, 'lowDetail', isBool, d.lowDetail, s),
+    hands: field(o, 'hands', isBool, d.hands, s),
   }), d);
 }
 

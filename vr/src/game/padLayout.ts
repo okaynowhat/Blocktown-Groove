@@ -45,3 +45,23 @@ export function gripReach(p: readonly [number, number, number]): number {
   const sx = Math.sign(p[0]) * CHILD.shoulderHalfWidth;
   return Math.hypot(p[0] - sx, p[1] + CHILD.eyeToShoulderDrop, p[2]) - TIP_OFFSET;
 }
+
+/**
+ * Seated play (0.9.0): a seated child of about 140 cm has the eye about 1.0 m above the floor (the
+ * academy's reach tests use the same), the shoulder CHILD.eyeToShoulderDrop below it, and can reach
+ * down beside the chair to about FLOOR_REACH. The game lifts a seated player by the seated-lift
+ * setting, so a thing at height h in the game is at h - lift in the room.
+ */
+export const SEATED_CHILD_EYE = 1.0;
+export const FLOOR_REACH = 0.3;
+
+/**
+ * Can a seated child with this lift touch a thing at game height `h`, counted as touched within
+ * `touch` metres of it, by moving up close (the player may teleport right beside it)?
+ */
+export function seatedReachable(h: number, touch: number, lift: number): boolean {
+  const real = h - lift;
+  const shoulder = SEATED_CHILD_EYE - CHILD.eyeToShoulderDrop;
+  const top = shoulder + CHILD.arm + TIP_OFFSET + touch;
+  return real + touch >= FLOOR_REACH && real - touch <= top;
+}

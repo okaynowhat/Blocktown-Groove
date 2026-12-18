@@ -23,7 +23,8 @@ import type { TileMap } from '../world/map';
 import type { Cast, Character, Talk } from './cast';
 import type { Core, Feature } from './core';
 import { GUIDE_ABOUT, GUIDE_PAGE, guidePages, paintGuide, type GuideCard } from './guidePanels';
-import { placePose, type Pose } from './placement';
+import { Placer, placePose, type PlaceFn } from './placement';
+import { placePanel } from './panelPlace';
 import { paintMessage } from './worldPanels';
 
 /** The guide closes when the player walks this far from Captain Coral (metres), as the place panels. */
@@ -36,7 +37,6 @@ export const GUIDE_LEAVE = 5.5;
 export const TRAVEL_HOLD = 1.4;
 /** What each district's card says it has: VR's own line for Downtown, the 2D g1 and g3, and VR's own g2vr. */
 
-const pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
 const scratch = new Vector3();
 
 export class TravelFeature implements Feature {
@@ -44,6 +44,10 @@ export class TravelFeature implements Feature {
   /** "Sailing to ..." while the view is dark: it rides with the player's rig (not the head) and shows above the fade. */
   readonly sailing: Panel;
   open = false;
+  private readonly placer = new Placer();
+  private readonly placeFn: PlaceFn = (e, b, side, out) => {
+    placePose(e, this.coral, b, true, this.core.solidAt, out, side);
+  };
   /** The guide's page of four cards (it opens at the page of the district the player is in). */
   private page = 0;
   private readonly coral = { x: 0, z: 0 };
@@ -107,6 +111,7 @@ export class TravelFeature implements Feature {
     if (id === 'guide:open') {
       if (!this.core.modes.begin('guide')) return true;
       this.open = true;
+      this.placer.reset();
       this.page = Math.floor(this.core.district.index / GUIDE_PAGE);
       this.panel.visible = true;
       // Coral's own talk panel steps aside while his guide is open.
@@ -176,9 +181,7 @@ export class TravelFeature implements Feature {
   }
 
   private place(): void {
-    placePose(this.core.head, this.coral, PANEL_SIZES.guide.widthM / 2, true, this.core.solidAt, pose);
-    this.panel.mesh.position.set(pose.x, pose.y, pose.z);
-    this.panel.mesh.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ');
+    placePanel(this.panel, this.placer, this.core.head, this.placeFn);
   }
 
   /** The guide stays beside Coral while the player stands near, and closes when they walk away. */

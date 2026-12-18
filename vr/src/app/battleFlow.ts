@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { Battle, type BattleResult, type RoomTwist } from '../game/battle';
+import { Battle, calmRival, calmRoom, type BattleResult, type RoomTwist } from '../game/battle';
 import { findBattleSpot } from '../game/battleSpot';
 import type { Lane } from '../game/chart';
 import type { Judgement } from '../game/judge';
@@ -78,7 +78,15 @@ export class BattleFlow implements Feature {
       c.player.yaw = spot.yaw;
       c.player.pitch = 0;
     }
-    this.battle.start(this.rival, figure, c.head.x, c.head.z, spot.yaw, c.head.y, spot.track, c.xr ? 'xr' : 'desktop', room);
+    // Calm battles (0.9.0): the rival without its visual twist, a room without its dimming (and its hints).
+    const set = c.profile.settings;
+    const shown = set.calmBattles ? calmRival(this.rival) : this.rival;
+    // One-handed play in VR: a double arrow counts with one touch (on a screen two keys are easy).
+    this.battle.oneHand = c.xr && set.oneHand;
+    const opts: RoomTwist = { ...(set.calmBattles ? calmRoom(room) : room), contrast: set.contrast };
+    this.battle.start(shown, figure, c.head.x, c.head.z, spot.yaw, c.head.y, spot.track, c.xr ? 'xr' : 'desktop', opts);
+    // The song's start has a caption (a solo battle and a room's song alike), beside the score board.
+    c.caption?.('capStart');
     return true;
   }
 
@@ -101,9 +109,8 @@ export class BattleFlow implements Feature {
 
   /** Controller tip in world space: a little in front of the grip. */
   private tip(h: Handedness, out: Vector3): Vector3 | null {
-    const hand = this.core.controllers.hands[h];
-    if (!hand.source) return null;
-    return out.set(0, 0, -TIP_OFFSET).applyMatrix4(hand.grip.matrixWorld);
+    // A controller's tip, or a tracked hand's index fingertip (experimental hand tracking).
+    return this.core.controllers.tip(h, out, TIP_OFFSET);
   }
 
   private finish(r: BattleResult): void {

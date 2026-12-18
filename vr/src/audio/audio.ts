@@ -22,6 +22,10 @@ export class AudioEngine {
   /** The song of the district on show (set when a district is shown). */
   song: SongPattern = DOWNTOWN.song;
   private master: GainNode | null = null;
+  /** The volume setting as a share of the full master level (0.9.0): 0.25, 0.5, 0.75 or 1. */
+  private volume = 1;
+  /** Called for every sound effect played (the captions listen, 0.9.0). */
+  onSfx: (kind: Sfx) => void = () => undefined;
   private music: GainNode | null = null;
   private noiseBuf: AudioBuffer | null = null;
   /** Game time of step 0 of the music. */
@@ -46,7 +50,7 @@ export class AudioEngine {
       const ac = new Ctx();
       this.ac = ac;
       this.master = ac.createGain();
-      this.master.gain.value = 0.3;
+      this.master.gain.value = 0.3 * this.volume;
       this.master.connect(ac.destination);
       this.music = ac.createGain();
       this.music.gain.value = 0.35;
@@ -134,7 +138,19 @@ export class AudioEngine {
     }
   }
 
+  /** Sets the volume (0 to 3, a quarter to all of the full level). */
+  setVolume(step: number): void {
+    this.volume = (Math.max(0, Math.min(3, step)) + 1) / 4;
+    if (this.master && this.ac) this.master.gain.setTargetAtTime(0.3 * this.volume, this.ac.currentTime, 0.05);
+  }
+
+  /** The master level now (for the tests). */
+  get level(): number {
+    return 0.3 * this.volume;
+  }
+
   sfx(kind: Sfx): void {
+    this.onSfx(kind);
     const ac = this.ac;
     if (!ac || ac.state !== 'running' || !this.master) return;
     const t = ac.currentTime;

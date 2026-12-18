@@ -4,6 +4,67 @@ All notable changes to Blocktown Groove VR are recorded here. This app has its o
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-18
+
+"Hand tracking, accessibility and performance": more ways to set the game up for the player, an experimental way to play with bare hands, and fewer draw calls. Like the releases before it, it has not been run on a real headset; everything VR was tested only in headless Chromium and the IWER emulator, with software rendering (see Known limits).
+
+### Added
+
+Settings in four pages (Menu, Settings, or the wrist panel's Menu; "More settings (1 of 4)" turns the pages)
+- The first page, Comfort, is unchanged. The others are Calm, Seeing and hearing, and Body and hands. Every new setting is per player and off or at its old value by default.
+- Calm mode: one switch for calm battles (the visual effects only: no dimming, sway, sand band, tint, bubbles, spin or snow gust, and a room's dimming off, with the same chart so the same score; faster or mirrored arrows and Lightning Hills' speed-up stay, because they are part of the game; the hints list exactly the twists that are on), a calm world (no drifting embers or bubbles), teleport and the comfort vignette. Each part can also be set alone, and turning calm mode off again clears only its calm parts (teleport and the vignette stay).
+- Text size 100, 120 or 140 percent: every panel grows with its text. The panel layout check now runs at every size in both languages, and the pointer still finds the buttons.
+- High-contrast arrows: white in every lane. Each lane's arrow already points its own way (left, down, up, right), so colour is never needed to tell the lanes apart.
+- Captions for sounds (off by default): a short calm line for the sounds that carry news: "Sound: well done", "Sound: not this time", "Sound: coins", "Sound: a block", and "Sound: it starts" for an event or a song. They show for 2.5 seconds, never flash, and never cover the arrows: on a screen at the bottom middle, in VR on a small panel below the eye, and in a battle right of the score board. Hits and misses in a battle have no caption, because the battle's own words say them.
+- Volume in four steps (a quarter to full).
+- One-handed play: everything on the main hand's controller. Its stick turns in steps and teleports (or walks forward and back with smooth walking); pressing the stick shows or hides a floating wrist panel in front of you; the trigger points and presses, the grip breaks blocks, A or X talks; a carried pizza box, node or key rides in that hand. In VR one-handed mode a double arrow counts with one touch on either of its pads, with the same judgement (this is checked by unit tests only, not in the browser run).
+- Lift when sitting: 30, 45 (as before) or 60 cm. The reach of the dance pads, the die, the key hook, the GO plate and the academy table is unit-checked at all three lifts. It cannot be changed in a battle.
+- Lower detail, for slower headsets: the fog and far plane at 70 percent, people only within 25 m, name labels only within 10 m, no drifting specks, and from the next headset session a smaller frame (0.8). In VR, after 10 seconds of frames slower than 16 ms in play (never in a battle or a menu), the game suggests it once a session and never switches it on by itself. The hint is off on `localhost` and `file://` pages, where the tests run slowly in software rendering.
+- What's new has a first page for 0.9.0 and then 0.8.0's.
+
+Hand tracking (experimental, off by default; Settings, Body and hands; an optional session feature)
+- With it on, a tracked hand stands in for a missing controller. Pinch (thumb and index finger, with a gap between closing and opening so it does not chatter, and a short hold so a passing finger does not press) is the trigger on that hand's ray. The other hand's pinch aims a teleport and letting go makes it, in the dark as always; losing the hand cancels the aim. Turning a palm up towards your eyes shows the wrist panel, with Menu and a "Pinch places / Pinch breaks" switch. The index fingertip touches the dance pads, the die and the GO plate. Carried things ride on the palm.
+- If both hands are lost for one second the game pauses, except in the middle of a teleport or with a menu open.
+- Hands are never used while the setting is off, and with it off the "pick up your controllers" panel also says where the setting is. The game follows the wrist joint with its own palm group, because three.js never updates a tracked hand's grip.
+- There is no smooth walking or turning by hand: with hands, teleport and turn your body.
+- It was tried only with the emulator's tracked hands, never on a headset.
+
+Performance
+- The four dance pads and their four arrows are now two instanced meshes instead of eight, so every battle is 12 draw calls lighter in VR (Downtown 46 to 34, Sunset Shore 50 to 38, Frosty Harbour 54 to 42, Lightning Hills 46 to 32, Neon Night and Cloud Harbour 44 to 32, Desert Circuit, Volcano Valley and Coral Deep 46 to 34, Star Station 44 to 32, a full room's song 58 to 46). Spawn views are unchanged. An empty placed-blocks mesh is no longer drawn, and some per-frame garbage was removed (the frame loop leaves about 7 kB a frame in play and 6.5 kB in a battle, on a screen; there is no allocation budget in VR).
+- Budgets are tighter: VR 54 draw calls and 56,000 triangles, desktop 24 and 28,000, texture uploads per judged note in a battle 300 kB, our CPU time 4 ms (unchanged). These are software rendering figures, not headset figures.
+
+### Changed
+
+- The save format stays 7. The new per-player settings are `calmBattles`, `calmWorld`, `contrast`, `captions`, `oneHand`, `lowDetail` and `hands` (all false), `textSize` (0, 1 or 2; 0), `volume` (0 to 3; 3) and `seatLift` (30, 45 or 60; 45). A bad value resets only that one to its default. A 0.8.0 build reads settings key by key and leaves them out when it saves, which only puts them back to their defaults. A real 0.8.0 save fixture, `test/fixtures/save-0.8.0.json`, is read unchanged.
+- The bundle size is 1,074 KiB (1,046 KiB in 0.8.0), plus the 14 KiB signing worker.
+
+### Fixed during review
+
+- The independent review found nothing critical, 2 high, 8 medium and 8 low findings, all fixed with tests. The two high ones: at 140 percent text, world panels were placed as if they were normal size, so the guide could reach below the floor and the wardrobe could fill the view; and when a tracked hand went away, the wrist panel and carried things hung frozen in mid-air.
+- A second independent review confirmed 16 of the 18 fixes and found nothing critical or high. It proved two medium placement problems (at 140 percent the guide and wardrobe text looked up to 20 percent smaller for eye heights under 1.30 m, because the panels had to stand far back; and near a wall the wardrobe at 120 or 135 percent could end up behind Stylist Sky or inside the wall) and several low ones. All are fixed with tests. These last fixes were checked by tests and by a full clean test run, not by a third independent review.
+- Panels at every text size: every world panel is placed through one placer. A panel is lowered first, to the rule that its top is at most 35 degrees above eye level, as far as the floor allows; its bottom edge must stay at least 0.3 m above the floor (the only hard limit); only then is it moved back (for the floor or for looking at most 80 degrees across or tall), never nearer. The placer uses the size asked for only if its text looks at least as large as at 100 percent from that eye and the pose is clear of walls, in plain view and not behind its character; otherwise it steps the size down by 0.05, to 100 percent at the least. The fixed caps are gone; number cards and the pizza lid stay at normal size. The side last used is tried first and a pose that still passes is kept; the asked size is retried only after the text size changes or the player moves 0.5 m; panels are fitted from an eye height that changes only when the eye moves more than 15 cm; panels already on show are refitted when the text size changes.
+- Tracked hands: a palm is shown only while its hand is tracked this frame (wrist, thumb tip and index tip posed); a missing hand's carried thing rests at the player's side; the wrist panel shows only for a live hand; the hand that is pointing never starts a pinch teleport; a pinch re-arms only after the fingers open. Tracked hands are drawn as small dots at the wrist and fingertips (the index tip larger and orange), one mesh; with hands shown a VR scene was 28 draw calls and 46,264 triangles.
+- One-handed play: the floating panel is refused outside play and put away when a battle starts or a teleport is aimed; with the other hand tracked, the palm-up wrist panel still works; a one-touch double arrow credits only the other half of the pair that was really hit; a one-handed VR battle is now in the end-to-end run.
+- Captions beside a battle are placed from the grown sizes, 2 degrees clear of the score board; a caption shown in VR never moves, and a repeat extends it.
+- One-handed play: the floating panel is also refused over an open menu and hides when one opens; the one-handed hint shows once and has a wording for tracked hands; within 0.25 s of a one-touch pair credit, a touch on the other half's pad costs nothing. An aim is cancelled when its hand changes between controller and tracked hand, and the head is refreshed before the controllers are read.
+- New, experimental: in a battle, one-handed with only the main hand tracked, holding the palm towards the face, still (under 0.15 m/s) and within 0.4 m below the eye for 1 second opens the menu and pauses; it fires once until the palm turns away. These thresholds have not been tried on a headset.
+- Lower detail keeps the sky, clouds and stars (scaled inside the shorter far plane). The seat lift is locked in a battle or a drive, like posture. The hand's block mode resets on a player switch, and pad arrows are disposed.
+
+### Known limits
+
+- **Never run on a real headset.** Only headless desktop Chromium and the IWER WebXR emulator (an emulated Quest 3), in software rendering, were used. The real frame rate on a Quest 2 (with and without lower detail) cannot be confirmed without a headset. Also unverified: the text sizes, the captions' place, whether 0.8 frame scale is acceptable, high-contrast arrows in every sky, the seated lifts for a 130 to 145 cm child, and the left-handed layout of the keypad, die and key hook.
+- Hand tracking is experimental and was tried only with the emulator's hands: how reliably pinches are recognised, false presses while dancing, the palm-up angle, the fingertip on the pads, pinch teleport and the pause when hands leave view all need a real headset.
+- Left out: hand gestures for smooth movement; an end-to-end check of a delivery with tracked hands; a VR allocation budget (it is measured on a screen only); the one-touch double arrow is unit-tested only. District loading is unchanged.
+- Scores made with calm mode, one-handed play or hand tracking count on the leaderboards unmarked. This is deliberate: excluding players who need these settings would be wrong, and scores are self-reported anyway.
+- A larger text setting is a request, not a guarantee. For small children the biggest panels gain little or nothing, and a panel can shrink back to 100 percent in a tight spot. At 140 percent with open ground the wardrobe reaches 1.0 at a 1.00 m eye, 1.2 at 1.20 m, 1.35 at 1.30 m, 1.4 at 1.45 m and 1.15 at 1.75 m; the guide 1.0, 1.05, 1.15, 1.35 and 1.4 at the same heights. The reviewer's wall case is unit-tested only.
+- The emulator cannot keep a hand's input source without joint poses, so a hand that disappears is covered by unit tests with recorded data only; a frozen pose is not detected.
+- Everything in the 0.8.0 limits still applies: online play has never been used with the public relays, driving in the headset is still locked, and the Estonian text of VR's own strings is a translation by the build agent that has not been read by a native speaker.
+
+### Tests
+
+- New unit test file `test/unit/access.test.ts` (settings pages, calm mode, arrows without colour, one-touch double arrows, captions, seated reach at every lift, the pinch and the palm), a real 0.8.0 save fixture, and a new end-to-end file `test/e2e/access.mjs`: `E2E_ONLY=access`, with `E2E_PART=desktop|vr|hands|alloc`.
+- 3,191 unit tests and 720 end-to-end checks pass on a clean install, run on the final code; 47 more end-to-end checks for driving in a headset are skipped, with a printed line, while it is locked.
+
 ## [0.8.0] - 2026-12-17
 
 "Online": dance rooms, leaderboards and shared builds, using the same messages as the 2D game. Online play is off by default, is switched on per player by a grown-up, and has been tried only against a test relay on the same computer. It has never been used with the real public relays and never on a real headset (see Known limits).

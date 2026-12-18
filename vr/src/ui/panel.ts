@@ -149,9 +149,25 @@ export interface PanelOptions {
    * the canvas, and every upload, is smaller.
    */
   texScale?: number;
+  /** The most the panel grows with the text size (default the largest text size, 1.4). */
+  maxScale?: number;
 }
 
 export class Panel {
+  /**
+   * How much larger every panel is drawn (the text size setting, 0.9.0): 1, 1.2 or 1.4. A panel grows
+   * as a whole (its mesh is scaled), so its text grows with it and its layout, checked at every size,
+   * never changes. A panel inside another panel (the score board's parts) grows with its parent.
+   */
+  static scale = 1;
+  private static readonly live = new Set<Panel>();
+
+  /** Sets the size of every panel, now and from now on. */
+  static setScale(s: number): void {
+    Panel.scale = s;
+    for (const p of Panel.live) p.applyScale();
+  }
+
   readonly mesh: Mesh;
   /** A soft quad over the hovered button, so hovering never redraws the canvas. */
   private readonly highlight: Mesh;
@@ -173,6 +189,8 @@ export class Panel {
     this.layoutW = Math.round(widthM * pxPerM);
     this.layoutH = Math.round(heightM * pxPerM);
     this.texScale = opts.texScale ?? 1;
+    this.maxScale = opts.maxScale ?? 1.4;
+    Object.assign(this.baseBox, { w: widthM, h: heightM });
     this.canvas.width = Math.round(this.layoutW * this.texScale);
     this.canvas.height = Math.round(this.layoutH * this.texScale);
     // A CPU-side canvas: uploading it to a texture then needs no read-back from the GPU.
@@ -191,6 +209,62 @@ export class Panel {
     this.highlight.position.z = 0.003;
     this.highlight.visible = false;
     this.mesh.add(this.highlight);
+    Panel.live.add(this);
+    this.applyScale();
+  }
+
+  /**
+   * The most this panel grows with the text size (1.4 by default). A panel too large to grow all the
+   * way and still be placed comfortably (placement.ts fitPose) is held smaller (PANEL_MAX_SCALE).
+   */
+  readonly maxScale: number;
+  private readonly box = { w: 0, h: 0 };
+
+  /** The text size asked of this panel: the setting, held to its maxScale. */
+  get wantedScale(): number {
+    return Math.min(Panel.scale, this.maxScale);
+  }
+
+  /** The size placement found room for (placement.ts Placer): at most wantedScale, at least 1. */
+  private fitScale = Number.POSITIVE_INFINITY;
+
+  /** The text size this panel is drawn at: the setting, held to its maxScale and to where it was placed. */
+  get scaleNow(): number {
+    return Math.min(this.wantedScale, this.fitScale);
+  }
+
+  /** Placement found room for this size (1 is 100 percent). */
+  setFitScale(s: number): void {
+    if (s === this.fitScale) return;
+    this.fitScale = s;
+    this.applyScale();
+  }
+
+  /** The panel's size at 100 percent (metres), for placing it. */
+  readonly baseBox: { readonly w: number; readonly h: number } = { w: 0, h: 0 };
+
+  /**
+   * The panel's size in the world now (metres), for placing it: the one place where placement
+   * learns the text size (a Box for placement.ts). The same object every call (no garbage).
+   */
+  worldBox(): { readonly w: number; readonly h: number } {
+    const s = this.mesh.scale.x;
+    this.box.w = this.widthM * s;
+    this.box.h = this.heightM * s;
+    return this.box;
+  }
+
+  /** Grows the panel to the text size, unless it is part of another panel (which grows instead). */
+  applyScale(): void {
+    let up = this.mesh.parent;
+    while (up) {
+      if (up.name === 'panel') {
+        this.mesh.scale.setScalar(1);
+        return;
+      }
+      up = up.parent;
+    }
+    this.mesh.scale.setScalar(this.scaleNow);
   }
 
   get visible(): boolean {
@@ -208,6 +282,7 @@ export class Panel {
   }
 
   redraw(): void {
+    this.applyScale();
     if (!this.painter) return;
     this.ctx.setTransform(this.texScale, 0, 0, this.texScale, 0, 0);
     const p = new Painter(this.ctx, this.layoutW, this.layoutH);
@@ -220,6 +295,7 @@ export class Panel {
 
   /** Frees the panel's GPU resources and takes it out of the scene (when its district is left). */
   dispose(): void {
+    Panel.live.delete(this);
     this.mesh.removeFromParent();
     this.mesh.geometry.dispose();
     (this.mesh.material as MeshBasicMaterial).dispose();
@@ -275,8 +351,9 @@ export class Panel {
     for (const b of this.buttons) {
       if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) hit.button = b.id;
     }
-    // The distance is in local units; panels are never scaled, so it is metres.
-    return t;
+    // In metres in the world (a panel may be grown by the text size).
+    lo.set(x, y, 0).applyMatrix4(this.mesh.matrixWorld);
+    return lo.distanceTo(origin);
   }
 }
 

@@ -4,7 +4,7 @@ import { skyMaterial } from '../render/materials';
 import { hash2 } from './layout';
 import { COLORS } from './palette';
 
-const SKY_RADIUS = 420;
+export const SKY_RADIUS = 420;
 
 type Mood = 'night' | 'sky' | 'ember' | 'sea' | 'space' | null;
 

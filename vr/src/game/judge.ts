@@ -41,8 +41,26 @@ export function comboBonus(combo: number): number {
   return Math.min(combo, 20) * 2;
 }
 
-/** A pad was hit at battle time t. Returns the judgement and updates the score. */
-export function pressLane(b: BattleScore, lane: Lane, t: number): Judgement {
+/** What a press hit: the judgement and the note (null when nothing was in reach). One object, reused. */
+export interface Hit {
+  j: Judgement;
+  note: NoteState | null;
+}
+const hit: Hit = { j: 'empty', note: null };
+
+/** Scores one note as hit, perfect or good. */
+function credit(b: BattleScore, n: NoteState, perfect: boolean): void {
+  n.state = 1;
+  b.combo++;
+  b.hits++;
+  b.bestCombo = Math.max(b.bestCombo, b.combo);
+  b.meter = Math.min(1, b.meter + (perfect ? 0.045 : 0.032));
+  b.score += (perfect ? 100 : 60) + comboBonus(b.combo);
+  if (perfect) b.perfects++;
+}
+
+/** A pad was hit at battle time t: the judgement and the note it hit (the same object every call). */
+export function pressLaneHit(b: BattleScore, lane: Lane, t: number): Readonly<Hit> {
   let best: NoteState | null = null;
   let bestD = HIT_WINDOW;
   for (let i = b.cursor; i < b.notes.length; i++) {
@@ -55,20 +73,64 @@ export function pressLane(b: BattleScore, lane: Lane, t: number): Judgement {
       best = n;
     }
   }
+  hit.note = best;
   if (!best) {
     b.meter = Math.max(0, b.meter - 0.008);
-    return 'empty';
+    hit.j = 'empty';
+    return hit;
   }
   const perfect = bestD < PERFECT_WINDOW;
-  best.state = 1;
-  b.combo++;
-  b.hits++;
-  b.bestCombo = Math.max(b.bestCombo, b.combo);
-  b.meter = Math.min(1, b.meter + (perfect ? 0.045 : 0.032));
-  b.score += (perfect ? 100 : 60) + comboBonus(b.combo);
-  if (perfect) b.perfects++;
+  credit(b, best, perfect);
   advanceCursor(b);
-  return perfect ? 'perfect' : 'good';
+  hit.j = perfect ? 'perfect' : 'good';
+  return hit;
+}
+
+/** A pad was hit at battle time t. Returns the judgement and updates the score. */
+export function pressLane(b: BattleScore, lane: Lane, t: number): Judgement {
+  return pressLaneHit(b, lane, t).j;
+}
+
+/** After one touch credits both halves of a double arrow, a touch on the other half's pad within this long (seconds) costs nothing. */
+export const PAIR_GRACE = 0.25;
+
+/** The other half of the last double arrow credited by one touch: its lane and the battle time (one per battle). */
+export interface PairGrace {
+  lane: number;
+  t: number;
+}
+
+/**
+ * One-handed play (0.9.0): a double arrow (two notes at the same moment) is hit by touching either
+ * of its two pads, since one hand cannot touch two pads at once. Judged as pressLane, and the other
+ * note of the very pair that was hit (never another note, and never one already missed) takes the
+ * same judgement. With `grace`, a touch on that other half's pad soon after (a second controller, or
+ * the hand passing over it) is not judged an empty press (review N8).
+ */
+export function pressPair(b: BattleScore, lane: Lane, t: number, grace?: PairGrace): Judgement {
+  const inGrace = !!grace && grace.lane === lane && t - grace.t >= 0 && t - grace.t < PAIR_GRACE;
+  const meter = b.meter;
+  const h = pressLaneHit(b, lane, t);
+  const note = h.note;
+  const j = h.j;
+  if (!note) {
+    if (inGrace) b.meter = meter;
+    return j;
+  }
+  if (j !== 'perfect' && j !== 'good') return j;
+  for (let i = 0; i < b.notes.length; i++) {
+    const n = b.notes[i]!;
+    if (n.t > note.t + 1e-6) break;
+    if (n !== note && n.state === 0 && n.lane !== lane && Math.abs(n.t - note.t) < 1e-6) {
+      credit(b, n, j === 'perfect');
+      if (grace) {
+        grace.lane = n.lane;
+        grace.t = t;
+      }
+    }
+  }
+  advanceCursor(b);
+  return j;
 }
 
 /** Marks notes that have gone past as missed. Returns how many were missed now. */

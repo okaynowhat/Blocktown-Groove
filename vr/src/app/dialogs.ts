@@ -2,6 +2,7 @@ import { VR_DRIVING } from '../game/drive';
 import type { StringKey } from '../i18n/strings';
 import type { Lang, Settings } from '../save/schema';
 import type { DialogModel } from '../ui/dialog';
+import { TEXT_SCALES } from '../ui/panelSizes';
 
 export type Overlay =
   | 'menu' | 'settings' | 'language' | 'break' | 'paused'
@@ -23,6 +24,20 @@ export interface DialogContext {
   driving?: boolean;
   /** Online play is on for this player: the menu offers Go offline (two presses from the wrist: Menu, Go offline). */
   online?: boolean;
+  /** Which page of the settings is shown (0 to SETTINGS_PAGES - 1). */
+  settingsPage?: number;
+}
+
+/**
+ * The settings in pages (0.9.0), so each page keeps its rows large and there is room for more:
+ * comfort (as before 0.9.0), calm, seeing and hearing, body and hands. "More settings" turns the page.
+ */
+export const SETTINGS_PAGES = 4;
+const PAGE_NAMES = ['setPageComfort', 'setPageCalm', 'setPageSee', 'setPageBody'] as const;
+
+/** Is calm mode on: every calm choice made (calm battles and world, teleport, the dark edges)? */
+export function calmOn(s: Settings): boolean {
+  return s.calmBattles && s.calmWorld && s.move === 'teleport' && s.vignette;
 }
 
 /** The pause menu and its pages, as dialog models shared by the VR panel and the HTML overlay. */
@@ -48,14 +63,18 @@ export function overlayDialog(o: Overlay, c: DialogContext): DialogModel {
           { id: 'menu:exit', label: c.xr ? t('exitVr') : t('exitToStart') },
         ],
       };
-    case 'settings':
+    case 'settings': {
+      const page = Math.max(0, Math.min(SETTINGS_PAGES - 1, c.settingsPage ?? 0));
+      const lines = page === 0 ? [...(c.xr ? [t('settingsNote')] : []), ...(c.inBattle ? [t('postureLater')] : [])]
+        : page === 1 ? [t('calmNote')] : page === 3 ? [t('handsNote')] : [];
       return {
-        title: t('settings'),
+        title: `${t('settings')}: ${t(PAGE_NAMES[page]!)}`,
         // In VR the option buttons carry short labels; the explanation gets its own line.
-        lines: [...(c.xr ? [t('settingsNote')] : []), ...(c.inBattle ? [t('postureLater')] : [])],
-        rows: settingsRows(c),
-        buttons: [{ id: 'nav:back', label: t('back'), primary: true }],
+        lines,
+        rows: page === 0 ? settingsRows(c) : page === 1 ? calmRows(c) : page === 2 ? seeRows(c) : bodyRows(c),
+        buttons: [{ id: 'nav:back', label: t('back'), primary: true }, { id: 'set:page:next', label: t('setNextPage', page + 2 > SETTINGS_PAGES ? 1 : page + 2, SETTINGS_PAGES) }],
       };
+    }
     case 'driving':
       // The experimental switch, with its warning beside it in plain words (off by default).
       return {
@@ -145,7 +164,56 @@ function settingsRows(c: DialogContext): DialogModel['rows'] {
   ];
 }
 
+const onOff = (t: DialogContext['t'], key: string, v: boolean) => [
+  { id: `set:${key}:true`, label: t('on'), selected: v },
+  { id: `set:${key}:false`, label: t('off'), selected: !v },
+];
+
+/** Calm: one master switch and its parts, and captions. */
+function calmRows(c: DialogContext): DialogModel['rows'] {
+  const { t, settings: s } = c;
+  return [
+    { label: t('calmMode'), options: [
+      { id: 'set:calm:true', label: t('on'), selected: calmOn(s) },
+      { id: 'set:calm:false', label: t('off'), selected: !s.calmBattles && !s.calmWorld },
+    ] },
+    { label: t('calmBattles'), options: onOff(t, 'calmBattles', s.calmBattles) },
+    { label: t('calmWorld'), options: onOff(t, 'calmWorld', s.calmWorld) },
+    { label: t('captions'), options: onOff(t, 'captions', s.captions) },
+  ];
+}
+
+/** Seeing and hearing: text size, the arrows, the volume, lower detail. */
+function seeRows(c: DialogContext): DialogModel['rows'] {
+  const { t, settings: s } = c;
+  return [
+    // Sizes and levels as percentages: short in every language, and they say exactly what they do.
+    { label: t('textSize'), options: TEXT_SCALES.map((k, v) => ({ id: `set:textSize:${v}`, label: `${Math.round(k * 100)}%`, selected: s.textSize === v })) },
+    { label: t('contrast'), options: onOff(t, 'contrast', s.contrast) },
+    { label: t('volume'), options: [0, 1, 2, 3].map((v) => ({ id: `set:volume:${v}`, label: `${(v + 1) * 25}%`, selected: s.volume === v })) },
+    { label: t('lowDetail'), options: onOff(t, 'lowDetail', s.lowDetail) },
+  ];
+}
+
+/** Body and hands: one-handed play, the seated lift (not during a battle), hand tracking. */
+function bodyRows(c: DialogContext): DialogModel['rows'] {
+  const { t, settings: s } = c;
+  return [
+    { label: t('oneHand'), options: onOff(t, 'oneHand', s.oneHand) },
+    ...(c.inBattle ? [] : [{ label: t('seatLift'), options: ([30, 45, 60] as const).map((v) => ({ id: `set:seatLift:${v}`, label: `${v} cm`, selected: s.seatLift === v })) }]),
+    { label: t('handsSetting'), options: onOff(t, 'hands', s.hands) },
+  ];
+}
+
 /** Applies a "set:key:value" action to settings. Returns false for anything it does not know. */
+/**
+ * Settings that move the view up or down (sitting or standing, the lift when sitting) never change
+ * in a battle or a drive, by any path (the rows are hidden there too).
+ */
+export function settingLocked(id: string, inBattle: boolean, driving: boolean): boolean {
+  return (inBattle || driving) && (id.startsWith('set:posture:') || id.startsWith('set:seatLift:'));
+}
+
 export function applySettingAction(id: string, s: Settings): boolean {
   const [, key, value] = id.split(':');
   if (key === 'posture' && (value === 'standing' || value === 'seated')) s.posture = value;
@@ -154,6 +222,20 @@ export function applySettingAction(id: string, s: Settings): boolean {
   else if (key === 'vignette' && (value === 'true' || value === 'false')) s.vignette = value === 'true';
   else if (key === 'hand' && (value === 'right' || value === 'left')) s.hand = value;
   else if (key === 'drive' && (value === 'true' || value === 'false')) s.drive = value === 'true';
+  else if (key === 'calm' && (value === 'true' || value === 'false')) {
+    // The master switch: on makes every calm choice; off undoes only the calm-only ones.
+    const on = value === 'true';
+    s.calmBattles = on;
+    s.calmWorld = on;
+    if (on) {
+      s.move = 'teleport';
+      s.vignette = true;
+    }
+  } else if ((key === 'calmBattles' || key === 'calmWorld' || key === 'contrast' || key === 'captions' || key === 'oneHand' || key === 'lowDetail' || key === 'hands')
+    && (value === 'true' || value === 'false')) s[key] = value === 'true';
+  else if (key === 'textSize' && (value === '0' || value === '1' || value === '2')) s.textSize = Number(value) as 0 | 1 | 2;
+  else if (key === 'volume' && (value === '0' || value === '1' || value === '2' || value === '3')) s.volume = Number(value) as 0 | 1 | 2 | 3;
+  else if (key === 'seatLift' && (value === '30' || value === '45' || value === '60')) s.seatLift = Number(value) as 30 | 45 | 60;
   else return false;
   return true;
 }

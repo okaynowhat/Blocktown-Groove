@@ -24,6 +24,7 @@ export class BlockMeshes {
     this.mesh.count = 0;
     this.mesh.frustumCulled = false;
     this.mesh.name = 'placed-blocks';
+    this.mesh.visible = false;
     const edges = new EdgesGeometry(new BoxGeometry(CELL * 1.02, CELL * 1.02, CELL * 1.02));
     this.placeOutline = new LineSegments(edges, new LineBasicMaterial({ color: '#ffffff', fog: false }));
     this.breakOutline = new LineSegments(edges, new LineBasicMaterial({ color: '#ff6b6b', fog: false }));
@@ -39,6 +40,8 @@ export class BlockMeshes {
       this.mesh.setColorAt(i, col.set(BLOCK_COLORS[hash2(x, z + y * 977) % BLOCK_COLORS.length] ?? '#ffffff'));
     });
     this.mesh.count = cells.length;
+    // No blocks, no draw call (0.9.0).
+    this.mesh.visible = cells.length > 0;
     this.mesh.instanceMatrix.needsUpdate = true;
     if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
   }

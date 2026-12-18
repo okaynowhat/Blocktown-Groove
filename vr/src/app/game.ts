@@ -6,21 +6,22 @@ import { isRivalId, rivalById, rivalWears } from '../game/rivals';
 import { districtOpen, npcIn } from '../game/districts';
 import { newProfile, type Lang, type Settings } from '../save/schema';
 import type { LoadResult, SaveStore } from '../save/store';
-import type { Panel } from '../ui/panel';
 import { StartScreen } from '../ui/startScreen';
 import { buildCityMesh } from '../world/cityMesh';
 import { tileCenter } from '../world/map';
-import { buildSky, paintSky } from '../world/sky';
+import { SKY_RADIUS, buildSky, paintSky } from '../world/sky';
 import { Drift } from '../world/drift';
 import { clearestYaw, nearestFree } from '../world/walk';
-import { Button } from '../xr/controllers';
+import { Button, type Handedness } from '../xr/controllers';
+import { PalmHold } from '../xr/pinch';
 import { startVr, vrSupported } from '../xr/session';
 import { BattleFlow } from './battleFlow';
 import { Building } from './building';
 import { Cast, type Character, type Talk } from './cast';
 import { Core, type Feature } from './core';
-import { applySettingAction } from './dialogs';
+import { applySettingAction, settingLocked } from './dialogs';
 import { buildHook } from './hook';
+import { debugLocal } from './debug';
 import { Huds } from './huds';
 import { Locomotion } from './locomotion';
 import { NodeFeature } from './nodeFeature';
@@ -39,7 +40,25 @@ import { TRAVEL_HOLD, TravelFeature } from './travelFeature';
 import { CarsFeature } from './carsFeature';
 import { HuntFeature } from './huntFeature';
 import { nameOf } from '../save/profiles';
+import { Panel } from '../ui/panel';
+import { TEXT_SCALES } from '../ui/panelSizes';
+import { FIGURE_RANGE, LABEL_RANGE } from './cast';
+import type { DistrictSpec } from '../game/districts';
+
+/** Experimental hand tracking: seconds with the hands lost before the game pauses. */
+export const HANDS_LOST_PAUSE = 1;
+/** A frame slower than this (milliseconds; Quest 2 shows a frame every 13.9 ms) counts as slow... */
+export const SLOW_FRAME_MS = 16;
+/** ...and this many seconds of slow frames in play bring the lower-detail hint. */
+export const SLOW_FOR = 10;
+/** Lower detail (0.9.0): the share of the fog distance still drawn, and the nearer figure and label ranges. */
+const LOW_FOG = 0.7;
+const LOW_FIGURE_RANGE = 25;
+const LOW_LABEL_RANGE = 10;
+/** Lower detail: the headset frame's size, as a share of the browser's default. */
+export const LOW_FRAME_SCALE = 0.8;
 import { OnlineFeature } from './onlineFeature';
+import { CaptionsFeature } from './captionsFeature';
 import type { Cell } from '../net/messages';
 
 /** A trip to a build shared by code: its cells and who made it (online play). */
@@ -64,6 +83,7 @@ export interface GameEnv {
 const look = { x: 0, y: 0 };
 const jumpNow = new Vector3();
 const jumpLast = new Vector3();
+const palmAt = new Vector3();
 
 /**
  * Wires the features together and runs the frame loop. The rules live in the features and in
@@ -93,10 +113,12 @@ export class Game {
   readonly cars: CarsFeature;
   /** Online play (off unless a grown-up agreed): rooms, leaderboards, builds by code. */
   readonly online: OnlineFeature;
+  /** Captions for sounds (0.9.0, a setting). */
+  readonly captions: CaptionsFeature;
   /** The slot of a player created this session who still chooses their look when play begins. */
   private lookPendingSlot: number | null = null;
   private readonly start: StartScreen;
-  private readonly sky: Group;
+  readonly sky: Group;
   /** Volcano Valley's embers and Coral Deep's bubbles. */
   readonly drift = new Drift();
   /** The district's city mesh (one draw call), replaced when another district is shown. */
@@ -142,11 +164,12 @@ export class Game {
     this.hunt = new HuntFeature(c);
     this.cars = new CarsFeature(c, this.overlays, this.cast);
     this.online = new OnlineFeature(c, this.overlays, this.battles);
+    this.captions = new CaptionsFeature(c, this.battles.battle);
     this.pointer = new Pointer(c, this.building, (out) => this.collectPanels(out), (id) => this.action(id),
       () => c.modes.mode === 'play' && !c.overlay && !this.locomotion.aimHand && c.modes.activity !== 'lesson' && c.modes.activity !== 'drive' && !c.tour);
     this.features = [
       this.overlays, this.huds, this.building, this.cars, this.locomotion, this.cast, this.node, this.battles,
-      this.story, this.zone, this.delivery, this.shop, this.profiles, this.places, this.academy, this.travel, this.hunt, this.online,
+      this.story, this.zone, this.delivery, this.shop, this.profiles, this.places, this.academy, this.travel, this.hunt, this.online, this.captions,
     ];
 
     const look = c.district.look;
@@ -154,11 +177,13 @@ export class Game {
     c.scene.background = sky;
     c.scene.fog = new Fog(sky, look.fogNear, look.fogFar);
     this.sky = buildSky(look, c.district.mood);
-    this.drift.setMood(c.district.mood);
+    this.drift.setMood(this.driftMood());
     this.city = buildCityMesh(c.layout, c.district);
     c.scene.add(this.sky, this.city, this.drift.mesh, c.player.rig);
     this.wire();
     this.travel.go = (i, tour) => this.goTo(i, tour);
+    // Experimental hand tracking: tracked hands are used only with the setting on.
+    c.controllers.useHands = () => c.hasProfile && c.profile.settings.hands;
     c.hidden = () => document.hidden || (this.session !== null && this.session.visibilityState !== 'visible');
     this.online.visitBuild = (d, cells, maker, code, fromTwoD) => this.goTo(d, true, { cells, code, maker, fromTwoD });
     this.online.goHome = () => this.goTo(this.core.profile.d, false);
@@ -184,6 +209,7 @@ export class Game {
     // A converted older save is written back at once (its original is already in a backup key),
     // so the conversion and its backup happen only once.
     if (env.load.migrated && c.store.blocked === 'none') this.saving.flush();
+    this.applySettings();
     this.start.show();
     void vrSupported().then((ok) => this.start.setVr(ok ? 'yes' : 'no'));
     this.placeAtSpawn();
@@ -316,7 +342,11 @@ export class Game {
       this.overlays.panels(out);
       return;
     }
-    for (const f of this.features) if (f !== this.overlays) f.panels?.(out);
+    const fs = this.features;
+    for (let i = 0; i < fs.length; i++) {
+      const f = fs[i]!;
+      if (f !== this.overlays) f.panels?.(out);
+    }
   }
 
   /** Every button, key and panel action ends up here, and goes to the feature it belongs to. */
@@ -331,10 +361,10 @@ export class Game {
       this.setLang(id === 'lang:en' ? 'en' : 'et');
       return;
     }
-    if (id.startsWith('set:')) {
+    if (id.startsWith('set:') && id !== 'set:page:next') {
       // Sitting or standing would shift the player against the pads, so it waits for the battle to end (C13).
       // In a car the player stays seated (driving is seated only).
-      const postureLocked = (c.modes.mode === 'battle' || c.modes.activity === 'drive') && id.startsWith('set:posture:');
+      const postureLocked = settingLocked(id, c.modes.mode === 'battle', c.modes.activity === 'drive');
       if (!postureLocked && applySettingAction(id, c.profile.settings)) this.settingsChanged();
       this.overlays.show();
       return;
@@ -403,6 +433,9 @@ export class Game {
     this.vrStarting = true;
     this.ensureProfile();
     c.audio.start();
+    // Lower detail: a smaller frame (it can only be set before the session starts).
+    this.frameScale = c.profile.settings.lowDetail ? LOW_FRAME_SCALE : 1;
+    c.renderer.xr.setFramebufferScaleFactor(this.frameScale);
     startVr(c.renderer, {
       onEnd: () => this.onVrEnd(),
       // Taken off: the pause at once. A system menu over the app (its frames may still show behind
@@ -481,6 +514,7 @@ export class Game {
     if (this.saving.dirty) this.saving.flush();
     if (!this.profiles.create(slot)) return;
     this.lookPendingSlot = slot;
+    this.handBreakSlot = -1;
     this.profileChanged();
   }
 
@@ -536,8 +570,69 @@ export class Game {
     this.settingsChanged();
   }
 
+  /** Embers and bubbles drift unless calm world or lower detail is on (0.9.0). */
+  private driftMood(): DistrictSpec['mood'] | null {
+    const c = this.core;
+    const s = c.hasProfile ? c.profile.settings : null;
+    return s && (s.calmWorld || s.lowDetail) ? null : c.district.mood;
+  }
+
+  /**
+   * Lower detail (0.9.0): the fog closes in to 70 percent and nothing is drawn past it, far figures
+   * and labels go sooner. The frame's size is set when the headset session starts (applyFrameScale).
+   */
+  private applyDetail(): void {
+    const c = this.core;
+    const low = c.hasProfile && c.profile.settings.lowDetail;
+    const look = c.district.look;
+    const fog = c.scene.fog as Fog;
+    fog.far = low ? look.fogFar * LOW_FOG : look.fogFar;
+    fog.near = Math.min(look.fogNear, fog.far * 0.5);
+    c.player.camera.far = low ? fog.far + 5 : 500;
+    c.player.camera.updateProjectionMatrix();
+    // The sky (its dome, clouds and stars) is drawn without fog and follows the player: with the far
+    // plane nearer it is made smaller, inside it, and looks the same (every angle is kept).
+    this.sky.scale.setScalar(low ? Math.min(1, (fog.far * 0.95) / SKY_RADIUS) : 1);
+    this.cast.figureRange = low ? LOW_FIGURE_RANGE : FIGURE_RANGE;
+    this.cast.labelRange = low ? LOW_LABEL_RANGE : LABEL_RANGE;
+  }
+
+  /** Everything the 0.9.0 settings change at once: panel size, volume, seated lift, specks, detail. */
+  applySettings(): void {
+    const c = this.core;
+    if (!c.hasProfile) return;
+    const s = c.profile.settings;
+    const resized = Panel.scale !== TEXT_SCALES[s.textSize];
+    Panel.setScale(TEXT_SCALES[s.textSize]);
+    c.audio.setVolume(s.volume);
+    c.player.seatLift = s.seatLift / 100;
+    this.drift.setMood(this.driftMood());
+    this.applyDetail();
+    this.huds.invalidate();
+    // Panels placed once and on show now are fitted again for the new text size (review N3).
+    if (!resized) return;
+    if (c.xr) {
+      this.huds.refit();
+      this.overlays.refit();
+      this.captions.refit();
+    }
+    this.academy.refit();
+    this.zone.refit();
+  }
+
+  private readonly palmHold = new PalmHold();
+  private frameDt = 0;
+
+  /** The one-handed setting as it was before the last settings change (the hint shows only when it is switched on). */
+  private oneHandWas = false;
+
   private settingsChanged(): void {
     const c = this.core;
+    const wasOneHand = this.oneHandWas;
+    this.oneHandWas = c.profile.settings.oneHand;
+    this.applySettings();
+    // Worded for what the player holds: a tracked hand has no thumbstick (review N5).
+    if (c.xr && c.profile.settings.oneHand && !wasOneHand) c.toast(c.t(c.controllers.usingHands ? 'oneHandHintHands' : 'oneHandHint'), 5);
     // In a car the drive's seated height stays (sitting or standing cannot be changed while driving).
     if (!this.cars.driving) c.player.applyPosture(c.profile.settings.posture);
     this.cars.settingChanged();
@@ -546,6 +641,8 @@ export class Game {
   }
 
   /** Another tab's progress was taken over, or another player was chosen: rebuild what shows it. */
+  private handBreakSlot = -1;
+
   private profileChanged(): void {
     const c = this.core;
     // In a car in VR: the car stops and the player is moved only once the view is black (C3).
@@ -564,6 +661,11 @@ export class Game {
     this.cars.leaveAtOnce();
     // The start screen always has a player to offer (a fresh one if the last was deleted).
     if (this.core.modes.mode === 'start') this.ensureProfile();
+    // Another player: hand tracking's pinch places blocks again (the break switch is per player, never kept).
+    if (c.save.cur !== this.handBreakSlot) {
+      c.handBreak = false;
+      this.handBreakSlot = c.save.cur;
+    }
     // A trip on its way is called off: the district it was going to may not be open to this
     // player (another tab's progress), and they start in their own district.
     const tripCut = this.trip !== null;
@@ -578,6 +680,8 @@ export class Game {
     }
     this.building.adoptPlaced();
     this.node.reset();
+    this.oneHandWas = c.hasProfile && c.profile.settings.oneHand;
+    this.applySettings();
     this.refreshTexts();
     this.progressChanged();
     this.start.render();
@@ -612,12 +716,13 @@ export class Game {
     c.scene.add(this.city);
     const look = c.district.look;
     paintSky(this.sky, look, c.district.mood);
-    this.drift.setMood(c.district.mood);
+    this.drift.setMood(this.driftMood());
     (c.scene.background as Color).set(look.skyHorizon);
     const fog = c.scene.fog as Fog;
     fog.color.set(look.skyHorizon);
     fog.near = look.fogNear;
     fog.far = look.fogFar;
+    this.applyDetail();
     c.audio.song = c.district.song;
     for (const f of this.features) f.district?.();
     this.lastSwapMs = performance.now() - t0;
@@ -857,6 +962,57 @@ export class Game {
     this.jumpSeen = true;
   }
 
+  /**
+   * Experimental hand tracking: when the tracked hands are lost for a second (and no controller is
+   * there), the game pauses, as when the headset is taken off; never in the middle of a teleport,
+   * which finishes first. An aim already made by a lost hand was called off (Locomotion).
+   */
+  private watchHands(dt: number): void {
+    const c = this.core;
+    if (!c.hasProfile || !c.profile.settings.hands || c.modes.mode === 'start') {
+      this.handsLostFor = 0;
+      this.hadHands = false;
+      return;
+    }
+    if (c.controllers.usingHands) this.hadHands = true;
+    const any = c.controllers.connected('left') || c.controllers.connected('right');
+    this.handsLostFor = this.hadHands && !any ? this.handsLostFor + dt : 0;
+    if (this.handsLostFor > HANDS_LOST_PAUSE && !this.locomotion.teleporting && !c.overlay) {
+      this.overlays.pauseForInterruption();
+      this.handsLostFor = 0;
+      this.hadHands = false;
+    }
+  }
+
+  /**
+   * Lower detail is suggested (a toast, once a session), never switched on by the game: when frames
+   * take longer than SLOW_FRAME_MS for SLOW_FOR seconds in play, outside a battle and any menu.
+   */
+  private watchSpeed(dt: number): void {
+    const c = this.core;
+    if (!this.speedHint || this.slowHinted || !c.hasProfile || c.profile.settings.lowDetail || c.modes.mode !== 'play' || c.overlay) {
+      this.slowFor = 0;
+      return;
+    }
+    this.slowFor = c.stats.frameMs > SLOW_FRAME_MS ? this.slowFor + dt : 0;
+    if (this.slowFor > SLOW_FOR) {
+      this.slowHinted = true;
+      c.toast(c.t('lowDetailHint'), 6);
+    }
+  }
+
+  private slowFor = 0;
+  /**
+   * Whether to watch for slow frames at all. Off on this machine and file pages (where the tests run
+   * in software rendering, always slow); the local test hook switches it on to check it.
+   */
+  speedHint = !debugLocal(location);
+  /** The frame size asked for at the start of the last VR session (lower detail: smaller; for the test hook). */
+  frameScale = 1;
+  /** The lower-detail hint was shown this session (for the test hook too). */
+  slowHinted = false;
+  private handsLostFor = 0;
+  private hadHands = false;
   private jumpSeen = false;
   private jumpYaw = 0;
   /**
@@ -875,11 +1031,16 @@ export class Game {
 
   private step(time: number, dt: number): void {
     const c = this.core;
+    this.frameDt = dt;
     if (c.xr) {
       c.player.rig.updateMatrixWorld();
       c.renderer.xr.updateCamera(c.player.camera);
       this.updateRespawn(dt);
-      c.controllers.update();
+      // The head first, so the controllers' resting spots follow this frame's head (review N7).
+      c.player.headPosition(c.head);
+      c.controllers.update(dt, c.head, c.player.headYaw());
+      this.watchHands(dt);
+      this.watchSpeed(dt);
     } else {
       c.player.applyDesktopLook();
     }
@@ -911,6 +1072,7 @@ export class Game {
     this.node.syncCarried(this.delivery.inHand || this.places.carryingKey);
     this.sky.position.set(c.head.x, 0, c.head.z);
     this.huds.update(dt);
+    this.captions.update();
   }
 
   /**
@@ -970,12 +1132,27 @@ export class Game {
   private xrGlobalInput(): void {
     const c = this.core;
     this.huds.keepWristOnHand();
+    // One-handed in a battle with only the main hand tracked (no wrist panel, no buttons): a palm
+    // held up to the face, still, for a second opens the menu, which pauses the battle (review M5).
+    const mainH = c.controllers.hands[c.profile.settings.hand];
+    const offHand: Handedness = c.profile.settings.hand === 'right' ? 'left' : 'right';
+    const onlyMain = c.profile.settings.oneHand && mainH.isHand && !c.controllers.connected(offHand);
+    if (c.modes.mode === 'battle' && onlyMain && !c.overlay) {
+      if (this.palmHold.update(mainH.palmUp, c.controllers.wrist(c.profile.settings.hand, palmAt), c.head.y, this.frameDt)) {
+        this.overlays.open('menu');
+        return;
+      }
+    } else this.palmHold.reset();
+    // A floating one-handed panel never stays when a battle is laid out or a teleport begins (M1).
+    if (c.modes.mode !== 'play' || c.overlay || this.locomotion.teleporting || this.locomotion.aimHand) this.huds.hideFloat();
     if (c.controllers.justPressed('left', Button.B) || c.controllers.justPressed('right', Button.B)) {
       if (c.overlay) this.overlays.resume();
       else this.overlays.open('menu');
       return;
     }
     const h = c.pointerHand();
+    // One-handed play: the thumbstick press calls the floating panel (the wrist panel's place).
+    if (h && c.profile.settings.oneHand && c.controllers.justPressed(h, Button.Stick) && !this.locomotion.aimHand) this.huds.toggleFloat();
     if (!c.overlay && h && c.controllers.justPressed(h, Button.A)) this.interact();
   }
 
@@ -1060,11 +1237,11 @@ export class Game {
   }
 
   /** Panels by name, for the test hook (tests aim controllers at their buttons). */
-  panelByName(name: 'vrDialog' | 'wrist' | 'node' | 'sam' | 'battle' | 'shop' | 'talk' | 'place' | 'board' | 'guide' | 'carOffer' | 'dash' | 'roomBoard'): Panel {
+  panelByName(name: 'vrDialog' | 'wrist' | 'node' | 'sam' | 'battle' | 'shop' | 'talk' | 'place' | 'board' | 'guide' | 'carOffer' | 'dash' | 'roomBoard' | 'caption'): Panel {
     // Every district has rivals, and the first character is always its first rival.
     const first = this.cast.characters[0]!;
     const near = this.cast.near ?? first;
     const sam = this.cast.find('r1') ?? first;
-    return { vrDialog: this.overlays.vrPanel, wrist: this.huds.wrist, node: this.node.panel, sam: sam.talk, battle: this.battles.battle.panel, shop: this.shop.panel, talk: near.talk, place: this.places.panel, board: this.academy.board, guide: this.travel.panel, carOffer: this.cars.offer, dash: this.cars.dash, roomBoard: this.online.board }[name];
+    return { vrDialog: this.overlays.vrPanel, wrist: this.huds.wrist, node: this.node.panel, sam: sam.talk, battle: this.battles.battle.panel, shop: this.shop.panel, talk: near.talk, place: this.places.panel, board: this.academy.board, guide: this.travel.panel, carOffer: this.cars.offer, dash: this.cars.dash, roomBoard: this.online.board, caption: this.captions.panel }[name];
   }
 }

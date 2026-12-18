@@ -15,11 +15,11 @@ import { Figure } from '../world/figure';
 import { TALK_RANGE, type Cast, type Character, type Talk } from './cast';
 import type { Core, Feature } from './core';
 import type { Overlays } from './overlays';
-import { SHOP_SIDE, openSidePose, type Pose } from './placement';
+import { Placer, SHOP_SIDE, openSidePose, type PlaceFn } from './placement';
+import { placePanel } from './panelPlace';
 import { SHOP_TABS, SHOP_TAB_PAGE, paintLabel, paintShop, shopTabPage, type ShopRow, type ShopTab } from './worldPanels';
 import { creatorPage } from './pages';
 
-const pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
 /** The mirror figure stands this far to the side of Stylist Sky (metres). */
 /** The mirror stands this far east of Sky and a little south, so it does not hide her. */
 export const MIRROR_OFFSET = { x: 1.4, z: 0.7 };
@@ -39,6 +39,10 @@ export class ShopFeature implements Feature {
   readonly mirror: Figure;
   private readonly mirrorLabel: Panel;
   private open = false;
+  private readonly placer = new Placer();
+  private readonly placeFn: PlaceFn = (e, b, side, out) => {
+    openSidePose(e, this.sky, SHOP_SIDE, b, this.core.solidAt, out, side);
+  };
   private note: string | null = null;
   private noteUntil = 0;
 
@@ -130,9 +134,7 @@ export class ShopFeature implements Feature {
       return;
     }
     // On the open side of Sky: the other side if a building is in the way.
-    openSidePose(h, this.sky, SHOP_SIDE, PANEL_SIZES.shop.widthM / 2, this.core.solidAt, pose);
-    this.panel.mesh.position.set(pose.x, pose.y, pose.z);
-    this.panel.mesh.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ');
+    placePanel(this.panel, this.placer, h, this.placeFn);
   }
 
   private rows(): ShopRow[] {
@@ -177,6 +179,7 @@ export class ShopFeature implements Feature {
   action(id: string): boolean {
     if (id === 'shop:open') {
       this.open = true;
+      this.placer.reset();
       // The wardrobe opens at the district's own tab, as the 2D wtab = DI.
       this.tab = this.core.district.id;
       this.panel.visible = true;

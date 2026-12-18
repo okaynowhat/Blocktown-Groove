@@ -6,7 +6,8 @@ import type { Look } from '../game/rivals';
 import { Panel } from '../ui/panel';
 import { PANEL_SIZES } from '../ui/panelSizes';
 import { UI } from '../ui/theme';
-import { boardNeedsMove, boardPose, type Pose } from './placement';
+import { Placer, boardNeedsMove, boardPose, type PlaceFn } from './placement';
+import { placePanel } from './panelPlace';
 import { paintZoneBoard } from './worldPanels';
 import { Figure } from '../world/figure';
 import type { Character, Talk } from './cast';
@@ -31,7 +32,6 @@ interface Bot {
  * out one by one, and a calm board counts down. The ring moves, never the player (C1); being
  * outside only shows a reminder on the board, never darkens the view.
  */
-const pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
 const target = { x: 0, z: 0 };
 
 export class ZoneFeature implements Feature {
@@ -121,6 +121,8 @@ export class ZoneFeature implements Feature {
     this.boardPlaced = false;
     this.group.visible = true;
     this.core.toast(this.core.t('zoneStart'), 4);
+    // (Optional: the event's unit tests build a core without the captions.)
+    this.core.caption?.('capStart');
   }
 
   update(dt: number, now: number): void {
@@ -189,14 +191,27 @@ export class ZoneFeature implements Feature {
   }
 
   /** Placed in front of the player when the event starts, and again only when it is out of view. */
+  private boardYaw = 0;
+  private readonly placer = new Placer();
+  private readonly placeFn: PlaceFn = (e, b, _side, out) => {
+    boardPose(e, this.boardYaw, PANEL_SIZES.zone.distanceM, out, b);
+  };
+
+  /** The text size changed: a board on show is placed again for its new size, facing as before (review N3). */
+  refit(): void {
+    if (!this.board.visible) return;
+    this.placer.reset();
+    placePanel(this.board, this.placer, this.core.head, this.placeFn, true);
+  }
+
   private placeBoard(force: boolean): void {
     const h = this.core.head;
     const yaw = this.core.player.headYaw();
     const dist = PANEL_SIZES.zone.distanceM;
     if (!force && !boardNeedsMove(h, yaw, this.board.mesh.position, dist)) return;
-    boardPose(h, yaw, dist, pose);
-    this.board.mesh.position.set(pose.x, pose.y, pose.z);
-    this.board.mesh.rotation.set(0, pose.yaw, 0);
+    this.boardYaw = yaw;
+    this.placer.reset();
+    placePanel(this.board, this.placer, h, this.placeFn, true);
   }
 
   private finish(won: boolean): void {

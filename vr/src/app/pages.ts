@@ -67,9 +67,9 @@ export function freeplayPage(t: T, p: Profile, busy: boolean, tab: number): Dial
 }
 
 export const NEWS_KEYS = ['whatsNew1', 'whatsNew2', 'whatsNew3', 'whatsNew4', 'whatsNew5'] as const;
-/** What's new: 0.7.0's districts, then 0.6.0's driving (two pages when it is on, one line when it is off). */
+/** What's new: 0.9.0 and 0.8.0, then 0.7.0's districts, then 0.6.0's driving (two pages when it is on, one line when it is off). */
 export function newsPages(driving: boolean): number {
-  return driving ? 3 : 2;
+  return driving ? 4 : 3;
 }
 
 /**
@@ -81,8 +81,10 @@ export function newsPage(t: T, version: string, driving: boolean, page: number):
   const later = DISTRICTS.slice(4).map((d) => t(d.name)).join(', ');
   const pages = newsPages(driving);
   const at = Math.min(page, pages - 1);
-  const lines = at === 0 ? [t('news7a', later), t('news7b'), t('news7c'), t('news7d')]
-    : !driving ? [t('whatsNewOff')] : NEWS_KEYS.slice((at - 1) * 3, at * 3).map((k) => t(k));
+  // Newest first: 0.9.0 and 0.8.0, then 0.7.0's districts, then driving.
+  const lines = at === 0 ? [t('news9a'), t('news9b'), t('news9c'), t('news8a')]
+    : at === 1 ? [t('news7a', later), t('news7b'), t('news7c'), t('news7d')]
+      : !driving ? [t('whatsNewOff')] : NEWS_KEYS.slice((at - 2) * 3, (at - 1) * 3).map((k) => t(k));
   const rows: DialogRow[] = [{
     label: t('pageN', at + 1, pages),
     options: [

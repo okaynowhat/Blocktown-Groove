@@ -8,10 +8,10 @@ import { tileCenter, worldToTile } from '../world/map';
 import { CELL } from '../world/blocks';
 import { nodeTileFree, setLayoutNode } from '../world/layout';
 import { Group } from 'three';
-import type { Handedness } from '../xr/controllers';
 import { NodeMachine } from '../world/nodeMachine';
 import type { Core, Feature } from './core';
-import { nodePose, type Pose } from './placement';
+import { Placer, nodePose, type PlaceFn } from './placement';
+import { placePanel } from './panelPlace';
 import { paintNode } from './worldPanels';
 
 /** The node's panel appears within this distance (metres). */
@@ -21,7 +21,6 @@ export const NODE_RANGE = 3.2;
 const REJECTED: Record<1 | 2 | 3, StringKey> = { 1: 'nodeRej1', 2: 'nodeRej2', 3: 'nodeRej3' };
 const LOOK_AGAIN: Record<1 | 2 | 3, StringKey> = { 1: 'nodeOops1', 2: 'nodeOops2', 3: 'nodeOops3' };
 
-const pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
 
 /**
  * The player's node: the machine, its panel, and the accept or reject decision. As in 2D, the
@@ -147,10 +146,12 @@ export class NodeFeature implements Feature {
     const show = c.xr && this.carrying && c.modes.mode === 'play' && !handBusy;
     this.carried.visible = show;
     if (!show) return;
-    const off: Handedness = c.profile.settings.hand === 'right' ? 'left' : 'right';
-    const grip = c.controllers.hands[off].grip;
+    const carry = c.carryHand();
+    const grip = c.controllers.hands[carry.hand].grip;
     if (this.carried.parent !== grip) grip.add(this.carried);
-    this.carried.position.set(0, -0.02, -0.1);
+    // Under the controller when it is also the pointing hand (one-handed play), clear of the ray.
+    if (carry.under) this.carried.position.set(0, -0.08, 0.04);
+    else this.carried.position.set(0, -0.02, -0.1);
   }
 
   /** Is the node standing in the district on show (not elsewhere, not carried)? */
@@ -178,12 +179,16 @@ export class NodeFeature implements Feature {
     this.shown = near;
     this.panel.visible = near;
     if (!near) return;
-    nodePose(h, this.at, this.panel.widthM / 2, pose);
-    this.panel.mesh.position.set(pose.x, pose.y, pose.z);
-    this.panel.mesh.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ');
+    placePanel(this.panel, this.placer, h, this.placeFn);
   }
 
+  private readonly placer = new Placer();
+  private readonly placeFn: PlaceFn = (e, b, _side, out) => {
+    nodePose(e, this.at, b, out);
+  };
+
   private open(): void {
+    this.placer.reset();
     const n = this.core.profile.node;
     if (n.pending > 0 && this.flaw === null) this.flaw = rollFlaw(this.rng);
     if (n.pending <= 0) this.flaw = null;

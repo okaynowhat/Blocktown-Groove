@@ -6,7 +6,8 @@ import { Panel } from '../ui/panel';
 import { PANEL_SIZES } from '../ui/panelSizes';
 import { Figure } from '../world/figure';
 import type { Core, Feature } from './core';
-import { TALK_SIDE, openSidePose, type Pose } from './placement';
+import { Placer, TALK_SIDE, openSidePose, type PlaceFn } from './placement';
+import { placePanel } from './panelPlace';
 import { paintLabel, paintTalk } from './worldPanels';
 
 /** Characters' talk panels appear within this distance (metres). */
@@ -47,7 +48,6 @@ export interface Talk {
   button: { id: string; label: string } | null;
 }
 
-const pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
 
 /**
  * Every character of the district on show: their figure, name label and talk panel, built when
@@ -167,6 +167,12 @@ export class Cast implements Feature {
     c.stale = false;
   }
 
+  private readonly placer = new Placer();
+  private placedFor: Character | null = null;
+  private readonly placeFn: PlaceFn = (e, b, side, out) => {
+    if (this.placedFor) openSidePose(e, this.placedFor.home, TALK_SIDE, b, this.core.solidAt, out, side);
+  };
+
   reset(): void {
     this.shown = null;
     for (const c of this.characters) c.talk.visible = false;
@@ -181,6 +187,9 @@ export class Cast implements Feature {
    * each label is a draw call, two in a headset).
    */
   hideLabels = false;
+  /** Lower detail (0.9.0): figures are drawn only this near, and labels only half as far. */
+  figureRange = FIGURE_RANGE;
+  labelRange = LABEL_RANGE;
 
   update(now: number, showTalk: boolean): void {
     const head = this.core.head;
@@ -190,7 +199,7 @@ export class Cast implements Feature {
       const d = (head.x - c.home.x) ** 2 + (head.z - c.home.z) ** 2;
       const here = this.present(c);
       // Far figures are not drawn: at that distance they are a few pixels, and each is a draw call.
-      if (c.figure && !c.busy) c.figure.group.visible = here && d < FIGURE_RANGE * FIGURE_RANGE;
+      if (c.figure && !c.busy) c.figure.group.visible = here && d < this.figureRange * this.figureRange;
       if (!c.busy && here) {
         if (c.figure) {
           c.figure.update(now);
@@ -204,17 +213,18 @@ export class Cast implements Feature {
       }
       c.label.mesh.rotation.y = Math.atan2(head.x - c.home.x, head.z - c.home.z);
       // While the wardrobe is open its mirror's label is the only one, so none overlap it.
-      c.label.visible = !c.busy && here && d < LABEL_RANGE * LABEL_RANGE && this.quietTalk === null && !this.hideLabels;
+      c.label.visible = !c.busy && here && d < this.labelRange * this.labelRange && this.quietTalk === null && !this.hideLabels;
     }
     if (this.shown && this.shown !== best) this.shown.talk.visible = false;
     this.shown = best;
     if (best) {
       if (best.stale) this.paintTalk(best);
       best.talk.visible = true;
-      const o = best.talk.mesh;
-      openSidePose(head, best.home, TALK_SIDE, PANEL_SIZES.sam.widthM / 2, this.core.solidAt, pose);
-      o.position.set(pose.x, pose.y, pose.z);
-      o.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ');
+      if (this.placedFor !== best) {
+        this.placer.reset();
+        this.placedFor = best;
+      }
+      placePanel(best.talk, this.placer, head, this.placeFn);
     }
   }
 

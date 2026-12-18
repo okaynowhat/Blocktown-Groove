@@ -4,10 +4,10 @@
  * degrees at the distance the panel is read from. Runs with a fake canvas in vitest and with
  * a real canvas (real fonts) in the browser end-to-end test.
  */
-import { overlayDialog, type Overlay } from '../../src/app/dialogs';
+import { SETTINGS_PAGES, overlayDialog, type Overlay } from '../../src/app/dialogs';
 import { confirmDeletePage, creatorPage, crownPage, driveWarnPage, feePage, freeplayPage, goalsPage, newsPage, profilesPage, type T } from '../../src/app/pages';
 import {
-  paintCarOffer, paintDash, paintLabel, paintMessage, paintNode, paintPizzaLid, paintResult, paintShop, paintTalk, paintWrist, paintZoneBoard, type ShopView,
+  paintCaption, paintCarOffer, paintDash, paintLabel, paintMessage, paintNode, paintPizzaLid, paintResult, paintShop, paintTalk, paintWrist, paintZoneBoard, type ShopView,
   SHOP_TABS, type ShopTab,
 } from '../../src/app/worldPanels';
 import { ACADEMY_PIECES, DISTRICT_ITEMS, SHOP_ITEMS, priceOf, type ItemId } from '../../src/game/items';
@@ -72,7 +72,14 @@ function overlap(a: { x0: number; x1: number; y0: number; y1: number }, b: { x0:
   return a.x0 < b.x1 - 1 && b.x0 < a.x1 - 1 && a.y0 < b.y1 - 1 && b.y0 < a.y1 - 1;
 }
 
-function check(name: string, size: PanelSize, makeCtx: (w: number, h: number) => RecordingContext, paint: (p: Painter) => void, minTextDeg = MIN_TEXT_DEG, mustShow: string | null = null): PanelReport {
+/**
+ * Checks one panel at a text size (0.9.0): a panel grows as a whole (up to its own maxScale), so its
+ * layout in pixels is the same and its pixels are that much larger in metres (fewer pixels a metre).
+ */
+function checkAt(scale: number, name: string, base: PanelSize, makeCtx: (w: number, h: number) => RecordingContext, paint: (p: Painter) => void, minTextDeg = MIN_TEXT_DEG, mustShow: string | null = null): PanelReport {
+  const s = Math.min(scale, base.maxScale ?? scale);
+  const size: PanelSize = s === 1 ? base : { ...base, widthM: base.widthM * s, heightM: base.heightM * s, pxPerM: base.pxPerM / s };
+  if (scale !== 1) name = `${name} (text x${scale})`;
   const w = Math.round(size.widthM * size.pxPerM);
   const h = Math.round(size.heightM * size.pxPerM);
   const ctx = makeCtx(w, h);
@@ -312,6 +319,8 @@ function pages(t: T): [string, DialogModel][] {
     ['news driving', newsPage(t, '0.7.0', true, 1)],
     ['news driving 2', newsPage(t, '0.7.0', true, 2)],
     ['news (driving off)', newsPage(t, '0.7.0', false, 1)],
+    ['news driving 3', newsPage(t, '0.9.0', true, 3)],
+    ['news (driving off) 2', newsPage(t, '0.9.0', false, 2)],
     ['fee', feePage(t)],
     ['profiles', profilesPage(t, slots)],
     ['confirm delete', confirmDeletePage(t, LONG_PLAYER)],
@@ -324,7 +333,9 @@ function pages(t: T): [string, DialogModel][] {
 export const usedKeys = new Set<string>();
 
 /** Every panel, in both languages, in the states that hold the most text. */
-export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingContext): PanelReport[] {
+export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingContext, scale = 1): PanelReport[] {
+  const check = (name: string, base: PanelSize, mk: (w: number, h: number) => RecordingContext, paint: (p: Painter) => void, minTextDeg?: number, mustShow?: string | null): PanelReport =>
+    checkAt(scale, name, base, mk, paint, minTextDeg, mustShow);
   const out: PanelReport[] = [];
   const S = PANEL_SIZES;
   for (const lang of ['en', 'et'] as Lang[]) {
@@ -451,6 +462,25 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
       const tm = view.team ? t('teamBar', 99999, 99999) : null;
       out.push(check(`${lang} room board ${name}`, S.roomBoard, makeCtx, (p) => paintRoomBoard(p, t, { rows: view.rows, team: tm, lost: name.includes('lost') })));
     }
+    // The settings pages (0.9.0), in and out of a battle, everything switched on and off.
+    for (let page = 1; page < SETTINGS_PAGES; page++) {
+      for (const inBattle of [false, true]) {
+        for (const all of [false, true]) {
+          const settings = { ...defaultSettings(), ...(all ? { calmBattles: true, calmWorld: true, textSize: 2 as const, contrast: true, captions: true, volume: 0 as const, oneHand: true, seatLift: 60 as const, lowDetail: true, hands: true } : {}) };
+          const d = overlayDialog('settings', { t, settings, lang, xr: true, breakMinutes: 20, inBattle, settingsPage: page });
+          out.push(check(`${lang} settings page ${page + 1}${inBattle ? ' (battle)' : ''}${all ? ' (all on)' : ''}`, S.dialog, makeCtx, (p) => paintDialog(p, d)));
+        }
+      }
+    }
+    for (const k of ['capWin', 'capMiss', 'capCoin', 'capBlock', 'capStart'] as const) {
+      out.push(check(`${lang} caption ${k}`, S.caption, makeCtx, (p) => paintCaption(p, t(k))));
+    }
+    out.push(check(`${lang} hands seen`, S.toast, makeCtx, (p) => paintMessage(p, `${t('needControllers')} ${t('handsHint')}`)));
+    for (const k of ['buildPlace', 'buildBreak'] as const) {
+      out.push(check(`${lang} wrist with hands ${k}`, S.wrist, makeCtx, (p) => paintWrist(p, t, {
+        lines: [t('dHills'), t('coins', 21000000), t('blocks', 999), t('chain', 123)], goal: t('goal', t('objBoss')), cap: t('piecesN', 61, 61), capOwned: true, debug: null, build: t(k),
+      })));
+    }
     // Arriving at a build from the 2D game: who made it, and what VR shows of it (one toast).
     out.push(check(`${lang} message visit from 2D`, S.toast, makeCtx, (p) => paintMessage(p, `${t('visitingT', LONG_PLAYER)} ${t('buildVrFlat')}`)));
     for (const inBattle of [false, true]) {
@@ -458,7 +488,7 @@ export function checkAllPanels(makeCtx: (w: number, h: number) => RecordingConte
       out.push(check(`${lang} dialog menu (online on${inBattle ? ', battle' : ''})`, S.dialog, makeCtx, (p) => paintDialog(p, d)));
     }
     for (const k of ['needControllers', 'saveWarnOtherTab', 'saveWarnNewer', 'halvFest', 'carryKey', 'keyFirst', 'noRoomToDance', 'noBlocks', 'saveWarnFail', 'zoneStart', 'zoneWin', 'zoneWin2', 'leftFloor', 'delivered', 'tooSlow', 'delStartVr', 'notEnough', 'king', 'kingP', 'districtDone', 'bought', 'welcomeBack', 'carSlow', 'carNoTurn', 'carNodeFirst', 'driveGoal', 'carSitNow', 'carStandFirst', 'carStandStill', 'carSitFirst', 'carAgain', 'carVrLocked',
-      'onVrOffDone', 'onFirst', 'buildVrNone', 'busyNow', 'onVrNoKey', 'onNoWs', 'backHome', 'buildVrEdge', 'onVrNoWorker'] as const) {
+      'onVrOffDone', 'onFirst', 'buildVrNone', 'busyNow', 'onVrNoKey', 'onNoWs', 'backHome', 'buildVrEdge', 'onVrNoWorker', 'oneHandHint', 'oneHandHintHands', 'lowDetailHint'] as const) {
       out.push(check(`${lang} message ${k}`, S.toast, makeCtx, (p) => paintMessage(p, t(k, LONG_PLAYER, 188, 60))));
     }
   }

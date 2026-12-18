@@ -8,6 +8,12 @@ in [docs/FORMATS.md](docs/FORMATS.md).
 
 ## [Unreleased]
 
+### Added
+
+- VR 0.9.0 "Hand tracking, accessibility and performance": settings in four pages with a calm mode,
+  larger text, high-contrast arrows, captions for sounds, one-handed play, a seat height setting and a
+  lower-detail mode; experimental hand tracking, off by default. See `vr/CHANGELOG.md`.
+
 ## [1.0.0-rc.14] - 2026-12-17
 
 A security fix for online play in the 2D game. Nothing else in the 2D game changes.

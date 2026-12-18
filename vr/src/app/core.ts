@@ -1,5 +1,5 @@
 import { dayOf } from '../game/places';
-import { Scene, Vector3, WebGLRenderer, type Object3D } from 'three';
+import { Scene, Vector3, WebGLRenderer } from 'three';
 import { AudioEngine } from '../audio/audio';
 import { DesktopControls } from '../desktop/controls';
 import { translate } from '../i18n/i18n';
@@ -22,6 +22,17 @@ import { FrameStats } from './debug';
 import type { Overlay } from './dialogs';
 import { ModeMachine } from './modes';
 import { Player } from './player';
+import { Placer, inFrontPose, type PlaceFn } from './placement';
+import { placePanel } from './panelPlace';
+
+const frontEye = new Vector3();
+/** Placing a panel in front of the head (one at a time). */
+const front = {
+  distance: 1, dy: 0, yaw: 0, placer: new Placer(),
+  fn: ((e, b, _side, out) => {
+    inFrontPose(e, front.yaw, front.distance, front.dy, b, out);
+  }) as PlaceFn,
+};
 
 /**
  * A part of the game: it can answer button actions, offer panels to the pointer, redraw its
@@ -84,6 +95,10 @@ export class Core {
   toast: (text: string, seconds: number) => void = () => undefined;
   /** Is the game hidden or the headset's view taken away (the page hidden, the session not visible)? Set by the game. */
   hidden: () => boolean = () => typeof document !== 'undefined' && document.hidden;
+  /** With a tracked hand (experimental): its pinch breaks blocks instead of placing them (the wrist panel's switch). */
+  handBreak = false;
+  /** Set by the captions: a caption for a sound (shown only with the captions setting on). */
+  caption: (key: StringKey) => void = () => undefined;
   /** Set by the overlay feature: opens a menu page. */
   openOverlay: (o: Overlay) => void = () => undefined;
 
@@ -147,6 +162,19 @@ export class Core {
     return obstacleAt(this.layout, tx, ty);
   }
 
+  /**
+   * The hand that carries things (the pizza box, the node, its key): the other hand, or the main
+   * hand in one-handed play or when the other controller is not there (0.9.0). `under` says the
+   * thing must sit under the controller, clear of the pointer ray.
+   */
+  carryHand(): { hand: Handedness; under: boolean } {
+    const main: Handedness = this.hasProfile ? this.profile.settings.hand : 'right';
+    const off: Handedness = main === 'right' ? 'left' : 'right';
+    const one = this.hasProfile && this.profile.settings.oneHand;
+    if (!one && this.controllers.connected(off)) return { hand: off, under: false };
+    return { hand: this.controllers.connected(main) ? main : off, under: true };
+  }
+
   /** The controller that points and presses: the main hand, or the other one if the main one is missing. */
   pointerHand(): Handedness | null {
     return this.controllers.pointerHand(this.profileSettingsHand());
@@ -156,11 +184,19 @@ export class Core {
     return this.hasProfile ? this.profile.settings.hand : 'right';
   }
 
-  /** Places an object in front of the head, once (it does not follow the head afterwards, C11). */
-  placeInFront(o: Object3D, distance: number, dy: number): void {
-    const yaw = this.player.headYaw();
-    const h = this.player.headPosition(new Vector3());
-    o.position.set(h.x - Math.sin(yaw) * distance, h.y + dy, h.z - Math.cos(yaw) * distance);
-    o.rotation.set(0, yaw, 0);
+  /**
+   * Places a panel in front of the head, once (it does not follow the head afterwards, C11), fitted
+   * to its size at the text size (placement.ts inFrontPose, through a Placer: a smaller size if the
+   * one asked for would make its text look smaller).
+   */
+  placeInFront(panel: Panel, distance: number, dy: number, keepDirection = false): void {
+    front.distance = distance;
+    front.dy = dy;
+    const h = this.player.headPosition(frontEye);
+    const m = panel.mesh.position;
+    // Refitting a panel already shown (the text size changed): it stays in the direction it is in.
+    front.yaw = keepDirection ? Math.atan2(-(m.x - h.x), -(m.z - h.z)) : this.player.headYaw();
+    front.placer.reset();
+    placePanel(panel, front.placer, this.player.headPosition(frontEye), front.fn, true);
   }
 }

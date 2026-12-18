@@ -15,6 +15,7 @@ import { vehicleTests } from './vehicles.mjs';
 import { districtTests } from './districts.mjs';
 import { district7Tests } from './districts7.mjs';
 import { onlineTests } from './online.mjs';
+import { accessTests } from './access.mjs';
 import { startRelay } from '../relay.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -66,22 +67,27 @@ const onlineBase = `${base}online/?relay=${encodeURIComponent(relay.url)}`;
 const VERSION = readFileSync(join(root, 'VERSION'), 'utf8').trim();
 
 /**
- * Budgets the checks enforce, generous for a Quest but real. Draw calls and triangles are what
- * three.js reports for one frame (both eyes in VR). cpuMsPerFrame is our own JavaScript and
- * draw submission per frame, measured in this headless browser.
+ * Budgets the checks enforce. Draw calls and triangles are what three.js reports for one frame
+ * (both eyes in VR). cpuMsPerFrame is our own JavaScript and draw submission per frame, measured in
+ * this headless browser. Tightened in 0.9.0 to just above the most any check measured (VR 50 draw
+ * calls and 51,080 triangles, the Coral Deep event; desktop 21 calls and 25,534 triangles, the
+ * same event; before: 60, 80,000, 30 and 40,000). The CPU budget stays at 4 ms (the most measured is
+ * 2.1 ms, but software rendering here sometimes stalls a single reading past 3 ms).
  */
 const BUDGET = {
-  vrDrawCalls: 60,
-  vrTriangles: 80_000,
-  desktopDrawCalls: 30,
-  desktopTriangles: 40_000,
+  vrDrawCalls: 54,
+  vrTriangles: 56_000,
+  desktopDrawCalls: 24,
+  desktopTriangles: 28_000,
   cpuMsPerFrame: 4,
-  /** Texture bytes uploaded per judged note during a battle (the old score board re-uploaded 2.35 MB). */
-  battleUploadBytesPerNote: 400_000,
+  /** Texture bytes uploaded per judged note during a battle (the old score board re-uploaded 2.35 MB; 216 kB measured in 0.9.0, 400 kB before). */
+  battleUploadBytesPerNote: 300_000,
   /** Texture bytes uploaded while the pointer sweeps across menu buttons (hover must not redraw). */
   hoverUploadBytes: 0,
   /** Texture bytes uploaded per GO press in a lesson: at most one board upload (893 x 788 x 4). */
   academyUploadBytesPerPress: 2_820_000,
+  /** JavaScript heap left behind per frame on a screen (0.9.0; measured 4 to 9 kB, the middle of five readings counts). */
+  allocBytesPerFrame: 20_000,
 };
 
 /** Counts texture uploads (bytes as width x height x 4) by wrapping the WebGL upload calls. */
@@ -799,7 +805,7 @@ async function panelLayoutTest() {
   const reports = await page.evaluate(() => window.__panelReports);
   const bad = reports.filter((r) => r.problems.length > 0);
   const smallest = reports.reduce((m, r) => (r.minDeg < m.minDeg ? r : m));
-  check(`all ${reports.length} VR panels fit their text with real fonts, in both languages`, reports.length > 60 && bad.length === 0,
+  check(`all ${reports.length} VR panels fit their text with real fonts, in both languages, at every text size`, reports.length > 60 && bad.length === 0,
     bad.length ? bad.slice(0, 3).map((r) => `${r.name}: ${r.problems.join('; ')}`).join(' | ') : `smallest text ${smallest.minDeg.toFixed(2)} degrees (${smallest.name})`);
   await context.close();
 }
@@ -828,9 +834,10 @@ async function measure() {
 
 // E2E_ONLY=downtown runs only the checks from 0.2.0 on, E2E_ONLY=places only those from 0.3.0 on,
 // E2E_ONLY=academy only those from 0.4.0 on, E2E_ONLY=districts those from 0.5.0 on,
-// E2E_ONLY=vehicles only the 0.6.0 ones, E2E_ONLY=districts7 only the 0.7.0 ones, E2E_ONLY=online only the 0.8.0 ones.
+// E2E_ONLY=vehicles only the 0.6.0 ones, E2E_ONLY=districts7 only the 0.7.0 ones, E2E_ONLY=online only the 0.8.0 ones,
+// E2E_ONLY=access only the 0.9.0 ones.
 const only = process.env.E2E_ONLY;
-const onlyDowntown = only === 'downtown' || only === 'places' || only === 'academy' || only === 'districts' || only === 'vehicles' || only === 'districts7' || only === 'online';
+const onlyDowntown = only === 'downtown' || only === 'places' || only === 'academy' || only === 'districts' || only === 'vehicles' || only === 'districts7' || only === 'online' || only === 'access';
 try {
   await buildIwer();
   if (!onlyDowntown) {
@@ -850,13 +857,14 @@ try {
   }
   const helpers = { newPage, play, snap, shot, check, sleep, waitFor, aim, press, vrDoneCreator, base, onlineBase, relay, BUDGET, root, iwerBundle: () => iwerBundle };
   const later = (...ids) => ids.includes(only);
-  if (!later('places', 'academy', 'districts', 'vehicles', 'districts7', 'online')) await downtownTests(helpers);
-  if (!later('academy', 'districts', 'vehicles', 'districts7', 'online')) await placesTests(helpers);
-  if (!later('districts', 'vehicles', 'districts7', 'online')) await academyTests(helpers);
-  if (!later('vehicles', 'districts7', 'online')) await districtTests(helpers);
-  if (!later('districts7', 'online')) await vehicleTests(helpers);
-  if (!later('online')) await district7Tests(helpers);
-  await onlineTests(helpers);
+  if (!later('places', 'academy', 'districts', 'vehicles', 'districts7', 'online', 'access')) await downtownTests(helpers);
+  if (!later('academy', 'districts', 'vehicles', 'districts7', 'online', 'access')) await placesTests(helpers);
+  if (!later('districts', 'vehicles', 'districts7', 'online', 'access')) await academyTests(helpers);
+  if (!later('vehicles', 'districts7', 'online', 'access')) await districtTests(helpers);
+  if (!later('districts7', 'online', 'access')) await vehicleTests(helpers);
+  if (!later('online', 'access')) await district7Tests(helpers);
+  if (!later('access')) await onlineTests(helpers);
+  await accessTests(helpers);
 } catch (e) {
   check('e2e run finished', false, String(e?.stack ?? e));
 } finally {

@@ -29,7 +29,8 @@ import { BOARD_TEX_SCALE, PANEL_SIZES } from '../ui/panelSizes';
 import type { Cast, Character, Talk } from './cast';
 import type { Core, Feature } from './core';
 import { paintLesson, paintList, pageOf } from './academyPanels';
-import { classroomNeedsMove, classroomPose, tableSpot, TABLE_HALF, type Pose, type TableSpot } from './placement';
+import { Placer, classroomNeedsMove, classroomPose, tableSpot, TABLE_HALF, type PlaceFn, type TableSpot } from './placement';
+import { placePanel } from './panelPlace';
 
 /** The board closes when the player walks further than this from Professor Block (metres). */
 export const ACADEMY_LEAVE = 5.5;
@@ -43,7 +44,6 @@ export const GO_RELEASE = 0.22;
 export const GO_COOLDOWN = 0.3;
 const COURSE_LOCKED: readonly StringKey[] = ['acadLocked', 'course2Locked', 'course3Locked', 'course4Locked', 'course5Locked', 'course6Locked'];
 
-const pose: Pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
 const spot: TableSpot = { x: 0, y: 0, z: 0, yaw: 0 };
 const tip = new Vector3();
 const plateAt = new Vector3();
@@ -151,12 +151,22 @@ export class AcademyFeature implements Feature {
   }
 
   /** Puts the board beside Professor Block, in plain view of where the player stands now (and the table with it). */
+  private readonly placer = new Placer();
+  private readonly placeFn: PlaceFn = (e, b, _side, out) => {
+    classroomPose(e, this.at, b, this.core.solidAt, out);
+  };
+
+  /** The text size changed: an open board is placed again for its new size (review N3). */
+  refit(): void {
+    if (this.open) this.placeBoard();
+  }
+
   private placeBoard(): void {
     const c = this.core;
     const h = c.head;
-    classroomPose(h, this.at, PANEL_SIZES.board.widthM / 2, c.solidAt, pose);
-    this.board.mesh.position.set(pose.x, pose.y, pose.z);
-    this.board.mesh.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ');
+    // Placed once (not followed): a fresh placement each time.
+    this.placer.reset();
+    placePanel(this.board, this.placer, h, this.placeFn);
     this.board.mesh.updateMatrixWorld();
     this.placedFrom.x = h.x;
     this.placedFrom.z = h.z;
@@ -175,8 +185,8 @@ export class AcademyFeature implements Feature {
     this.armed.right = false;
     let n = 0;
     for (const hand of HANDS) {
-      const ctrl = c.controllers.hands[hand];
-      if (ctrl.source) tips[n++]?.set(0, 0, -0.06).applyMatrix4(ctrl.grip.matrixWorld);
+      const t = tips[n];
+      if (t && c.controllers.tip(hand, t)) n++;
     }
     const mainHand = c.hasProfile && c.profile.settings.hand === 'left' ? -1 : 1;
     const yaw = Math.atan2(this.board.mesh.position.x - h.x, this.board.mesh.position.z - h.z);
@@ -287,9 +297,7 @@ export class AcademyFeature implements Feature {
     const c = this.core;
     const plate = this.plate.getWorldPosition(plateAt);
     for (const hand of HANDS) {
-      const ctrl = c.controllers.hands[hand];
-      if (!ctrl.source) continue;
-      tip.set(0, 0, -0.06).applyMatrix4(ctrl.grip.matrixWorld);
+      if (!c.controllers.tip(hand, tip)) continue;
       const d = tip.distanceTo(plate);
       if (d > GO_RELEASE) this.armed[hand] = true;
       else if (d < GO_TOUCH && this.armed[hand]) {

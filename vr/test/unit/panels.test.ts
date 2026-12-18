@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkAllPanels, recordText, usedKeys, type RecordingContext } from './panelCheck';
 import { ACADEMY_EN } from '../../src/i18n/academyStrings';
+import { TEXT_SCALES } from '../../src/ui/panelSizes';
 
 /**
  * A stand-in for a 2D canvas: text width is estimated from the font size (0.6 em per
@@ -21,6 +22,19 @@ function fakeCtx(): RecordingContext {
   };
   return recordText(ctx as unknown as CanvasRenderingContext2D);
 }
+
+describe('panel layout at the larger text sizes (0.9.0)', () => {
+  for (const scale of TEXT_SCALES.slice(1)) {
+    const reports = checkAllPanels(() => fakeCtx(), scale);
+    it(`checks every panel in both languages at text x${scale}`, () => {
+      expect(reports.length).toBeGreaterThan(60);
+      expect(reports.filter((r) => r.problems.length).map((r) => `${r.name}: ${r.problems[0]}`)).toEqual([]);
+      // The panel grows with its text (the guide and the wardrobe only up to their maxScale): letters
+      // at least as large as at the normal size.
+      expect(Math.min(...reports.map((r) => r.minDeg))).toBeGreaterThan(0.9);
+    });
+  }
+});
 
 describe('panel layout (H2)', () => {
   const reports = checkAllPanels(() => fakeCtx());

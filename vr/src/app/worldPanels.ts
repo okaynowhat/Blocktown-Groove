@@ -96,6 +96,8 @@ export interface WristView {
   cap: string;
   capOwned: boolean;
   debug: string | null;
+  /** With a tracked hand (experimental): what its pinch does to blocks, as the label of its switch. */
+  build?: string | null;
 }
 
 /** The wrist panel on the non-dominant hand. */
@@ -109,7 +111,17 @@ export function paintWrist(p: Painter, t: T, v: WristView): void {
   p.ctx.fillRect(46, y + 26, 30, 8);
   y = p.text(v.cap, 90, y + 6, 30, v.capOwned ? UI.good : UI.soft, 'left', p.w - 120);
   if (v.debug) p.text(v.debug, 30, y, 22, UI.soft);
-  p.button('wrist:menu', t('menu'), 30, p.h - 96, p.w - 60, 76);
+  if (v.build) {
+    const half = (p.w - 80) / 2;
+    p.button('wrist:menu', t('menu'), 30, p.h - 96, half, 76);
+    p.button('wrist:build', v.build, 50 + half, p.h - 96, half, 76);
+  } else p.button('wrist:menu', t('menu'), 30, p.h - 96, p.w - 60, 76);
+}
+
+/** A caption for a sound (0.9.0): one calm line. */
+export function paintCaption(p: Painter, text: string): void {
+  p.background();
+  p.text(text, p.w / 2, 30, 46, UI.text, 'center', p.w - 40);
 }
 
 /** A short message (toasts, "pick up your controllers"). */

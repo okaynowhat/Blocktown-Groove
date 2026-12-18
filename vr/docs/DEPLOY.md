@@ -26,7 +26,7 @@ For development, `npm run dev` rebuilds on every change and serves `dist/` at ht
 |---|---|
 | `index.html` | The page: all CSS inline, a content security policy, the version in `<meta name="version">`, and one script tag. |
 | `net-<10 hex digits>.js` | The online worker (0.8.0): it signs and checks signatures for online play and has no network code. The app finds it by its hashed name, so it must be served from the same origin as the page (the content security policy has `worker-src 'self'`). |
-| `app-<10 hex digits>.js` | The whole app and three.js as one minified script (about 1,046 KiB at 0.8.0, 981 KiB at 0.7.0, 925 KiB at 0.6.0, 891 KiB at 0.5.0, 840 KiB at 0.4.0). The name is a hash of the contents, so it changes whenever the code changes. The licence texts of bundled code are at the end of the file. |
+| `app-<10 hex digits>.js` | The whole app and three.js as one minified script (about 1,074 KiB at 0.9.0, 1,046 KiB at 0.8.0, 981 KiB at 0.7.0, 925 KiB at 0.6.0, 891 KiB at 0.5.0, 840 KiB at 0.4.0). The name is a hash of the contents, so it changes whenever the code changes. The licence texts of bundled code are at the end of the file. |
 
 There is nothing else: no images, fonts, audio files, service worker or manifest.
 
@@ -58,15 +58,15 @@ Consequences worth knowing:
 
 ## 3. Releases
 
-The VR app has its own version (semantic versioning; 0.1.0 was the first release, 0.2.0 "Downtown complete" the second, 0.3.0 "Downtown places" the third, 0.4.0 "Block Academy" the fourth, 0.5.0 "Districts two to four" the fifth, 0.6.0 "Vehicles (experimental, computer only)" the sixth and 0.7.0 "Districts five to ten" the seventh and 0.8.0 "Online" the eighth), independent of the 2D game's. Tags are `vr-v<version>`.
+The VR app has its own version (semantic versioning; 0.1.0 was the first release, 0.2.0 "Downtown complete" the second, 0.3.0 "Downtown places" the third, 0.4.0 "Block Academy" the fourth, 0.5.0 "Districts two to four" the fifth, 0.6.0 "Vehicles (experimental, computer only)" the sixth and 0.7.0 "Districts five to ten" the seventh and 0.8.0 "Online" the eighth and 0.9.0 "Hand tracking, accessibility and performance" the ninth), independent of the 2D game's. Tags are `vr-v<version>`.
 
 To make a release:
 
-1. Choose the new version, for example `0.8.1`.
+1. Choose the new version, for example `0.9.1`.
 2. Change it in all of these, in one commit:
    - `vr/VERSION`
-   - `vr/package.json` (`"version"`); `npm version 0.8.1 --no-git-tag-version` in `vr/` also updates `vr/package-lock.json`, which carries the version in two places. The release workflow does not check the lock file, so keep it in step.
-   - `vr/CHANGELOG.md`: move the entries from `## [Unreleased]` under a new heading `## [0.8.1] - <date>`, in exactly that form.
+   - `vr/package.json` (`"version"`); `npm version 0.9.1 --no-git-tag-version` in `vr/` also updates `vr/package-lock.json`, which carries the version in two places. The release workflow does not check the lock file, so keep it in step.
+   - `vr/CHANGELOG.md`: move the entries from `## [Unreleased]` under a new heading `## [0.9.1] - <date>`, in exactly that form.
 3. Merge to `main`.
 
 The workflow `.github/workflows/vr-release.yml` then runs, because `vr/VERSION` changed. It can also be started by hand. Job `build` (read-only):
@@ -190,10 +190,10 @@ Other things that break when the folder moves:
 
 Pick the case that fits.
 
-**You host it yourself.** Download the zip of the previous release (Releases page, tag `vr-v<older version>`; for example `vr-v0.7.0` if 0.8.0 must be withdrawn), unzip it over the same folder, and upload it. Because the script's file name is a hash, the old and new scripts can sit side by side; the page decides which one is used, so switching `index.html` back is what matters. Delete the newer `app-*.js` afterwards.
+**You host it yourself.** Download the zip of the previous release (Releases page, tag `vr-v<older version>`; for example `vr-v0.8.0` if 0.9.0 must be withdrawn), unzip it over the same folder, and upload it. Because the script's file name is a hash, the old and new scripts can sit side by side; the page decides which one is used, so switching `index.html` back is what matters. Delete the newer `app-*.js` afterwards.
 
 **GitHub Pages.** Either revert the bad commit on `main` (`git revert <commit>`, push) and let `pages.yml` redeploy, or open Actions, choose an earlier successful "Deploy to GitHub Pages" run and re-run all of its jobs, which rebuilds that commit. The second route has not been tried here. The site can take a few minutes to show the change, and browsers that kept `index.html` may need a reload.
 
 **A bad release.** A tag, once made, stays, and the release workflow skips versions whose tag exists. Do not try to re-release the same number. Fix forward: revert or repair the code, then release the next version (for example 0.1.2) with a new changelog entry. If you must withdraw a release, edit it on the GitHub Releases page; deleting a tag is a manual step done by the repository owner.
 
-**Saves and rollback.** A save is `fmt: 7` since 0.8.0 (0.7.0 wrote `fmt: 6`, 0.5.0 and 0.6.0 `fmt: 5`, 0.4.0 `fmt: 4`, 0.3.0 `fmt: 3`, 0.2.0 `fmt: 2`, 0.1.0 `fmt: 1`). Once a save has been played in 0.8.0 it does not go back: if you roll back from 0.8.0 to 0.7.0 or older, that older app reads a `fmt: 7` save as newer, leaves it exactly as it is, starts a new game that is not saved, and tells the player (see [ARCHITECTURE.md](ARCHITECTURE.md) section 9). The 0.8.0 save, with every player's progress, online switch and signing key, is safe and comes back when 0.8.0 or a newer version is served again, but progress made in the older version meanwhile is not kept. The signing key matters because a player's published scores and builds are tied to it. The other way round is safe: 0.8.0 converts a 0.7.0, 0.6.0 or older save after copying the original to a backup key. Do not change the save format without a migration, and mention format changes in the changelog.
+**Saves and rollback.** Version 0.9.0 keeps `fmt: 7`; its only new saved values are optional per-player settings, so rolling back from 0.9.0 to 0.8.0 is safe (0.8.0 ignores them and drops them on its next save, which puts them back to their defaults). A save is `fmt: 7` since 0.8.0 (0.7.0 wrote `fmt: 6`, 0.5.0 and 0.6.0 `fmt: 5`, 0.4.0 `fmt: 4`, 0.3.0 `fmt: 3`, 0.2.0 `fmt: 2`, 0.1.0 `fmt: 1`). Once a save has been played in 0.8.0 it does not go back: if you roll back from 0.8.0 to 0.7.0 or older, that older app reads a `fmt: 7` save as newer, leaves it exactly as it is, starts a new game that is not saved, and tells the player (see [ARCHITECTURE.md](ARCHITECTURE.md) section 9). The 0.8.0 save, with every player's progress, online switch and signing key, is safe and comes back when 0.8.0 or a newer version is served again, but progress made in the older version meanwhile is not kept. The signing key matters because a player's published scores and builds are tied to it. The other way round is safe: 0.8.0 converts a 0.7.0, 0.6.0 or older save after copying the original to a backup key. Do not change the save format without a migration, and mention format changes in the changelog.
