@@ -7,7 +7,8 @@ const fs = require('node:fs/promises');
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM || undefined,
     args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader']});
   try {
-    const p = await browser.newPage();
+    const context = await browser.newContext();
+    const p = await context.newPage();
     const errors = [];
     p.on('pageerror', err => errors.push(err.message));
     p.setDefaultTimeout(60000);
@@ -53,16 +54,46 @@ const fs = require('node:fs/promises');
     await p.waitForFunction(()=>window.__bg.state==='play');
     await p.keyboard.press('m');
     await click('Move progress');
-    const original=await p.evaluate(()=>window.__bg.save);
+
     await p.locator('#sheet input').setInputFiles(file({...back,items:['unknown']}));
     await p.getByText('Cannot read this travel file.').waitFor();
     await p.locator('#sheet input').setInputFiles(file({...back,online:true,sk:'secret',best:{r1:999}}));
+    // A second tab takes the previewed destination before confirmation.
+    const other=await p.context().newPage();
+    await other.route('**/*', r=>r.fulfill({contentType:'text/html',body:'Offline test'}));
+    await other.goto('http://localhost/other');
+    const changed=await other.evaluate(()=>{
+      const key='blocktown-groove-v2', data=JSON.parse(localStorage.getItem(key));
+      data.slots[1]={...data.slots[0],coins:73};
+      data.slots[0].coins=91;
+      localStorage.setItem(key,JSON.stringify(data));
+      return data.slots;
+    });
     await click('Import copy');
-    const copies=await save('v2'), copy=copies.find(s=>s && s.coins===21);
+    await p.getByRole('alert').filter({hasText:'Could not save'}).waitFor();
+    assert.deepEqual(await save('v2'),changed);
+    await other.close();
+    const choose = value => p.locator('#sheet input').setInputFiles(file(value));
+    for (const invalid of [{...back,done:['r1','r1']},{...back,coins:-1},{...back,look:{...back.look,hairc:99}},
+        {...back,courses:[128,0,0,0,0,0]},{...back,padding:'x'.repeat(65536)}]) {
+      await choose(invalid);
+      await p.getByText('Cannot read this travel file.').waitFor();
+      assert.deepEqual(await save('v2'),changed);
+    }
+    await choose(back);
+    await p.getByText(/New offline player in slot 3/).waitFor();
+    await p.evaluate(()=>{window.originalWrite=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('full')};});
+    await click('Import copy');
+    await p.getByRole('alert').filter({hasText:'Could not save'}).waitFor();
+    await p.evaluate(()=>{Storage.prototype.setItem=window.originalWrite});
+    assert.deepEqual(await save('v2'),changed);
+    await choose({...back,online:true,sk:'secret',best:{r1:999}});
+    await click('Import copy');
+    const copies=await save('v2'), copy=copies[2];
     assert.ok(copy && copy.done.r1 && copy.items.cap && !copy.online && !copy.sk && !copy.best?.r1);
-    assert.deepEqual(copies[0],original);
-    assert.equal(copies[1].coins,21); assert.equal(copies[1].look.hairc,7);
-    assert.equal(copies[2],null);
+    assert.deepEqual(copies.slice(0,2),changed.slice(0,2));
+    assert.equal(copy.coins,21); assert.equal(copy.look.hairc,7);
+    console.log('PASS stale destination, two live tabs, full storage, invalid fields, oversized file and retry in last slot');
     assert.deepEqual(errors,[]);
     console.log('PASS 2D → VR → 2D file transfer, preview, offline copy, invalid item and existing slot protection');
   } finally { await browser.close(); }
