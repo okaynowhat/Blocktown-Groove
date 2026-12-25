@@ -272,11 +272,36 @@ async function desktopTest() {
   const { context, page, errors, foreign } = await newPage();
   await page.goto(base);
   await page.waitForSelector('.start-box h1');
+  const originalViewport = page.viewportSize();
+  await page.setViewportSize({ width: 980, height: 660 });
+  const checkEntry = async lang => {
+    const ready = await page.evaluate(() => {
+      const start = document.querySelector('#start');
+      const note = document.querySelector('#save-note');
+      const play = document.querySelector('[data-act="screen"]');
+      const guidance = document.querySelector('.safety');
+      const box = play.getBoundingClientRect();
+      return start.scrollTop === 0 && start.scrollWidth <= start.clientWidth &&
+        !document.querySelector('details.comfort').open && guidance.querySelectorAll('li').length === 5 &&
+        guidance.getBoundingClientRect().top >= 0 && guidance.getBoundingClientRect().bottom <= note.getBoundingClientRect().top &&
+        note.textContent.includes('2D') && note.getBoundingClientRect().bottom <= box.top &&
+        play.getAttribute('aria-describedby') === note.id && box.bottom <= innerHeight;
+    });
+    check(`guidance, separate save and play fit at 980 × 660 (${lang})`, ready && await startScreenClickable(page));
+    const title = lang === 'et' ? 'Viimane praam' : 'The Last Ferry';
+    check(`the travel ticket begins with ten empty windows (${lang})`, await page.evaluate(expected =>
+      !document.querySelector('details.travel').open && document.querySelector('#ticket-title').textContent === expected &&
+      document.querySelector('.ticket strong').textContent.includes('0/10') &&
+      document.querySelectorAll('.ticket .windows span:not(.lit)').length === 10, title));
+  };
   await sleep(800);
+  await checkEntry('en');
   await shot(page, 'a1-start-en');
   await page.click('[data-lang="et"]');
   check('start screen switches to Estonian', (await page.textContent('h1')) !== null && (await page.textContent('.safety h2')) === 'Enne mängimist');
+  await checkEntry('et');
   await shot(page, 'a2-start-et');
+  await page.setViewportSize(originalViewport);
   await page.click('[data-lang="en"]');
   check('start screen shows the version', (await page.textContent('.version')).includes(VERSION), VERSION);
 
@@ -462,7 +487,11 @@ async function xrTest() {
   check('Enter VR is offered when immersive-vr is supported', !!vrButton);
   if (!vrButton) return null;
   // Choose smooth walking: the other hand's stick walks, the main hand still teleports and turns.
+  await page.click('details.comfort > summary');
   await page.click('[data-set="move"][data-value="smooth"]');
+  check('changing a setting keeps the disclosure open and the selected control focused', await page.evaluate(() =>
+    !!document.querySelector('details.comfort[open] [data-set="move"][data-value="smooth"][aria-pressed="true"]:focus')));
+  await page.click('details.comfort > summary');
   await shot(page, 'c1-start-with-vr');
   await page.click('[data-act="vr"]');
   await waitFor(page, () => window.__btg.snapshot().xr, undefined, 15000);
@@ -752,6 +781,8 @@ async function twoTabsTest() {
   const { context, page: a, errors } = await newPage(undefined, { noPointerLock: true });
   await a.goto(base);
   await play(a);
+  // Wait for the creator's debounced save so both tabs actually open the same player.
+  await waitFor(a, () => !!JSON.parse(localStorage.getItem('blocktown-groove-vr-v1'))?.slots[0]?.pid);
   const b = await context.newPage();
   await b.addInitScript(() => { HTMLCanvasElement.prototype.requestPointerLock = () => Promise.reject(new Error('refused')); });
   await b.goto(base);

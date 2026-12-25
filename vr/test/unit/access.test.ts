@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { SETTINGS_PAGES, applySettingAction, calmOn, overlayDialog, settingLocked, type DialogContext } from '../../src/app/dialogs';
+import { ControllerHintTimer } from '../../src/app/huds';
 import { captionFor } from '../../src/app/captionsFeature';
 import { DIM_HINTS, HUD_DIST, SIDE_GAP_DEG, calmRival, calmRoom, sideX, twistHints } from '../../src/game/battle';
 import { PANEL_SIZES } from '../../src/ui/panelSizes';
@@ -399,4 +400,16 @@ describe('the pinch (hand tracking, experimental)', () => {
     expect(PALM_COS).toBeCloseTo(Math.cos((50 * Math.PI) / 180), 1);
     expect(palmTowardsEye({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 })).toBe(false);
   });
+});
+
+it('times controller hints by elapsed time even when rendering slowly and resets after recovery', () => {
+  const timer = new ControllerHintTimer();
+  expect(timer.visible(1000, true)).toBe(false);
+  expect(timer.visible(2499, true)).toBe(false);
+  expect(timer.visible(2500, true)).toBe(true);
+  expect(timer.visible(2600, false)).toBe(false);
+  expect(timer.visible(8000, true)).toBe(false);
+  expect(timer.visible(11000, true)).toBe(true);
+  timer.reset();
+  expect(timer.visible(14000, true)).toBe(false);
 });

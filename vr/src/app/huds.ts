@@ -9,6 +9,24 @@ import { paintMessage, paintWrist } from './worldPanels';
 /** Seconds in VR without a controller before asking the player to pick them up (C18). */
 export const NO_CONTROLLER_GRACE = 1.5;
 
+/** Use frame timestamps, since movement time is capped during slow frames. */
+export class ControllerHintTimer {
+  private since: number | null = null;
+
+  reset(): void {
+    this.since = null;
+  }
+
+  visible(nowMs: number, missing: boolean): boolean {
+    if (!missing) {
+      this.reset();
+      return false;
+    }
+    if (this.since === null || nowMs < this.since) this.since = nowMs;
+    return nowMs - this.since >= NO_CONTROLLER_GRACE * 1000;
+  }
+}
+
 /**
  * What the player reads about their progress: the corner HUD on desktop, the wrist panel in VR,
  * short messages (toasts), the "pick up your controllers" panel and the debug readout.
@@ -23,7 +41,7 @@ export class Huds implements Feature {
   goalStamp: () => number = () => 0;
   private readonly key = [-1, -1, -1, -1, -1, -1, -1];
   private toastUntil = 0;
-  private noControllerFor = 0;
+  private readonly controllerTimer = new ControllerHintTimer();
   private hintText = '';
 
   constructor(private readonly core: Core) {
@@ -81,6 +99,7 @@ export class Huds implements Feature {
   }
 
   reset(): void {
+    this.controllerTimer.reset();
     this.wrist.visible = false;
     this.controllerHint.visible = false;
     this.toastPanel.visible = false;
@@ -177,24 +196,23 @@ export class Huds implements Feature {
     if (show !== this.wrist.visible) this.wrist.visible = show;
   }
 
-  update(dt: number): void {
+  update(nowMs: number): void {
     const c = this.core;
     if (this.toastUntil && performance.now() > this.toastUntil) {
       this.toastPanel.visible = false;
       this.toastUntil = 0;
     }
     c.hud.update();
-    this.updateControllerHint(dt);
+    this.updateControllerHint(nowMs);
     if (!c.hasProfile || c.modes.mode === 'start') return;
     this.draw();
   }
 
   /** In VR without any controller (hands only, or switched off), ask for the controllers (C18). */
-  private updateControllerHint(dt: number): void {
+  private updateControllerHint(nowMs: number): void {
     const c = this.core;
-    const none = c.xr && c.modes.mode !== 'start' && !c.controllers.connected('left') && !c.controllers.connected('right');
-    this.noControllerFor = none ? this.noControllerFor + dt : 0;
-    const show = this.noControllerFor > NO_CONTROLLER_GRACE;
+    const none = c.xr && !c.hidden() && c.modes.mode !== 'start' && !c.controllers.connected('left') && !c.controllers.connected('right');
+    const show = this.controllerTimer.visible(nowMs, none);
     // Hands are seen but hand tracking is off: the same calm message, with where the experimental setting is.
     const text = c.controllers.handsSeen && !(c.hasProfile && c.profile.settings.hands) ? `${c.t('needControllers')} ${c.t('handsHint')}` : c.t('needControllers');
     if (show && (!this.controllerHint.visible || text !== this.hintText)) {

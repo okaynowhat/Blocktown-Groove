@@ -19,6 +19,8 @@ export function travelPlayer(text: string): Profile | null {
     const v = JSON.parse(text);
     if (!v || v.format !== 'btg-trip-1' || !Array.isArray(v.items) || !Array.isArray(v.done)
         || !Array.isArray(v.courses) || v.courses.length !== 6) return null;
+    // Save migration can fill in missing fields and clamp counts. A travel file must be complete.
+    if (!v.look || !['skin', 'hair', 'hairc', 'shirt', 'pants'].every(k => Number.isInteger(v.look[k]))) return null;
     const player = newProfile();
     for (const r of RIVALS) player.done[r.id] = v.done.includes(r.id);
     for (const k of DISTRICT_ITEMS) player.items[k] = v.items.includes(k);
@@ -29,6 +31,8 @@ export function travelPlayer(text: string): Profile | null {
     const issues: string[] = [];
     const result = validateProfile({ ...player, ni: v.ni, look: v.look, coins: v.coins, blocks: v.blocks,
       d: v.d, acad: v.courses }, issues);
-    return issues.length ? null : result;
+    if (issues.length || result.ni !== v.ni || result.d !== v.d || result.coins !== v.coins ||
+        result.blocks !== v.blocks || result.acad.some((n, i) => n !== v.courses[i])) return null;
+    return result;
   } catch { return null; }
 }

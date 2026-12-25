@@ -1,3 +1,4 @@
+import { DISTRICTS } from '../game/districts';
 import { travelFile, travelPlayer } from '../save/travel';
 import { nameOf } from '../save/profiles';
 import type { Profile } from '../save/schema';
@@ -56,27 +57,30 @@ export class StartScreen {
   render(): void {
     const h = this.host;
     const s = h.settings();
+    // A settings or language change rebuilds the controls. Keep the disclosures open for focus.
+    const expanded = (name: string) => this.root.querySelector(`details.${name}[open]`) ? ' open' : '';
+    const dancer = h.currentPlayer();
+    const windows = DISTRICTS.map(d => dancer.done[d.bossId]);
     const t = (k: StringKey, ...a: (string | number)[]) => esc(h.t(k, ...a));
     const opt = (key: keyof Settings, value: string | number | boolean, label: StringKey) =>
       `<button type="button" class="option" data-set="${key}" data-value="${String(value)}" aria-pressed="${String(s[key] === value)}">${t(label)}</button>`;
     const row = (label: StringKey, buttons: string) =>
       `<div class="row" role="group" aria-label="${t(label)}"><span class="row-label">${t(label)}</span><div class="opts">${buttons}</div></div>`;
     const vrButton = this.vr === 'yes' || this.vr === 'failed'
-      ? `<button type="button" class="primary big" data-act="vr">${t('enterVr')}</button>` : '';
+      ? `<button type="button" class="primary big" data-act="vr" aria-describedby="save-note">${t('enterVr')}</button>` : '';
     const vrNote = this.vr === 'checking' ? t('vrChecking') : this.vr === 'no' ? t('vrUnavailable') : this.vr === 'failed' ? t('vrFailed') : '';
     document.documentElement.lang = h.lang();
     document.title = h.t('title');
     this.root.innerHTML = `
       <main class="start-box">
-        <h1>${t('title')}</h1>
-        <p class="sub">${t('subtitle')}</p>
-        <div class="lang" role="group" aria-label="${t('language')}">
-          <span class="row-label">${t('language')}</span>
-          <div class="opts">
+        <header class="start-title">
+          <h1>${t('title')}</h1>
+          <div class="opts" role="group" aria-label="${t('language')}">
             <button type="button" class="option" data-lang="en" aria-pressed="${String(h.lang() === 'en')}">English</button>
             <button type="button" class="option" data-lang="et" aria-pressed="${String(h.lang() === 'et')}">Eesti</button>
           </div>
-        </div>
+        </header>
+        <p class="sub">${t('subtitle')}</p>
         ${this.warning ? `<p class="warn" role="alert">${esc(this.warning)}</p>` : ''}
         <section class="safety" aria-labelledby="safety-title">
           <h2 id="safety-title">${t('safetyTitle')}</h2>
@@ -84,21 +88,27 @@ export class StartScreen {
             <li>${t('safety1')}</li><li>${t('safety2')}</li><li>${t('safety3')}</li><li>${t('safety4')}</li><li><strong>${t('safety5')}</strong></li>
           </ul>
         </section>
+        <p id="save-note">${t('separateSave')}</p>
         <div class="go">
           ${vrButton}
-          <button type="button" class="${vrButton ? '' : 'primary '}big" data-act="screen">${t('playScreen')}</button>
+          <button type="button" class="${vrButton ? '' : 'primary '}big" data-act="screen" aria-describedby="save-note">${t('playScreen')}</button>
         </div>
         <p class="note" aria-live="polite">${vrNote}</p>
-        <p class="sub">${t('separateSave')}</p>
         ${this.playersHtml(t)}
-        <details><summary>${t('travel')}</summary>
+        <details class="travel"${expanded('travel')}><summary>${t('travel')}</summary>
+          <aside class="ticket" aria-labelledby="ticket-title">
+            <h2 id="ticket-title">${t('ferryTitle')}</h2>
+            <p>${t('ferryTip')}</p>
+            <strong>${t('ferryProgress', nameOf(dancer.ni), windows.filter(Boolean).length, windows.length)}</strong>
+            <div class="windows" aria-hidden="true">${windows.map(lit => lit ? '<span class="lit">✓</span>' : '<span></span>').join('')}</div>
+          </aside>
           <p>${t('travelInfo')}</p>
           <button type="button" data-act="export">${t('exportTrip')}</button>
           <button type="button" data-act="import">${t('importTrip')}</button>
           <div id="preview" aria-live="polite"></div>
         </details>
-        <section class="comfort" aria-labelledby="comfort-title">
-          <h2 id="comfort-title">${t('comfortTitle')}</h2>
+        <details class="comfort"${expanded('comfort')}>
+          <summary>${t('comfortTitle')}</summary>
           ${row('posture', opt('posture', 'standing', 'standing') + opt('posture', 'seated', 'seated'))}
           ${row('movement', opt('move', 'teleport', 'teleport') + opt('move', 'smooth', 'smooth'))}
           ${row('turning', opt('turn', 30, 'turn30') + opt('turn', 45, 'turn45'))}
@@ -106,7 +116,7 @@ export class StartScreen {
           ${row('hand', opt('hand', 'right', 'right') + opt('hand', 'left', 'left'))}
           ${row('driveSetting', opt('drive', false, 'off') + opt('drive', true, 'on'))}
           <p class="drive-warn">${t('driveWarn1')} ${t('driveWarn2')}</p>
-        </section>
+        </details>
         <p class="version">${t('versionLabel', this.version)}</p>
       </main>`;
   }
@@ -183,10 +193,16 @@ export class StartScreen {
       add.textContent = this.host.t('addTrip', nameOf(copy.ni), copy.coins, slot + 1);
       add.onclick = () => {
         if (!preview.isConnected || this.root.hidden) return;
-        if (this.host.addCopy(slot, copy)) this.render();
-        else preview.textContent = this.host.t('needSlot');
+        if (!this.host.addCopy(slot, copy)) {
+          preview.textContent = this.host.t('needSlot');
+          return;
+        }
+        this.render();
+        this.root.querySelector<HTMLElement>('#preview')!.textContent = this.host.t('tripReady', nameOf(copy.ni), slot + 1);
+        this.root.querySelector<HTMLElement>(`[data-slot-act="choose"][data-slot="${slot}"]`)?.focus();
       };
       preview.replaceChildren(add);
+      add.focus();
     };
     input.click();
   }

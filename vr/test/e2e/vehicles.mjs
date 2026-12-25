@@ -509,6 +509,7 @@ export async function vehicleTests(h) {
     await sleep(200);
     await page.click('[data-slot-act="new"][data-slot="0"]');
     await sleep(300);
+    await page.click('details.comfort > summary');
     await page.click('[data-set="drive"][data-value="true"]');
     await play(page);
     await sleep(300);

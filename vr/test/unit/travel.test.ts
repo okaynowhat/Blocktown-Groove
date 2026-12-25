@@ -17,3 +17,13 @@ it('rejects unknown IDs, broken files and oversized trips', () => {
   for (const text of ['{', ' '.repeat(65537), JSON.stringify({...p, done:['unknown']}),JSON.stringify({...p, ni:999})])
     expect(travelPlayer(text)).toBeNull();
 });
+
+it('requires complete trips and rejects invalid values instead of repairing them as old saves', () => {
+  const trip = JSON.parse(travelFile(newProfile()));
+  for (const key of ['ni', 'd', 'look', 'coins', 'blocks']) {
+    expect(travelPlayer(JSON.stringify({ ...trip, [key]: undefined }))).toBeNull();
+  }
+  for (const invalid of [{ look: {} }, { coins: 1e15 }, { blocks: 1e15 }, { courses: [128, 0, 0, 0, 0, 0] }]) {
+    expect(travelPlayer(JSON.stringify({ ...trip, ...invalid }))).toBeNull();
+  }
+});

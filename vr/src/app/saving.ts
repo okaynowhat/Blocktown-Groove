@@ -64,6 +64,8 @@ export class Saving {
    * otherwise stop saving in this tab (the store refuses) and tell the player.
    */
   private onChangedElsewhere(): void {
+    // A queued event may refer to a save we already adopted.
+    if (!this.core.store.changedElsewhere()) return;
     if (this.dirty || this.core.modes.mode === 'battle' || this.core.store.blocked !== 'none') {
       this.flush();
       return;
@@ -71,8 +73,8 @@ export class Saving {
     const mine = this.core.save.cur;
     const r = this.core.store.reload(this.core.save.lang);
     if (this.core.store.blocked !== 'none') return;
-    if (!r.data.slots[mine] && this.core.modes.mode !== 'start') {
-      // The other tab deleted this player or left a save that cannot be read. Keep playing here,
+    if (this.core.modes.mode !== 'start' && r.data.slots[mine]?.pid !== this.core.save.slots[mine]?.pid) {
+      // The other tab deleted or replaced this player, or left an unreadable save. Keep playing here,
       // but never save over it: as with any other-tab conflict, stop saving and say so.
       this.core.store.holdForOtherTab();
       this.core.toast(this.core.t('saveWarnOtherTab'), 6);

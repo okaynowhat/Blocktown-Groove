@@ -115,8 +115,8 @@ export class Game {
   readonly online: OnlineFeature;
   /** Captions for sounds (0.9.0, a setting). */
   readonly captions: CaptionsFeature;
-  /** The slot of a player created this session who still chooses their look when play begins. */
-  private lookPendingSlot: number | null = null;
+  /** The ID of a player created this session who still chooses their look when play begins. */
+  private lookPendingPid: number | null = null;
   private readonly start: StartScreen;
   readonly sky: Group;
   /** Volcano Valley's embers and Coral Deep's bubbles. */
@@ -197,12 +197,7 @@ export class Game {
       currentPlayer: () => c.profile,
       addCopy: (slot, copy) => {
         if (this.saving.dirty) this.saving.flush();
-        if (this.saving.dirty || c.store.blocked !== 'none' || c.save.slots[slot] !== null) return false;
-        c.save.slots[slot] = copy;
-        c.persist();
-        this.saving.flush();
-        if (this.saving.dirty) { c.save.slots[slot] = null; return false; }
-        return true;
+        return !this.saving.dirty && c.store.addCopy(c.save, slot, copy);
       },
       deleteProfile: (i) => this.deleteOnStart(i),
       setLang: (l) => this.setLang(l),
@@ -399,7 +394,7 @@ export class Game {
     if (c.save.slots[c.save.cur]) return;
     c.save.slots[c.save.cur] = newProfile(0, c.save.cur);
     // A brand-new player chooses their look when play begins.
-    this.lookPendingSlot = c.save.cur;
+    this.lookPendingPid = c.profile.pid;
     this.building.adoptPlaced();
     this.showPlayersDistrict();
   }
@@ -411,8 +406,8 @@ export class Game {
     this.start.hide();
     c.modes.to('play');
     this.progressChanged();
-    if (this.lookPendingSlot === c.save.cur) {
-      this.lookPendingSlot = null;
+    if (this.lookPendingPid === c.profile.pid) {
+      this.lookPendingPid = null;
       this.overlays.open('creator');
     } else if (!this.story.showCrownIfDue()) {
       c.toast(c.t('welcomeBack', nameOf(c.profile.ni)), 3);
@@ -523,7 +518,7 @@ export class Game {
   private newOnStart(slot: number): void {
     if (this.saving.dirty) this.saving.flush();
     if (!this.profiles.create(slot)) return;
-    this.lookPendingSlot = slot;
+    this.lookPendingPid = this.core.profile.pid;
     this.handBreakSlot = -1;
     this.profileChanged();
   }
@@ -1081,7 +1076,7 @@ export class Game {
     this.delivery.syncBox();
     this.node.syncCarried(this.delivery.inHand || this.places.carryingKey);
     this.sky.position.set(c.head.x, 0, c.head.z);
-    this.huds.update(dt);
+    this.huds.update(time);
     this.captions.update();
   }
 

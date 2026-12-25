@@ -1,4 +1,4 @@
-import { SAVE_KEY, defaultSave, parseSave, type Lang, type SaveData } from './schema';
+import { SAVE_KEY, defaultSave, parseSave, type Lang, type Profile, type SaveData } from './schema';
 
 /** The part of the Web Storage API the store needs, so tests can pass a fake. */
 export interface KeyValueStorage {
@@ -144,14 +144,25 @@ export class SaveStore {
     return this.load(fallbackLang);
   }
 
+  /** Only add a travel copy to the visible slots after the entire save succeeds. */
+  addCopy(data: SaveData, slot: number, copy: Profile): boolean {
+    if (data.slots[slot] !== null) return false;
+    const slots = data.slots.slice();
+    slots[slot] = copy;
+    if (this.save({ ...data, slots }) !== 'saved') return false;
+    data.slots[slot] = copy;
+    return true;
+  }
+
   save(data: SaveData): SaveOutcome {
     if (!this.storage || this.blockReason !== 'none') return 'blocked';
-    if (this.changedElsewhere()) {
-      this.blockReason = 'otherTab';
-      return 'conflict';
-    }
     try {
       const text = JSON.stringify(data);
+      // A failed read cannot establish that the slot is still empty or the save unchanged.
+      if (this.storage.getItem(SAVE_KEY) !== this.lastText) {
+        this.blockReason = 'otherTab';
+        return 'conflict';
+      }
       this.storage.setItem(SAVE_KEY, text);
       this.lastText = text;
       this.failed = false;
