@@ -932,6 +932,8 @@ export class Game {
     } catch (e) {
       this.reportOnce(e);
     }
+    // Never carry a steering press from a menu, a battle or an earlier frame into the car.
+    c.desktop.turnPress = 0;
     this.fadeStep(dt);
     this.watchJumps();
     c.renderer.render(c.scene, c.player.camera);

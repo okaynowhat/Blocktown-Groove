@@ -3,7 +3,8 @@
  * limits must hold for any stick input and any frame time: speed, speeding up, slowing down, turning
  * only in steps, never into anything, and no motion without input.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { DesktopControls } from '../../src/desktop/controls';
 import {
   CAR, LOOK_AHEAD, ROLL_GAP, canEaseOff, carOverlaps, rollOn, clearance, exitSpot, insideCar, parkedCar, parkingAllowed, speedCap, squareClear, stepCar, turnCar,
   wantedSpeed, type CarBlocked, type CarState,
@@ -413,4 +414,31 @@ describe('off by default, and nothing else while driving', () => {
     expect(m.begin('delivery')).toBe(true);
     expect(m.begin('drive')).toBe(false);
   });
+});
+
+it('keeps quick steering taps until the frame, ignores auto-repeat and discards input on blur', () => {
+  const events = new EventTarget();
+  vi.stubGlobal('window', events);
+  vi.stubGlobal('document', new EventTarget());
+  vi.stubGlobal('HTMLButtonElement', class {});
+  try {
+    const controls = new DesktopControls(new EventTarget() as HTMLCanvasElement);
+    controls.enabled = true;
+    const key = (type: string, code: string, repeat = false) =>
+      events.dispatchEvent(Object.assign(new Event(type), { code, repeat }));
+    key('keydown', 'KeyD');
+    key('keyup', 'KeyD');
+    expect(controls.turnPress).toBe(-1);
+    controls.clear();
+    key('keydown', 'KeyD', true);
+    expect(controls.turnPress).toBe(0);
+    key('keydown', 'ArrowLeft');
+    expect(controls.turnPress).toBe(1);
+    events.dispatchEvent(new Event('blur'));
+    expect(controls.turnPress).toBe(0);
+    key('keydown', 'KeyW');
+    expect(controls.turnPress).toBe(0);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

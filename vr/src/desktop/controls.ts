@@ -8,6 +8,8 @@ const LOOK_SPEED = 0.0025;
 export class DesktopControls {
   private readonly keys = new Set<string>();
   private readonly actions: DesktopAction[] = [];
+  /** A non-repeating steering press. A short tap can begin and end between rendered frames. */
+  turnPress = 0;
   private lookDX = 0;
   private lookDY = 0;
   private dragging = false;
@@ -30,7 +32,7 @@ export class DesktopControls {
   constructor(private readonly canvas: HTMLCanvasElement) {
     window.addEventListener('keydown', (e) => this.keyDown(e));
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
-    window.addEventListener('blur', () => this.keys.clear());
+    window.addEventListener('blur', () => { this.keys.clear(); this.turnPress = 0; });
     canvas.addEventListener('mousedown', (e) => this.mouseDown(e));
     window.addEventListener('mousemove', (e) => this.mouseMove(e));
     window.addEventListener('mouseup', (e) => this.mouseUp(e));
@@ -79,6 +81,7 @@ export class DesktopControls {
 
   clear(): void {
     this.actions.length = 0;
+    this.turnPress = 0;
     this.lookDX = this.lookDY = 0;
   }
 
@@ -90,6 +93,7 @@ export class DesktopControls {
     if (e.repeat) return;
     const lane = LANE_KEYS[e.code];
     if (lane !== undefined) this.onLane(lane);
+    if (lane === 0 || lane === 3) this.turnPress = lane === 0 ? 1 : -1;
     const action = ACTION_KEYS[e.code];
     if (action) this.actions.push(action);
   }

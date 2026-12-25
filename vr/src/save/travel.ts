@@ -26,6 +26,8 @@ export function travelPlayer(text: string): Profile | null {
     for (const k of DISTRICT_ITEMS) player.items[k] = v.items.includes(k);
     if (Object.values(player.done).filter(Boolean).length !== v.done.length ||
         Object.values(player.items).filter(Boolean).length !== v.items.length) return null;
+    // A won dance without its outfit prize can lock the next battle.
+    for (const r of RIVALS) if (player.done[r.id]) player.items[r.item] = true;
     for (const d of DISTRICTS) player.crownSeen[d.id] = player.done[d.bossId];
     for (const [i, k] of ACADEMY_PIECES.entries()) player.owned[k] = v.courses[i] === 127;
     const issues: string[] = [];

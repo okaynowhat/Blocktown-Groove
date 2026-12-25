@@ -5,7 +5,7 @@ import { travelFile, travelPlayer } from '../../src/save/travel';
 it('copies a dancer, campaign and Academy without sharing online identity or scores', () => {
   const p = newProfile(2);
   p.coins = 123; p.done.r1 = true; p.items.cap = true; p.acad[0] = 127;
-  p.settings.online = true; p.best.r1 = 123; p.sk = 'a'.repeat(64);
+  p.settings.online = true; p.best.r1 = 123; p.sk = 'fixture-identity';
   const text = travelFile(p);
   expect(text).not.toContain(p.sk);
   const copy = travelPlayer(JSON.stringify({ ...JSON.parse(text), sk: p.sk, settings: p.settings, town: {} }));
@@ -26,4 +26,11 @@ it('requires complete trips and rejects invalid values instead of repairing them
   for (const invalid of [{ look: {} }, { coins: 1e15 }, { blocks: 1e15 }, { courses: [128, 0, 0, 0, 0, 0] }]) {
     expect(travelPlayer(JSON.stringify({ ...trip, ...invalid }))).toBeNull();
   }
+});
+
+it('restores a won outfit piece on import without paying the reward again', () => {
+  const p = newProfile();
+  p.done.r1 = true;
+  p.coins = 20;
+  expect(travelPlayer(travelFile(p))).toMatchObject({ coins: 20, items: { cap: true } });
 });

@@ -94,7 +94,7 @@ export class CarsFeature implements Feature {
   private onFootEye = 0;
   /** A car was left out for being round the player: it is looked at again once they are clear. */
   private leftOutByPlayer = false;
-  private recheck = 0;
+  private recheckAt = 0;
   /** Where the seated eye was in the rig when the player got in (VR), and how the rig turns with the car. */
   private readonly seat = { x: 0, z: 0, yawOffset: 0 };
   private turnArmed = true;
@@ -392,7 +392,10 @@ export class CarsFeature implements Feature {
   updateOffer(talking: boolean): void {
     // A car left out for being round the player comes back once they have stepped clear of it
     // (looked at a few times a second, and only while there is such a car on show).
-    if (this.showing && this.leftOutByPlayer && this.phase === 'none' && ++this.recheck % 10 === 0) this.show();
+    if (this.showing && this.leftOutByPlayer && this.phase === 'none' && performance.now() >= this.recheckAt) {
+      this.recheckAt = performance.now() + 150;
+      this.show();
+    }
     const i = talking ? null : this.nearCar();
     if (i === null) {
       this.offer.visible = false;
@@ -857,16 +860,15 @@ export class CarsFeature implements Feature {
   /** Reads the stick (main hand) or the keys into `stick`: throttle -1 to 1, and a turning step once per flick. */
   private input(): void {
     const c = this.core;
-    let x: number;
-    if (c.xr) {
-      const main = c.controllers.hands[this.driveHand()];
-      x = main.stickX;
-      stick.throttle = -main.stickY;
-    } else {
+    if (!c.xr) {
       c.desktop.moveAxes(axes);
-      x = axes.x;
       stick.throttle = axes.y;
+      stick.turn = c.desktop.turnPress;
+      return;
     }
+    const main = c.controllers.hands[this.driveHand()];
+    const x = main.stickX;
+    stick.throttle = -main.stickY;
     stick.turn = 0;
     if (Math.abs(x) < STICK_OFF) this.turnArmed = true;
     else if (this.turnArmed && Math.abs(x) >= STICK_ON) {

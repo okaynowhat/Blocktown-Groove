@@ -104,11 +104,13 @@ export async function vehicleTests(h) {
       const x = car.x + a * k + l * s;
       const z = car.z - a * s + l * k;
       if (await page.evaluate(([x, z]) => window.__btg.blockedAt(x, z), [x, z])) continue;
-      await page.evaluate(([x, z, cx, cz]) => {
+      const frame = await page.evaluate(([x, z, cx, cz]) => {
         window.__btg.warpTo(x, z);
         window.__btg.look(Math.atan2(-(cx - x), -(cz - z)), -0.25);
+        return window.__btg.snapshot().frames;
       }, [x, z, car.x, car.z]);
-      await sleep(400);
+      // A software renderer may still be showing the previous position after a fixed delay.
+      await waitFor(page, f => window.__btg.snapshot().frames > f, frame);
       if ((await snap(page)).drive.offer) return car;
     }
     throw new Error(`no free spot beside car ${i} where the drive is offered: ${JSON.stringify(await snap(page).then((s) => ({ talk: s.talk, drive: s.drive, activity: s.activity })))}`);
@@ -230,7 +232,8 @@ export async function vehicleTests(h) {
     check(`${lang}: the Driving (experimental) page warns in plain words next to the switch`,
       (await snap(page)).overlay === 'driving' && page1.includes(lang === 'en' ? 'still being tested' : 'alles katsetatakse'), page1.slice(0, 160));
     await page.click('[data-id="set:drive:true"]');
-    await sleep(300);
+    // The setting is debounced, so wait for the storage write, even on a slow renderer.
+    await waitFor(page, () => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')).slots[0].settings.drive === true);
     check(`${lang}: switching it on is saved for this player`, (await stored(page)).settings.drive === true);
     await resume(page);
     const list = await cars(page);
@@ -315,14 +318,15 @@ export async function vehicleTests(h) {
 
     // A turn at a stop; none at speed.
     await page.keyboard.press('KeyD');
-    await sleep(300);
+    await waitFor(page, yaw => window.__btg.snapshot().drive.car.yaw !== yaw, car0.yaw, 2500).catch(() => undefined);
     const c2 = (await drive(page)).car;
     check('D turns the car one step of 30 degrees (at a stop)', Math.abs(c2.yaw - (car0.yaw - Math.PI / 6)) < 1e-6, `${c2.yaw.toFixed(3)}`);
     await page.keyboard.down('KeyW');
     await waitFor(page, () => window.__btg.snapshot().drive.car.speed > 2.2, undefined, 6000).catch(() => undefined);
     const fast = (await drive(page)).car;
     await page.keyboard.press('KeyA');
-    await sleep(150);
+    const tappedAt = (await snap(page)).frames;
+    await waitFor(page, f => window.__btg.snapshot().frames > f, tappedAt);
     const c3 = (await drive(page)).car;
     check('above walking pace the car does not turn, and says to slow down (on the dashboard while driving)',
       fast.speed > 2 && Math.abs(c3.yaw - c2.yaw) < 1e-9, `${fast.speed.toFixed(2)} m/s`);
