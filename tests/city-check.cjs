@@ -69,6 +69,7 @@ const html=src.slice(0,at)+'window.runGame=function(s){return eval(s);};\n'+src.
  await run('closePage();pauseAct(9);'+slot(1));await run('town();true');await click('Family relay');
  await p.locator('#sheet .primary').click();await click('Ready');await end();await click('Ready');await end();
  await eq('TData().posters[0][1]',2400);
+ await eq('TData().posters[0][5]',[1200,1200]);
  await run('DIST.forEach(function(d){save.done[d.bossId]=1;});championship();true');
  for(let i=0;i<10;i++){await p.locator('#sheet .primary').click();await settle();await end();if(i<9)await click('Continue');}
  await eq('[TData().round,TData().cup]',[0,1]);
