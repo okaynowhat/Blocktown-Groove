@@ -23,6 +23,12 @@ html,body{margin:0;padding:0;height:100%;background:#111;overflow:hidden}
 #sheet canvas{max-width:100%;height:auto;border-radius:12px;display:block;margin:10px auto}
 #sheet .cell{padding:0;margin:3px;box-sizing:border-box;width:calc(20% - 6px);border:2px solid #ac9ce1;font-size:1.1em}
 #sheet .grid{max-width:354px;margin:10px auto;text-align:center}
+#sheet .tuned{border-left:5px solid #ffcf49}
+#sheet .radioRow{display:flex;flex-wrap:wrap;align-items:center}
+#sheet .radioRow button{padding:8px 9px}
+#sheet canvas.sleeve{width:72px;margin:0 12px 0 0}
+#sheet .trackName{flex:1 1 155px;min-width:0}
+#sheet .radioArtist{font-size:1.15em;font-weight:bold;margin:4px 0}
 #sheet .record{padding:10px;margin:7px 0;background:#312252;border-radius:10px}
 #dock{display:none;margin:0 auto;max-width:520px;text-align:center;padding:8px;background:#1b1033;overflow:auto;box-sizing:border-box}
 #dock button{padding:7px 10px}
@@ -127,7 +133,7 @@ function music(){
   while(musicT0+nextStep*STEP<now+0.15){try{if(soundLevel('music')&&musicT0+nextStep*STEP>=codaUntil)schedStep(nextStep,musicT0+nextStep*STEP,battle&&battle.track);}catch(e){}nextStep++;}
 }
 function soundLevel(key){
-  return save&&save.set?inti(save.set[key],0,4,4)/4:1;
+  return inti(danceSettings()[key],0,4,4)/4;
 }
 /* Ten short, original victory motifs in district order. They start only after the
    last judgement. Rests keep the silhouettes of the ten light displays distinct. */
@@ -917,6 +923,11 @@ function migrateSlot(s){
   if(s.pet!==undefined&&inti(s.pet,0,6,-1)<0)s.pet=0;
   if(s.stat!==undefined){if(!isObj(s.stat))s.stat={};cleanMap(s.stat,function(k2,v){return typeof v==='number'&&isFinite(v)&&v>=0;});}
   if(s.kit!==undefined&&!isObj(s.kit))s.kit={};
+  if(s.air!==undefined)s.air=inti(s.air,0,1023,0);
+  if(s.radio!==undefined){
+    var radioData=cleanRadio(s);
+    if(radioData)s.radio=radioData;else delete s.radio;
+  }
   if(s.bt!==undefined&&inti(s.bt,0,6,-1)<0)s.bt=0;
   if(s.fun!==undefined&&!isObj(s.fun))delete s.fun;
   if(s.node!==undefined&&!(isObj(s.node)&&nni(s.node.h)&&nni(s.node.pend)&&typeof s.node.x==='number'&&isFinite(s.node.x)&&typeof s.node.y==='number'&&isFinite(s.node.y)&&inti(s.node.d,0,DIST.length-1,-1)>=0))delete s.node;
@@ -1684,7 +1695,7 @@ function seaPts(n){
   }
   persist();
 }
-function volMul(){return save&&save.set?[0,0.4,0.7,1,1.3][save.set.vol]:1;}
+function volMul(){return [0,0.4,0.7,1,1.3][inti(danceSettings().vol,0,4,3)];}
 function setGain(v){gainBase=v;if(master)master.gain.value=v*volMul();}
 function openSeason(){seaInit();ssn=save.sea.act;tsel=0;state='season';menuT=Date.now();}
 function seaAct(i){
@@ -2702,17 +2713,33 @@ function startBattle(n,mode,target){
   var mod=(mode==='room'&&room)?room.m:0,qi;
   if(mod===2)for(qi=0;qi<notes.length;qi++)notes[qi].lane=3-notes[qi].lane;
   battle={n:n,mod:mod,mode:mode||'story',target:target||null,score:0,notes:notes,t0:musicT0+Math.ceil((now-musicT0)/barLen)*barLen,meter:0.5,combo:0,best:0,pose:'idle',poseT:0,rpose:'idle',rposeT:0,fb:'',fbT:0,over:null,overT:0,end:notes[notes.length-1].t+1.3};
+  if(mode==='drill'){
+    var offset=target.phrase*8;
+    battle.notes=notes.filter(function(note){
+      var beat=note.t/BEAT-offset;
+      return beat>=4.999&&beat<12.999;
+    });
+    battle.notes.forEach(function(note){note.t-=offset*BEAT;});
+    battle.end=13*BEAT+0.5;
+  }
+  if(mode==='radio'){
+    var r=save.radio,j=r.turns.length;
+    battle.floor=sceneLayout(r.scenes[j]);
+    battle.cue=r.cues[j];
+    if(target&&target.slot)battle.guest=radioPlayer(target.slot)||{look:save.look,items:{},wear:{},owned:{},set:save.set};
+  }
   if(mode==='family')battle.guest=team.players[team.i];
   var dancer=battle.guest||save;
   battle.input=inti(dancer.set&&dancer.set.dance,0,2,0);
+  if(mode==='radio'&&target&&target.cue)battle.input=2;
   battle.assisted=battle.input===2;
   battle.track=DIST[Math.floor(CHARTS.map(function(r){return r.id;}).indexOf(n.id)/4)]||D;
-  if(mode==='practice'||mode==='family'){
+  if(mode==='practice'||mode==='request'||mode==='family'){
     /* Do not split simultaneous arrows at the practice boundary. */
-    var limit=mode==='practice'&&notes[8]&&notes[8].t===notes[7].t?9:8;
+    var limit=mode!=='family'&&notes[8]&&notes[8].t===notes[7].t?9:8;
     battle.notes=notes.slice(0,limit);battle.end=battle.notes[battle.notes.length-1].t+1;
   }
-  if(save.set.calm){
+  if(danceSettings().calm){
     var calm={},k;
     for(k in n)if(has(n,k))calm[k]=n[k];
     calm.strobe=calm.quake=calm.spin=calm.adj=calm.storm=calm.gust=calm.bubble=calm.sway=false;
@@ -2724,7 +2751,7 @@ function lanePress(l){
   var b=battle;
   if(!b||b.over||b.input===1&&l<0)return;
   if(b.input===2)l=-1;
-  var t=clock()-b.t0-(inti(save.set.offset,0,6,3)-3)*0.04,win=l<0?0.24:0.18,i,n,best=null,bd=win,d;
+  var t=clock()-b.t0-(inti(danceSettings().offset,0,6,3)-3)*0.04,win=l<0?0.24:0.18,i,n,best=null,bd=win,d;
   if(b.resumeAt&&clock()<b.resumeAt)return;
   if(l<0)b.assisted=true;
   for(i=0;i<b.notes.length;i++){n=b.notes[i];if(n.hit)continue;if(l>=0&&n.lane!==l)continue;d=Math.abs(n.t-t);if(d<bd){bd=d;best=n;}if(n.t>t+win)break;}
@@ -2733,7 +2760,9 @@ function lanePress(l){
       if(!b.samples)b.samples=[];
       b.samples.push(Math.round(1000*(clock()-b.t0-best.t)));
     }
+    if(b.mode==='radio'&&bd>0.04)best.timing=t<best.t?-1:1;
     if(bd>0.04){if(t<best.t)b.early=(b.early||0)+1;else b.late=(b.late||0)+1;}
+    if(b.mode==='radio'&&b.target&&b.target.cue)b.bestLight=(b.bestLight===undefined?0:(b.bestLight+1)%25);
     best.hit=1;b.combo++;if(b.combo>b.best)b.best=b.combo;
     b.meter=Math.min(1,b.meter+(bd<0.08?0.045:0.032));b.score+=(bd<0.08?100:60)+Math.min(b.combo,20)*2;if(bd<0.08)b.perf=(b.perf||0)+1;b.fb=bd<0.08?'p':'g';b.fbT=t;
     b.pose=['left','down','up','right'][best.lane];b.poseT=t;sfx('hit');
@@ -2864,10 +2893,21 @@ function updateBattle(){
   if(b.over||(b.resumeAt&&clock()<b.resumeAt))return;
   for(i=0;i<b.notes.length;i++){
     n=b.notes[i];if(n.t>t)break;
-    if(!n.hit&&t>n.t+0.25+Math.max(0,(inti(save.set.offset,0,6,3)-3)*0.04)){n.hit=2;b.combo=0;b.meter=Math.max(0,b.meter-0.03*b.n.diff);b.fb='m';b.fbT=t;sfx('miss');}
+    if(!n.hit&&t>n.t+0.25+Math.max(0,(inti(danceSettings().offset,0,6,3)-3)*0.04)){n.hit=2;b.combo=0;b.meter=Math.max(0,b.meter-0.03*b.n.diff);b.fb='m';b.fbT=t;sfx('miss');}
     if(!n.rdone&&t>=n.t){n.rdone=1;b.rpose=['left','down','up','right'][(n.lane+1)%4];b.rposeT=t;}
   }
   if(t>b.end){
+    if(b.mode==='drill'){
+      battle=null;setGain(0.2);radioCoach(b.target.index);
+      el(sheet,'p',say2('Practice hits · ','Harjutuse tabamused · ')+b.notes.filter(function(a){return a.hit===1;}).length+' / '+b.notes.length);return;
+    }
+    if(b.mode==='request'){
+      battle=null;setGain(0.2);
+      if(b.notes.filter(function(a){return a.hit===1;}).length>=4)reply(b.target.district);
+      else{radioCall(b.target.district);el(sheet,'p',tr('soClose'));}
+      return;
+    }
+    if(b.mode==='radio'){finishRadio(b);return;}
     if(b.mode==='practice'){finishPractice(b);return;}
     if(b.mode==='festival'||b.mode==='family'||b.mode==='champ'){
       if(b.mode==='champ'&&b.meter>=0.5)bossFinale(b);
@@ -3570,22 +3610,22 @@ function drawBossLights(b){
 }
 function drawBattle(){
   var b=battle,t=clock()-b.t0,i,n,y,bp=beatPhase(),d,age;
-  bgFill();if(!save.set.calm)disco(400,140,0.22+0.2*(1-bp));
-  if(b.mode==='festival'||b.mode==='family'||b.mode==='champ')drawStage(b,bp);
+  bgFill();if(!danceSettings().calm)disco(400,140,0.22+0.2*(1-bp));
+  if(b.mode==='festival'||b.mode==='family'||b.mode==='champ'||b.mode==='radio')drawStage(b,bp);
   if(!b.over)menuBtn(12,10,106,38,b.mode==='room'?tr('back'):tr('btnMenu'),false,function(){press('pause');},false);
   card(318,54,324,H,24,'rgba(8,4,18,0.78)');
   for(i=0;i<4;i++){ctx.fillStyle='rgba(255,255,255,0.04)';ctx.fillRect(PADS[i].x-30,56,60,H);}
   for(i=0;i<4;i++){arrowShape(PADS[i].x,430,24+2*(1-bp),i,'rgba(255,255,255,0.08)',LCOL[i]);}
   for(i=0;i<b.notes.length;i++){
-    n=b.notes[i];if(n.hit===1)continue;y=430-(n.t-t)*(b.mod===1?430:270)*(save.set?[0.75,1,1.3][save.set.spd]:1)*(b.n.adj?1+Math.min(b.combo,30)/50:1);if(y<70)break;if(y>560)continue;
-    ctx.globalAlpha=(b.n.strobe&&bp>0.5?0.2:1)*(n.hit===2?0.3:1)*(b.mod===3?Math.max(0,Math.min(1,(330-y)/110)):1);if(ctx.globalAlpha<=0.01){ctx.globalAlpha=1;continue;}d=b.n.sway?Math.sin(t*2.6+n.t*1.7)*16*Math.max(0,Math.min(1,(400-y)/160)):0;if(b.n.quake&&(((t/BEAT)%8+8)%8)>=6)d+=Math.sin(t*46+i)*7;arot=b.n.spin?Math.max(0,370-y)/300*6.283:0;if(save.set&&save.set.hc)arrowShape(PADS[n.lane].x+d,y,22,n.lane,'#ffffff','#000000');else arrowShape(PADS[n.lane].x+d,y,22,n.lane,LCOL[n.lane]);arot=0;ctx.globalAlpha=1;
+    n=b.notes[i];if(n.hit===1)continue;y=430-(n.t-t)*(b.mod===1?430:270)*(save.set?[0.75,1,1.3][danceSettings().spd]:1)*(b.n.adj?1+Math.min(b.combo,30)/50:1);if(y<70)break;if(y>560)continue;
+    ctx.globalAlpha=(b.n.strobe&&bp>0.5?0.2:1)*(n.hit===2?0.3:1)*(b.mod===3?Math.max(0,Math.min(1,(330-y)/110)):1);if(ctx.globalAlpha<=0.01){ctx.globalAlpha=1;continue;}d=b.n.sway?Math.sin(t*2.6+n.t*1.7)*16*Math.max(0,Math.min(1,(400-y)/160)):0;if(b.n.quake&&(((t/BEAT)%8+8)%8)>=6)d+=Math.sin(t*46+i)*7;arot=b.n.spin?Math.max(0,370-y)/300*6.283:0;if(save.set&&danceSettings().hc)arrowShape(PADS[n.lane].x+d,y,22,n.lane,'#ffffff','#000000');else arrowShape(PADS[n.lane].x+d,y,22,n.lane,LCOL[n.lane]);arot=0;ctx.globalAlpha=1;
   }
   var pph=Math.min(1,(t-b.poseT)/0.35),rph=Math.min(1,(t-b.rposeT)/0.35);
   guy(160,400,14,b.guest?lookOf(b.guest):P.look,b.guest?wornOf(b.guest):worn(),pph<1?b.pose:'idle',pph);
-  if(save.pet){
+  if(save.pet&&b.cue!==2&&(!b.cue||t>=b.end/2)){
     ctx.save();ctx.translate(266,400);
-    if(b.mode==='festival'&&!save.set.calm&&t>b.end-1)ctx.rotate(-0.45*Math.sin(Math.PI*(b.end-t)));
-    pet(save.pet,0,0,6.5,bp);ctx.restore();
+    if(b.mode==='festival'&&!danceSettings().calm&&t>b.end-1)ctx.rotate(-0.45*Math.sin(Math.PI*(b.end-t)));
+    pet(save.pet,0,0,6.5,danceSettings().calm?0:bp);ctx.restore();
   }
   var guest=stageGuest(b,t),ri=guest.items||{};if(guest.type==='rival'){ri={};ri[guest.item]=1;}
   guy(800,400,14,guest.look,ri,rph<1?b.rpose:'idle',rph);
@@ -3822,6 +3862,7 @@ function town(){
   }else{
     el(sheet,'p',say2('Play offline with your dancer or take turns with family.','Mängi oma tantsijaga või perega kordamööda.'));
     btn('Block Party',party,'primary');
+    btn(radioName(),radio);
     btn(say2('My home','Minu kodu'),home);
     btn(say2('Family relay','Perevõistlus'),family);
     btn(say2('Driving licence','Juhiluba'),licence);
@@ -3876,6 +3917,423 @@ function comfort(){
   btn(say2('Try timing','Proovi ajastust'),function(){practice(CHARTS[0]);});backBtn();
   if(idx)sheet.querySelector('[data-option="'+idx+'"]').focus();
 }
+/* Blocktown Radio. Keep local turns outside town, which travels between editions. */
+function radioName(){return say2('Blocktown Radio','Blocktowni raadio');}
+function radioStarter(){return blankShow([CHARTS[0].id,CHARTS[4].id,CHARTS[8].id]);}
+function radioAvailable(s,i){
+  return i===0||i===4||i===8||!!s.done[CHARTS[i].id];
+}
+function radioIndex(id){
+  for(var i=0;i<CHARTS.length;i++)if(CHARTS[i].id===id)return i;
+  return -1;
+}
+function cleanRadio(s){
+  var r=s.radio,i,k,a,out=blankShow([]);
+  if(!isObj(r)||!isList(r.ids)||r.ids.length!==3||!isList(r.turns)||r.turns.length>3)return null;
+  for(i=0;i<3;i++){
+    k=radioIndex(r.ids[i]);
+    if(k<0||!radioAvailable(s,k))return null;
+    out.ids.push(r.ids[i]);
+    var code=inti((r.scenes||[])[i],0,10,0);
+    if(code&&s.done[DIST[code-1].bossId])out.scenes[i]=code;
+    out.cues[i]=inti((r.cues||[])[i],0,2,0);
+    out.hosts[i]=inti((r.hosts||[])[i],0,4,0);
+    if(i<r.turns.length){
+      a=r.turns[i];
+      if(!isObj(a)||!ival(a.mode,1,2)||!ival(a.hits,0,genNotes(CHARTS[k]).length))return null;
+      out.turns.push({hits:a.hits,mode:a.mode});
+      if(a.skip===true)out.turns[i].skip=true;
+      else if(isObj(a.tip)&&ival(a.tip.phrase,0,Math.ceil(CHARTS[k].len/8)-1)){
+        out.turns[i].tip={phrase:a.tip.phrase,early:inti(a.tip.early,0,999,0),late:inti(a.tip.late,0,999,0),miss:inti(a.tip.miss,0,999,0)};
+      }
+    }
+  }
+  if(s.air===1023)out.venue=inti(r.venue,0,2,0);
+  return out;
+}
+function radioPick(pos){
+  var r=save.radio;
+  panelPage(radioName()+' · '+(pos+1)+' / 3',
+    say2('Three guests are ready. Beat more dancers in town to invite them.',
+         'Kolm külalist on valmis. Võida linnas teisi tantsijaid, et ka neid kutsuda.'),radio);
+  CHARTS.forEach(function(n,i){
+    if(!radioAvailable(save,i))return;
+    var selected=r.ids[pos]===n.id;
+    btn((selected?'✓  ':'')+n.name+' · '+tr(DIST[Math.floor(i/4)].nameK),function(){
+      r.ids[pos]=n.id;persist();radio();
+    },selected?'primary wide':'wide');
+  });
+  backBtn();
+}
+function radioReset(starter){
+  var r=save.radio;
+  function reset(){
+    if(starter)save.radio=radioStarter();else r.turns=[];
+    persist();radio();
+  }
+  if(!r.turns.length){reset();return;}
+  panelPage(radioName(),say2('Clear this show’s results?','Kas kustutada selle saate tulemused?'),radio);
+  btn(say2('Keep results','Säilita tulemused'),radio,'primary');
+  btn(say2('Clear results','Kustuta tulemused'),reset);
+}
+/* Paint the guest and the district palette once, even on a muted device. */
+function radioSleeve(row,n,d){
+  var art=el(row,'canvas',undefined,'sleeve'),prior=ctx,items=n.items||{},i,j;
+  art.width=art.height=144;art.setAttribute('aria-hidden','true');
+  if(n.type==='rival'){items={};items[n.item]=1;}
+  try{
+    ctx=art.getContext('2d');
+    ctx.fillStyle=grad(0,0,144,144,[d.bld[0],d.bld[2]]);ctx.fillRect(0,0,144,144);
+    ctx.fillStyle='#211332';ctx.globalAlpha=0.46;
+    for(i=0;i<12;i++){
+      for(j=0;j<2+(i*7+n.name.length)%7;j++)ctx.fillRect(i*12,134-j*11,10,9);
+    }
+    ctx.globalAlpha=1;
+    guy(72,144,9,n.look,items,'idle',1);
+  }finally{ctx=prior;}
+}
+/* Each district keeps a permanent reply. The original ferry story is independent. */
+function radioCalls(){
+  var z=say2;
+  return [
+    [z('Can you open with my sidestep?','Kas alustaksid minu kõrvalsammuga?'),z('The ticket booth is dancing!','Piletikassa juba tantsib!')],
+    [z('Build a wave of lamps for the back row.','Ehita tagarea jaoks tuledest laine.'),z('Even the smallest dancers can see it.','Nüüd näevad seda ka kõige pisemad.')],
+    [z('Bring the weather report to the pier.','Too ilmateade kaile.'),z('Gran says the fog is lifting.','Vanaema sõnul udu hajub.')],
+    [z('Give the night shift a heel-toe rhythm.','Anna öövahetusele kannast varbani rütm.'),z('They heard us underground.','Meid kuuldi maa all.')],
+    [z('Rebuild the theatre sign.','Taasta teatri valgussilt.'),z('A new door lights up the street.','Uus uks valgustab tänavat.')],
+    [z('Bring me the rooftop forecast.','Too mulle katuste ilmateade.'),z('Clear skies above the stage!','Lava kohal on taevas selge!')],
+    [z('Start the drivers with a dance.','Saada sõitjad tantsuga teele.'),z('Ten flags are waving in time.','Kümme lippu lehvivad rütmis.')],
+    [z('Build a trail of lights across the ridge.','Ehita üle mäeharja valgusrada.'),z('The builders have a way home.','Ehitajad leiavad kodutee.')],
+    [z('Bring a sound check to the reef.','Too heliproov korallrahule.'),z('The reef sends back an echo.','Korallrahu vastab kajaga.')],
+    [z('Send the last eight beats into orbit.','Saada viimased kaheksa lööki orbiidile.'),z('A whole city on one frequency!','Terve linn ühel sagedusel!')]
+  ];
+}
+function requestCount(){
+  return DIST.filter(function(d,i){return save.air&(1<<i);}).length;
+}
+function radioBoard(){
+  panelPage(say2('Listener requests','Kuulajate soovid')+' · '+requestCount()+' / 10',
+    say2('Sam found a radio in the ticket booth. Who can hear us? Open districts by earning crowns on The Last Ferry.',
+         'Sam leidis piletikassast raadio. Kes meid kuuleb? Ava linnaosi, kogudes Viimase praami kroone.'),radio);
+  DIST.forEach(function(d,i){
+    btn((save.air&(1<<i)?'✓ ':distOpen(i)?'○ ':'– ')+tr(d.nameK)+' · '+CHARTS[i*4].name,distOpen(i)?function(){radioCall(i);}:null,'wide');
+  });
+  btn(radioName(),radio,'primary');backBtn();
+}
+function reply(i){
+  if(!distOpen(i)||busy())return;
+  save.air=(save.air||0)|(1<<i);persist();radioCall(i);
+}
+function radioCall(i){
+  if(!distOpen(i)||busy())return;
+  var n=CHARTS[i*4],done=save.air&(1<<i),near=nearNpc(),here=DI===i&&near&&near.id===n.id;
+  panelPage(n.name+' · '+tr(DIST[i].nameK),radioCalls()[i][done?1:0],radioBoard);
+  if(done)btn('✓ '+requestCount()+' / 10',radioBoard);
+  else{
+    if(i%3===0){
+      el(sheet,'p',say2('Hit four arrows in a short warm-up. Tap works too.','Taba soojendusel neli noolt. Sobib ka puutemäng.'));
+      btn(say2('Answer with a dance','Vasta tantsuga'),function(){closePage();startBattle(n,'request', {district:i});},'primary');
+    }else if(i%3===1){
+      btn(say2('Build the signal','Ehita signaal'),function(){signalPuzzle(i);},'primary');
+    }else{
+      el(sheet,'p',say2('Follow the pin. Stand beside the caller, then return to this request in Town.','Järgi tähist. Seisa helistaja kõrvale ja ava linnamenüüs see soov uuesti.'));
+      if(here)btn(say2('Deliver report','Anna teade üle'),function(){
+        if(save.pin&&save.pin.d===i&&save.pin.key===n.id)delete save.pin;
+        reply(i);
+      },'primary');
+    }
+    btn(say2('Pin caller','Märgi helistaja'),function(){choosePin(i,n.id);});
+  }
+  btn(radioName(),radio);backBtn();
+}
+function signalPuzzle(i){
+  var target=i===1?'010101010':i===4?'111101101':'100110011',tiles=[],grid,status;
+  panelPage(tr(DIST[i].nameK),say2('Light the stars. Leave the circles dark.','Süüta tähed. Jäta ringid pimedaks.'),function(){radioCall(i);});
+  grid=el(sheet,'div',undefined,'grid');
+  target.split('').forEach(function(bit,j){
+    var b=btn(bit==='1'?'★':'○',function(){
+      b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
+      b.className=b.getAttribute('aria-pressed')==='true'?'primary':'';
+      status.textContent='';
+    },'',grid);
+    b.setAttribute('aria-pressed','false');tiles.push(b);
+    if(j%3===2)el(grid,'br');
+  });
+  status=el(sheet,'p','');status.setAttribute('aria-live','polite');
+  btn(say2('Send signal','Saada signaal'),function(){
+    if(tiles.map(function(b){return b.getAttribute('aria-pressed')==='true'?'1':'0';}).join('')===target)reply(i);
+    else status.textContent=say2('Check the stars and try again.','Kontrolli tähti ja proovi uuesti.');
+  },'primary');backBtn();
+}
+function blankShow(ids){
+  return {ids:ids,turns:[],scenes:[0,0,0],cues:[0,0,0],hosts:[0,0,0],venue:0};
+}
+function sceneLayout(code){
+  if(code&&save.done[DIST[code-1].bossId])return ferryMotif(code-1);
+  return /[1-6]/.test(TData().layout)?TData().layout:presets[0];
+}
+function lightDesk(i){
+  var r=save.radio,code=r.scenes[i],cue=r.cues[i],history=[];
+  function change(c,q){history.push([code,cue]);code=c;cue=q;paint();}
+  function paint(){
+    panelPage(say2('Light desk','Valguspult')+' · '+(i+1),
+      say2('Choose the floor and when your companion appears. Calm mode holds the lights still.',
+           'Vali põrand ja kaaslase ilmumise aeg. Rahulikus režiimis tuled ei liigu.'),radio);
+    poster([radioIndex(r.ids[i]),0,sceneLayout(code),1,code?code-1:DI],code?ferryChapters()[code-1].gift:say2('My floor','Minu põrand'));
+    btn(say2('Use scene','Kasuta kujundust'),function(){r.scenes[i]=code;r.cues[i]=cue;persist();radio();},'primary');
+    btn(say2('Undo','Võta tagasi'),history.length?function(){var old=history.pop();code=old[0];cue=old[1];paint();}:null);
+    btn(say2('Reset','Lähtesta'),function(){change(0,0);});
+    el(sheet,'h2',say2('Companion','Kaaslane'));
+    [say2('All song','Kogu lugu'),say2('Second half','Teine pool'),say2('Off stage','Lavalt eemal')].forEach(function(label,k){
+      btn(label,function(){change(code,k);},cue===k?'primary':'');
+    });
+    if(!save.pet)el(sheet,'p',say2('Select an earned companion to see this cue.','Vali teenitud kaaslane, et teda laval näha.'));
+    el(sheet,'h2',say2('Earn lights with crowns','Kogudes kroone saad uusi tulesid'));
+    btn(say2('My floor','Minu põrand'),function(){change(0,cue);},code?'':'primary');
+    ferryChapters().forEach(function(c,k){
+      btn(c.gift,save.done[DIST[k].bossId]?function(){change(k+1,cue);}:null,code===k+1?'primary':'');
+    });
+    backBtn();
+  }
+  paint();
+}
+/* A handoff borrows a look and controls in memory. The host owns the show. */
+function radioPlayer(slot){
+  if(!slot)return save;
+  return slot<=3&&store.slots[slot-1]||null;
+}
+function radioPlayerName(slot){
+  var s=radioPlayer(slot);
+  return s?s.name:say2('Guest','Külaline');
+}
+function radioCrew(i){
+  var r=save.radio;
+  panelPage(say2('Pass the controller','Anna pult edasi')+' · '+(i+1),
+    say2('Choose a local player or a guest. The show stays on your profile.',
+         'Vali kohalik mängija või külaline. Saade jääb sinu profiilile.'),radio);
+  function assign(slot){r.hosts[i]=slot;persist();radio();}
+  btn(say2('Solo','Üksi'),function(){assign(0);});
+  store.slots.forEach(function(s,k){if(s)btn((k+1)+' · '+s.name,function(){assign(k+1);});});
+  btn(say2('Guest','Külaline'),function(){assign(4);});backBtn();
+}
+function radioHandoff(i){
+  var r=save.radio,slot=r.hosts[i],n=CHARTS[radioIndex(r.ids[i])];
+  panelPage(say2('Your turn','Sinu kord')+' · '+radioPlayerName(slot),n.name,radio);
+  function start(cue){closePage();startBattle(n,'radio',{slot:slot,cue:cue});}
+  el(sheet,'p',say2('Choose lights to move the spotlight with one press on each beat.','Vali tuled, et liigutada valgusvihku igal löögil ühe vajutusega.'));
+  btn(say2('Dance','Tantsi'),function(){start(false);},'primary');
+  btn(say2('One-button lights','Tuled ühe nupuga'),function(){start(true);});
+  btn(say2('Skip turn','Jäta kord vahele'),function(){r.turns.push({hits:0,mode:2,skip:true});persist();radio();});backBtn();
+}
+function danceSettings(){
+  return (battle&&battle.guest&&battle.guest.set)||(save&&save.set)||{};
+}
+/* Count a chord once. Store a phrase number and totals, never input times. */
+function radioTip(b){
+  var groups=[],tip={early:0,late:0,miss:0,phrase:0},worst=-1,weight={},last;
+  b.notes.forEach(function(n){
+    if(!last||last.t!==n.t){last={t:n.t};groups.push(last);}
+    if(n.hit!==1)last.miss=true;
+    if(n.timing)last.timing=n.timing;
+  });
+  groups.forEach(function(g){
+    var p=Math.floor((g.t/BEAT-5+0.001)/8),w=g.miss?2:g.timing?1:0;
+    if(g.miss)tip.miss++;else if(g.timing<0)tip.early++;else if(g.timing>0)tip.late++;
+    weight[p]=(weight[p]||0)+w;
+    if(weight[p]>worst){worst=weight[p];tip.phrase=p;}
+  });
+  return tip;
+}
+function radioCoach(i){
+  var r=save.radio,n=CHARTS[radioIndex(r.ids[i])],tip=r.turns[i].tip;
+  panelPage(n.name,say2('← Early ','← Vara ')+tip.early+say2('   ·   Late → ','   ·   Hilja → ')+tip.late+
+    say2('   ·   Missed beats ','   ·   Vahele jäänud löögid ')+tip.miss,radio);
+  el(sheet,'p',tip.miss?say2('Watch for linked arrows. Tap once to catch both.','Jälgi ühendatud nooli. Mõlema tabamiseks puuduta üks kord.'):
+    tip.early>tip.late?say2('Wait for the arrow to reach the line.','Oota, kuni nool jõuab jooneni.'):
+    tip.late?say2('Press a little sooner.','Vajuta pisut varem.'):say2('Right on time!','Täpselt õigel ajal!'));
+  btn(say2('Rehearse 8 beats','Harjuta 8 lööki'),function(){
+    closePage();startBattle(n,'drill',{phrase:tip.phrase,index:i});
+  },'primary');chooseDance();backBtn();
+}
+function studioJobs(){
+  var z=say2;
+  panelPage(z('Studio jobs','Stuudioülesanded'),z('Practise with pretend equipment. Your coins stay put.','Harjuta mänguvarustusega. Sinu mündid jäävad alles.'),radio);
+  [
+    [z('Equipment','Varustus'),z('You have 12 tokens. Speakers cost 8. Keep 2 spare.','Sul on 12 žetooni. Kõlarid maksavad 8. Jäta 2 varuks.'),
+      [z('Add a 4-token lamp','Lisa 4 žetooni maksev lamp'),z('Add a 2-token cable','Lisa 2 žetooni maksev kaabel')],1,z('8 + 2 leaves two spare.','8 + 2 jätab kaks varuks.')],
+    [z('Signal route','Signaali teekond'),z('The pier antenna is down. The roof can reach the ferry.','Kai antenn on rikkis. Katuselt jõuab signaal praamile.'),
+      [z('Studio → roof → ferry','Stuudio → katus → praam'),z('Studio → pier → ferry','Stuudio → kai → praam')],0,z('The roof carries the signal around the break.','Katus viib signaali rikkest mööda.')],
+    [z('Mystery caller','Tundmatu helistaja'),z('A caller wants your secret words for a prize.','Helistaja küsib auhinna eest su salasõnu.'),
+      [z('Share the words','Jaga sõnu'),z('Hang up and tell a trusted adult','Lõpeta kõne ja räägi usaldusväärse täiskasvanuga')],1,z('A prize never needs your secrets.','Auhinna saamiseks pole su saladusi vaja.')]
+  ].forEach(function(job){
+    btn(job[0],function open(){
+      panelPage(job[0],job[1],studioJobs);
+      job[2].forEach(function(answer,k){btn(answer,function(){
+        panelPage(k===job[3]?z('Correct','Õige'):z('Try again','Proovi uuesti'),job[4],studioJobs);
+        if(k!==job[3])btn(job[0],open,'primary');backBtn();
+      });});backBtn();
+    });
+  });backBtn();
+}
+/* A set card is only three catalogue IDs. It never imports a dancer. */
+function readCard(raw){
+  if(raw.length>1024)return null;
+  try{
+    var c=JSON.parse(raw);
+    if(isObj(c)&&Object.keys(c).length===2&&c.format==='btg-set-1'&&isList(c.ids)&&c.ids.length===3&&
+        c.ids.every(function(id){return radioIndex(id)>=0;}))return c.ids;
+  }catch(e){}
+  return null;
+}
+function radioCards(){
+  var request=0;
+  panelPage(say2('Set card','Kavakaart'),say2('Take only your song order to the WebXR start screen or another dancer. No results or personal details.',
+    'Vii lugude järjekord WebXR-i avakuvale või teisele tantsijale. Tulemusi ja isikuandmeid ei lisata.'),radio);
+  btn(say2('Save set card','Salvesta kavakaart'),function(){
+    download('data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({format:'btg-set-1',ids:save.radio.ids})),'blocktown-set.json');
+  },'primary');
+  var file=el(sheet,'input'),message=el(sheet,'p','');
+  file.type='file';file.accept='.json';file.style.display='none';message.setAttribute('aria-live','polite');
+  btn(say2('Open set card','Ava kavakaart'),function(){file.click();});
+  file.onchange=function(){
+    var f=file.files[0],ticket=++request,reader=new FileReader();
+    file.value='';if(!f)return;
+    function invalid(){if(ticket===request)message.textContent=say2('Cannot read this set card.','Kavakaardi lugemine ebaõnnestus.');}
+    reader.onerror=invalid;
+    reader.onload=function(){
+      if(ticket!==request||!sheet.contains(file))return;
+      var ids=readCard(reader.result),locked=false;
+      if(!ids){invalid();return;}
+      panelPage(say2('Preview','Eelvaade'),say2('Replacing the set clears the current show and its results.','Kava asendamine kustutab praeguse saate ja selle tulemused.'),radioCards);
+      ids.forEach(function(id,i){
+        var k=radioIndex(id),ok=radioAvailable(save,k);
+        locked=locked||!ok;
+        el(sheet,'div',(i+1)+' · '+CHARTS[k].name+(ok?'':' · '+tr('lockedSong')),'record');
+      });
+      btn(say2('Replace set','Asenda kava'),locked?null:function(){save.radio=blankShow(ids);persist();radio();},'primary');
+      backBtn();
+    };
+    if(f.size>1024)invalid();else reader.readAsText(f);
+  };
+  backBtn();
+}
+function radioVenue(i){return [radioName(),say2('Rooftop live','Otse katuselt'),say2('Ferry live','Otse praamilt')][i];}
+function directShow(){
+  var r=save.radio;
+  panelPage(say2('Citywide show','Ülelinnaline saade'),
+    say2('Choose a stage for the three songs on your card. Starting the show clears the last results. Your guests and lighting stay.',
+         'Vali oma kolmele loole lava. Uue saate alustamisel kustuvad eelmised tulemused. Külalised ja valgustus jäävad alles.'),radio);
+  [1,2].forEach(function(v){
+    btn(radioVenue(v),function(){r.venue=v;r.turns=[];persist();radio();});
+  });
+  btn(say2('Keep current show','Jätka praegust saadet'),radio);
+  backBtn();
+}
+function programme(){
+  var r=save.radio,c=el(sheet,'canvas'),g=c.getContext('2d'),i,j,h,art=document.createElement('canvas');
+  var label=radioVenue(r.venue),summary=[];
+  c.width=960;c.height=880;
+  g.fillStyle='#181134';g.fillRect(0,0,960,880);
+  if(r.venue===2){
+    art.width=640;art.height=240;ferryArt(art,9,1023,sceneLayout(r.scenes[0]),true);
+    g.imageSmoothingEnabled=false;g.drawImage(art,0,0,960,360);
+  }else{
+    var sky=g.createLinearGradient(0,0,0,360);
+    sky.addColorStop(0,'#2d1f6c');sky.addColorStop(1,'#ff887b');
+    g.fillStyle=sky;g.fillRect(0,0,960,360);
+    g.fillStyle='#ffdc70';g.beginPath();g.arc(740,165,90,0,Math.PI*2);g.fill();
+    for(i=0;i<24;i++){
+      h=55+(i*73)%170;g.fillStyle='#352663';g.fillRect(i*40,360-h,38,h);
+      g.fillStyle='#efae82';
+      for(j=0;j<h-20;j+=22)g.fillRect(i*40+10,370-h+j,14,9);
+    }
+    g.fillStyle='#181134';g.fillRect(0,320,960,40);
+    var old=ctx;
+    try{
+      ctx=g;
+      DIST.forEach(function(d,k){
+        var n=CHARTS[k*4];
+        var clothes={};clothes[n.item]=1;
+        guy(75+k*90,320,8,n.look,clothes,['up','idle','down'][k%3],0.35);
+      });
+    }finally{ctx=old;}
+  }
+  g.fillStyle='#71f4d0';g.font='bold 22px sans-serif';g.fillText('B L O C K T O W N   /   R A D I O',40,405);
+  g.fillStyle='#fff';g.font='bold 46px sans-serif';g.fillText(label,40,468);
+  r.turns.forEach(function(a,k){
+    var n=CHARTS[radioIndex(r.ids[k])],floor=sceneLayout(r.scenes[k]),y=508+k*72;
+    var result=a.skip?say2('Skipped','Vahele jäetud'):danceName(a.mode)+' · '+a.hits+' / '+genNotes(n).length;
+    var line=(k+1)+'   '+n.name+'   /   '+(r.hosts[k]?say2('Guest','Külaline')+' '+(k+1):say2('Host','Saatejuht'));
+    summary.push(line+' · '+result);
+    for(j=0;j<25;j++){g.fillStyle=colors[+floor[j]];g.fillRect(40+(j%5)*11,y+Math.floor(j/5)*11,10,10);}
+    g.font='bold 24px sans-serif';g.fillStyle='#fff';g.fillText(line,120,y+35,560);
+    g.fillStyle='#ffda65';g.fillText(result,700,y+35,220);
+  });
+  DIST.forEach(function(d,k){
+    var x=40+k%5*178,y=k<5?776:832;
+    g.font='bold 18px sans-serif';g.fillStyle=save.air&(1<<k)?'#75ecd4':'#9286b6';
+    g.fillText((save.air&(1<<k)?'✓ ':'○ ')+tr(d.nameK),x,y,165);
+  });
+  c.setAttribute('role','img');c.setAttribute('aria-label',label+' · '+summary.join(' · '));
+  btn(say2('Save programme · PNG','Salvesta kava · PNG'),function(){download(c.toDataURL('image/png'),'blocktown-radio.png');});
+  if(r.venue){
+    el(sheet,'h2',r.venue===1?say2('Every roof answers','Kõik katused vastavad'):say2('The ferry comes home','Praam jõuab koju'));
+    el(sheet,'p',r.venue===1?say2('Sam turns the volume down. Ten rooftops carry the last beat across town.',
+      'Sam keerab heli vaiksemaks. Kümme katust kannavad viimase löögi üle linna.'):
+      say2('The captain switches off the radio. Everyone on the pier is already singing along.',
+      'Kapten lülitab raadio välja. Kõik kail olijad laulavad juba kaasa.'));
+    radioCalls().forEach(function(pair,k){el(sheet,'p',CHARTS[k*4].name+' · '+pair[1]);});
+  }
+}
+function radio(){
+  if(!save.radio)save.radio=radioStarter();
+  var r=save.radio,next=r.turns.length,hits=0,total=0;
+  panelPage(radioVenue(r.venue),next===3?say2('That’s a wrap!','Saade on läbi!'):
+    say2('Choose three songs. Finish one to save your place on this profile.',
+         'Vali kolm lugu. Saad lugude vahel pausi teha ja hiljem jätkata. Tulemused jäävad selle tantsija profiilile.'),town);
+  r.ids.forEach(function(id,i){
+    var k=radioIndex(id),n=CHARTS[k],a=r.turns[i],count=genNotes(n).length;
+    var row=el(sheet,'div',undefined,'record radioRow'+(i===next?' tuned':''));
+    radioSleeve(row,n,DIST[Math.floor(k/4)]);
+    var info=el(row,'div',undefined,'trackName');
+    el(info,'small','0'+(i+1)+'   /   '+tr(DIST[Math.floor(k/4)].nameK).toUpperCase());
+    el(info,'div',n.name,'radioArtist');
+    if(a){
+      if(a.skip){el(row,'div',say2('Skipped','Vahele jäetud'));return;}
+      hits+=a.hits;total+=count;
+      if(a.tip)btn(say2('Coach ','Õpetaja ')+(i+1),function(){radioCoach(i);},'',row);
+      el(row,'div',danceName(a.mode)+' · '+say2('Hits','Tabamusi')+' '+a.hits+' / '+count);
+    }else{
+      if(i===next)btn(say2('Play','Mängi')+' · '+(i+1)+' / 3',function(){
+        if(r.hosts[i])radioHandoff(i);
+        else{closePage();startBattle(n,'radio');}
+      },'primary',row);
+      btn(say2('Change song ','Vaheta lugu ')+(i+1),function(){radioPick(i);},'',row);
+      btn(say2('Lights ','Tuled ')+(i+1),function(){lightDesk(i);},'',row);
+      btn((i+1)+' · '+(r.hosts[i]?radioPlayerName(r.hosts[i]):say2('Add host','Lisa saatejuht')),function(){radioCrew(i);},'',row);
+    }
+  });
+  if(next===3){
+    el(sheet,'h2',total?say2('Total hits','Tabamusi kokku')+' · '+hits+' / '+total:say2('All turns skipped','Kõik korrad jäeti vahele'));
+    btn(say2('Replay set','Korda kava'),function(){radioReset(false);},'primary');
+    programme();
+  }else chooseDance();
+  if(next>0)btn(say2('Retry last song','Proovi viimast lugu uuesti'),function(){
+    panelPage(radioName(),say2('Replace the last result?','Kas asendada viimane tulemus?'),radio);
+    btn(say2('Retry','Uuesti'),function(){r.turns.pop();persist();radio();});backBtn();
+  });
+  if(requestCount()===10)btn(say2('Citywide show','Ülelinnaline saade'),directShow,'primary');
+  btn(say2('Listener requests','Kuulajate soovid')+' · '+requestCount()+' / 10',radioBoard);
+  btn(say2('Studio jobs','Stuudioülesanded'),studioJobs);
+  btn(say2('Set card','Kavakaart'),radioCards);
+  btn(say2('Restore starter set','Taasta algne kava'),function(){radioReset(true);});
+  backBtn();
+}
+function finishRadio(b){
+  var r=save.radio;
+  r.turns.push({hits:b.notes.filter(function(n){return n.hit===1;}).length,mode:b.assisted?2:1,tip:radioTip(b)});
+  battle=null;setGain(0.2);persist();radio();
+}
 function studio(d){
   panelPage(tr('fpTitle')+' · '+tr(DIST[d].nameK),say2('Practice any rival without rewards. Beat them in town to unlock Freeplay. Only lane scores enter the public rankings.','Harjuta auhinnata. Võida linnas, et avada vaba mäng. Edetabelisse lähevad ainult nooleklahvidega tulemused.'),town);
   chooseDance();
@@ -3903,7 +4361,7 @@ function pauseDance(){
   }
   panelPage(tr('paused'),b.n.name,carry);setGain(0.1);
   btn(tr('resume'),carry,'primary');btn(say2('Restart','Alusta uuesti'),again);
-  btn(say2('Leave dance','Lahku tantsust'),function(){battle=null;closePage();});
+  btn(say2('Leave dance','Lahku tantsust'),function(){battle=null;closePage();if(b.mode==='radio')radio();else if(b.mode==='request')radioCall(b.target.district);else if(b.mode==='drill')radioCoach(b.target.index);});
   if(!b.guest)chooseDance(again);
 }
 function finishPractice(b){
@@ -3923,7 +4381,7 @@ function finishPractice(b){
   btn(say2('Timing settings','Ajastuse sätted'),comfort);btn(say2('Explore','Avasta'),closePage);
 }
 function soundCaption(kind){
-  if(!(save&&save.set&&save.set.captions)||kind==='hit'||kind==='miss')return;
+  if(!danceSettings().captions||kind==='hit'||kind==='miss')return;
   notice.textContent=({coin:say2('Reward','Auhind'),block:say2('Block changed','Klots muutus'),win:say2('Success','Õnnestus')})[kind]||'';
   captionUntil=Date.now()+1400;
 }
@@ -4690,6 +5148,15 @@ function stageReady(){
 }
 function drawStage(b,bp){
   var t=TData(),layout=b.mode==='festival'&&t.plan?t.plan.layout:t.layout,i,j,x,y;
+  if(b.floor){
+    layout=b.floor;
+    if(save.radio.venue){
+      ctx.save();ctx.globalAlpha=0.25;ctx.fillStyle=save.radio.venue===1?'#e26f99':'#327cca';ctx.fillRect(0,0,W,H);ctx.restore();
+    }
+  }
+  var still=danceSettings().calm||QFX===0||danceSettings().hc;
+  var shift=b.floor&&!still&&clock()-b.t0>=b.end/2?5:0;
+  var cue=b.mode==='radio'&&b.target&&b.target.cue;
   if(!/[1-6]/.test(layout))layout=presets[0];
   ctx.save();
   if(b.mode==='festival'&&t.plan){
@@ -4697,11 +5164,16 @@ function drawStage(b,bp){
   }
   for(j=0;j<2;j++)for(i=0;i<25;i++){
     x=25+j*640+i%5*55;y=130+Math.floor(i/5)*54;
-    ctx.fillStyle=colors[+layout[i]];ctx.globalAlpha=save.set.calm?0.48:0.23+Math.min(b.combo,12)*0.024+(1-bp)*0.20;
-    rr(x,y,50,48,8);ctx.fill();
+    ctx.fillStyle=colors[+layout[(i+shift)%25]];ctx.globalAlpha=still?0.48:0.23+Math.min(b.combo,12)*0.024+(1-bp)*0.20;
+    if(cue&&i===b.bestLight){
+      ctx.fillStyle='#fff';ctx.globalAlpha=1;ctx.fillRect(x+4,y+3,42,42);
+      ctx.fillStyle='#29194b';ctx.fillRect(x+12,y+11,26,26);
+    }else if(still){if(+layout[i]){ctx.fillStyle='#ffdf86';ctx.fillRect(x+5,y+5,40,38);}}
+    else{rr(x,y,50,48,8);ctx.fill();}
   }
   ctx.restore();
-  var label=b.mode==='family'?b.guest.name:b.mode==='champ'?say2('Finals','Finaal'):'Block Party';
+  var label=b.mode==='radio'?radioVenue(save.radio.venue)+' · '+(save.radio.turns.length+1)+' / 3':
+    b.mode==='family'?b.guest.name:b.mode==='champ'?say2('Finals','Finaal'):'Block Party';
   if(b.mode==='festival'&&t.plan){
     if(t.plan.encore)label=say2('Ten-crown encore','Kümne krooni lisalugu');
     text(tr(D.nameK),160,73,15,'#fff','center');

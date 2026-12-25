@@ -4,6 +4,12 @@ Build a stage, drive the speakers across town and dance with your neighbours. Bl
 
 [Play the published game](https://okaynowhat.github.io/Blocktown-Groove/) · [Compare editions and source versions](docs/EDITIONS.md) · [For parents](https://okaynowhat.github.io/Blocktown-Groove/parents.html)
 
+## Blocktown Radio · v3 development preview
+
+Open `play.html` in this checkout, press **Q**, choose **Explore first** if prompted, then **M → Blocktown Radio**. Build a three-song show, take ten listener requests and host a rooftop or ferry finale. Each completed turn stays on your dancer’s profile. The WebXR start screen can preview and exchange a set card.
+
+[Roadmap and playtest route](docs/BLOCKTOWN_RADIO.md) · [GitHub tracker #19](https://github.com/okaynowhat/Blocktown-Groove/issues/19) · [Block Party’s v2 targets](docs/BLOCK_PARTY.md)
+
 ## The Last Ferry · branch preview
 
 Sam has an old concert ticket with ten dark windows. Every district boss you beat lights one up. When the old theatre closes, it’s up to you to give the city a place to dance.
