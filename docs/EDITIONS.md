@@ -8,6 +8,7 @@ This comparison describes the checked-out source. [Published builds](https://git
 | Play | Open play.html with a keyboard, controller or pointer | Enter VR in a compatible browser or play on a computer with a keyboard and mouse |
 | The Last Ferry | Follow Sam’s ticket, collect stage designs and play the finale | Check earned windows under Move progress, then copy your dancer to 2D for the show |
 | Block Party | Build a stage, deliver speakers and earn a local poster | Play the district battles and events. Stage building is exclusive to 2D |
+| [Blocktown Radio](BLOCKTOWN_RADIO.md) | Build and resume a set, answer all ten districts and direct the closing show | Preview, edit and export a set card on the start screen |
 | Driving | Cars or walking | On foot in headsets. Experimental desktop driving is off by default |
 | Languages | English and Estonian | English and Estonian |
 | Districts | 10 | 10 |
@@ -35,6 +36,8 @@ Win the local event and collect the rivals’ outfit pieces to face the boss. Th
 ## Take a dancer with you
 
 Choose **Move progress** in the 2D Town menu or on the VR start screen. Export a file and preview it in the other edition. Importing uses an empty slot with online play off. Keep the original file. A round trip through VR drops 2D-only data such as posters and the workshop floor. [Transfer details](FORMATS.md#town-and-local-progress-copies)
+
+A **set card** is a separate file with only the running order. Use **Town → Blocktown Radio → Set card** in 2D and **Move progress → Blocktown Radio** in WebXR. Neither travel files nor set cards carry Radio results or request stamps.
 
 ## Maintaining this page
 
