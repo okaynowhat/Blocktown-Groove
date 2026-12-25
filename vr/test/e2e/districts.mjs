@@ -58,14 +58,19 @@ export async function districtTests(h) {
   const clickPanel = async (page, panel, id) => {
     const p = await page.evaluate(([panel, id]) => window.__btg.buttonOnScreen(panel, id), [panel, id]);
     if (!p || p.x < 0 || p.y < 0 || p.x > 1280 || p.y > 720) throw new Error(`no button ${id} on ${panel}`);
+    // Give the guide highlight its first render during warm-up, before the memory baseline.
+    await page.mouse.move(p.x, p.y);
+    await waitFor(page, (button) => window.__btg.snapshot().hover === button, id);
     await page.mouse.click(p.x, p.y);
     await sleep(350);
   };
   /** Desktop: turns to a world panel so its buttons are on the screen (a player turns the mouse). */
-  const face = (page, panel) => page.evaluate((name) => {
+  const face = (page, panel) => page.evaluate(async (name) => {
     const v = window.__btg.panelAt(name);
     const s = window.__btg.snapshot();
     window.__btg.look(Math.atan2(-(v.x - s.head.x), -(v.z - s.head.z)), Math.atan2(v.y - s.head.y, Math.hypot(v.x - s.head.x, v.z - s.head.z)));
+    // Project the button only after the new camera pose has rendered.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
   }, panel);
   const menu = async (page, id) => {
     await page.keyboard.press('Escape');
@@ -86,7 +91,6 @@ export async function districtTests(h) {
     await page.keyboard.press('KeyE');
     await waitFor(page, () => window.__btg.snapshot().guide);
     await face(page, 'guide');
-    await sleep(250);
     await clickPanel(page, 'guide', `guide:go:${i}`);
     await waitFor(page, (id) => window.__btg.snapshot().district === id && window.__btg.snapshot().activity === 'none', IDS[i]);
     await sleep(300);
@@ -347,6 +351,7 @@ export async function districtTests(h) {
     await waitFor(page, () => window.__btg.snapshot().nodePanel);
     await face(page, 'node');
     await clickPanel(page, 'node', 'node:carry');
+    await waitFor(page, () => window.__btg.snapshot().nodeCarried && !window.__btg.snapshot().dirty);
     const c0 = await snap(page);
     check('the node can be picked up from its panel', c0.nodeCarried && !c0.nodeHere && (await stored(page)).node.carry === true);
     // On a tour it cannot be put down, and the player is told why (review S3).
@@ -365,7 +370,7 @@ export async function districtTests(h) {
     await page.evaluate(() => window.__btg.warp(12, 21, 14, 21));
     await sleep(200);
     await page.keyboard.press('KeyE');
-    await sleep(300);
+    await waitFor(page, () => window.__btg.snapshot().nodeHere && !window.__btg.snapshot().dirty);
     const c1 = await snap(page);
     const st = await stored(page);
     check('the carried node is put down in Sunset Shore, on the tile ahead', !c1.nodeCarried && c1.nodeHere && st.node.d === 1 && !st.node.carry, JSON.stringify(st.node));

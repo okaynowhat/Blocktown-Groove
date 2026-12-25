@@ -52,13 +52,18 @@ export async function district7Tests(h) {
   const clickPanel = async (page, panel, id) => {
     const p = await page.evaluate(([panel, id]) => window.__btg.buttonOnScreen(panel, id), [panel, id]);
     if (!p || p.x < 0 || p.y < 0 || p.x > 1280 || p.y > 720) throw new Error(`no button ${id} on ${panel}`);
+    // Give the guide highlight its first render during warm-up, before the memory baseline.
+    await page.mouse.move(p.x, p.y);
+    await waitFor(page, (button) => window.__btg.snapshot().hover === button, id);
     await page.mouse.click(p.x, p.y);
     await sleep(350);
   };
-  const face = (page, panel) => page.evaluate((name) => {
+  const face = (page, panel) => page.evaluate(async (name) => {
     const v = window.__btg.panelAt(name);
     const s = window.__btg.snapshot();
     window.__btg.look(Math.atan2(-(v.x - s.head.x), -(v.z - s.head.z)), Math.atan2(v.y - s.head.y, Math.hypot(v.x - s.head.x, v.z - s.head.z)));
+    // Project the button only after the new camera pose has rendered.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
   }, panel);
   /**
    * Our CPU time per frame: the lower of two readings a second apart; draw calls and triangles: the
@@ -85,7 +90,6 @@ export async function district7Tests(h) {
     await page.keyboard.press('KeyE');
     await waitFor(page, () => window.__btg.snapshot().guide);
     await face(page, 'guide');
-    await sleep(250);
     const from = Math.floor(IDS.indexOf((await snap(page)).district) / 4);
     const to = Math.floor(i / 4);
     for (let k = from; k !== to; k += to > from ? 1 : -1) await clickPanel(page, 'guide', to > from ? 'guide:page:next' : 'guide:page:prev');
