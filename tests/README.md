@@ -29,3 +29,9 @@ bash tests/browser/check.sh
 ```
 
 Set `CHROMIUM` to an existing Chromium executable to skip the browser download. The launcher exposes the pinned Playwright installation to the two scripts. The city check uses a temporary copy with a test hook, a stub WebSocket and simulated saves, inputs and dance results. The travel check loads the production files from the checkout through Playwright routing, exercises both file pickers and verifies an offline copy after a round trip. Neither scenario requires public relays.
+
+The browser job runs the city, travel, edition, town, rhythm and story checks. The gameplay suites expose internal state only in a temporary page. They can inject note judgements, advance walking steps or seed earlier wins. The transfer suite uses actual browser file pickers on a local origin. No new public posts are required.
+
+After a version or content change, run `node tests/editions-check.mjs --write` from the repository root and review the generated changes. Run without the flag to check for drift.
+
+See [campaign test notes](../docs/FERRY_CHECKS.md) for what still needs human and device testing.

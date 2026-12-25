@@ -14,9 +14,19 @@ in [docs/FORMATS.md](docs/FORMATS.md).
   larger text, high-contrast arrows, captions for sounds, one-handed play, a seat height setting and a
   lower-detail mode; experimental hand tracking, off by default. See `vr/CHANGELOG.md`.
 
+## [1.0.0-rc.17] · Branch preview
+
+[The Last Ferry](docs/THE_LAST_FERRY.md) connects ten chapters to the existing district events. Crowns light windows and unlock ten editable designs. After a Downtown debut, take the show on tour. Ten crowns unlock a shared encore and a replayable ending.
+
+- Pin a destination, switch dance inputs, practise double arrows and resume a solo dance after a count-in. Boss wins have individual endings.
+- Try three optional field stops, grow a rooftop garden from the floor design and keep local family turn scores on the poster.
+- Restore missing dance prizes without paying coins twice. Travel accepts every hair colour. WebXR checks for another tab before inserting a copy and previews the windows on the selected ticket.
+- Find the launch button above advanced VR settings. Short steering taps register between desktop frames. Headset driving stays disabled.
+- See the [edition guide](docs/EDITIONS.md) and [test evidence](docs/FERRY_CHECKS.md). Hardware validation is open.
+
 ## [1.0.0-rc.16] - 2026-12-25
 
-Branch preview combining the rc.15 fixes, rc.16 controls and early activities from the [Block Party plan](docs/BLOCK_PARTY.md). Physical testing is pending.
+Published build combining the rc.15 fixes, rc.16 controls and early activities from the [Block Party plan](docs/BLOCK_PARTY.md). Physical testing is pending.
 
 ### Fixed
 

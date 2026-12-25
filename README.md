@@ -1,79 +1,53 @@
 # Blocktown Groove
 
-Branch preview 1.0.0-rc.16. See the [integration plan and playtest route](docs/BLOCK_PARTY.md), [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ONLINE.md](docs/ONLINE.md), [docs/FORMATS.md](docs/FORMATS.md) and [docs/BITCOIN_ACADEMY.md](docs/BITCOIN_ACADEMY.md).
+Build a stage, drive the speakers across town and dance with your neighbours. Blocktown Groove is a free browser game in English and Estonian. You can play the whole campaign offline.
 
-An original browser game: a blocky open city where you build, drive and win dance battles.
-The game is `play.html` plus `net.js` (online play); `index.html` is a landing page with the rules in English and Estonian, plain ES5 and Canvas 2D, no dependencies, so it can
-run in old console browsers such as the PS4 one.
+[Play the published game](https://okaynowhat.github.io/Blocktown-Groove/) · [Compare editions and source versions](docs/EDITIONS.md) · [For parents](https://okaynowhat.github.io/Blocktown-Groove/parents.html)
 
-## Try the branch
+## The Last Ferry · branch preview
 
-Open `play.html` and press **Q** to start or continue. Use **M** or **Menu → Town** for the map, passport, practice, comfort settings, workshop and field trips. Win a story dance to unlock **Block Party**. Design a light show, invite a defeated rival, bring the speakers from Pizza Pat to DJ Zone and earn a poster. Family relay takes two or three local profiles. The championship takes all ten crowns.
+Sam has an old concert ticket with ten dark windows. Every district boss you beat lights one up. When the old theatre closes, it’s up to you to give the city a place to dance.
 
-The preview includes a 2D game and a separate VR build. The Town activities run in 2D. Use **Move progress** in Town or on the VR start screen for a [limited manual copy](docs/FORMATS.md#town-and-local-progress-copies) into an empty slot. See [browser checks](tests/README.md#offline-browser-checks) for the automated route.
+1. Open `play.html` and press **Q** to start or continue. Follow the gold dots to Sideways Sam. Beat him to earn a neon cap and unlock Block Party.
+2. Open **M** or **Menu → Town**. Pin a destination, find the next chapter or practise in the dance studio. In Downtown, beat the other two rivals and survive DJ Zone’s Shrinking Dance Floor to face The Groovemaster.
+3. Choose **Block Party**, design a light pattern and invite a rival you’ve beaten. Bring the speakers from Pizza Pat to DJ Zone by car or handcart. Win a poster, then take your show on tour.
+4. Ride the ferry to meet the next district’s dancers. Every crown adds a design for your stage. Collect all ten to invite the bosses back for a shared encore.
 
-## Published game
+See the [campaign plan and hardware checklist](docs/THE_LAST_FERRY.md), [issue tracker](https://github.com/okaynowhat/Blocktown-Groove/issues/1), [Block Party playtest route](docs/BLOCK_PARTY.md) and [changelog](CHANGELOG.md). GitHub Pages serves the version on `main`.
 
-Play online: https://okaynowhat.github.io/Blocktown-Groove/
+## 2D controls
 
-Or open `play.html` in any browser. Rules are on the landing page and on the in-game help screen (H, Options or the HELP button).
+| Action | Keyboard | Gamepad | Pointer, mouse or touch |
+| --- | --- | --- | --- |
+| Move or drive | Arrows or WASD | Stick or D-pad | Choose a destination |
+| Talk, enter or leave a car | Enter or Space | Cross | GO |
+| Place a block | B or Z | Square | BUILD |
+| Break a block | X or C | Circle | BREAK |
+| Dance in Lanes | Arrows or WASD | D-pad or face buttons | Press the matching arrow pads |
+| Dance in Tap | Space or Enter | Bottom face button | Tap to the beat |
 
-| Action | Keyboard | Gamepad | Pointer (PS4 cursor, mouse, touch) |
-|---|---|---|---|
-| Move / drive | Arrows or WASD | Stick or D-pad | Click where you want to go |
-| GO (talk, enter or leave car) | Enter or Space | Cross | GO button |
-| Place block | B or Z | Square | BUILD button |
-| Break block | X or C | Circle | BREAK button |
-| Dance moves | Arrows or WASD | D-pad or face buttons | Click anywhere on the beat |
+In **Lanes**, press linked arrows together. In **Tap**, one press covers the pair. **Auto** accepts both styles. A Tap input makes the attempt a Tap score. New 2D Tap personal bests stay local. Online rooms share live scores.
 
-## VR version (alpha)
+Choose **L** or Triangle on the title screen to switch languages. Find rules on the landing page or in the pause menu. Town includes comfort and sound options, a passport and a map.
 
-A separate WebXR version for Meta Quest headsets lives in [`vr/`](vr/) and is served at
-https://okaynowhat.github.io/Blocktown-Groove/vr/ (open it in the Meta Quest Browser and press
-"Enter VR"; it also runs on a desktop browser with keyboard and mouse). It has its own version,
-changelog and releases (tags `vr-v<version>`, each with a zip of the static build that can be hosted
-anywhere). Its ten districts and six Academy courses share content with 2D. Real headset validation is pending. See [vr/README.md](vr/README.md) and [vr/docs/](vr/docs/).
+## Around town
 
-## Features
+- Create up to three local dancers. Change your look at Stylist Sky and collect companions through play. Two or three profiles can share a controller in Family relay.
+- Drive deliveries, play car tag, race to build and visit your home. Try the championship when you have all the crowns.
+- Explore the Downtown mini-games or take optional Block Academy lessons. Try field trips and plan a festival budget with fictional coins. [Academy guide](docs/BITCOIN_ACADEMY.md)
+- Play Freeplay, earn grades, complete quests and collect season rewards at your own pace.
+- [Online play](docs/ONLINE.md) is off by default. Dance rooms, leaderboards and shared builds use public Nostr relays. Room and build codes are visible to other users of those relays.
 
-- English and Estonian, switchable on the title screen (EN / ET pill, L key or Triangle) and shared with the landing page.
-- Up to three player profiles per device, each with its own dancer, coins and progress.
-- Character creator: name, skin, hair, hair colour, shirt and trousers.
-- Wardrobe at Stylist Sky: buy extras with coins, switch items on and off, change your look, switch player.
+## WebXR alpha and progress
 
-- Sharp rendering at the screen's own resolution, with automatic detail reduction on slow devices.
+[Open WebXR](https://okaynowhat.github.io/Blocktown-Groove/vr/) in the Meta Quest Browser or play on a computer with a keyboard and mouse. The [VR project](vr/README.md) has its own version, releases and [device checklist](vr/docs/TESTING.md). Headset testing is pending. Driving remains disabled in headsets.
 
-- Pause menu (P, Esc, Options or the MENU button) with resume, rules, language and switch player. It includes Exit to home page.
-- Placed and broken blocks are saved per player. Players can be deleted on the player screen.
+The editions save separately in the browser. Choose **Move progress** in 2D Town or on the VR start screen for a [manual copy](docs/FORMATS.md#town-and-local-progress-copies) into an empty slot. Keep your original file. VR leaves out 2D posters and workshop designs.
 
-- Optional online play over Nostr with no game server: leaderboards, dance rooms by code, challenge codes and build codes. Off by default.
+## Develop and release
 
-- Daily and weekly quests, grades from C to S, a groove rating and offline Freeplay.
+The 2D game uses ES5 and Canvas. Open `play.html` directly for local play. Keep `net.js` alongside it for optional online features. The bilingual landing page is `index.html`.
 
-- Party rooms: host-chosen twists, a co-op team goal, preset emotes, medals and rematch.
-
-- Six companions earned through play, never bought.
-
-- Builds shared and visited by friend code, with preset reactions, a builder kit with colour blocks, glass and lamps, and a photo mode.
-
-- Car tag against bot drivers, a build race, and an online vote on the next district.
-
-- Free seasons that never close, a settings screen, a break reminder and a parents page.
-
-- Ten districts: Downtown, Sunset Shore, Frosty Harbour, Lightning Hills, Neon Night, Cloud Harbour, Desert Circuit, Volcano Valley, Coral Deep and Star Station.
-- A node of your own: every win sends it a block to accept or reject, and you can carry it to wherever you build.
-- Deliveries with a fee choice: pay a few coins for more time.
-- Six places in Downtown, each a small game: buried treasure with secret words, Copycat Cody the trickster, the miner's hut, a two-key vault, the Lightning kiosk and a notice board of forged stamps.
-- Block Academy: six optional courses of seven short lessons on how Bitcoin works, with mini-games and notes for grown-ups.
-- District guide at the ferry, with look-only tours of locked districts.
-
-## Releasing
-
-1. Update `VERSION` (for example `1.0.0` or `1.0.1-rc.1`), the `VERSION` constant in `play.html`, and add the entry to `CHANGELOG.md`.
-2. Push to `main`. The Release workflow checks the three agree, runs the old-browser syntax check, then creates the tag and the GitHub release. It can also be started by hand from the Actions tab.
-
-## First district goal
-
-Beat three dance rivals (neon cap, star shades, comet jacket), survive DJ Zone's Shrinking Dance Floor, then challenge
-The Groovemaster to collect all five outfit pieces. Pizza deliveries earn coins and blocks.
-Progress is saved in the browser.
+1. Review the [roadmap](docs/ROADMAP.md) and run the [checks](tests/README.md#offline-browser-checks). In `vr/`, run `npm ci --ignore-scripts` and `npm run check` to typecheck, test and build WebXR.
+2. For a 2D release, update `VERSION`, the version constant in `play.html`, both languages on `index.html` and `CHANGELOG.md`. Regenerate the guide with `node tests/editions-check.mjs --write` after either edition changes. Verify it with `node tests/editions-check.mjs`.
+3. Review the changes before merging to `main`. The release workflow checks the version and creates the tag and release. The Pages workflow runs its own checks before deployment.
