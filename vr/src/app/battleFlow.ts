@@ -1,3 +1,4 @@
+import { DISTRICTS } from '../game/districts';
 import { Vector3 } from 'three';
 import { Battle, calmRival, calmRoom, type BattleResult, type RoomTwist } from '../game/battle';
 import { findBattleSpot } from '../game/battleSpot';
@@ -84,6 +85,7 @@ export class BattleFlow implements Feature {
     // One-handed play in VR: a double arrow counts with one touch (on a screen two keys are easy).
     this.battle.oneHand = c.xr && set.oneHand;
     const opts: RoomTwist = { ...(set.calmBattles ? calmRoom(room) : room), contrast: set.contrast };
+    c.audio.song = DISTRICTS[rival.district]!.song;
     this.battle.start(shown, figure, c.head.x, c.head.z, spot.yaw, c.head.y, spot.track, c.xr ? 'xr' : 'desktop', opts);
     // The song's start has a caption (a solo battle and a room's song alike), beside the score board.
     c.caption?.('capStart');
@@ -134,6 +136,7 @@ export class BattleFlow implements Feature {
     if (!this.battle.active) return;
     const mode = this.mode;
     this.battle.close();
+    this.core.audio.song = this.core.district.song;
     if (this.who) this.cast.sendHome(this.who);
     this.guest?.dispose();
     this.guest = null;

@@ -5,6 +5,14 @@ import { ONLINE_EN, ONLINE_ET } from './onlineStrings';
 /** Every visible string, in English and Estonian. Placeholders are {0}, {1} and so on. */
 export const en = {
   title: 'Blocktown Groove VR',
+  separateSave: 'VR and 2D save separately. Copy a dancer with a travel file.',
+  travel: 'Move progress',
+  travelInfo: 'Copy the dancer, coins, blocks, story prizes and Academy. Scores, builds and online identity stay on this device.',
+  exportTrip: 'Export travel file',
+  importTrip: 'Choose travel file',
+  needSlot: 'You need an empty slot and writable storage.',
+  badTrip: 'Cannot read this travel file.',
+  addTrip: 'Add {0} with {1} coins to slot {2}',
   subtitle: 'Dance battles and building in a blocky city, in VR or on your screen.',
   versionLabel: 'Version {0} (alpha)',
   safetyTitle: 'Before you play',
@@ -569,6 +577,14 @@ export type StringKey = keyof typeof en;
 
 export const et: Record<StringKey, string> = {
   title: 'Blocktown Groove VR',
+  separateSave: 'VR ja 2D salvestavad eraldi. Kopeeri tantsija reisifailiga.',
+  travel: 'Edusammude ülekanne',
+  travelInfo: 'Kopeeri tantsija, mündid, klotsid, loo auhinnad ja akadeemia. Tulemused, ehitised ja võrguandmed jäävad seadmesse.',
+  exportTrip: 'Salvesta reisifail',
+  importTrip: 'Vali reisifail',
+  needSlot: 'Vaja on vaba kohta ja salvestusvõimalust.',
+  badTrip: 'Reisifaili lugemine ebaõnnestus.',
+  addTrip: 'Lisa {0} koos {1} mündiga kohale {2}',
   subtitle: 'Tantsulahingud ja ehitamine klotsilinnas, VR-prillidega või ekraanil.',
   versionLabel: 'Versioon {0} (alfa)',
   safetyTitle: 'Enne mängimist',

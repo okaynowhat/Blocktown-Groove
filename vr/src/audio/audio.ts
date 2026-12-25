@@ -12,8 +12,7 @@ export type Sfx = 'hit' | 'miss' | 'coin' | 'block' | 'win' | 'click';
 export type MusicLevel = 'city' | 'battle';
 
 /**
- * Web Audio synth and game clock. Music is the 2D game's groove of the district on show (the 2D
- * schedStep plays D.song, in the city and in battles alike), synthesised live.
+ * Web Audio synth and game clock. City music follows the district. Guest dances use the visiting rival’s district.
  * While the audio clock runs, it is the battle clock too, so arrows stay in time with the beat;
  * if audio never starts (blocked or missing), a pausable performance clock is used instead.
  */

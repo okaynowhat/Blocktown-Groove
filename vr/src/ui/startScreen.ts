@@ -1,3 +1,6 @@
+import { travelFile, travelPlayer } from '../save/travel';
+import { nameOf } from '../save/profiles';
+import type { Profile } from '../save/schema';
 import type { StringKey } from '../i18n/strings';
 import type { Lang, Settings } from '../save/schema';
 import type { SlotSummary } from '../app/profilesFeature';
@@ -14,6 +17,8 @@ export interface StartScreenHost {
   chooseProfile(slot: number): void;
   newProfile(slot: number): void;
   deleteProfile(slot: number): void;
+  currentPlayer(): Profile;
+  addCopy(slot: number, profile: Profile): boolean;
 }
 
 type VrState = 'checking' | 'yes' | 'no' | 'failed';
@@ -79,7 +84,19 @@ export class StartScreen {
             <li>${t('safety1')}</li><li>${t('safety2')}</li><li>${t('safety3')}</li><li>${t('safety4')}</li><li><strong>${t('safety5')}</strong></li>
           </ul>
         </section>
+        <div class="go">
+          ${vrButton}
+          <button type="button" class="${vrButton ? '' : 'primary '}big" data-act="screen">${t('playScreen')}</button>
+        </div>
+        <p class="note" aria-live="polite">${vrNote}</p>
+        <p class="sub">${t('separateSave')}</p>
         ${this.playersHtml(t)}
+        <details><summary>${t('travel')}</summary>
+          <p>${t('travelInfo')}</p>
+          <button type="button" data-act="export">${t('exportTrip')}</button>
+          <button type="button" data-act="import">${t('importTrip')}</button>
+          <div id="preview" aria-live="polite"></div>
+        </details>
         <section class="comfort" aria-labelledby="comfort-title">
           <h2 id="comfort-title">${t('comfortTitle')}</h2>
           ${row('posture', opt('posture', 'standing', 'standing') + opt('posture', 'seated', 'seated'))}
@@ -90,11 +107,6 @@ export class StartScreen {
           ${row('driveSetting', opt('drive', false, 'off') + opt('drive', true, 'on'))}
           <p class="drive-warn">${t('driveWarn1')} ${t('driveWarn2')}</p>
         </section>
-        <div class="go">
-          ${vrButton}
-          <button type="button" class="${vrButton ? '' : 'primary '}big" data-act="screen">${t('playScreen')}</button>
-        </div>
-        <p class="note" aria-live="polite">${vrNote}</p>
         <p class="version">${t('versionLabel', this.version)}</p>
       </main>`;
   }
@@ -141,12 +153,42 @@ export class StartScreen {
       this.slotAction(d['slotAct'], Number(d['slot']));
       return;
     }
+    if (d['act'] === 'export') {
+      const a = document.createElement('a');
+      a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(travelFile(this.host.currentPlayer()));
+      a.download = 'blocktown-trip.json'; a.click(); return;
+    }
+    if (d['act'] === 'import') { this.importTrip(); return; }
     if (d['lang'] === 'en' || d['lang'] === 'et') this.host.setLang(d['lang']);
     else if (d['set']) this.applySetting(d['set'], d['value'] ?? '');
     else if (d['act'] === 'vr') this.host.enterVr();
     else if (d['act'] === 'screen') this.host.playOnScreen();
     else return;
     if (d['act'] !== 'vr' && d['act'] !== 'screen') this.renderKeepingFocus(b);
+  }
+
+  private importTrip(): void {
+    const preview = this.root.querySelector<HTMLElement>('#preview')!;
+    const slot = this.host.profiles().find(s => !s.name)?.slot;
+    preview.textContent = '';
+    if (slot === undefined) { preview.textContent = this.host.t('needSlot'); return; }
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = '.json';
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const copy = file.size <= 65536 ? travelPlayer(await file.text().catch(() => '')) : null;
+      if (!copy) { preview.textContent = this.host.t('badTrip'); return; }
+      const add = document.createElement('button');
+      add.textContent = this.host.t('addTrip', nameOf(copy.ni), copy.coins, slot + 1);
+      add.onclick = () => {
+        if (!preview.isConnected || this.root.hidden) return;
+        if (this.host.addCopy(slot, copy)) this.render();
+        else preview.textContent = this.host.t('needSlot');
+      };
+      preview.replaceChildren(add);
+    };
+    input.click();
   }
 
   private applySetting(key: string, value: string): void {

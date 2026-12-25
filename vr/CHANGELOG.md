@@ -4,6 +4,10 @@ All notable changes to Blocktown Groove VR are recorded here. This app has its o
 
 ## [Unreleased]
 
+- Put play controls directly below the safety guidance. Keep the edition's separate save visible before entry.
+- Add a local travel file on the start screen. Preview a copy and put it into an empty profile only. Online settings, keys and high scores stay on the original device.
+- Use the selected rival's district audio for guest battles, then return to the local district track.
+
 ## [0.9.0] - 2026-12-18
 
 "Hand tracking, accessibility and performance": more ways to set the game up for the player, an experimental way to play with bare hands, and fewer draw calls. Like the releases before it, it has not been run on a real headset; everything VR was tested only in headless Chromium and the IWER emulator, with software rendering (see Known limits).

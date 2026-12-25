@@ -194,6 +194,16 @@ export class Game {
       profiles: () => this.profiles.summaries(),
       chooseProfile: (i) => this.chooseOnStart(i),
       newProfile: (i) => this.newOnStart(i),
+      currentPlayer: () => c.profile,
+      addCopy: (slot, copy) => {
+        if (this.saving.dirty) this.saving.flush();
+        if (this.saving.dirty || c.store.blocked !== 'none' || c.save.slots[slot] !== null) return false;
+        c.save.slots[slot] = copy;
+        c.persist();
+        this.saving.flush();
+        if (this.saving.dirty) { c.save.slots[slot] = null; return false; }
+        return true;
+      },
       deleteProfile: (i) => this.deleteOnStart(i),
       setLang: (l) => this.setLang(l),
       setSetting: (k, v) => this.setSetting(k, v),
