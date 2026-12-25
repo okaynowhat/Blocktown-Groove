@@ -26,3 +26,30 @@ Base: 989a28d, 2D 1.0.0-rc.14 and WebXR 0.9.0. The sequence below is a target, n
 ## Playtest questions
 
 Can four of five new players start a dance unaided in 90 seconds? Can a child explain the reward and next destination after a win? Can a family switch players without accidentally going online? Can a builder find their own stage at the show and start another one? Collect answers through observed sessions, without telemetry.
+
+## Preview record · 25 December 2026
+
+The Pages workflow now requires the city and travel browser checks after syntax checks and the VR build. The branch does not trigger a Pages deployment. Local runs used Chromium with stubbed sockets and software WebGL. The hosted runner still needs its first execution.
+
+This branch combines the first two milestones as **1.0.0-rc.16** and includes playable previews of the later 2D activities. VR remains an unreleased change on 0.9.0. No release, tag, production deployment or hardware sign-off is implied.
+
+### Ten-minute route
+
+1. Open `play.html`. Use **Q** or **Quick play**. A returning player will see their name. Use the main start button to choose a different profile.
+2. Select **Try 8 beats**. Follow the arrows, or use tap mode. After four or more hits, try the optional timing estimate. Explore, press **M** or use **Menu → Town**, and choose the map to find Sam. Win the first dance.
+3. Choose **Town → Block Party → Build the stage**. Try a blueprint or light individual tiles, undo, then invite Sam. Reach Pizza Pat, then use GO for the next stop or drive to DJ Zone. The booking saves after each stop. Return via Block Party if the trip is interrupted.
+4. Start the show. Hit at least half the notes to earn a local poster. The first three wins add stage colours. Save the PNG from the photo album or invite a different defeated rival.
+5. Visit **Town → Field trips**. Try the budget with 20 fictional coins. Buy two lights, speakers and a ride, then try spending the reserve. The exercise never debits a player. Three Academy mini-games also lead to optional questions.
+6. For two or three players, create individual profiles and choose **Family relay**. Each takes eight notes. The host keeps the team poster. A player with all ten crowns can try the **Grand Championship** and resume between bosses.
+
+### Verification and next decisions
+
+| Area | Evidence on this branch | Still to verify or extend |
+|---|---|---|
+| Save and privacy | Browser checks for reward reload, the two-crown return to Downtown, simulated socket isolation, offline choice and failed writes | Two live tabs, physical browser restart, local mixed-edition rooms and hardware network recovery |
+| Usability | Chromium touch route, English and Estonian menus, 390 × 844 layout, simulated gamepad navigation, blur and restart | Five first-time players, physical touch in both orientations, console pointer input and controller-only completion |
+| Accessibility | Scrollable help, large Town text, contrast, captions for selected sounds, practice calibration, calm battles, separate levels | Sound-off double notes, assistive technology and timing by device. The city still uses a canvas. |
+| Activities | Stage setup, walking delivery and reload, repeat after a loss, family scoring, championship rounds, puzzle, questions, budgeting, lesson link and PNG download | Drive the full course and delivery on hardware, verify every trail and touring route, tune with families |
+| Compatibility | Shared lesson fixtures, VR unit suite and build, file chooser round trip with rejection of unknown items | Full WebXR end-to-end run, Quest checklist, storage conflicts and malformed-file fuzzing |
+
+Browser scenarios seed progression, simulate some dance outcomes and advance timers. They do not measure rhythm difficulty or prove a complete unassisted playthrough. The next approval point is a hardware and first-session review before merging to main. Later iterations can vary the festival by district, add distinct boss endings, expand the home beyond a trophy and light display, and extend the optional activities to VR.

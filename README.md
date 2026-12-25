@@ -1,12 +1,18 @@
 # Blocktown Groove
 
-Version 1.0.0-rc.3 (release candidate). See [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ONLINE.md](docs/ONLINE.md), [docs/FORMATS.md](docs/FORMATS.md) and [docs/BITCOIN_ACADEMY.md](docs/BITCOIN_ACADEMY.md).
+Branch preview 1.0.0-rc.16. See the [integration plan and playtest route](docs/BLOCK_PARTY.md), [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ONLINE.md](docs/ONLINE.md), [docs/FORMATS.md](docs/FORMATS.md) and [docs/BITCOIN_ACADEMY.md](docs/BITCOIN_ACADEMY.md).
 
 An original browser game: a blocky open city where you build, drive and win dance battles.
 The game is `play.html` plus `net.js` (online play); `index.html` is a landing page with the rules in English and Estonian, plain ES5 and Canvas 2D, no dependencies, so it can
 run in old console browsers such as the PS4 one.
 
-## Play
+## Try the branch
+
+Open `play.html` and press **Q** to start or continue. Use **M** or **Menu → Town** for the map, passport, practice, comfort settings, workshop and field trips. Win a story dance to unlock **Block Party**. Design a light show, invite a defeated rival, bring the speakers from Pizza Pat to DJ Zone and earn a poster. Family relay takes two or three local profiles. The championship takes all ten crowns.
+
+The preview includes a 2D game and a separate VR build. The Town activities run in 2D. Use **Move progress** in Town or on the VR start screen for a [limited manual copy](docs/FORMATS.md#town-and-local-progress-copies) into an empty slot. See [browser checks](tests/README.md#offline-browser-checks) for the automated route.
+
+## Published game
 
 Play online: https://okaynowhat.github.io/Blocktown-Groove/
 
@@ -26,8 +32,7 @@ A separate WebXR version for Meta Quest headsets lives in [`vr/`](vr/) and is se
 https://okaynowhat.github.io/Blocktown-Groove/vr/ (open it in the Meta Quest Browser and press
 "Enter VR"; it also runs on a desktop browser with keyboard and mouse). It has its own version,
 changelog and releases (tags `vr-v<version>`, each with a zip of the static build that can be hosted
-anywhere). It covers only the first slice of the game so far and has not been tested on a real
-headset. See [vr/README.md](vr/README.md) and [vr/docs/](vr/docs/).
+anywhere). Its ten districts and six Academy courses share content with 2D. Real headset validation is pending. See [vr/README.md](vr/README.md) and [vr/docs/](vr/docs/).
 
 ## Features
 
@@ -36,7 +41,6 @@ headset. See [vr/README.md](vr/README.md) and [vr/docs/](vr/docs/).
 - Character creator: name, skin, hair, hair colour, shirt and trousers.
 - Wardrobe at Stylist Sky: buy extras with coins, switch items on and off, change your look, switch player.
 
-- Two districts: Downtown and Sunset Shore (reached by ferry after winning the Groove Crown), each with its own rivals, boss, song, event and outfit set.
 - Sharp rendering at the screen's own resolution, with automatic detail reduction on slow devices.
 
 - Pause menu (P, Esc, Options or the MENU button) with resume, rules, language and switch player. It includes Exit to home page.
@@ -62,14 +66,13 @@ headset. See [vr/README.md](vr/README.md) and [vr/docs/](vr/docs/).
 - Six places in Downtown, each a small game: buried treasure with secret words, Copycat Cody the trickster, the miner's hut, a two-key vault, the Lightning kiosk and a notice board of forged stamps.
 - Block Academy: six optional courses of seven short lessons on how Bitcoin works, with mini-games and notes for grown-ups.
 - District guide at the ferry, with look-only tours of locked districts.
-- Block Academy: two courses of seven short lessons on how Bitcoin works, the second with notes for grown-ups.
 
 ## Releasing
 
 1. Update `VERSION` (for example `1.0.0` or `1.0.1-rc.1`), the `VERSION` constant in `play.html`, and add the entry to `CHANGELOG.md`.
 2. Push to `main`. The Release workflow checks the three agree, runs the old-browser syntax check, then creates the tag and the GitHub release. It can also be started by hand from the Actions tab.
 
-## Goal
+## First district goal
 
 Beat three dance rivals (neon cap, star shades, comet jacket), survive DJ Zone's Shrinking Dance Floor, then challenge
 The Groovemaster to collect all five outfit pieces. Pizza deliveries earn coins and blocks.

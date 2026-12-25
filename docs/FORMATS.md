@@ -57,3 +57,11 @@ All messages are Nostr addressable events of kind 30078 in the `btg1` namespace,
 
 Balance (coin amounts, score thresholds, quest pools), art, text and the set of preset names may
 change. Preset names are only ever appended, so existing indices keep their meaning.
+
+## Town and local progress copies
+
+Optional 2D fields preserve format 1. `tapBest` maps rival IDs to local tap scores. Existing `best` values are retained. The `set` object accepts calm, big, captions, music, effects, weather and offset. Timing is indexed from 0 to 6, with 3 as zero and 40 ms per step. The optional `town` object holds stage layouts (25 digits, each 0–6), wall colour, festival booking and wins, championship round and cups, licence, lesson and collectible flags, and up to 12 poster descriptions. A booking stores a guest index, a layout snapshot and a delivery step from 0 to 2. PNGs are rendered on demand.
+
+The separate `btg-trip-1` JSON file is a manual copy. The common fields are the format marker, preset name index `ni`, the five look indices, coins, blocks, district index `d`, defeated IDs `done`, outfit IDs `items`, and six 7-bit course masks `courses`. A 2D file may carry `town`. VR ignores it and does not restore it on re-export. Keep the original file if 2D-only progress matters.
+
+Both importers limit file size to 64 KiB, use their own lists of recognised IDs and offer an offline copy in a free slot after preview. Keys, publication history, online settings, device chest, city edits, scores, pets, shop purchases and edition-specific controls are outside the common copy. No background sync is performed.

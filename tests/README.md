@@ -17,3 +17,15 @@ Run `npm install` in this folder first.
 The Pages deployment is identified by the commit hash. When the first attempt for a commit fails on
 GitHub's side, re-running the same commit can keep failing. Push any new commit and let the deploy
 run again.
+
+## Offline browser checks
+
+Run these commands from the repository root with Node 22.12 or later.
+
+```sh
+(cd vr && npm ci --ignore-scripts && npm run check)
+(cd tests/browser && npm ci --ignore-scripts && ./node_modules/.bin/playwright install chromium)
+bash tests/browser/check.sh
+```
+
+Set `CHROMIUM` to an existing Chromium executable to skip the browser download. The launcher exposes the pinned Playwright installation to the two scripts. The city check uses a temporary copy with a test hook, a stub WebSocket and simulated saves, inputs and dance results. The travel check loads the production files from the checkout through Playwright routing, exercises both file pickers and verifies an offline copy after a round trip. Neither scenario requires public relays.
