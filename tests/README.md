@@ -28,10 +28,21 @@ Run these commands from the repository root with Node 22.12 or later.
 bash tests/browser/check.sh
 ```
 
-Set `CHROMIUM` to an existing Chromium executable to skip the browser download. The launcher exposes the pinned Playwright installation to the two scripts. The city check uses a temporary copy with a test hook, a stub WebSocket and simulated saves, inputs and dance results. The travel check loads the production files from the checkout through Playwright routing, exercises both file pickers and verifies an offline copy after a round trip. Neither scenario requires public relays.
+Set `CHROMIUM` to an existing Chromium executable to skip the browser download. The launcher exposes the pinned Playwright installation to the browser scripts. The city check uses a temporary copy with a test hook, a stub WebSocket and simulated saves, inputs and dance results. The travel check loads the production files from the checkout through Playwright routing, exercises both file pickers and verifies an offline copy after a round trip. Neither scenario requires public relays.
 
 The browser job runs the city, travel, edition, town, rhythm and story checks. The gameplay suites expose internal state only in a temporary page. They can inject note judgements, advance walking steps or seed earlier wins. The transfer suite uses actual browser file pickers on a local origin. No new public posts are required.
 
 After a version or content change, run `node tests/editions-check.mjs --write` from the repository root and review the generated changes. Run without the flag to check for drift.
 
 See [campaign test notes](../docs/FERRY_CHECKS.md) for what still needs human and device testing.
+
+
+## Offline Radio archive · #18
+
+Extract the review archive into an empty folder. From the repository root, after installing the browser test dependencies above, point the test at the extracted 2D game.
+
+```sh
+NODE_PATH="$PWD/tests/browser/node_modules" node tests/radio-offline.cjs /path/to/extracted/play.html
+```
+
+Omit the final argument to check this checkout. The separate one-minute check opens a fresh offline browser, plays the starter set in real time using repeated Space presses, reloads after the first song and checks the programme download. It fails on page errors, attempted external requests or a changed first result. It uses no test hooks. Its automatic taps give no information about human timing or how easily a player finds Radio.
