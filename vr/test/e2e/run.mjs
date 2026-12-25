@@ -120,8 +120,13 @@ async function waitFor(page, fn, arg, timeout = 10000) {
   return page.waitForFunction(fn, arg, { timeout, polling: 50 });
 }
 
+// The repeatable software path is the default. Hardware qualification must opt
+// in and verify the actual renderer, since a GPU request can still fall back.
+const accelerated = process.env.E2E_GPU === '1';
 const browser = await chromium.launch({
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'],
+  executablePath: process.env.CHROMIUM || undefined,
+  args: ['--autoplay-policy=no-user-gesture-required', ...(accelerated
+    ? ['--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])],
 });
 
 /**
@@ -787,20 +792,24 @@ async function twoTabsTest() {
   await b.addInitScript(() => { HTMLCanvasElement.prototype.requestPointerLock = () => Promise.reject(new Error('refused')); });
   await b.goto(base);
   await play(b);
-  const build = async (p, yaw) => {
+  const build = async (p, yaw, count) => {
     await p.bringToFront();
     await p.evaluate((y) => { window.__btg.warp(30, 21, 30, 25); window.__btg.look(y, -0.75); }, yaw);
     await sleep(300);
     await p.mouse.click(640, 360);
-    await sleep(800);
+    // Wait for the debounced write, then for the other tab's storage event.
+    // These are separate tasks and a background page may render less often.
+    await waitFor(p, count => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')).slots[0].placed.down.length === count,
+      count);
   };
-  await build(a, Math.PI);
+  await build(a, Math.PI, 1);
+  await waitFor(b, () => window.__btg.snapshot().placed === 1);
   const stored = () => a.evaluate(() => JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')).slots[0].placed.down.length);
   check('the other tab picks up progress saved in this one', (await snap(b)).placed === 1 && (await stored()) === 1);
   await b.close({ runBeforeUnload: true });
   await sleep(300);
   check('closing a tab with nothing unsaved does not write over the save', (await stored()) === 1);
-  await build(a, Math.PI + 1);
+  await build(a, Math.PI + 1, 2);
   check('the remaining tab keeps saving', (await stored()) === 2 && (await snap(a)).saveBlocked === 'none');
   check('no console errors (two tabs)', errors.length === 0, errors.slice(0, 3).join(' | '));
   await context.close();
@@ -868,34 +877,41 @@ async function measure() {
 // E2E_ONLY=vehicles only the 0.6.0 ones, E2E_ONLY=districts7 only the 0.7.0 ones, E2E_ONLY=online only the 0.8.0 ones,
 // E2E_ONLY=access only the 0.9.0 ones.
 const only = process.env.E2E_ONLY;
-const onlyDowntown = only === 'downtown' || only === 'places' || only === 'academy' || only === 'districts' || only === 'vehicles' || only === 'districts7' || only === 'online' || only === 'access';
-try {
-  await buildIwer();
-  if (!onlyDowntown) {
-    await desktopTest();
-    await battleTest();
-    await xrTest();
-    await xrExitTest();
-    await xrLeftOnlyTest();
-    await twoTabsTest();
-    await captureTest();
-    await panelLayoutTest();
-    await fileTest();
+const group = process.env.E2E_GROUP;
+const helpers = { newPage, play, snap, shot, check, sleep, waitFor, aim, press, vrDoneCreator, base, onlineBase, relay, BUDGET, root, iwerBundle: () => iwerBundle };
+const groups = {
+  desktop: desktopTest, battle: battleTest, xr: xrTest, exit: xrExitTest, left: xrLeftOnlyTest,
+  tabs: twoTabsTest, capture: captureTest, layout: panelLayoutTest, file: fileTest,
+  performance: async () => {
     const m = await measure();
     check(`desktop start view within ${BUDGET.desktopDrawCalls} draw calls, ${BUDGET.desktopTriangles} triangles and ${BUDGET.cpuMsPerFrame} ms of our CPU time per frame`,
       m.calls <= BUDGET.desktopDrawCalls && m.triangles <= BUDGET.desktopTriangles && m.cpuMs <= BUDGET.cpuMsPerFrame,
-      `${m.calls} calls, ${m.triangles} triangles, cpu ${m.cpuMs.toFixed(2)} ms, frame ${m.frameMs.toFixed(1)} ms (software GL)`);
+      `${m.calls} calls, ${m.triangles} triangles, cpu ${m.cpuMs.toFixed(2)} ms, frame ${m.frameMs.toFixed(1)} ms`);
+  },
+  downtown: downtownTests, places: placesTests, academy: academyTests, districts: districtTests,
+  vehicles: vehicleTests, districts7: district7Tests, online: onlineTests, access: accessTests,
+};
+try {
+  const names = Object.keys(groups);
+  if ((group && only) || ((group || only) && !names.includes(group || only))) {
+    throw Error('Choose one E2E_GROUP (single) or E2E_ONLY (from here onwards): ' + names.join(', '));
   }
-  const helpers = { newPage, play, snap, shot, check, sleep, waitFor, aim, press, vrDoneCreator, base, onlineBase, relay, BUDGET, root, iwerBundle: () => iwerBundle };
-  const later = (...ids) => ids.includes(only);
-  if (!later('places', 'academy', 'districts', 'vehicles', 'districts7', 'online', 'access')) await downtownTests(helpers);
-  if (!later('academy', 'districts', 'vehicles', 'districts7', 'online', 'access')) await placesTests(helpers);
-  if (!later('districts', 'vehicles', 'districts7', 'online', 'access')) await academyTests(helpers);
-  if (!later('vehicles', 'districts7', 'online', 'access')) await districtTests(helpers);
-  if (!later('districts7', 'online', 'access')) await vehicleTests(helpers);
-  if (!later('online', 'access')) await district7Tests(helpers);
-  if (!later('access')) await onlineTests(helpers);
-  await accessTests(helpers);
+  const probe = await browser.newPage();
+  const renderer = await probe.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+  });
+  await probe.close();
+  console.log(`Chromium ${browser.version()} · ${renderer || 'unidentified renderer'} · ${group || (only ? 'from ' + only : 'full suite')}`);
+  if (accelerated && (!renderer || /swiftshader|llvmpipe|softpipe|software|basic render|warp/i.test(renderer))) {
+    throw Error('Accelerated run requires an identified hardware WebGL2 renderer');
+  }
+  await buildIwer();
+  for (const name of group ? [group] : names.slice(only ? names.indexOf(only) : 0)) {
+    await groups[name](helpers);
+  }
+  if (!results.length) throw Error('No checks ran');
 } catch (e) {
   check('e2e run finished', false, String(e?.stack ?? e));
 } finally {
