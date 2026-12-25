@@ -6,6 +6,19 @@ import type { StringKey } from '../i18n/strings';
 import type { Lang, Settings } from '../save/schema';
 import type { SlotSummary } from '../app/profilesFeature';
 
+import { RIVALS, type RivalId } from '../game/rivals';
+
+export function decodeSet(text: string): RivalId[] | null {
+  if (text.length > 1024) return null;
+  try {
+    const card = JSON.parse(text);
+    if (card?.format === 'btg-set-1' && Object.keys(card).length === 2 &&
+        Array.isArray(card.ids) && card.ids.length === 3 &&
+        card.ids.every((id: unknown) => RIVALS.some(r => r.id === id))) return card.ids;
+  } catch { /* malformed input */ }
+  return null;
+}
+
 export interface StartScreenHost {
   t(key: StringKey, ...args: (string | number)[]): string;
   lang(): Lang;
@@ -106,6 +119,10 @@ export class StartScreen {
           <button type="button" data-act="export">${t('exportTrip')}</button>
           <button type="button" data-act="import">${t('importTrip')}</button>
           <div id="preview" aria-live="polite"></div>
+          <details id="set-card">
+            <summary>${h.lang() === 'et' ? 'Blocktowni raadio · Kavakaart' : 'Blocktown Radio · Set card'}</summary>
+            <p>${h.lang() === 'et' ? 'Eelvaade kehtib sellel kuval. Salvesta kaart enne lahkumist. Esita kava 2D-mängus.' : 'Preview on this screen. Save a card before leaving. Play the show in 2D.'}</p>
+          </details>
         </details>
         <details class="comfort"${expanded('comfort')}>
           <summary>${t('comfortTitle')}</summary>
@@ -119,6 +136,7 @@ export class StartScreen {
         </details>
         <p class="version">${t('versionLabel', this.version)}</p>
       </main>`;
+    this.cards();
   }
 
   /** "Who is playing?": three slots, as the 2D player screen, with delete behind a confirmation. */
@@ -175,6 +193,71 @@ export class StartScreen {
     else if (d['act'] === 'screen') this.host.playOnScreen();
     else return;
     if (d['act'] !== 'vr' && d['act'] !== 'screen') this.renderKeepingFocus(b);
+  }
+
+  /** Stationary set preview. The running order belongs only to this screen. */
+  private cards(): void {
+    const et = this.host.lang() === 'et';
+    const box = this.root.querySelector<HTMLElement>('#set-card')!;
+    const player = this.host.currentPlayer();
+    const available = (id: RivalId) => ['r1', 's1', 'f1'].includes(id) || player.done[id];
+    const title = (id: RivalId) => RIVALS.find(r => r.id === id)!.name;
+    const ids: RivalId[] = ['r1', 's1', 'f1'];
+    const selects = ids.map((id, i) => {
+      const row = document.createElement('label');
+      row.textContent = (et ? 'Lugu ' : 'Song ') + (i + 1) + ' ';
+      const select = document.createElement('select');
+      for (const r of RIVALS) if (available(r.id)) select.add(new Option(r.name, r.id));
+      select.value = id;
+      row.append(select);
+      box.append(row, document.createElement('br'));
+      return select;
+    });
+    const output = document.createElement('p');
+    output.setAttribute('aria-live', 'polite');
+    let revision = 0;
+    for (const select of selects) select.onchange = () => { revision++; output.replaceChildren(); };
+    const download = document.createElement('button');
+    download.textContent = et ? 'Salvesta kavakaart' : 'Save set card';
+    download.onclick = () => {
+      const card = { format: 'btg-set-1', ids: selects.map(s => s.value) };
+      const a = document.createElement('a');
+      a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(card));
+      a.download = 'blocktown-set.json';
+      a.click();
+    };
+    const open = document.createElement('button');
+    open.textContent = et ? 'Ava kavakaart' : 'Open set card';
+    open.onclick = () => {
+      const token = ++revision;
+      output.replaceChildren();
+      const f = document.createElement('input');
+      f.type = 'file';
+      f.accept = '.json';
+      f.onchange = async () => {
+        const file = f.files?.[0];
+        if (!file) return;
+        const raw = file.size <= 1024 ? await file.text().catch(() => '') : '';
+        if (token !== revision || !box.isConnected || this.root.hidden) return;
+        const card = decodeSet(raw);
+        if (!card) {
+          output.textContent = et ? 'Kavakaardi lugemine ebaõnnestus.' : 'Cannot read this set card.';
+          return;
+        }
+        output.textContent = card.map(id => title(id) + (available(id) ? '' : et ? ' (lukus)' : ' (locked)')).join(' · ');
+        const confirm = document.createElement('button');
+        confirm.textContent = et ? 'Asenda kava' : 'Replace set';
+        confirm.disabled = !card.every(available);
+        confirm.onclick = () => {
+          card.forEach((id, i) => { selects[i]!.value = id; });
+          output.textContent = et ? 'Kava asendatud.' : 'Set replaced.';
+          open.focus();
+        };
+        output.append(confirm);
+      };
+      f.click();
+    };
+    box.append(open, download, output);
   }
 
   private importTrip(): void {
