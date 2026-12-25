@@ -257,7 +257,7 @@ export async function onlineTests(h) {
     const x = await newPage();
     await x.page.goto(twoDUrl);
     await x.page.waitForFunction(() => window.__2d && typeof window.BTGNet === 'object');
-    await d2(x.page, 'menuT=0;pickProfile(0);save.ni=9;cDone();store.online=true;persist();netStart();true');
+    await d2(x.page, 'menuT=0;pickProfile(0);save.ni=9;cDone();save.online=true;persist();netStart();true');
     await wait2d(x.page, 'netN>0');
     return x;
   }

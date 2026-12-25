@@ -12,6 +12,8 @@ Stored in the browser's local storage under the key `blocktown-groove-v2`, with 
   slots: [ slot | null, slot | null, slot | null ] }
 ```
 
+A slot also has its own optional `online` boolean. Only an explicit true enables that player. The old device-wide flag is ignored and written as false.
+
 A slot holds: `name` and `ni` (index into the preset names), `look` (five indices), `coins`, `blocks`,
 `items`, `done`, `owned`, `wear`, `best` (score per song), `d` (district), `mods` (block changes per
 district), `q` (quests), `stat` (lifetime counters), `pets` and `pet`, `kit` and `bt` (block types),
