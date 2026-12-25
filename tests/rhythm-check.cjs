@@ -81,5 +81,121 @@ const html=src.slice(0,at)+'window.runGame=function(s){return eval(s);};\n'+src.
  await eq("[battle.combo,battle.assisted]",[2,false]);
  await check();
  console.log('PASS saved dance modes, isolated scores, double touch, practice/retry, resume phase, 10 codas and ET phone controls');
+ // Radio shares the dance engine, but never its campaign and public scoring path.
+ await open();await run(slot(1));await p.keyboard.press('m');await click('Blocktown Radio');
+ await eq("save.radio.ids",await run("[CHARTS[0].id,CHARTS[4].id,CHARTS[8].id]"));
+ await click('Change song 3');
+ await eq("sheet.querySelectorAll('.wide').length",3);
+ await click(await run("CHARTS[0].name+' · '+tr(DIST[0].nameK)"));
+ await click('Tap');
+ const rewards='JSON.stringify([save.done,save.coins,save.items,save.best||{},save.tapBest||{},save.q,save.sea])';
+ const before=await run(rewards);
+ await click('Play · 1 / 3');
+ await run("window.tick=clock();clock=function(){return window.tick};battle.t0=clock()-battle.notes[0].t;true");
+ await p.keyboard.press('Space');
+ await eq("battle.combo",1);
+ await eq("window.published=[];pub=function(){window.published.push(1)};save.online=true;net={};"+finish+";net=null;save.online=false;[state,save.radio.turns.map(function(a){return {hits:a.hits,mode:a.mode}}),window.published]",['deck',[{hits:1,mode:2}],[]]);
+ await eq(rewards,before);
+ await eq("JSON.stringify(portable(save)).indexOf('radio')",-1);
+ await click('Lanes');await click('Play · 2 / 3');await p.keyboard.press('Escape');
+ await click('Restart');await p.keyboard.press('Escape');await click('Leave dance');
+ await eq("save.radio.turns.length",1);
+ await open();await run(slot(0));await eq("!!save.radio",false);
+ await run(slot(1));await run("town();true");await click('Blocktown Radio');
+ await eq("[save.radio.ids[2]===CHARTS[0].id,save.radio.turns.map(function(a){return {hits:a.hits,mode:a.mode}}),danceMode()]",[true,[{hits:1,mode:2}],1]);
+ await click('Play · 2 / 3');
+ await eq("battle.track===DIST[1]",true);
+ await run(finish);
+ await eq("[save.radio.turns[1].hits,save.radio.turns[1].mode]",[0,1]);
+ await run("setLang('et');radio();true");
+ await p.getByRole('button',{name:'Mängi · 3 / 3'}).tap();await run(finish);
+ await eq("sheet.querySelector('h2').textContent.split(' / ')[0]",'Tabamusi kokku · 1');
+ await eq(rewards,before);
+ await click('Korda kava');await click('Säilita tulemused');
+ await eq("save.radio.turns.length",3);
+ await click('Korda kava');await click('Kustuta tulemused');
+ await eq("[save.radio.turns.length,save.radio.ids[2]===CHARTS[0].id]",[0,true]);
+ await click('Taasta algne kava');await eq("save.radio",await run("radioStarter()"));
+ await eq(`var a=radioStarter(),b=radioStarter(),c=radioStarter();
+   a.ids[1]='unknown';b.ids[1]=CHARTS[3].id;c.turns=[{hits:9999,mode:1}];
+   [a,b,c,{},null].every(function(r){var s=migrateSlot({radio:r,coins:42});return s.coins===42&&!s.radio;})`,true);
+ await run("save.done[CHARTS[3].id]=1;radioPick(0);true");
+ await eq("sheet.querySelectorAll('.wide').length",4);
+ await check();
+ console.log('PASS Radio set editing, unlocks, two profiles, pause, reload, Tap/Lanes, local recap, replay, ET touch and invalid saves');
+ // Start with no crowns, then revisit as a returning player. A tour may not earn a stamp.
+ await run("setLang('en');delete save.done[CHARTS[3].id];radioBoard();true");
+ await eq("sheet.querySelectorAll('button:disabled').length",9);
+ await eq("tour=true;reply(0);tour=false;requestCount()",0);
+ await run("DIST.forEach(function(d){save.done[d.bossId]=1;save.items[CHARTS[DIST.indexOf(d)*4+3].item]=1;});persist();true");
+ for(let i=0;i<10;i++){
+   await run("closePage();travel("+i+");radioCall(DI);true");
+   await click('Pin caller');
+   await eq('save.pin.key===CHARTS[DI*4].id',true);
+   await run('P.target=null;radioCall(DI);true');
+   if(i%3===0){
+     await click('Answer with a dance');
+     if(!i){await run(finish);await eq("requestCount()",0);await click('Answer with a dance');}
+     await run("battle.notes.slice(0,4).forEach(function(n){n.hit=1});"+finish);
+   }else if(i%3===1){
+     await click('Build the signal');await click('Send signal');await eq("requestCount()",i);
+     await run("Array.prototype.forEach.call(sheet.querySelectorAll('.grid button'),function(b){if(b.textContent==='★')b.click()});true");
+     await click('Send signal');
+   }else{
+     await run("var n=pinStop();P.x=n.x;P.y=n.y;radioCall(DI);true");
+     await click('Deliver report');
+   }
+   await eq('[requestCount(),sheet.textContent.indexOf(radioCalls()[DI][1])>=0]',[i+1,true]);
+ }
+ await open();await run(slot(1));await eq("requestCount()",10);
+ await run("radio();true");
+ const layout=await run('TData().layout');
+ await click('Lights 1');await click('Gold spotlight');await click('Reset');await click('Undo');
+ await click('Second half');await click('Use scene');
+ await eq('[save.radio.scenes[0],save.radio.cues[0],TData().layout]',[1,1,layout]);
+ await click('1 · Add host');await click('Guest');
+ await click('2 · Add host');await click('1 · '+await run("store.slots[0].name"));
+ const host=await run(rewards);
+ await click('Citywide show');await click('Rooftop live');await click('Play · 1 / 3');
+ await click('One-button lights');await eq("drawBattle();[battle.input,battle.floor===ferryMotif(0)]",[2,true]);
+ await eq(`window.pad={buttons:[],axes:[0,0]};Object.defineProperty(navigator,'getGamepads',{value:function(){return [window.pad]}});
+   battle.t0=clock()-battle.notes[0].t;window.pad.buttons[0]=1;pollPad();window.pad.buttons[0]=0;pollPad();drawBattle();battle.bestLight`,0);
+ await run(finish);
+ await click('Coach 1');await click('Rehearse 8 beats');
+ await eq("[battle.mode,battle.notes.length>0,battle.notes.every(function(n){return n.t<13*BEAT})]",['drill',true,true]);
+ await run(finish);await p.keyboard.press('Escape');
+ await eq('save.radio.turns.length',1);
+ // The other profile can be updated by a save refresh, so set the live controls at the handoff.
+ await run('store.slots[0].set.calm=1;store.slots[0].set.music=0;store.slots[0].online=true;true');
+ await click('Play · 2 / 3');await click('Dance');
+ await eq("drawBattle();[battle.guest===store.slots[0],soundLevel('music'),danceSettings().calm,save.online,!!net]",[true,0,1,false,false]);
+ await run(finish);
+ await open();await run(slot(1));await run("radio();true");await eq('[save.radio.venue,save.radio.turns.length]',[1,2]);
+ await click('Play · 3 / 3');await run(finish);
+ await p.getByText('Every roof answers',{exact:true}).waitFor();
+ const png=await Promise.all([p.waitForEvent('download'),click('Save programme · PNG')]);
+ assert.equal(fs.readFileSync(await png[0].path()).toString('ascii',1,4),'PNG');
+ await click('Citywide show');await click('Ferry live');
+ await click('Play · 1 / 3');await click('Skip turn');
+ await run("store.slots[0]=null;radio();true");
+ await click('Play · 2 / 3');await click('Dance');await run('drawBattle();'+finish);
+ await click('Play · 3 / 3');await run(finish);
+ await p.getByText('The ferry comes home',{exact:true}).waitFor();
+ await click('Retry last song');await click('Retry');await eq('save.radio.turns.length',2);
+ await click('Play · 3 / 3');await run(finish);
+ await eq('save.radio.turns[0].skip',true);await eq(rewards,host);
+ await eq("Object.keys(portable(save)).indexOf('air')",-1);
+ for(const [job,answer] of [['Equipment','Add a 2-token cable'],['Signal route','Studio → roof → ferry'],['Mystery caller','Hang up and tell a trusted adult']]){
+   await run('studioJobs();true');await click(job);await click(answer);
+   await p.getByText('Correct',{exact:true}).waitFor();
+ }
+ await eq(rewards,host);
+ await eq("CHARTS.every(function(n){return readCard(JSON.stringify({format:'btg-set-1',ids:[n.id,n.id,n.id]}))[0]===n.id})",true);
+ await eq("radioTip({notes:[{t:5*BEAT,hit:2},{t:5*BEAT,hit:2},{t:6*BEAT,hit:1,timing:-1},{t:7*BEAT,hit:1,timing:1}]})",{early:1,late:1,miss:1,phrase:0});
+ await run("setLang('et');radio();true");
+ await eq("sheet.scrollWidth<=sheet.clientWidth",true);
+ await p.getByText('Praam jõuab koju',{exact:true}).waitFor();
+ await check();
+ console.log('PASS 10 requests, light desk, guest and profile controls, coaching, jobs, both venues, retry and programme');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

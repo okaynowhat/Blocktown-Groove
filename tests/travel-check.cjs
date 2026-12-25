@@ -27,6 +27,58 @@ const fs = require('node:fs/promises');
     await p.goto('http://localhost/play.html?lang=en');
     await p.keyboard.press('q');
     await click('Explore first');
+    // A set card travels separately from a dancer. Both catalogues must resolve every ID.
+    await p.keyboard.press('m');
+    await click('Blocktown Radio');await click('Set card');
+    const card=await download(p.getByText('Save set card',{exact:true}));
+    assert.deepEqual(card,{format:'btg-set-1',ids:['r1','s1','f1']});
+    const badCards=[{...card,format:'btg-set-2'},{...card,ids:['r1','missing','s1']},{...card,ids:['r1']},
+      {...card,other:true},{...card,pad:'x'.repeat(1024)}];
+    const locked={...card,ids:['r1','boss','s1']};
+    const pickCard=async value=>{
+      const [input]=await Promise.all([p.waitForEvent('filechooser'),click('Open set card')]);
+      await input.setFiles(file(value));
+    };
+    const rejectCards=async()=>{
+      for(const value of badCards){
+        await pickCard(value);
+        await p.getByText('Cannot read this set card.',{exact:true}).waitFor();
+      }
+      await pickCard(locked);
+      const replace=p.getByRole('button',{name:'Replace set'});
+      await replace.waitFor();assert.equal(await replace.isDisabled(),true);
+    };
+    await rejectCards();
+    await p.goto('http://localhost/vr/dist/index.html?lang=en');
+    await p.locator('details.travel > summary').click();await p.locator('#set-card summary').click();
+    // Load the 40 IDs compared by editions-check in a temporary WebXR preview.
+    const rivals=await fs.readFile(path.join(__dirname,'../vr/src/game/rivals.ts'),'utf8');
+    const catalog=new Map(Array.from(rivals.matchAll(/\bid:\s*'(\w+)',\s*kind:\s*'(?:rival|boss)',\s*name:\s*'([^']+)'/g),m=>[m[1],m[2]]));
+    const allIds=[...catalog.keys()];
+    assert.equal(allIds.length,40);
+    for(let i=0;i<allIds.length;i+=3){
+      const ids=[allIds[i],allIds[(i+1)%40],allIds[(i+2)%40]];
+      await pickCard({...card,ids});
+      await p.locator('#set-card p[aria-live] button').waitFor();
+      const names=await p.locator('#set-card p[aria-live]').innerText();
+      for(const id of ids)assert.ok(names.includes(catalog.get(id)),id);
+    }
+    await rejectCards();await pickCard(card);
+    await click('Replace set');
+    await p.locator('#set-card select').first().selectOption('f1');
+    const returned=await download(p.getByText('Save set card',{exact:true}));
+    assert.deepEqual(returned,{format:'btg-set-1',ids:['f1','s1','f1']});
+    await p.goto('http://localhost/play.html?lang=en');await p.keyboard.press('q');
+    await p.waitForFunction(()=>window.__bg.state==='play');
+    await p.keyboard.press('m');await click('Blocktown Radio');await click('Set card');
+    await pickCard(returned);
+    assert.deepEqual(await p.evaluate(()=>window.__bg.save.radio.ids),card.ids);
+    await click('Replace set');
+    assert.deepEqual(await p.evaluate(()=>window.__bg.save.radio.ids),returned.ids);
+    await p.keyboard.press('Escape');
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(()=>window.__bg.state==='play');
+    console.log('PASS Radio card file pickers in both directions, locked songs, malformed cards and explicit replacement');
     await p.evaluate(() => {
       const s=window.__bg.save;
       s.look.hairc=7; s.done.r1=1; s.items.cap=1; s.coins=21; s.sk='fixture-identity'; s.best={r1:999};
