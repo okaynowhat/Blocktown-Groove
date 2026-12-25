@@ -2,15 +2,38 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=yes">
 <title>Blocktown Groove</title>
 <style>
 html,body{margin:0;padding:0;height:100%;background:#111;overflow:hidden}
 #g{display:block;margin:0 auto;background:#000;cursor:crosshair}
+/* Native controls stay large even when the canvas shrinks on a phone. */
+#deck,#dock,#notice{font:600 16px/1.45 system-ui,sans-serif;color:#f6f1ff}
+#deck{position:fixed;inset:0;left:0;right:0;top:0;bottom:0;background:rgba(9,5,25,.89);overflow:auto;display:none;z-index:3}
+#sheet{max-width:740px;margin:3vh auto;padding:20px;background:#1f143b;border:1px solid #665498;border-radius:22px;box-shadow:0 12px 64px #09051b}
+#sheet h1{font-size:1.75em;line-height:1.1;margin:.3em 0}
+#sheet p,#dock p{color:#d5cdeb;margin:8px 0 16px;font-weight:450}
+#sheet small{font-weight:bold;letter-spacing:2px;color:#75ecd4}
+#sheet button,#dock button{font:inherit;min-height:48px;min-width:44px;background:#38265e;border:1px solid #75619d;color:white;border-radius:13px;padding:8px 14px;margin:4px;cursor:pointer;vertical-align:middle;touch-action:manipulation}
+#sheet button:hover,#dock button:hover{background:#5b4088}
+#sheet .primary,#dock .primary{background:#ffcf49;color:#211332;border-color:#ffe186}
+#sheet button:focus,#dock button:focus{outline:3px solid #77f6d5;outline-offset:1px}
+#sheet button:disabled{opacity:.64;cursor:default}
+#sheet .wide{width:97%;text-align:left}
+#sheet canvas{max-width:100%;height:auto;border-radius:12px;display:block;margin:10px auto}
+#sheet .cell{padding:0;margin:3px;width:15%;border:2px solid #ac9ce1;font-size:1.1em}
+#sheet .grid{max-width:354px;margin:10px auto;text-align:center}
+#sheet .record{padding:10px;margin:7px 0;background:#312252;border-radius:10px}
+#dock{display:none;margin:0 auto;max-width:520px;text-align:center;padding:8px;background:#1b1033;overflow:auto;box-sizing:border-box}
+#dock button{padding:7px 10px}
+#notice{position:fixed;bottom:6px;left:12px;background:#1b1033;border-radius:10px;padding:5px 12px;pointer-events:none;display:none}
+@media(max-width:600px){#sheet{margin:0;padding:14px;border:0;border-radius:0}#sheet .cell{margin:2px}}
 </style>
 </head>
 <body>
 <canvas id="g" width="960" height="540"></canvas>
+<div id="dock"></div><div id="notice" role="status"></div>
+<div id="deck" role="dialog" aria-modal="true" aria-label="Blocktown"><div id="sheet" tabindex="-1"></div></div>
 <script src="net.js"></script>
 <script>
 /* Blocktown Groove. Written in plain ES5 with Canvas 2D only, so it also
@@ -26,6 +49,7 @@ function setK(){
   if(k!==K||cv.width!==W*k){K=k;cv.width=W*K;cv.height=H*K;chunks={};chunkN=0;}
 }
 function resize(){
+  dockKey='';
   var s=Math.min(window.innerWidth/W,window.innerHeight/H);
   if(!(s>0))s=1;cssS=s;
   cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';
@@ -55,19 +79,19 @@ function tone(type,f0,f1,t,dur,vol){
   var o=ac.createOscillator(),g=mkGain();
   o.type=type;o.frequency.setValueAtTime(f0,t);
   if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  g.gain.setValueAtTime(vol*soundLevel(soundFX?'effects':'music'),t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
   o.connect(g);g.connect(master);
   if(o.start){o.start(t);o.stop(t+dur+0.02);}else{o.noteOn(t);o.noteOff(t+dur+0.02);}
 }
 function noise(t,dur,vol,hp){
   var s=ac.createBufferSource(),g=mkGain(),f=ac.createBiquadFilter();
   s.buffer=noiseBuf;f.type='highpass';f.frequency.value=hp;
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  g.gain.setValueAtTime(vol*soundLevel(soundFX?'effects':'music'),t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
   s.connect(f);f.connect(g);g.connect(master);
   if(s.start)s.start(t);else s.noteOn(t);
 }
-function schedStep(s,t){
-  var so=(D||DIST[0]).song,st=s%16,bar=Math.floor(s/16)%8,root=so.roots[bar],f;
+function schedStep(s,t,track){
+  var so=(track||D||DIST[0]).song,st=s%16,bar=Math.floor(s/16)%8,root=so.roots[bar],f;
   if(so.kick[st])tone('sine',150,45,t,0.16,0.9);
   if(st===4||st===12)noise(t,0.14,0.5,1500);
   if(st%2===0)noise(t,0.04,st%4===2?0.22:0.08,7000);
@@ -84,9 +108,19 @@ function music(){
     audioChecked=0;
   }
   if(musicT0+nextStep*STEP<now-0.1)nextStep=Math.ceil((now-musicT0)/STEP);
-  while(musicT0+nextStep*STEP<now+0.15){try{schedStep(nextStep,musicT0+nextStep*STEP);}catch(e){}nextStep++;}
+  while(musicT0+nextStep*STEP<now+0.15){try{if(soundLevel('music'))schedStep(nextStep,musicT0+nextStep*STEP,battle&&battle.track);}catch(e){}nextStep++;}
 }
+function soundLevel(key){
+  return save&&save.set?inti(save.set[key],0,4,4)/4:1;
+}
+var soundFX=false;
 function sfx(kind){
+  soundCaption(kind);
+  if(!soundLevel('effects'))return;
+  soundFX=true;
+  try{playEffect(kind);}finally{soundFX=false;}
+}
+function playEffect(kind){
   if(!ac)return;var t=ac.currentTime;
   try{
     if(kind==='hit')tone('square',660,990,t,0.08,0.18);
@@ -435,7 +469,7 @@ function miniTile(x,y){mctx.fillStyle=MINI[tget(x,y)];mctx.fillRect(x*2,y*2,2,2)
 function npcOf(type){var i;for(i=0;i<npcs.length;i++)if(npcs[i].type===type)return npcs[i];return npcs[0];}
 function loadDistrict(i){
   var w=worlds[i],d=DIST[i],k,x,y,cols=['#ee3333','#ffcc33','#33cc99','#3399ff','#ff66cc','#eeeeee'];
-  D=d;DI=i;
+  scene=null;D=d;DI=i;
   if(!w){
     w={tiles:d.gen(),cars:[],npcs:[]};
     if(visiting&&visiting.d===i){for(k=0;k<visiting.m.length;k++){if(visiting.m[k][0]!==d.spawn[0]+d.spawn[1]*MW)w.tiles[visiting.m[k][0]]=visiting.m[k][1];}}
@@ -641,7 +675,7 @@ controls:'CONTROLS',kMove:'MOVE',kStick:'Stick',kArrows:'Arrows',kCross:'Cross',
 helpPlay:'Press any button to play',king:'King of Groove!',kingP:'You beat The Groovemaster and won the Groove Crown.',keepPlaying:'Press GO to keep playing',
 i_cap:'Neon Cap',i_shades:'Star Shades',i_jacket:'Comet Jacket',i_shoes:'Gold Shoes',i_crown:'Groove Crown',
 i_phones:'Headphones',i_cape:'Hero Cape',i_pack:'Jet Backpack',i_party:'Party Hat',i_visor:'Robot Visor',
-whoPlays:'Who is playing?',newPlayer:'New player',pieces:'{0}/20 outfit pieces',coinsN:'{0} coins',hintMenu:'Arrows to choose, GO to confirm',
+whoPlays:'Who is playing?',newPlayer:'New player',pieces:'{0}/50 outfit pieces',coinsN:'{0} coins',hintMenu:'Arrows to choose, GO to confirm',
 makeYou:'Create your dancer',c_name:'Name',c_skin:'Skin',c_hair:'Hair',c_hairc:'Hair colour',c_shirt:'Shirt',c_pants:'Trousers',done:'Done',
 hair0:'None',hair1:'Short',hair2:'Tall',hair3:'Long',wardrobe:'Wardrobe',wearing:'Wearing',wear:'Put on',locked:'Win it in the city',
 notEnough:'Not enough coins. Deliver pizza to earn more.',bought:'Bought: {0}',changeLook:'Change look',switchP:'Switch player',exitHome:'Exit to home page',homePage:'Home page',close:'Close'
@@ -741,7 +775,7 @@ controls:'JUHTIMINE',kMove:'LIIGU',kStick:'Kang',kArrows:'Nooled',kCross:'Rist',
 helpPlay:'Mängimiseks vajuta suvalist nuppu',king:"Groove'i kuningas!",kingP:"Võitsid The Groovemasteri ja said Groove'i krooni.",keepPlaying:'Jätkamiseks vajuta GO',
 i_cap:'Neoonmüts',i_shades:'Täheprillid',i_jacket:'Komeedijakk',i_shoes:'Kuldsed kingad',i_crown:"Groove'i kroon",
 i_phones:'Kõrvaklapid',i_cape:'Kangelase keep',i_pack:'Reaktiivseljakott',i_party:'Peomüts',i_visor:'Robotivisiir',
-whoPlays:'Kes mängib?',newPlayer:'Uus mängija',pieces:'{0}/20 kostüümiosa',coinsN:'{0} münti',hintMenu:'Vali nooltega, kinnita GO-ga',
+whoPlays:'Kes mängib?',newPlayer:'Uus mängija',pieces:'{0}/50 kostüümiosa',coinsN:'{0} münti',hintMenu:'Vali nooltega, kinnita GO-ga',
 makeYou:'Loo oma tantsija',c_name:'Nimi',c_skin:'Nahk',c_hair:'Juuksed',c_hairc:'Juuksevärv',c_shirt:'Särk',c_pants:'Püksid',done:'Valmis',
 hair0:'Pole',hair1:'Lühike',hair2:'Kõrge',hair3:'Pikk',wardrobe:'Garderoob',wearing:'Seljas',wear:'Pane selga',locked:'Võida linnas',
 notEnough:'Münte pole piisavalt. Teeni pitsaveoga juurde.',bought:'Ostetud: {0}',changeLook:'Muuda välimust',switchP:'Vaheta mängijat',exitHome:'Välju avalehele',homePage:'Avaleht',close:'Sulge'
@@ -812,7 +846,7 @@ function okTile(t){return t===0||t===4||t===8||(nni(t)&&t>=13&&t<=18);}
 function migrateSlot(s){
   var l,i,k,q,ok,keys=['skin','hair','hairc','shirt','pants'];
   if(!isObj(s))return null;
-  s.online=s.online===true;
+  s.online=s.online===true;s.tapBest=obj(s.tapBest);cleanMap(s.tapBest,function(id,v){return nni(v);});if(s.town)s.town=cleanTown(s.town);
   if(!nni(s.ni))s.ni=0;
   if(typeof s.name!=='string'||s.name.length>24)s.name=NAMES[s.ni]||NAMES[0];
   if(!isObj(s.look))s.look={};l=s.look;
@@ -892,6 +926,7 @@ var pdel=-1,pdsel=0,pmsel=0,psel=0,crow=0,cfrom='',menuT=0,helpFirst=0,hot=[],ME
 var CROWS=['name','skin','hair','hairc','shirt','pants'];
 function hz(x,y,w,h,fn){hot.push([x,y,w,h,fn]);}
 function resetPlayer(){
+  scene=null;team=null;captionUntil=0;dockKey="";
   netStop();relayOk=!relayCustom||LOCAL;
   if(qTimer)clearTimeout(qTimer);
   qNotes=[];qDist=0;lbOff=false;lbRows=[];toastT=0;
@@ -903,7 +938,7 @@ function enterGame(i){
     dirty=[false,false,false];dirty[i]=true;
     save=store.slots[i];store.cur=i;P.look=lookOf(save);worlds=[];visiting=null;tour=false;if(save.online&&relayOk)netStart();loadDistrict(DIST[save.d]?save.d:0);P.x=D.spawn[0]*T+16;P.y=D.spawn[1]*T+16;P.car=null;P.target=null;
     qRoll();petCheck();seaInit();setGain(gainBase);petPos.x=P.x;petPos.y=P.y;
-    if(!save.seenHelp){save.seenHelp=1;state='help';helpT=Date.now();helpFirst=1;}else{state='play';toast(tr('welcomeBack',NAMES[save.ni]||save.name),3);}
+    if(!save.seenHelp){save.seenHelp=1;welcome();}else{state='play';toast(tr('welcomeBack',NAMES[save.ni]||save.name),3);}
     persist();
   }catch(e){loopErr(e);save=null;state='profiles';menuT=Date.now();saveNote='profileBroken';}
 }
@@ -915,12 +950,12 @@ function pauseAct(i){
   else if(i===1)openQuests();
   else if(i===2)openSeason();
   else if(i===3)openFreeplay();
-  else if(i===4){setGain(0.3);state='help';helpT=Date.now();}
+  else if(i===4){setGain(0.3);guide();}
   else if(i===5)openOnline();
   else if(i===6)openSettings();
   else if(i===7)setLang(LANG==='en'?'et':'en');
   else if(i===8){resume();photo=true;photoT=Date.now();}
-  else if(i===10){newsFrom='pause';state='news';menuT=Date.now();}
+  else if(i===10)town();
   else if(i===11)exitHome();
   else{persist();setGain(0.3);if(room)roomLeave();resetPlayer();save=null;state='profiles';menuT=Date.now();pdel=-1;}
 }
@@ -939,7 +974,7 @@ function cChange(row,d){
 }
 function cDone(){persist();P.look=lookOf(save);menuT=Date.now();if(cfrom==='shop')state='shop';else enterGame(psel);}
 /* ---------- online (Nostr) ---------- */
-var VERSION='1.0.0-rc.14';
+var VERSION='1.0.0-rc.16';
 /* ?ns= and plain ws:// relays are for testing and only work from a local copy of the game. */
 var LOCAL=(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
 var NS=(function(){var m=/[?&]ns=([a-z0-9]{3,12})(&|$)/.exec(location.search);return(m&&LOCAL)?m[1]:'btg1';})();
@@ -1088,7 +1123,13 @@ function onlineAct(i){
       showInfo({title:tr('relayAskT'),lines:[tr('relayAsk',RELAYS.length),tr('relayAsk2')],btn:tr('relayYes'),act:function(){relayOk=true;save.online=true;persist();netStart();info=null;state='online';menuT=Date.now();},back:'online'});
       return;
     }
-    save.online=!save.online;persist();if(save.online)netStart();else netStop();return;
+    if(save.online){save.online=false;persist();netStop();return;}
+    var cancelOnline=function(){closePage();openOnline();};
+    panelPage(say2('Go online?','Kas lubada võrgumäng?'),tr('onNotice'),cancelOnline);
+    btn(say2('Stay offline','Jään võrguühenduseta'),cancelOnline,'primary');
+    btn(say2('A grown-up said yes','Täiskasvanu lubas'),function(){
+      save.online=true;persist();closePage();openOnline();
+    });return;
   }
   if(i===8){state='pause';menuT=Date.now();setGain(0.12);return;}
   if(i===6&&visiting){leaveVisit();return;}
@@ -1219,7 +1260,7 @@ function ratingOf(s){
   return Math.round(r);
 }
 function openQuests(){qRoll();state='quests';menuT=Date.now();}
-function openFreeplay(){lbOff=true;lbSel=0;state='lb';menuT=Date.now();setGain(0.3);}
+function openFreeplay(){studio(DI);}
 function drawQuests(){
   var i,q,def,y,rows=[],w;
   qRoll();
@@ -1728,7 +1769,14 @@ function lesNext(){
     }else{les.wrong=true;sfx('miss');}
     return;
   }
+  var trip=L2.mini==='fee'?2:L2.mini==='scam'?4:L2.mini==='halv'?0:-1;
   state='acad';asel=Math.min(7,les.i+1);les=null;
+  if(trip>=0&&!busy()){
+    var returnToClass=function(){closePage();state='acad';menuT=Date.now();};
+    panelPage(say2('Field trip','Õpperetk'),trips()[trip][0],returnToClass);
+    btn(say2('Try in town','Proovi linnas'),function(){question(trip);},'primary');
+    btn('Block Academy',returnToClass);
+  }
 }
 function fOpt(j){return function(){if(les&&les.step===4){les.sel=j;les.wrong=false;lesNext();}};}
 function fFee(j){return function(){if(les&&les.step===3&&!les.fee.shown){les.fee.pick=j;}};}
@@ -1936,6 +1984,7 @@ function press(name){
 }
 function pressInner(name){
   var mc;
+  if(state==='deck'){deckPress(name);return;}
   if(photo){photo=false;return;}
   if(name==='lang'){if(state==='title'||state==='profiles'||state==='help'||state==='pause')setLang(LANG==='en'?'et':'en');return;}
   if(name==='pause'&&(state==='play'||state==='pause')){if(state==='play'){state='pause';pmsel=0;menuT=Date.now();P.target=null;setGain(0.12);}else if(state==='pause')resume();return;}
@@ -1945,7 +1994,7 @@ function pressInner(name){
     else if(name==='action'){if(Date.now()-menuT>250)pauseAct(PPOS[pmsel]);}else if(name==='break')resume();
     return;
   }
-  if(state==='title'){if(name==='break'){exitHome();return;}initAudio();psel=(store.cur>=0&&store.cur<3)?store.cur:0;menuT=Date.now();state=(store.seenVer!==VERSION)?'news':'profiles';return;}
+  if(state==='title'){if(name==='break'){exitHome();return;}initAudio();psel=(store.cur>=0&&store.cur<3)?store.cur:0;menuT=Date.now();state='profiles';return;}
   if(state==='news'){if(Date.now()-menuT>500){if(newsFrom==='pause'){newsFrom='';state='pause';menuT=Date.now();}else{store.seenVer=VERSION;persist();state='profiles';menuT=Date.now();}}return;}
   if(state==='pets'){
     if(name==='left')ptsel=ptsel===6?6:(ptsel%3===0?ptsel+2:ptsel-1);else if(name==='right')ptsel=ptsel===6?6:(ptsel%3===2?ptsel-2:ptsel+1);
@@ -2083,21 +2132,27 @@ function pressInner(name){
   if(state==='win'){if(name==='action'&&Date.now()-menuT>800)state='play';return;}
   if(state==='battle'){
     if(battle.over){if(name==='action'&&clock()-battle.overT>0.8)endBattle();return;}
+    if(name==='pause'&&battle.mode!=='room'){pauseDance();return;}
     if(name==='pause'&&battle.mode==='room'){battle=null;setGain(0.3);if(room)roomLeave();else state='online';menuT=Date.now();return;} /* a room song can always be left */
     if(name==='left')lanePress(0);else if(name==='down')lanePress(1);else if(name==='up')lanePress(2);else if(name==='right')lanePress(3);
     else if(name==='any')lanePress(-1);
     return;
   }
   if(name==='type'){btCycle();return;}
-  if(name==='action')doAction();else if(name==='place')doBlock(true);else if(name==='break')doBlock(false);else if(name==='help'){state='help';helpT=Date.now();}
+  if(name==='action')doAction();else if(name==='place')doBlock(true);else if(name==='break')doBlock(false);else if(name==='help'){guide();}
 }
 document.addEventListener('keydown',function(e){
   var k=e.keyCode||e.which;
+  if(state==='deck'&&k===9)return;
+  if(e.repeat&&(k===13||k===32||k===27||k===81))return;
+  if(state==='deck'&&(k===27||k===88)){e.preventDefault();if(!e.repeat)deckPress('break');return;}
   if(window.BTGNet)BTGNet.addEntropy([k&255,now0()&255,(now0()>>8)&255]);
   if(k>=32&&k<=40||k===13)e.preventDefault();
   if(keys[k])return;keys[k]=1;pointerMode=false;
   if(state==='code'&&((k>=48&&k<=57)||(k>=96&&k<=105))){code[codeI]=k>=96?k-96:k-48;codeI=Math.min(4,codeI+1);return;}
   if((state==='battle'||MENU[state])&&LANE_KEYS[k]!==undefined){press(['left','down','up','right'][LANE_KEYS[k]]);return;}
+  if(state==='play'&&k===77){town();return;}
+  if(state==='title'&&k===81){quick();return;}
   if(k===32||k===13)press('action');
   else if(k===66||k===90)press('place');
   else if(k===88||k===67)press('break');
@@ -2400,6 +2455,7 @@ function travel(i){
   tour=false;loadDistrict(i);save.d=i;P.x=D.ferrySpawn[0]*T+16;P.y=D.ferrySpawn[1]*T+16;P.target=null;P.car=null;persist();sfx('win');toast(tr('arrived',tr(D.nameK)),3);
 }
 function doAction(){
+  if(scene&&sceneAction())return;
   if(tag){toast(tr('tagStay'),2);return;}
   if(P.car){exitCar();return;}
   var n=nearNpc();
@@ -2515,12 +2571,30 @@ function startBattle(n,mode,target){
   var mod=(mode==='room'&&room)?room.m:0,qi;
   if(mod===2)for(qi=0;qi<notes.length;qi++)notes[qi].lane=3-notes[qi].lane;
   battle={n:n,mod:mod,mode:mode||'story',target:target||null,score:0,notes:notes,t0:musicT0+Math.ceil((now-musicT0)/barLen)*barLen,meter:0.5,combo:0,best:0,pose:'idle',poseT:0,rpose:'idle',rposeT:0,fb:'',fbT:0,over:null,overT:0,end:notes[notes.length-1].t+1.3};
+  if(mode==='family')battle.guest=team.players[team.i];
+  battle.track=DIST[Math.floor(CHARTS.map(function(r){return r.id;}).indexOf(n.id)/4)]||D;
+  if(mode==='practice'||mode==='family'){
+    battle.notes=notes.slice(0,8);battle.end=battle.notes[battle.notes.length-1].t+1;
+  }
+  if(save.set.calm){
+    var calm={},k;
+    for(k in n)if(has(n,k))calm[k]=n[k];
+    calm.strobe=calm.quake=calm.spin=calm.adj=calm.storm=calm.gust=calm.bubble=calm.sway=false;
+    battle.n=calm;if(battle.mod===3)battle.mod=0;
+  }
   P.target=null;state='battle';setGain(0.7);
 }
 function lanePress(l){
-  var b=battle,t=clock()-b.t0,win=l<0?0.24:0.18,i,n,best=null,bd=win,d;
+  var b=battle,t=clock()-b.t0-(inti(save.set.offset,0,6,3)-3)*0.04,win=l<0?0.24:0.18,i,n,best=null,bd=win,d;
+  if(b.resumeAt&&clock()<b.resumeAt)return;
+  if(l<0)b.assisted=true;
   for(i=0;i<b.notes.length;i++){n=b.notes[i];if(n.hit)continue;if(l>=0&&n.lane!==l)continue;d=Math.abs(n.t-t);if(d<bd){bd=d;best=n;}if(n.t>t+win)break;}
   if(best){
+    if(b.mode==='practice'){
+      if(!b.samples)b.samples=[];
+      b.samples.push(Math.round(1000*(clock()-b.t0-best.t)));
+    }
+    if(bd>0.04){if(t<best.t)b.early=(b.early||0)+1;else b.late=(b.late||0)+1;}
     best.hit=1;b.combo++;if(b.combo>b.best)b.best=b.combo;
     b.meter=Math.min(1,b.meter+(bd<0.08?0.045:0.032));b.score+=(bd<0.08?100:60)+Math.min(b.combo,20)*2;if(bd<0.08)b.perf=(b.perf||0)+1;b.fb=bd<0.08?'p':'g';b.fbT=t;
     b.pose=['left','down','up','right'][best.lane];b.poseT=t;sfx('hit');
@@ -2532,6 +2606,7 @@ function endBattle(){
   if(m!=='story'){
     battle=null;setGain(0.3);
     if(m==='room'&&room){room.st='done';room.s=b.score;roomSend();state='room';menuT=Date.now();rsel=0;}
+    else if(m==='studio')studio(DIST.indexOf(b.track));
     else if(m==='free'){lbOpen();}
     else if(save&&D){state='play';}
     else state='online';
@@ -2541,7 +2616,11 @@ function endBattle(){
 
     if(n.type==='boss'){petCheck();state='win';menuT=Date.now();confetti();battle=null;setGain(0.3);return;}
     toast(tr('wonItem',tr('i_'+n.item)),4);
-  }else toast(tr('rivalWins',n.name),3);
+  }else{
+    battle=null;setGain(0.2);panelPage(tr('soClose'),tr('keepBar'),closePage);
+    btn(say2('Retry','Uuesti'),function(){closePage();startBattle(n);},'primary');
+    btn(say2('Practice','Harjuta'),function(){practice(n);});btn(tr('back'),closePage);return;
+  }
   petCheck();
   state='play';battle=null;setGain(0.3);
 }
@@ -2556,7 +2635,7 @@ function moveEnt(e,dx,dy,r){
 function update(dt){
   var pad=pollPad(),mx=pad.x,my=pad.y,l,d,i,b,h;
   music();roomTick();
-  if(saveFail&&state==='play'&&now0()-saveWarnT>30000){saveWarnT=now0();toast(tr('saveFailMsg'),5);}
+  if(saveFail&&state==='play'&&(!saveWarnT||now0()-saveWarnT>30000)){saveWarnT=now0();toast(tr('saveFailMsg'),5);}
   if(save&&state!=='pause'&&state!=='title'&&state!=='profiles'&&state!=='news'&&state!=='creator')playT+=dt;
   if(state==='play'&&save&&save.set&&BRK[save.set.brk]&&playT>=BRK[save.set.brk]*60&&!tag&&!race&&!zone&&!hunt&&!delivery){i=BRK[save.set.brk];playT=0;P.target=null;showInfo({title:tr('brkT'),lines:[tr('brkP1',i),tr('brkP2')],btn:tr('brkBtn'),act:function(){info=null;state='play';},back:'play'});}
   if(state==='play'){if(toastT<=0&&qNotes.length){toast(qNotes.shift(),3);sfx('coin');}if(now0()-qCheck>30000){qCheck=now0();qRoll();}}
@@ -2596,6 +2675,7 @@ function update(dt){
       if(P.target&&h){P.stuck+=dt;if(P.stuck>0.6){P.target=null;toast(LANG==='et'?'Vali uus siht':'Choose a new route');}}
     }else{P.svx=0;P.svy=0;}
   }
+  if(scene)sceneTick(dt);
   if(delivery){
     delivery.t-=dt;
     if((delivery.x-P.x)*(delivery.x-P.x)+(delivery.y-P.y)*(delivery.y-P.y)<48*48){save.coins+=10;save.blocks+=5;delivery=null;persist();sfx('coin');toast(tr('delivered'),3);qEv('del',1);stat('del',1);seaPts(5);}
@@ -2631,27 +2711,38 @@ function update(dt){
       save.coins+=15;persist();qEv('event',1);seaPts(10);
     }else if(hunt.t<=0){i=hunt.fail;hunt=null;sfx('miss');toast(tr(i),4);}
   }
-  d=(P.x-P.dx*24-petPos.x);i=(P.y-P.dy*24+4-petPos.y);if(d*d+i*i>200*200){petPos.x=P.x;petPos.y=P.y;}else{petPos.x+=d*Math.min(1,dt*6);petPos.y+=i*Math.min(1,dt*6);}
+  if(scene&&scene.kind==='trail'){
+    var dest=sceneGoal(),dx=dest.x-P.x,dy=dest.y-P.y,scale=Math.min(1,48/Math.max(1,Math.sqrt(dx*dx+dy*dy)));
+    d=P.x+dx*scale-petPos.x;i=P.y+dy*scale-petPos.y;
+  }else{d=P.x-P.dx*24-petPos.x;i=P.y-P.dy*24+4-petPos.y;}
+  if(d*d+i*i>200*200){petPos.x=P.x;petPos.y=P.y;}else{petPos.x+=d*Math.min(1,dt*6);petPos.y+=i*Math.min(1,dt*6);}
   cam.x=Math.max(0,Math.min(MW*T-W,P.x-W/2));cam.y=Math.max(0,Math.min(MH*T-H,P.y-H/2));
 }
 function updateBattle(){
   var b=battle,t=clock()-b.t0,i,n;
-  if(b.over)return;
+  if(b.over||(b.resumeAt&&clock()<b.resumeAt))return;
   for(i=0;i<b.notes.length;i++){
     n=b.notes[i];if(n.t>t)break;
-    if(!n.hit&&t>n.t+0.25){n.hit=2;b.combo=0;b.meter=Math.max(0,b.meter-0.03*b.n.diff);b.fb='m';b.fbT=t;sfx('miss');}
+    if(!n.hit&&t>n.t+0.25+Math.max(0,(inti(save.set.offset,0,6,3)-3)*0.04)){n.hit=2;b.combo=0;b.meter=Math.max(0,b.meter-0.03*b.n.diff);b.fb='m';b.fbT=t;sfx('miss');}
     if(!n.rdone&&t>=n.t){n.rdone=1;b.rpose=['left','down','up','right'][(n.lane+1)%4];b.rposeT=t;}
   }
   if(t>b.end){
+    if(b.mode==='practice'){finishPractice(b);return;}
+    if(b.mode==='festival'||b.mode==='family'||b.mode==='champ'){finishShow(b);return;}
     b.over={win:b.mode==='chal'?b.score>b.target.s:(b.mode==='story'?b.meter>=0.5:true)};b.overT=clock();sfx(b.over.win?'win':'miss');if(b.over.win)confetti();
     /* Commit before any results screen or quest autosave. Continue only changes screens. */
     if(b.mode==='story'&&b.over.win&&!save.done[b.n.id]){
-      save.done[b.n.id]=1;save.items[b.n.item]=1;save.wear[b.n.item]=1;save.coins+=20;
+      n=b.n;save.done[n.id]=1;save.items[n.item]=1;save.wear[n.item]=1;save.coins+=20;persist();
     }
     b.grade=gradeOf(b.score,b.n);if(!save.best)save.best={};seaPts(b.grade>=2?15:10);
     if(b.mode==='story'?b.over.win:b.grade>=1)qEv('win',1);
     qEv('combo',b.best);if(b.perf)qEv('perfect',b.perf);if(b.grade>=2)qEv('grade',1);if(b.grade>=3){qEv('s',1);stat('s',1);}
-    if((b.mode==='story'||save.done[b.n.id])&&b.score>(save.best[b.n.id]||0)){save.best[b.n.id]=b.score;b.newBest=true;persist();if(save.online&&net)pub(NS+':s:'+b.n.id,NS+'-s-'+b.n.id,{s:b.score});}
+    if(b.assisted){
+      save.tapBest=obj(save.tapBest);
+      if((b.mode==='story'||save.done[b.n.id])&&b.score>(save.tapBest[b.n.id]||0)){
+        save.tapBest[b.n.id]=b.score;b.newBest=true;persist();
+      }
+    }else if((b.mode==='story'||save.done[b.n.id])&&b.score>(save.best[b.n.id]||0)){save.best[b.n.id]=b.score;b.newBest=true;persist();if(save.online&&net)pub(NS+':s:'+b.n.id,NS+'-s-'+b.n.id,{s:b.score});}
   }
 }
 
@@ -2797,6 +2888,7 @@ function drawWorld(){
   cam.rx=camx;cam.ry=camy;
 }
 function objective(){
+  if(scene)return sceneGoal();
   var i,n,best=null,bd=1e12,d,done=0;
   if(tour){n=npcOf('ferry');return{txt:tr('tourObj',tr(D.nameK)),x:n.x,y:n.y};}
   if(delivery){if(!delivery.t0)delivery.t0=delivery.t;return{txt:tr('objDeliver'+D.sfx,Math.ceil(delivery.t)),x:delivery.x,y:delivery.y,frac:delivery.t/delivery.t0};}
@@ -2837,6 +2929,7 @@ function drawCar(c){
   ctx.save();ctx.translate(x,y);ctx.rotate(c.ang);
   ctx.fillStyle='#16161a';ctx.fillRect(-16,-14,9,28);ctx.fillRect(8,-14,9,28);
   ctx.fillStyle=c.color;rr(-22,-12,44,24,7);ctx.fill();
+  if(c===P.car&&save.town&&save.town.licence){ctx.fillStyle='#ffcd48';ctx.fillRect(-21,-3,42,6);}
   ctx.fillStyle=shade(c.color,0.82);rr(-22,-12,44,24,7);ctx.lineWidth=1.5;ctx.strokeStyle=shade(c.color,0.7);ctx.stroke();
   ctx.fillStyle='#1d2b44';rr(-15,-10,28,20,4);ctx.fill();
   ctx.fillStyle=shade(c.color,1.25);rr(-10,-9,15,18,3);ctx.fill();
@@ -2847,7 +2940,8 @@ function gshadow(x,y){if(QFX>0){ctx.fillStyle='rgba(0,0,0,0.25)';ctx.beginPath()
 function drawPlay(){
   var i,n,c,o,sx,sy,a,d,bp=beatPhase(),its,bt=Math.floor((clock()-musicT0)/BEAT),tt;
   drawWorld();
-  if(!P.car){tt=targetTile();ctx.strokeStyle='rgba(255,255,255,0.8)';ctx.lineWidth=2;rr(tt.x*T-cam.rx+2,tt.y*T-cam.ry+2,T-4,T-4,6);ctx.stroke();}
+  drawExtras();
+  if(!P.car&&!photo){tt=targetTile();ctx.strokeStyle='rgba(255,255,255,0.8)';ctx.lineWidth=2;rr(tt.x*T-cam.rx+2,tt.y*T-cam.ry+2,T-4,T-4,6);ctx.stroke();}
   if(delivery){sx=delivery.x-cam.rx;sy=delivery.y-cam.ry;ctx.fillStyle='rgba(255,220,0,'+(0.4+0.3*Math.sin(frame/6))+')';ctx.beginPath();ctx.arc(sx,sy,26,0,6.283,false);ctx.fill();text(tr('pizzaHere'+D.sfx),sx,sy-32,13,'#ffd43b','center');}
   if(hunt&&hunt.tx){for(i=0;i<hunt.shells.length;i++){n=hunt.shells[i];sx=n.x-cam.rx;sy=n.y-cam.ry-3*Math.abs(Math.sin(frame/8+i));if(sx<-30||sy<-30||sx>W+30||sy>H+30)continue;
     ctx.fillStyle='rgba(0,0,0,0.2)';ctx.beginPath();ctx.arc(sx+1,n.y-cam.ry+8,7,0,6.283,false);ctx.fill();ctx.fillStyle='#f7931a';rr(sx-10,sy-8,20,15,3);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx-9,sy-7);ctx.lineTo(sx,sy+1);ctx.lineTo(sx+9,sy-7);ctx.stroke();}}
@@ -2885,7 +2979,7 @@ function drawPlay(){
   if(visiting&&visiting.nd){sx=(visiting.nd[0]%MW)*T+16-cam.rx;sy=Math.floor(visiting.nd[0]/MW)*T+16-cam.ry;if(sx>-60&&sy>-60&&sx<W+60&&sy<H+60){nodeBox(sx,sy+12,2.4,(frame%40)/40);text(tr('nodeOf',visiting.name,visiting.nd[1]),sx,sy-26,11,'#ffd43b','center');}}
   if(save.node&&save.node.d===DI&&!save.node.carry&&!visiting){sx=save.node.x-cam.rx;sy=save.node.y-cam.ry;if(sx>-40&&sy>-60&&sx<W+40&&sy<H+40){nodeBox(sx,sy+12,2.4,(frame%40)/40);text(tr('myNode'),sx,sy-26,11,'#ffd43b','center');if(save.node.pend){ctx.fillStyle='#f7931a';ctx.beginPath();ctx.arc(sx+14,sy-14,8,0,6.283,false);ctx.fill();text(''+save.node.pend,sx+14,sy-10,11,'#1a0b00','center');}}}
   else if(save.node&&save.node.carry&&!P.car){nodeBox(P.x-cam.rx+12,P.y-cam.ry-8,1.5,(frame%40)/40);}
-  if(save.pet&&!P.car&&QFX>0){gshadow(petPos.x-cam.rx,petPos.y-cam.ry-3);pet(save.pet,petPos.x-cam.rx,petPos.y-cam.ry+10,2.7,bp);}
+  if(save.pet&&!P.car&&(QFX>0||(scene&&scene.kind==='trail'))){gshadow(petPos.x-cam.rx,petPos.y-cam.ry-3);pet(save.pet,petPos.x-cam.rx,petPos.y-cam.ry+10,2.7,bp);}
   if(!P.car){gshadow(P.x-cam.rx,P.y-cam.ry);guy(P.x-cam.rx,P.y-cam.ry+12,2.4,P.look,worn(),(keys[37]||keys[38]||keys[39]||keys[40]||keys[65]||keys[68]||keys[83]||keys[87]||P.target||padMove)?'walk':'idle',P.walk);}
   if(zone){
     ctx.strokeStyle='rgba(120,0,160,0.42)';ctx.lineWidth=1400;ctx.beginPath();ctx.arc(zone.cx-cam.rx,zone.cy-cam.ry,zone.r+700,0,6.283,false);ctx.stroke();
@@ -2904,6 +2998,7 @@ function drawPlay(){
   o=objective();
   var pr='',sig,real;n=nearNpc();
   if(tag)pr='';
+  else if(scene)pr=sceneHint();
   else if(P.car)pr=tr('prHop');
   else if(n&&!((zone||hunt)&&n.type==='event'))pr=(n.type==='acad'?tr('prAcad'):n.type==='tag'?tr('prTag'):n.type==='race'?tr('prRace'):n.type==='job'?tr('prPizza'+D.sfx):n.type==='shop'?tr('prShop'):n.type==='event'?tr(D.prEvent):n.type==='ferry'?tr('prGuide'):tr('prBattle',n.name));
   else if(nearCar())pr=tr('prCar');
@@ -2920,6 +3015,13 @@ function drawPlay(){
   ctx.drawImage(hudCv,0,0,W*K,100*K,0,0,W,100);ctx.drawImage(hudCv,0,410*K,W*K,130*K,0,410,W,130);
   drawModesHud();
   if(save.online&&relayOk)pillC(157,65,tr('online'),'#5631a3','#fff');
+  if(DI===0&&!save.done.r1&&!busy()){
+    var sam=npcs[0],samX=sam.x-cam.rx,samY=sam.y-cam.ry;
+    if(samX>=0&&samX<W&&samY>0&&samY<112){
+      ctx.strokeStyle='#ffdf55';ctx.lineWidth=3;ctx.beginPath();ctx.arc(samX,samY-12,23,0,Math.PI*2);ctx.stroke();
+      pillC(Math.max(80,samX),samY+26,sam.name,'#ffdf55','#241235');
+    }
+  }
   if(P.target&&P.target.route){
     var steps=P.target.route.steps,st;
     ctx.fillStyle='#ffdf55';
@@ -2938,6 +3040,8 @@ function drawPlay(){
   }
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(16+P.x/T*2,H-100+P.y/T*2,3.5,0,6.283,false);ctx.fill();ctx.strokeStyle='#160a2a';ctx.lineWidth=1.5;ctx.stroke();
   hz(820,412,44,44,btCycle);
+  hz(10,H-106,132,100,cityMap);
+  menuBtn(150,482,110,42,say2('Town · M','Linn · M'),false,town,false);
   if(visiting&&visiting.code&&save.online&&net){
     card(W/2-240,100,480,40,20);text(tr('react'),W/2-222,126,14,'#ffd43b');if(rxCount)text(''+rxCount,W/2+232,126,13,'#51cf66','right');
     for(i=1;i<=4;i++){sx=W/2-134+(i-1)*92;ctx.fillStyle=visiting.rx===i?'#2fbf8a':'rgba(255,255,255,0.14)';rr(sx,106,84,28,14);ctx.fill();text(tr('rx'+i),sx+42,125,13,'#fff','center');hz(sx,106,84,28,fReact(i));}
@@ -3008,7 +3112,7 @@ function drawPause(){
   title(tr('paused'),W/2,96,40);
   text(tr('rating',ratingOf(save)),W/2,124,14,'#ffd43b','center');
   for(i=0;i<12;i++){
-    x=W/2-320+Math.floor(i/6)*330;y=140+(i%6)*54;sel=pmsel===i;s=tr(labs[i]);if(i===1)s+='  '+qDoneToday()+'/3';
+    x=W/2-320+Math.floor(i/6)*330;y=140+(i%6)*54;sel=pmsel===i;s=i===5?say2('Town','Linn'):tr(labs[i]);if(i===1)s+='  '+qDoneToday()+'/3';
     card(x,y,310,46,23,sel?'rgba(90,70,140,0.95)':null);
     if(sel){ctx.strokeStyle='#ffd43b';ctx.lineWidth=2.5;rr(x,y,310,46,23);ctx.stroke();}
     text(s,x+155,y+29,16,'#fff','center');
@@ -3289,7 +3393,9 @@ function drawNews(){
 }
 function drawBattle(){
   var b=battle,t=clock()-b.t0,i,n,y,bp=beatPhase(),d,age;
-  bgFill();disco(400,140,0.22+0.2*(1-bp));
+  bgFill();if(!save.set.calm)disco(400,140,0.22+0.2*(1-bp));
+  if(b.mode==='festival'||b.mode==='family'||b.mode==='champ')drawStage(b,bp);
+  if(!b.over)menuBtn(12,10,106,38,b.mode==='room'?tr('back'):tr('btnMenu'),false,function(){press('pause');},false);
   card(318,54,324,H,24,'rgba(8,4,18,0.78)');
   for(i=0;i<4;i++){ctx.fillStyle='rgba(255,255,255,0.04)';ctx.fillRect(PADS[i].x-30,56,60,H);}
   for(i=0;i<4;i++){arrowShape(PADS[i].x,430,24+2*(1-bp),i,'rgba(255,255,255,0.08)',LCOL[i]);}
@@ -3298,8 +3404,12 @@ function drawBattle(){
     ctx.globalAlpha=(b.n.strobe&&bp>0.5?0.2:1)*(n.hit===2?0.3:1)*(b.mod===3?Math.max(0,Math.min(1,(330-y)/110)):1);if(ctx.globalAlpha<=0.01){ctx.globalAlpha=1;continue;}d=b.n.sway?Math.sin(t*2.6+n.t*1.7)*16*Math.max(0,Math.min(1,(400-y)/160)):0;if(b.n.quake&&(((t/BEAT)%8+8)%8)>=6)d+=Math.sin(t*46+i)*7;arot=b.n.spin?Math.max(0,370-y)/300*6.283:0;if(save.set&&save.set.hc)arrowShape(PADS[n.lane].x+d,y,22,n.lane,'#ffffff','#000000');else arrowShape(PADS[n.lane].x+d,y,22,n.lane,LCOL[n.lane]);arot=0;ctx.globalAlpha=1;
   }
   var pph=Math.min(1,(t-b.poseT)/0.35),rph=Math.min(1,(t-b.rposeT)/0.35);
-  guy(160,400,14,P.look,worn(),pph<1?b.pose:'idle',pph);
-  if(save.pet)pet(save.pet,266,400,6.5,bp);
+  guy(160,400,14,b.guest?lookOf(b.guest):P.look,b.guest?wornOf(b.guest):worn(),pph<1?b.pose:'idle',pph);
+  if(save.pet){
+    ctx.save();ctx.translate(266,400);
+    if(b.mode==='festival'&&!save.set.calm&&t>b.end-1)ctx.rotate(-0.45*Math.sin(Math.PI*(b.end-t)));
+    pet(save.pet,0,0,6.5,bp);ctx.restore();
+  }
   var ri=b.n.items||{};if(b.n.type==='rival'){ri={};ri[b.n.item]=1;}
   guy(800,400,14,b.n.look,ri,rph<1?b.rpose:'idle',rph);
   card(110,418,100,32,16);text(tr('you'),160,440,16,'#fff','center');
@@ -3329,6 +3439,11 @@ function drawBattle(){
   if(b.combo>2){d=tw(tr('combo',b.combo),16)+30;card(W/2-d/2,66,d,30,15,'rgba(255,212,59,0.16)','rgba(255,212,59,0.6)');text(tr('combo',b.combo),W/2,87,16,'#ffd43b','center');}
   if(pointerMode){for(i=0;i<4;i++){ctx.strokeStyle=LCOL[i];ctx.lineWidth=2;rr(PADS[i].x-34,476,68,58,12);ctx.stroke();}text(tr('clickBeat'),W/2,H-30,13,'#fff','center');}
   else text(tr('arrowsHint'),W/2,H-14,13,'#a99cc4','center','normal');
+  if(!b.over){
+    var modeLabel=b.mode==='practice'?say2('Practice','Harjutus'):b.assisted?say2('Tap · local best','Puude · kohalik'):say2('Lanes','Nooled');
+    text(modeLabel,160,473,15,'#fff','center');
+    if(b.resumeAt&&clock()<b.resumeAt){card(390,190,180,90,18);text(''+Math.ceil((b.resumeAt-clock())/BEAT),480,251,44,'#ffd43b','center');}
+  }
   if(b.over){
     ctx.fillStyle='rgba(5,2,12,0.65)';ctx.fillRect(0,0,W,H);
     card(W/2-240,140,480,250,26,'rgba(30,16,58,0.96)',b.over.win?'rgba(81,207,102,0.7)':'rgba(255,77,109,0.7)');
@@ -3343,7 +3458,9 @@ function drawBattle(){
     }
     if(b.grade!==undefined){ctx.fillStyle=GCOL[b.grade];ctx.beginPath();ctx.arc(W/2+226,154,30,0,6.283,false);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
       ctx.font='bold 36px '+FONT;ctx.textAlign='center';ctx.fillStyle='#160a2a';ctx.fillText(GRADES[b.grade],W/2+226,167);}
-    if(b.over.win)drawConfetti();
+    text(b.assisted?say2('Tap · local best','Puude · kohalik'):say2('Lanes','Nooled'),W/2,170,14,'#fff','center');
+    if(saveFail||saveRO)text(tr('saveFailMsg'),W/2,410,14,'#ffb9cf','center');
+    if(b.over.win&&!save.set.calm)drawConfetti();
     cta(tr('goContinue'),W/2,318,true);
   }
 }
@@ -3357,6 +3474,7 @@ function drawTitle(){
   ctx.save();ctx.translate(W/2,426);ctx.scale(1,0.22);ctx.fillStyle='rgba(0,0,0,0.45)';ctx.beginPath();ctx.arc(0,0,58,0,6.283,false);ctx.fill();ctx.restore();
   guy(W/2,426,12,P.look,{cap:1,shades:1,jacket:1,shoes:1},['left','up','right','down'][Math.floor(Date.now()/500)%4],ph);
   cta(tr('start'),W/2,456,true);
+  menuBtn(646,453,290,46,quickLabel()+' · Q',false,quick,false);
   menuBtn(14,14,150,34,tr('homePage'),false,function(){exitHome();},false);
   text(tr('helpHint'),W/2,522,13,'#cfc6e6','center','normal');
   text('v'+VERSION,W-16,H-14,12,'#8f84ad','right','normal');
@@ -3381,7 +3499,7 @@ function drawHelp(){
   for(i=0;i<HELP_TIPS.length;i++){
     ctx.fillStyle=HELP_TIPS[i][1];rr(526,y-14,18,18,5);ctx.fill();
     text(tr(HELP_TIPS[i][0]),554,y,15,'#fff');
-    y=wrap(tr(HELP_TIPS[i][2]),554,y+20,360,14.5,19,'#cfc6e6')+14;
+    y=wrap(tr(HELP_TIPS[i][2]),554,y+20,360,14,17,'#cfc6e6')+11;
   }
   card(24,386,912,92,20);text(tr('controls'),46,412,12,'#ffd43b');
   x=46;
@@ -3421,15 +3539,716 @@ function loop(){
   hot.length=0;
   ctx.setTransform(K,0,0,K,0,0);
   try{
-  if(state==='node')drawNode();else if(state==='spot')drawSpot();else if(state==='feepick')drawFee();else if(state==='title')drawTitle();else if(state==='profiles')drawProfiles();else if(state==='creator')drawCreator();else if(state==='shop')drawShop();else if(state==='pause')drawPause();else if(state==='online')drawOnline();else if(state==='lb')drawLb();else if(state==='code')drawCode();else if(state==='info')drawInfo();else if(state==='room')drawRoom();else if(state==='news')drawNews();else if(state==='quests')drawQuests();else if(state==='pets')drawPets();else if(state==='pick')drawPick();else if(state==='kit')drawKit();else if(state==='vote')drawVote();else if(state==='season')drawSeason();else if(state==='settings')drawSettings();else if(state==='guide')drawGuide();else if(state==='acad')drawAcad();else if(state==='lesson')drawLesson();else if(state==='help')drawHelp();else if(state==='battle')drawBattle();else if(state==='win')drawWin();else drawPlay();
+  touchBar();
+  if(state==='deck'){/* Keep the paused frame behind the native dialog. */}
+  else if(state==='node')drawNode();else if(state==='spot')drawSpot();else if(state==='feepick')drawFee();else if(state==='title')drawTitle();else if(state==='profiles')drawProfiles();else if(state==='creator')drawCreator();else if(state==='shop')drawShop();else if(state==='pause')drawPause();else if(state==='online')drawOnline();else if(state==='lb')drawLb();else if(state==='code')drawCode();else if(state==='info')drawInfo();else if(state==='room')drawRoom();else if(state==='news')drawNews();else if(state==='quests')drawQuests();else if(state==='pets')drawPets();else if(state==='pick')drawPick();else if(state==='kit')drawKit();else if(state==='vote')drawVote();else if(state==='season')drawSeason();else if(state==='settings')drawSettings();else if(state==='guide')drawGuide();else if(state==='acad')drawAcad();else if(state==='lesson')drawLesson();else if(state==='help')drawHelp();else if(state==='battle')drawBattle();else if(state==='win')drawWin();else drawPlay();
   }catch(ed){loopErr(ed);try{ctx.globalAlpha=1;}catch(e3){}}
   perfAcc+=pnow()-pf0;perfN++;
   raf.call(window,loop);
 }
 (function(){try{vig=document.createElement('canvas');vig.width=240;vig.height=135;var g=vig.getContext('2d'),gr=g.createRadialGradient(120,67,55,120,67,142);gr.addColorStop(0,'rgba(10,5,30,0)');gr.addColorStop(1,'rgba(10,5,30,0.42)');g.fillStyle=gr;g.fillRect(0,0,240,135);}catch(e){vig=null;}})();
+/* ---------- Town screens. All content is plain text, including imported values. ---------- */
+var deck=document.getElementById('deck'),sheet=document.getElementById('sheet'),
+    dock=document.getElementById('dock'),notice=document.getElementById('notice'),
+    backFromDeck=null,dockKey='',captionUntil=0,scene=null;
+MENU.deck=1;
+L.en.news1='Quick play and an eight-beat warm-up with Sam';
+L.en.news2='Open Town for directions, the passport and studio';
+L.en.news3='Win a dance, build a stage and host Block Party';
+L.en.news4='Try family relay, field trips and the championship';
+L.en.news5='Find calm battles, captions and timing under Town';
+L.et.news1='Kiirmäng ja kaheksa löögiga soojendus Samiga';
+L.et.news2='Ava Linn, et leida kaart, pass ja stuudio';
+L.et.news3='Võida tants, ehita lava ja korralda Block Party';
+L.et.news4='Proovi perevõistlust, õpperetki ja suurvõistlust';
+L.et.news5='Menüüs Linn on rahulik tants, helitekstid ja ajastus';
+function say2(en,et){return LANG==='et'?et:en;}
+function el(parent,tag,label,style){
+  var e=document.createElement(tag);if(style)e.className=style;
+  if(label!==undefined)e.textContent=label;parent.appendChild(e);return e;
+}
+function btn(label,fn,style,parent){
+  var b=el(parent||sheet,'button',label,style);
+  if(!fn)b.disabled=true;else b.onclick=function(){if(b.parentNode)fn();};
+  return b;
+}
+function panelPage(name,body,back){
+  state='deck';hot=[];P.target=null;keys={};backFromDeck=back;
+  sheet.textContent='';deck.style.display='block';deck.scrollTop=0;dock.style.display='none';
+  sheet.style.fontSize=save&&save.set&&save.set.big?'20px':'16px';
+  el(sheet,'small','BLOCKTOWN   /   '+tr(D.nameK).toUpperCase());
+  el(sheet,'h1',name);if(body)el(sheet,'p',body);
+  if(saveFail||saveRO)el(sheet,'p',tr(saveNote||'saveFailMsg')).setAttribute('role','alert');
+  sheet.focus();
+}
+function closePage(){
+  deck.style.display='none';sheet.textContent='';backFromDeck=null;
+  dockKey='';keys={};hot=[];resume();
+}
+function backBtn(){btn('‹ '+tr('back'),backFromDeck);}
+function deckPress(key){
+  var buttons=sheet.querySelectorAll('button:not(:disabled)'),i,n=buttons.length;
+  if(key==='pause'||key==='break'){if(backFromDeck)backFromDeck();return;}
+  if(!n)return;
+  for(i=0;i<n&&buttons[i]!==document.activeElement;i++){}
+  if(key==='action'){buttons[i%n].click();return;}
+  if(i<n&&buttons[i].className==='cell'&&(key==='up'||key==='down')){
+    var next=i+(key==='up'?-5:5);
+    if(buttons[next]&&buttons[next].className==='cell'){buttons[next].focus();return;}
+  }
+  if(key==='left'||key==='up'||key==='right'||key==='down'){
+    i=i===n?0:(i+(key==='up'||key==='left'?n-1:1))%n;
+    buttons[i].focus();
+  }
+}
+function busy(){return !!(tour||visiting||race||tag||zone||hunt||delivery||scene);}
+function goPause(){closePage();press('pause');}
+function guide(){
+  panelPage(tr('howTo'),tr('missionP'),closePage);
+  btn(say2('Town','Linn'),town,'primary');btn(tr('helpPlay'),closePage);
+  btn('EN / ET',function(){setLang(LANG==='et'?'en':'et');guide();});
+  HELP_STEPS.forEach(function(k,i){el(sheet,'p',(i+1)+' · '+tr(k));});
+  el(sheet,'h2',tr('controls'));
+  HELP_KEYS.forEach(function(r){el(sheet,'div',tr(r[0])+'   ·   '+r[1].map(function(k){return k.length===1?k:tr(k);}).join(' / '),'record');});
+  HELP_TIPS.forEach(function(r){el(sheet,'h2',tr(r[0]));el(sheet,'p',tr(r[2]));});
+  backBtn();
+}
+function town(){
+  panelPage(say2('Around town','Linnas'),objective().txt,closePage);
+  btn(say2('City map','Linnakaart'),cityMap,'primary');
+  btn(say2('Passport','Pass'),passport);
+  if(!busy())btn(say2('Dance studio','Tantsustuudio'),function(){studio(DI);});
+  btn(say2('Comfort & sound','Mugavus ja heli'),comfort);
+  if(busy()){
+    el(sheet,'p',say2('Finish this activity or return from your visit to start another.','Lõpeta tegevus või naase külastuselt, et uut alustada.'));
+    if(scene)btn(say2('Cancel activity','Katkesta tegevus'),function(){scene=null;closePage();});
+  }else{
+    el(sheet,'p',say2('Play offline with your dancer or take turns with family.','Mängi oma tantsijaga või perega kordamööda.'));
+    btn('Block Party',party,'primary');
+    btn(say2('My home','Minu kodu'),home);
+    btn(say2('Family relay','Perevõistlus'),family);
+    btn(say2('Driving licence','Juhiluba'),licence);
+    btn(say2('Companion trails','Kaaslase rajad'),trails);
+    btn(say2('Field trips','Õpperetked'),lessons);
+    btn(say2('Grand Championship','Suurmeistrivõistlused'),championship);
+    btn(say2('Photo album','Fotoalbum'),album);
+    btn(say2('Move progress','Edusammude ülekanne'),transfer);
+  }
+  el(sheet,'p',say2('M opens this menu. Select the mini-map for directions.','M avab menüü. Teejuhiste jaoks vali väike kaart.'));
+  btn(tr('newsT'),function(){closePage();newsFrom='pause';state='news';menuT=Date.now();});backBtn();
+}
+function welcome(){
+  panelPage(say2('Meet Sideways Sam','Kohtu Sideways Samiga'),
+    say2('Follow the gold dots. Next to Sam, choose GO to dance. Tap to the beat or follow the arrows.','Järgi kuldseid täppe. Sami kõrval vali GO, et tantsida. Puuduta rütmis või järgi nooli.'),closePage);
+  btn(say2('Show the way','Näita teed'),function(){closePage();walkTo(npcs[0].x,npcs[0].y,40);},'primary');
+  btn(say2('Try 8 beats','Proovi 8 lööki'),function(){practice(CHARTS[0]);});
+  btn(say2('Style my dancer','Muuda tantsijat'),function(){closePage();cfrom='new';crow=0;state='creator';menuT=Date.now();});
+  btn(say2('Explore first','Avasta linna'),closePage);
+  el(sheet,'p',say2('Tap a place to walk. Stand beside a car and press GO to drive. BUILD places a block in the white square. Find Block Party under MENU → Town.','Kõndimiseks puuduta sihtkohta. Auto juures vajuta GO. EHITA asetab klotsi valgesse ruutu. Block Party leiad valikust MENÜÜ → Linn.'));
+}
+function quickLabel(){
+  return store.slots[store.cur]?say2('Continue · ','Jätka · ')+store.slots[store.cur].name:say2('Quick play','Kiirmäng');
+}
+function quick(){
+  var i;initAudio();menuT=0;if(store.slots[store.cur]){pickProfile(store.cur);return;}
+  for(i=0;i<3;i++)if(!store.slots[i]){
+    menuT=0;pickProfile(i);cDone();return;
+  }
+  press('action');
+}
+function comfort(){
+  var st=save.set,focus=document.activeElement,idx=focus&&focus.getAttribute('data-option');
+  panelPage(say2('Comfort & sound','Mugavus ja heli'),
+    say2('Choose a setting to cycle. Positive offset helps if your taps arrive late.','Väärtuse muutmiseks vali säte. Kui vajutad hilja, suurenda nihet.'),town);
+  function opt(id,label,opts,base){
+    var v=inti(st[id],0,opts.length-1,base);
+    btn(label+' · '+opts[v],function(){st[id]=(v+1)%opts.length;persist();comfort();},'wide').setAttribute('data-option',id);
+  }
+  var yn=[say2('Off','Väljas'),say2('On','Sees')],vol=['0%','25%','50%','75%','100%'];
+  opt('calm',say2('Calm battles','Rahulik tants'),yn,0);
+  opt('big',say2('Large town menus','Suured linnamenüüd'),yn,0);
+  opt('captions',say2('Sound captions','Helitiitrid'),yn,0);
+  opt('music',say2('Music','Muusika'),vol,4);
+  opt('effects',say2('Effects','Heliefektid'),vol,4);
+  opt('offset',say2('Timing','Ajastus'),['−120 ms','−80 ms','−40 ms','0 ms','+40 ms','+80 ms','+120 ms'],3);
+  opt('weather',say2('Sky','Taevas'),[say2('Clear','Selge'),say2('Dusk','Videvik'),say2('Rain','Vihm'),say2('Day cycle','Ööpäev')],0);
+  btn(say2('Reset timing','Lähtesta ajastus'),function(){st.offset=3;persist();comfort();});
+  btn(say2('Try timing','Proovi ajastust'),function(){practice(CHARTS[0]);});backBtn();
+  if(idx)sheet.querySelector('[data-option="'+idx+'"]').focus();
+}
+function studio(d){
+  panelPage(tr('fpTitle')+' · '+tr(DIST[d].nameK),say2('Practice any rival without rewards. Beat them in town to unlock Freeplay. Only lane scores enter the public rankings.','Harjuta auhinnata. Võida linnas, et avada vaba mäng. Edetabelisse lähevad ainult nooleklahvidega tulemused.'),town);
+  btn('‹ '+tr(DIST[(d+9)%10].nameK),function(){studio((d+9)%10);});
+  btn(tr(DIST[(d+1)%10].nameK)+' ›',function(){studio((d+1)%10);});
+  CHARTS.slice(d*4,d*4+4).forEach(function(n){
+    var best=(save.best||{})[n.id],tap=(save.tapBest||{})[n.id],row=el(sheet,'div',undefined,'record');
+    el(row,'strong',n.name+'   ·   '+(best?GRADES[gradeOf(best,n)]+' '+best:'—')+(tap?'   /   '+say2('Tap ','Puude ')+tap:''));
+    el(row,'br');
+    btn(save.done[n.id]?tr('lbPlay'):tr('lockedSong'),save.done[n.id]?function(){closePage();startBattle(n,'studio');}:null,'primary',row);
+    btn(say2('Practice','Harjuta'),function(){practice(n);},'',row);
+  });backBtn();
+}
+function practice(n){closePage();startBattle(n,'practice');}
+function pauseDance(){
+  var b=battle,pausedAt=clock(),elapsed=pausedAt-b.t0;
+  if(!b||b.over||b.mode==='room')return;
+  function again(){closePage();startBattle(b.n,b.mode,b.target);}
+  function carry(){
+    closePage();state='battle';setGain(0.7);
+    b.t0=Math.ceil((clock()-pausedAt+BEAT*3)/(BEAT*4))*BEAT*4+b.t0;
+    b.resumeAt=b.t0+elapsed;
+  }
+  panelPage(tr('paused'),b.n.name,carry);setGain(0.1);
+  btn(tr('resume'),carry,'primary');btn(say2('Restart','Alusta uuesti'),again);
+  btn(say2('Leave dance','Lahku tantsust'),function(){battle=null;closePage();});
+}
+function finishPractice(b){
+  battle=null;setGain(0.2);
+  panelPage(b.n.name,say2('Practice · hits ','Harjutus · tabamused ')+b.notes.filter(function(n){return n.hit===1;}).length+' / '+b.notes.length+
+    say2('   ·   Early ','   ·   Vara ')+(b.early||0)+say2('   ·   Late ','   ·   Hilja ')+(b.late||0),closePage);
+  btn(say2('Again','Uuesti'),function(){practice(b.n);},'primary');
+  if(b.samples&&b.samples.length>=4){
+    b.samples.sort(function(x,y){return x-y;});
+    var half=Math.floor(b.samples.length/2),median=(b.samples[half]+b.samples[Math.floor((b.samples.length-1)/2)])/2;
+    var shift=Math.max(-3,Math.min(3,Math.round(median/40)));
+    btn(say2('Apply timing · ','Rakenda ajastus · ')+(shift>0?'+':'')+(shift*40)+' ms',function(){
+      save.set.offset=shift+3;persist();comfort();
+    });
+  }
+  btn(say2('Timing settings','Ajastuse sätted'),comfort);btn(say2('Explore','Avasta'),closePage);
+}
+function soundCaption(kind){
+  if(!(save&&save.set&&save.set.captions)||kind==='hit'||kind==='miss')return;
+  notice.textContent=({coin:say2('Reward','Auhind'),block:say2('Block changed','Klots muutus'),win:say2('Success','Õnnestus')})[kind]||'';
+  captionUntil=Date.now()+1400;
+}
+function touchBar(){
+  notice.style.display=Date.now()<captionUntil&&state!=='deck'?'block':'none';
+  var portrait=innerWidth<innerHeight&&innerWidth<900,k=state+LANG+portrait+!!(battle&&battle.over);
+  if(k===dockKey)return;dockKey=k;dock.textContent='';dock.style.display='none';
+  if(!portrait||state==='deck')return;
+  function add(label,fn,cl){btn(label,fn,cl,dock);}
+  function key(label,code){add(label,function(){press(code);});}
+  dock.style.maxHeight=Math.max(100,innerHeight-cv.clientHeight)+'px';
+  if(state==='play'){
+    add(say2('Town','Linn'),town,'primary');add(say2('Map','Kaart'),cityMap);key(tr('btnMenu'),'pause');
+    el(dock,'br');key(tr('btnGo'),'action');key(tr('btnBuild'),'place');key(tr('btnBreak'),'break');key(say2('Block','Klots'),'type');
+    el(dock,'p',say2('Tap the city to walk. GO talks or enters a car.','Kõndimiseks puuduta linna. GO alustab vestlust või istutab autosse.'));
+  }else if(state==='battle'&&!battle.over){
+    key('←','left');key('↓','down');key('↑','up');key('→','right');el(dock,'br');
+    key(say2('Tap the beat','Puuduta rütmis'),'any');key(tr('btnMenu'),'pause');
+  }else if(state==='title'){
+    add(quickLabel(),quick,'primary');key(tr('whoPlays'),'action');key('EN / ET','lang');
+  }else{
+    key('←','left');key('↑','up');key('↓','down');key('→','right');el(dock,'br');
+    key(tr('btnGo'),'action');if(state!=='profiles')key(tr('back'),'break');
+    if(state==='pause')add(say2('Town','Linn'),town);
+  }
+  dock.style.display='block';
+}
+
+/* Local activity data contains only bounded numbers and small preset designs.
+   Optional fields keep old saves and older editions usable. */
+var colors=['#42335f','#fed34b','#43ebbd','#ff6390','#84a4ff','#e1b1ff','#fff9ec'];
+function pattern(v){return typeof v==='string'&&/^[0-6]{25}$/.test(v)?v:'0000000000000000000000000';}
+function cleanTown(data){
+  var o=obj(data),t={},i;
+  ['wins','round','lessons','licence','secrets','trails','cup','skin'].forEach(function(k){
+    t[k]=inti(o[k],0,65535,0);
+  });
+  t.round=inti(t.round,0,9,0);t.layout=pattern(o.layout);t.favourite=pattern(o.favourite);
+  t.posters=[];
+  if(isList(o.posters))o.posters.slice(-12).forEach(function(row){
+    if(isList(row)&&ival(row[0],0,39)&&ival(row[1],0,999999)&&ival(row[3],0,3))
+      t.posters.push([row[0],row[1],pattern(row[2]),row[3]]);
+  });
+  if(isObj(o.plan)&&ival(o.plan.guest,0,39)&&ival(o.plan.step,0,2)){
+    t.plan={guest:o.plan.guest,step:o.plan.step,layout:pattern(o.plan.layout)};
+  }
+  return t;
+}
+function TData(){if(!save.town)save.town=cleanTown(null);return save.town;}
+function crowns(){return DIST.filter(function(d){return save.done[d.bossId];}).length;}
+function locationButton(label,p,style){
+  btn(label,function(){closePage();if(P.car)exitCar();if(!P.car)walkTo(p.x,p.y,40);},style);
+}
+function cityMap(){
+  var o=objective(),m,g;
+  panelPage(tr(D.nameK)+' · '+say2('City map','Linnakaart'),say2('Gold marks your goal. Choose a stop or tap the map to walk.','Kuldne tähis näitab sihti. Vali peatus või puuduta kaarti, et kõndida.'),town);
+  m=el(sheet,'canvas');m.width=480;m.height=352;g=m.getContext('2d');g.imageSmoothingEnabled=false;
+  g.drawImage(mini,0,0,480,352);
+  function pin(p,color,label){
+    var x=p.x/4,y=p.y/4;
+    g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fillStyle=color;g.fill();g.lineWidth=2;g.strokeStyle='#19112e';g.stroke();
+    g.font='bold 12px sans-serif';g.textAlign='center';g.fillStyle='#19112e';g.fillText(label,x,y+4);
+  }
+  if(!o.none){pin(o,'#ffd43b','!');locationButton(o.txt,o,'primary');}
+  pin(P,'#fff','•');
+  m.onclick=function(e){var r=m.getBoundingClientRect();closePage();if(P.car)exitCar();if(!P.car)walkTo((e.clientX-r.left)*MW*T/r.width,(e.clientY-r.top)*MH*T/r.height);};
+  npcs.forEach(function(n,i){
+    if(tour&&n.type!=='ferry')return;
+    pin(n,Math.abs(n.x-o.x)+Math.abs(n.y-o.y)<1?'#ffd43b':'#6aebd8',i+1);
+    locationButton((i+1)+' · '+n.name,n);
+  });
+  if(!tour&&!visiting){
+    SPOTS.forEach(function(s){if(spotOn(s))locationButton(s.name||tr(s.t),spotPos(s));});
+    if(cars.length)locationButton(say2('Parked car','Pargitud auto'),cars[0]);
+    if(!busy())btn(say2('Hidden stamp','Peidetud tempel'),secretHunt);
+  }
+  backBtn();
+}
+function passport(){
+  var t=TData();
+  panelPage(say2('District passport','Linnaosade pass'),crowns()+' / 10  ·  '+say2('Crowns','Kroonid')+'    /    '+t.wins+' × Block Party',town);
+  DIST.forEach(function(d,i){
+    var row=el(sheet,'div',undefined,'record'),missing=[];
+    el(row,'strong',(save.done[d.bossId]?'★ ':distOpen(i)?'○ ':'– ')+tr(d.nameK)+((t.secrets&(1<<i))?'  ✦':''));
+    d.items.forEach(function(k){if(!save.items[k])missing.push(tr('i_'+k));});
+    el(row,'div',missing.length?say2('Missing · ','Puudu · ')+missing.join(', '):say2('Complete','Valmis'));
+    el(row,'div',CHARTS.slice(i*4,i*4+4).map(function(n){
+      var v=(save.best||{})[n.id];return n.name+' '+(v?GRADES[gradeOf(v,n)]:'–');
+    }).join('   /   '));
+    if(i===DI)btn(say2('Map','Kaart'),cityMap,'',row);
+    else if(!busy()&&distOpen(i))btn(say2('Take ferry','Sõida praamiga'),function(){closePage();travel(i);},'',row);
+  });
+  el(sheet,'p',say2('Achievements','Saavutused')+' · '+[
+    [t.wins,'DJ'],[t.licence,say2('Driver','Autojuht')],[t.cup,say2('Champion','Meister')],
+    [t.lessons===63,say2('Scholar','Õppur')],[t.secrets===1023,say2('Explorer','Avastaja')]
+  ].map(function(a){return (a[0]?'★ ':'○ ')+a[1];}).join('    '));backBtn();
+}
+function sceneGoal(){
+  var p=scene.stops[scene.i];
+  return {x:p.x,y:p.y,txt:scene.label+' · '+(scene.i+1)+' / '+scene.stops.length};
+}
+function sceneHint(){
+  if(scene.kind==='drive'&&P.car&&scene.i===2)return say2('Slow down and park in the ring','Aeglusta ja pargi ringi');
+  if(P.car)return tr('prHop');
+  if(nearCar())return tr('prCar');
+  return say2('Walk to marker','Kõnni tähiseni');
+}
+function sceneAction(){
+  if(P.car){exitCar();return true;}
+  var c=nearCar();
+  if(c){P.car=c;P.target=null;toast(tr('vroom'),2);}
+  else if(scene.kind!=='drive'){var p=sceneGoal();walkTo(p.x,p.y,34);}
+  else toast(say2('Find a parked car first','Leia esmalt auto'));
+  return true;
+}
+function beginRoute(kind,stops,label){
+  closePage();scene={kind:kind,stops:stops,label:label,i:0,t:0};
+  var p=stops[0];if(!P.car&&kind!=='drive')walkTo(p.x,p.y,34);
+  toast(kind==='drive'?say2('Drive through the gold rings','Sõida läbi kuldsete ringide'):label);
+}
+function sceneTick(dt){
+  var p=sceneGoal(),s=scene,t=TData();
+  s.t+=dt;
+  if(s.kind==='drive'&&!P.car)return;
+  if((P.x-p.x)*(P.x-p.x)+(P.y-p.y)*(P.y-p.y)>42*42)return;
+  if(s.kind==='drive'&&s.i===2&&Math.abs(P.car.vx)+Math.abs(P.car.vy)>30)return;
+  P.target=null;sfx('coin');s.i++;
+  if(s.kind==='show')t.plan.step=s.i;
+  if(s.i<s.stops.length){
+    persist();toast(P.car?say2('Follow the gold marker','Järgi kuldset tähist'):say2('Next stop · GO for directions','Järgmine peatus · vajuta GO'));return;
+  }
+  scene=null;
+  if(s.kind==='show'){persist();stageReady();return;}
+  if(s.kind==='drive')t.licence=1;
+  if(s.kind==='secret')t.secrets|=1<<DI;
+  if(s.kind==='trail'){trailPuzzle(save.pet);return;}
+  persist();
+  panelPage(s.label,say2('Complete!','Valmis!')+'  '+Math.ceil(s.t)+' s  ·  '+tr(D.nameK),closePage);
+  btn(say2('Passport','Pass'),passport);btn(tr('resume'),closePage,'primary');
+}
+function drawExtras(){
+  var k=save.set.weather,i,x,y;
+  if(k===1||k===3){ctx.fillStyle='rgba(57,21,111,'+(k===1?0.31:0.18+0.16*Math.sin(clock()/24))+')';ctx.fillRect(0,0,W,H);}
+  if(k===2&&QFX&&!save.set.calm){ctx.strokeStyle='#c9e8ff';ctx.globalAlpha=0.65;ctx.beginPath();
+    for(i=0;i<42;i++){x=(i*167)%W;y=(frame*5+i*91)%H;ctx.moveTo(x,y);ctx.lineTo(x-3,y+11);}ctx.stroke();ctx.globalAlpha=1;}
+  if(scene){
+    var o=sceneGoal();x=o.x-cam.rx;y=o.y-cam.ry;
+    ctx.strokeStyle='#ffd43b';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,35,0,Math.PI*2);ctx.stroke();
+    text('★',x,y+8,26,'#fff','center');
+    if(scene.kind==='show'&&scene.i>0&&!P.car){
+      x=P.x-cam.rx+24;y=P.y-cam.ry;
+      ctx.fillStyle='#241b35';ctx.fillRect(x-4,y+2,30,4);ctx.fillRect(x-10,y-4,9,3);
+      ctx.beginPath();ctx.arc(x+2,y+7,4,0,6.283);ctx.arc(x+20,y+7,4,0,6.283);ctx.fill();
+      card(x,y-20,22,23,4,'#1b1033','#ffd43b');
+      ctx.fillStyle='#ffd43b';ctx.beginPath();ctx.arc(x+11,y-8,6,0,6.283);ctx.fill();
+    }
+  }
+}
+
+/* ---------- A private five-by-five plot. No edits to city blocks or visitor data. ---------- */
+var presets=['1010102220033300222010101','3030330303030303030330303','0020002220222220222000200'];
+function poster(row,title){
+  var m=el(sheet,'canvas'),g=m.getContext('2d'),i,x,y;
+  m.width=640;m.height=256;m.setAttribute('role','img');m.setAttribute('aria-label',title+' · '+CHARTS[row[0]].name+' · '+row[1]);
+  var grad=g.createLinearGradient(0,0,640,240);
+  grad.addColorStop(0,'#382474');grad.addColorStop(1,'#0e122f');g.fillStyle=grad;g.fillRect(0,0,640,256);
+  for(i=0;i<25;i++){
+    x=24+(i%5)*42;y=24+Math.floor(i/5)*42;g.fillStyle=colors[+row[2][i]];g.fillRect(x,y,38,38);
+  }
+  g.font='bold 15px sans-serif';g.fillStyle='#78f5d4';g.fillText('B L O C K T O W N     /     '+('0'+(row[0]+1)).slice(-2),258,54);
+  g.fillStyle='#fff';g.font='bold 33px sans-serif';g.fillText(title,258,108,360);
+  g.font='bold 22px sans-serif';g.fillStyle='#ffcf49';g.fillText(CHARTS[row[0]].name,258,153);
+  g.fillStyle='#fff';g.font='18px sans-serif';g.fillText(tr('scoreIs',row[1]),258,206);
+  return m;
+}
+function home(){
+  var t=TData(),pieces=Object.keys(save.items).filter(function(k){return save.items[k]&&ICOL[k];});
+  panelPage(say2('My home','Minu kodu'),say2('Your floor, lights and trophy shelf','Sinu põrand, tuled ja trofeeriiul'),town);
+  var m=el(sheet,'canvas'),g=m.getContext('2d'),i,x,y;
+  m.width=640;m.height=300;
+  g.fillStyle=['#313373','#804659','#155569'][t.skin%3];g.fillRect(0,0,640,300);
+  g.fillStyle='#120e2c';g.fillRect(0,184,640,116);
+  for(i=0;i<25;i++){
+    y=Math.floor(i/5);x=52+9*y;
+    g.fillStyle=colors[+t.layout[i]];g.fillRect(320+(i%5-2.5)*x,190+y*22,x-3,19);
+  }
+  g.fillStyle='#82efbe';g.font='bold 22px sans-serif';
+  for(i=1;i<=6;i++)if(t.trails&(1<<i))g.fillText(i===3?'✿':'◆',470+(i-1)*23,54);
+  g.fillStyle='#ffca64';g.fillRect(54,128,532,8);
+  for(i=0;i<10;i++){g.fillStyle=save.done[DIST[i].bossId]?'#ffcd58':'#221737';g.font='bold 36px sans-serif';g.fillText('★',62+i*53,122);}
+  g.fillStyle='#fff';g.font='bold 24px sans-serif';g.fillText(save.name+'   /   '+crowns()+' ★   ·   '+t.wins+' × Block Party',55,54);
+  for(i=0;i<pieces.length;i++){g.fillStyle=ICOL[pieces[i]];g.fillRect(50+i*11,151,9,15);}
+  el(sheet,'p',pieces.map(function(k){return tr('i_'+k);}).join(' · ')||say2('Collect your first trophy by dancing with Sam.','Esimese trofee saad Samiga tantsides.'));
+  btn(say2('Workshop','Töötuba'),function(){workshop(false);},'primary');
+  btn(say2('Paint walls','Värvi seinad'),function(){t.skin=(t.skin+1)%3;persist();home();});
+  btn(say2('Photo album','Fotoalbum'),album);backBtn();
+}
+function workshop(show){
+  var t=TData(),layout=t.layout,history=[],buttons=[],max=Math.min(6,3+t.wins),i,grid,info;
+  panelPage(say2('Light workshop','Valgustöötuba'),say2('Tap a tile to cycle its colour. Finish shows to unlock more lights.','Värvi muutmiseks puuduta ruutu. Uusi tulesid saad esinemiste eest.'),show?party:home);
+  function paint(value){
+    if(value!==layout){history.push(layout);if(history.length>50)history.shift();layout=value;}
+    var used=0;
+    buttons.forEach(function(b,j){
+      var v=+layout[j];b.style.background=colors[v];b.style.color=v?'#140e29':'#fff';b.textContent=v?'✦':'·';
+      b.setAttribute('aria-label',say2('Tile ','Ruut ')+(j+1)+' · '+v);if(v)used++;
+    });
+    info.textContent=used+' / 25   ·   '+max+say2(' colours',' värvi');
+  }
+  presets.forEach(function(p,j){btn(say2('Plan ','Plaan ')+(j+1),function(){paint(p);});});
+  grid=el(sheet,'div',undefined,'grid');
+  function addTile(j){buttons.push(btn('',function(){paint(layout.slice(0,j)+((+layout[j]+1)%(max+1))+layout.slice(j+1));},'cell',grid));}
+  for(i=0;i<25;i++)addTile(i);
+  info=el(sheet,'p','');paint(layout);
+  btn(say2('Undo','Võta tagasi'),function(){if(history.length){layout=history.pop();paint(layout);}});
+  btn(say2('Favourite','Lemmik'),function(){t.favourite=layout;persist();info.textContent=say2('Favourite saved','Lemmik salvestatud');});
+  btn(say2('Load favourite','Ava lemmik'),function(){paint(t.favourite);});
+  btn(say2('Clear','Tühjenda'),function(){paint(pattern(''));});el(sheet,'br');
+  btn(show?say2('Invite a rival','Kutsu rivaal'):say2('Save floor','Salvesta põrand'),function(){
+    if(show&&!/[1-6]/.test(layout)){info.textContent=say2('Light one tile first.','Süüta esmalt üks tuli.');return;}
+    t.layout=layout;persist();if(show)invite();else home();
+  },'primary');backBtn();
+}
+function party(){
+  var t=TData();
+  panelPage('Block Party',say2('Build your stage, invite a rival and bring the speakers from Pizza Pat to DJ Zone. Drive or use the handcart.','Ehita lava, kutsu rivaal ja vii kõlarid Pizza Pati juurest DJ Zone’i juurde. Sõida või kasuta käsikäru.'),town);
+  if(t.plan){
+    btn(say2('Continue with ','Jätka koos mängijaga ')+CHARTS[t.plan.guest].name,loadShow,'primary');
+    btn(say2('Cancel booking','Tühista kutse'),function(){delete t.plan;persist();party();});
+  }else if(!CHARTS.some(function(n){return save.done[n.id];})){
+    el(sheet,'p',say2('Beat a rival first to invite them.','Enne kutsumist võida vähemalt üks rivaal.'));
+    btn(say2('Meet Sam','Kohtu Samiga'),function(){closePage();if(DI!==0)travel(0);walkTo(npcs[0].x,npcs[0].y,40);},'primary');
+  }else btn(say2('Build the stage','Ehita lava'),function(){workshop(true);},'primary');
+  btn(say2('Posters','Plakatid'),album);backBtn();
+}
+function invite(){
+  panelPage(say2('Choose a guest','Vali külaline'),say2('Your show takes place in Downtown.','Esinemine toimub kesklinnas.'),party);
+  CHARTS.forEach(function(n,i){if(save.done[n.id])btn(n.name,function(){
+    var t=TData();t.plan={layout:t.layout,guest:i,step:0};persist();loadShow();
+  });});backBtn();
+}
+function loadShow(){
+  var plan=TData().plan;
+  if(!plan||!save.done[CHARTS[plan.guest].id]){delete TData().plan;party();return;}
+  if(DI!==0)travel(0);
+  if(plan.step===2){stageReady();return;}
+  var stops=[npcOf('job'),npcOf('event')];
+  beginRoute('show',stops,say2('Speakers · Pat → DJ Zone','Kõlarid · Pat → DJ Zone'));
+  scene.i=plan.step;
+  if(scene.i&&!P.car)walkTo(stops[1].x,stops[1].y,34);
+}
+function stageReady(){
+  var plan=TData().plan;
+  panelPage('Block Party',say2('Speakers ready. Hit at least half the arrows to earn a poster.','Kõlarid on kohal. Plakati saamiseks taba vähemalt pooled nooled.'),party);
+  poster([plan.guest,0,plan.layout,1],say2('Live tonight','Täna laval'));
+  btn(say2('Start show','Alusta kontserti'),function(){closePage();startBattle(CHARTS[plan.guest],'festival');},'primary');backBtn();
+}
+function drawStage(b,bp){
+  var t=TData(),layout=b.mode==='festival'&&t.plan?t.plan.layout:t.layout,i,j,x,y;
+  if(!/[1-6]/.test(layout))layout=presets[0];
+  ctx.save();
+  for(j=0;j<2;j++)for(i=0;i<25;i++){
+    x=25+j*640+i%5*55;y=130+Math.floor(i/5)*54;
+    ctx.fillStyle=colors[+layout[i]];ctx.globalAlpha=save.set.calm?0.48:0.23+Math.min(b.combo,12)*0.024+(1-bp)*0.20;
+    rr(x,y,50,48,8);ctx.fill();
+  }
+  ctx.restore();
+  text(b.mode==='family'?b.guest.name:b.mode==='champ'?say2('Finals','Finaal'):'Block Party',160,105,24,'#ffcf49','center');
+}
+var team=null;
+function family(){
+  var players=store.slots.filter(function(s){return !!s;});
+  panelPage(say2('Family relay','Perevõistlus'),say2('Two or three local dancers take turns. Each plays eight arrows. Your shared poster stays with the host.','Kaks või kolm mängijat tantsivad kordamööda. Igaühele kaheksa noolt. Ühine plakat jääb korraldajale.'),town);
+  if(players.length<2)btn(say2('Add another player','Lisa mängija'),function(){closePage();pauseAct(9);});
+  else btn(players.map(function(s){return s.name;}).join(' + '),function(){team={players:players,i:0,score:0};passPad();},'primary');
+  backBtn();
+}
+function passPad(){
+  var guest=team.players[team.i];
+  panelPage(guest.name+' · '+(team.i+1)+' / '+team.players.length,say2('Pass the controller. Team score ','Anna pult edasi. Tiimi tulemus ')+team.score,family);
+  btn(say2('Ready','Valmis'),function(){closePage();startBattle(CHARTS[0],'family');},'primary');backBtn();
+}
+function championship(){
+  var t=TData(),n=CHARTS[t.round*4+3];
+  panelPage(say2('Grand Championship','Suurmeistrivõistlused'),say2('Win all ten crowns, then face each boss in order. Progress saves between rounds.','Kogu kümme krooni ja võistle siis kõigi meistritega järjest. Iga voor salvestatakse.')+'  '+crowns()+' / 10',town);
+  if(crowns()===10)btn((t.round+1)+' / 10 · '+n.name,function(){closePage();startBattle(n,'champ');},'primary');
+  else btn(say2('Passport','Pass'),passport);backBtn();
+}
+function printPoster(index,score,layout,kind){
+  var t=TData();t.posters.unshift([index,score,layout,kind]);t.posters=t.posters.slice(0,12);persist();
+}
+function finishShow(b){
+  var t=TData(),index=CHARTS.map(function(n){return n.id;}).indexOf(b.n.id),label,after;
+  battle=null;setGain(0.2);
+  if(b.mode==='family'){
+    team.score+=b.score;team.i++;if(team.i<team.players.length){passPad();return;}
+    printPoster(0,team.score,t.layout,2);label=say2('Team score ','Tiimi tulemus ')+team.score;after=family;team=null;
+  }else if(b.mode==='champ'){
+    if(b.meter<0.5){label=tr('soClose');after=championship;}
+    else if(++t.round===10){
+      t.round=0;t.cup++;label=say2('Champion of all ten districts!','Kõigi kümne linnaosa meister!');
+      printPoster(index,b.score,t.layout,3);after=championship;confetti();
+    }else{label=tr('youWin')+' · '+t.round+' / 10';after=championship;}
+    persist();
+  }else{
+    var hits=b.notes.filter(function(n){return n.hit===1;}).length;
+    if(hits*2<b.notes.length){label=tr('soClose');after=stageReady;}
+    else{
+      var design=t.plan.layout;delete t.plan;t.wins++;printPoster(index,b.score,design,1);
+      label=t.wins<=3?say2('New stage colour unlocked!','Uus lavavärv avatud!'):say2('New poster!','Uus plakat!');
+      after=party;
+    }
+  }
+  panelPage(label,tr('scoreIs',b.score),town);
+  if(label!==tr('soClose')&&(b.mode!=='champ'||t.round===0)&&t.posters.length)poster(t.posters[0],posterTitle(t.posters[0]));
+  if(b.mode==='champ'&&b.meter>=0.5&&t.round===0){
+    var ribbon=el(sheet,'canvas'),prior=ctx;
+    ribbon.width=850;ribbon.height=132;
+    ribbon.setAttribute('aria-label',DIST.map(function(d,j){return CHARTS[j*4+3].name;}).join(', '));
+    ribbon.setAttribute('role','img');
+    try{
+      ctx=ribbon.getContext('2d');
+      DIST.forEach(function(d,j){
+        var boss=CHARTS[j*4+3];guy(43+j*85,121,5,boss.look,boss.items||{},j%2?'left':'right',0.15);
+      });
+    }finally{ctx=prior;}
+  }
+  btn(say2('Continue','Jätka'),after,'primary');btn(say2('Album','Album'),album);backBtn();
+}
+function posterTitle(r){return ['Blocktown','Block Party',say2('Family relay','Perevõistlus'),say2('Champion','Meister')][r[3]];}
+function cityPhoto(){
+  var before=photo,when=photoT;
+  try{
+    photo=true;photoT=0;ctx.setTransform(K,0,0,K,0,0);drawPlay();
+    download(cv.toDataURL('image/png'),'blocktown-'+(DI+1)+'.png');
+  }finally{photo=before;photoT=when;}
+}
+function album(){
+  var t=TData();
+  panelPage(say2('Photo album','Fotoalbum'),say2('The last 12 posters stay on this device. Choose a poster to save a PNG.','Seadmesse jäävad 12 viimast plakatit. Plakati saad salvestada PNG-failina.'),town);
+  btn(say2('Save city view · PNG','Salvesta linnavaade · PNG'),cityPhoto,'primary');
+  btn(say2('Frame my home','Lisa kodu plakat'),function(){printPoster(DI*4,ratingOf(save),t.layout,0);album();});backBtn();
+  t.posters.forEach(function(r,i){
+    var m=poster(r,posterTitle(r));
+    btn(say2('Save poster ','Salvesta plakat ')+(i+1),function(){download(m.toDataURL('image/png'),'blocktown-'+(i+1)+'.png');});
+  });
+}
+
+/* ---------- Small city activities and optional applied lessons ---------- */
+function licence(){
+  var t=TData();
+  panelPage(say2('Driving licence','Juhiluba'),say2('Downtown · Drive through three gates. Slow to park inside the last ring. Earn a gold racing stripe.','Kesklinn · Läbi autoga kolm väravat. Peatu viimases ringis. Auhinnaks on kuldne võidusõidutriip.'),town);
+  if(t.licence)el(sheet,'p',say2('★ Licensed driver','★ Juhiluba olemas'));
+  btn(say2('Start driving','Alusta sõitu'),function(){
+    if(DI!==0)travel(0);
+    if(!P.car){P.car=cars[0];P.x=P.car.x;P.y=P.car.y;}
+    beginRoute('drive',[tpos(24,22),tpos(24,13),tpos(34,13)],say2('Road test','Sõidueksam'));
+  },'primary');backBtn();
+}
+function trails(){
+  panelPage(say2('Companion trails','Kaaslase rajad'),say2('Choose an earned companion to follow a two-stop trail in town. Earn companions at the wardrobe.','Vali kaaslane ja läbi kahe peatusega rada. Kaaslaste tingimused leiad garderoobist.'),town);
+  PETS.slice(1).forEach(function(p,i){
+    var id=i+1,owned=save.pets&&save.pets[id];
+    btn(((TData().trails&(1<<id))?'★ ':'')+p.n+' · '+(owned?say2('Start','Alusta'):tr(p.k,p.goal||'')),owned?function(){
+      save.pet=id;persist();beginRoute('trail',[npcs[id%npcs.length],npcs[(id+3)%npcs.length]],p.n);
+    }:null,'wide');
+  });backBtn();
+}
+function trailPuzzle(id){
+  var sprouts=id===3,goal=2+id,placed=0,t=TData(),nodes=[],i;
+  panelPage(PETS[id].n+' · '+(sprouts?say2('Rooftop garden','Katuseaed'):say2('Build a bridge','Ehita sild')),
+    (sprouts?say2('Plant the roof. Leave one empty tile between plants.','Istuta katusele taimed. Jäta taimede vahele üks tühi ruut.'):
+    say2('Place the planks from left to right. Skip the blue pools.','Aseta lauad vasakult paremale. Jäta sinised lombid vahele.')),trails);
+  var row=el(sheet,'div'),msg=el(sheet,'p','');
+  function tile(j){
+    var b=btn(j%2?(sprouts?'·':'≈'):'○',function(){
+      if(j!==placed*2){msg.textContent=say2('Find the first empty circle.','Leia esimene tühi ring.');return;}
+      placed++;b.textContent=sprouts?'✿':'▰';b.style.background='#6de7c1';b.style.color='#140e29';
+      msg.textContent=placed+' / '+goal;
+      if(placed===goal){
+        t.trails|=1<<id;persist();sfx('win');
+        msg.textContent=say2('★ Complete! Find your decoration at home.','★ Valmis! Kaunistus ootab sind kodus.');
+        btn(say2('My home','Minu kodu'),home,'primary').focus();
+      }else nodes[j+2].focus();
+      b.disabled=true;
+    },'',row);
+    b.style.minWidth='44px';b.style.padding='0';if(j%2)b.disabled=true;
+    b.setAttribute('aria-label',say2('Tile ','Ruut ')+(j+1));nodes.push(b);
+  }
+  for(i=0;i<goal*2-1;i++)tile(i);
+  backBtn();
+}
+function secretHunt(){
+  if(busy()){town();return;}
+  var t=TData(),n=npcs[(DI*3+1)%npcs.length];
+  panelPage(say2('Hidden stamp','Peidetud tempel'),tr(D.nameK)+' · '+say2('Find the stamp near ','Leia tempel tegelase juurest ')+n.name,town);
+  if(t.secrets&(1<<DI))el(sheet,'p',say2('Already collected','Juba kogutud'));
+  btn(say2('Search','Otsi'),function(){beginRoute('secret',[n],say2('Hidden stamp','Peidetud tempel'));},'primary');backBtn();
+}
+function trips(){
+  var z=say2;
+  return [
+    [z('Scarcity','Nappus'),z('You have 5 blocks. The stage takes 4. Can you add two towers costing 1 each?','Sul on 5 klotsi. Lava vajab 4. Kas saad lisada kaks ühe klotsi kõrgust torni?'),
+      [z('Yes','Jah'),z('Only one','Ainult ühe')],1,z('4 + 2 needs 6 blocks. A smaller stage would leave enough for both.','4 + 2 nõuab 6 klotsi. Väiksema lavaga saaksid mõlemad tornid.')],
+    [z('Opportunity cost','Valiku hind'),z('You spend your last 8 coins on a light. What did you give up?','Kulutad viimased 8 münti lambile. Millest loobusid?'),
+      [z('A cape you could afford','Keebist, mida said osta'),z('All future coins','Kõigist tulevastest müntidest')],0,z('The best alternative you passed up is the opportunity cost.','Valiku hind on parim võimalus, millest loobusid.')],
+    [z('Fees','Tasud'),z('A parcel pays 10 coins. You pay 2 for extra time. What is left?','Paki tasu on 10 münti. Maksad lisaaja eest 2. Kui palju jääb alles?'),
+      ['12','8'],1,z('A fee reduces the reward. Extra time may still help you finish.','Tasu vähendab tulu. Lisaaeg võib aidata sul ülesande lõpetada.')],
+    [z('Save for later','Säästmine'),z('A pet room costs 30 coins. You have 12 and save 6 each day. How many more days?','Lemmiku tuba maksab 30 münti. Sul on 12 ja säästad iga päev 6. Mitu päeva veel?'),
+      ['3','5'],0,z('Three deposits fill the 18-coin gap.','Puuduvad 18 münti kogunevad kolme päevaga.')],
+    [z('Spot a trick','Märka pettust'),z('Cody offers a prize for your secret words. What do you do?','Cody pakub salasõnade eest auhinda. Mida teed?'),
+      [z('Give one word','Annan ühe sõna'),z('Refuse and tell an adult','Keeldun ja räägin täiskasvanule')],1,z('Keep every word private. A promised reward can be bait.','Hoia kõik sõnad saladuses. Lubatud auhind võib olla peibutis.')],
+    [z('Cooperation','Koostöö'),z('Sam has 4 lamps. Tina has 3. You need 7. Which plan works?','Samil on 4 lampi, Tinal 3. Vaja on 7. Milline plaan töötab?'),
+      [z('Pool the lamps','Ühendame lambid'),z('Use only Sam’s','Kasutame vaid Sami omi')],0,z('Agree on roles first. Working together covers the whole stage.','Jaga enne ülesanded. Koos saab kogu lava valgustada.')]
+  ];
+}
+function lessons(){
+  var t=TData();
+  panelPage(say2('Field trips','Õpperetked'),say2('Fictional coins only. Try the questions and plan a show without spending your coins.','Ainult mängumündid. Vasta küsimustele ja koosta eelarve oma münte kulutamata.'),town);
+  btn(say2('Festival budget','Peo eelarve'),function(){budget(0,0,0);},'primary');
+  trips().forEach(function(row,i){btn(((t.lessons&(1<<i))?'★ ':'○ ')+row[0],function(){question(i);},'wide');});
+  btn('Block Academy',function(){closePage();openAcad();});backBtn();
+}
+function question(i){
+  var q=trips()[i],t=TData();
+  panelPage(q[0],q[1],lessons);
+  q[2].forEach(function(a,j){btn(a,function(){
+    var ok=j===q[3];if(ok){t.lessons|=1<<i;persist();}
+    panelPage(ok?say2('Correct','Õige'):say2('Try again','Proovi uuesti'),q[4],lessons);
+    if(!ok)btn(q[0],function(){question(i);},'primary');
+    else{
+      btn(say2('Next stop','Järgmine peatus'),function(){question((i+1)%6);},'primary');
+      if(i===2)locationButton(say2('Try a delivery','Proovi tarnet'),npcOf('job'));
+      if(i===4&&DI===0&&spotOn(SPOTS[5]))locationButton('Copycat Cody',spotPos(SPOTS[5]));
+      if(i===5)btn('Block Party',party);
+    }
+    backBtn();
+  });});backBtn();
+}
+function budget(lamps,sound,rides){
+  var left=20-lamps*3-sound*6-rides*2,ok=lamps>=2&&sound&&rides&&left>=4;
+  panelPage(say2('Festival budget','Peo eelarve'),say2('Start with 20. Buy at least 2 lights, speakers and a ride. Keep 4 coins in reserve.','Alusta 20 mündiga. Osta vähemalt 2 lampi, kõlarid ja sõit. Jäta varuks 4 münti.'),lessons);
+  el(sheet,'h2',say2('Coins left · ','Jääk · ')+left);
+  btn(say2('Lights','Tuled')+' × '+lamps+' (3)',left>=3?function(){budget(lamps+1,sound,rides);}:null);
+  btn(say2('Speakers','Kõlarid')+' × '+sound+' (6)',!sound&&left>=6?function(){budget(lamps,1,rides);}:null);
+  btn(say2('Ride','Sõit')+' × '+rides+' (2)',!rides&&left>=2?function(){budget(lamps,sound,1);}:null);
+  if(ok){el(sheet,'p',say2('Ready! The spare coins cover surprises.','Valmis! Varu katab ootamatud kulud.'));btn('Block Party',party,'primary');}
+  else if(left<4)el(sheet,'p',say2('Over budget. Try fewer lights.','Eelarve lõhki. Proovi vähem lampe.'));
+  btn(say2('Reset','Alusta uuesti'),function(){budget(0,0,0);});backBtn();
+}
+
+/* Export only shared game progress. Never serialize a whole player, network keys,
+   permissions, the device chest, arbitrary names or public scores. */
+function download(url,name){
+  var link=el(document.body,'a');link.download=name;link.href=url;link.click();document.body.removeChild(link);
+}
+function portable(s){
+  var out={format:'btg-trip-1',ni:s.ni,look:{},coins:s.coins,blocks:s.blocks,d:s.d||0,
+    done:[],items:[],courses:[],town:cleanTown(s.town)};
+  ['skin','hair','hairc','shirt','pants'].forEach(function(k){out.look[k]=s.look[k];});
+  CHARTS.forEach(function(n){if(s.done[n.id])out.done.push(n.id);});
+  DIST.forEach(function(d){d.items.forEach(function(k){if(s.items[k])out.items.push(k);});});
+  COURSES.forEach(function(c){var bits=0;for(var i=0;i<7;i++)if((s[c.key]||[])[i])bits|=1<<i;out.courses.push(bits);});
+  return out;
+}
+function readTrip(raw){
+  var v=JSON.parse(raw),s=newSlot(),sizes={skin:6,hair:4,hairc:6,shirt:8,pants:6},k;
+  if(!isObj(v)||v.format!=='btg-trip-1'||!ival(v.ni,0,NAMES.length-1)||!isObj(v.look)||
+     !ival(v.coins,0,21000000)||!ival(v.blocks,0,21000000)||!ival(v.d,0,9)||
+     !isList(v.done)||!isList(v.items)||!isList(v.courses)||v.courses.length!==6)throw Error('format');
+  for(k in sizes){if(!ival(v.look[k],0,sizes[k]-1))throw Error('look');s.look[k]=v.look[k];}
+  s.ni=v.ni;s.name=NAMES[v.ni];s.coins=v.coins;s.blocks=v.blocks;s.seenHelp=1;s.online=false;
+  s.town=cleanTown(v.town);
+  CHARTS.forEach(function(n){if(v.done.indexOf(n.id)>=0)s.done[n.id]=1;});
+  DIST.forEach(function(d){d.items.forEach(function(id){if(v.items.indexOf(id)>=0)s.items[id]=1;});});
+  if(Object.keys(s.done).length!==v.done.length||Object.keys(s.items).length!==v.items.length)throw Error('content');
+  s.d=v.d&&s.done[DIST[v.d-1].bossId]?v.d:0;
+  COURSES.forEach(function(c,i){
+    var bits=v.courses[i];if(!ival(bits,0,127))throw Error('lesson');
+    s[c.key]=[];for(var j=0;j<7;j++)s[c.key].push((bits>>j)&1);
+    if(bits===127)s.owned[['hoodie','gown','medal','sash','laurel','starcape'][i]]=1;
+  });
+  return s;
+}
+function transfer(){
+  var slot=store.slots.indexOf(null),bad=say2('Cannot read this travel file.','Reisifaili lugemine ebaõnnestus.');
+  panelPage(say2('Move progress','Edusammude ülekanne'),
+    say2('Copy your dancer, story prizes, coins, blocks and Academy progress. Both games keep separate saves. 2D also carries your home and posters. City builds, rankings and online identity stay here.',
+    'Kopeeri tantsija, loo auhinnad, mündid, klotsid ja akadeemia tulemused. Mängud salvestavad eraldi. 2D kopeerib ka kodu ja plakatid. Linna ehitised, edetabel ja võrguandmed jäävad siia.'),town);
+  btn(say2('Export travel file','Salvesta reisifail'),function(){
+    download('data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(portable(save))),'blocktown-trip.json');
+  },'primary');
+  if(slot<0||saveRO)el(sheet,'p',say2('Import needs a writable empty player slot.','Importimiseks on vaja vaba salvestuskohta.'));
+  else{
+    var input=el(sheet,'input');input.type='file';input.accept='.json';input.style.display='none';
+    var msg=el(sheet,'p','');
+    btn(say2('Choose travel file','Vali reisifail'),function(){input.click();});
+    input.onchange=function(){
+      var file=input.files[0];if(!file)return;if(file.size>65536){msg.textContent=bad;return;}
+      var reader=new FileReader();
+      reader.onerror=function(){msg.textContent=bad;};
+      reader.onload=function(){
+        if(!sheet.contains(input))return;
+        try{
+          var copy=readTrip(reader.result);
+          panelPage(copy.name+' · '+tr('coinsN',copy.coins),tr(DIST[copy.d].nameK)+' · '+say2('New offline player in slot ','Uus võrguühenduseta mängija kohal ')+(slot+1),transfer);
+          btn(say2('Import copy','Impordi koopia'),function(){
+            var current=readStore();
+            if(current.ok!==1||current.v.slots[slot]||store.slots[slot]){transfer();return;}
+            dirty[slot]=true;store.slots[slot]=copy;
+            if(!persist()){store.slots[slot]=null;dirty[slot]=false;el(sheet,'p',tr('saveFailMsg'));return;}
+            dirty[slot]=false;closePage();pauseAct(9);
+          },'primary');backBtn();
+        }catch(e){msg.textContent=bad;}
+      };
+      reader.readAsText(file);
+    };
+  }
+  backBtn();
+}
+
 migrate();
 resize();
-try{document.addEventListener('visibilitychange',function(){if(document.hidden&&state==='play')press('pause');},false);}catch(e){}
+try{document.addEventListener('visibilitychange',function(){if(document.hidden)loseFocus();},false);}catch(e){}
+function loseFocus(){
+  keys={};
+  if(state==='play')press('pause');
+  else if(state==='battle'&&battle.mode!=='room'&&!battle.over)pauseDance();
+}
+window.addEventListener('blur',loseFocus,false);
 musicT0=Date.now()/1000;
 var DBG={get spot(){return sp;},get spMsg(){return spMsg;},SPOTS:SPOTS,openSpot:openSpot,spotKeys:spotKeys,get chest(){return chest();},get fun(){return fun();},hutReward:hutReward,get node(){return save&&save.node;},get nodeCur(){return nodeCur;},nodeAct:function(i){nodeAct(i);},dfAct:function(i){dfAct(i);},get delivery(){return delivery;},get saveNote(){return saveNote;},get saveFail(){return saveFail;},get saveRO(){return saveRO;},get relayOk(){return relayOk;},get pickList(){return pickList;},get rxCount(){return rxCount;},get tour(){return tour;},guideAct:function(i){guideAct(i);},get wtab(){return wtab;},perf:function(){var v=perfN?perfAcc/perfN:0;perfAcc=0;perfN=0;return v;},get les(){return les;},ACAD:ACAD,COURSES:COURSES,get errN(){return errN;},get lastErr(){return lastErr;},pauseAct:function(i){pauseAct(i);},sp:seaPts,set playT(v){playT=v;},get tag(){return tag;},get race(){return race;},get votes(){return voteCounts;},get galRows(){return galRows;},get galCounts(){return galCounts;},react:react,btCycle:btCycle,get photo(){return photo;},stat:stat,petCheck:petCheck,roomAct:function(i){roomAct(i);},roomTeam:function(){return roomTeam();},openOnline:openOnline,qEv:qEv,ratingOf:ratingOf,get net(){return net;},get room(){return room;},get info(){return info;},get lbRows(){return lbRows;},CHARTS:CHARTS,get visiting(){return visiting;},P:P,get save(){return save;},store:store,get npcs(){return npcs;},get K(){return K;},get QFX(){return QFX;},get DI(){return DI;},get hunt(){return hunt;},travel:travel,tget:tget,get state(){return state;},get battle(){return battle;},get zone(){return zone;},press:press,clock:clock};
 if(LOCAL)window.__bg=DBG;

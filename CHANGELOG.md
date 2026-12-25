@@ -14,6 +14,23 @@ in [docs/FORMATS.md](docs/FORMATS.md).
   larger text, high-contrast arrows, captions for sounds, one-handed play, a seat height setting and a
   lower-detail mode; experimental hand tracking, off by default. See `vr/CHANGELOG.md`.
 
+## [1.0.0-rc.16] - 2026-12-25
+
+Branch preview combining the rc.15 fixes, rc.16 controls and early activities from the [Block Party plan](docs/BLOCK_PARTY.md). Physical testing is pending.
+
+### Fixed
+
+- A story win now grants its outfit piece and coins before the results screen. The goal points to the first missing crown across all districts. The profile counter uses all 50 outfit pieces.
+- Walking taps route around solid blocks. Changing a block recalculates the path. Switching players disconnects online play. Each player opts in individually, including on devices with the old shared switch.
+- Guest dances use the selected rival's home track in both editions. New tap bests stay separate from lane rankings.
+
+### Added
+
+- Quick play, scrollable help, portrait controls, a district dance studio, practice with timing feedback, solo pause and restart, captions, calm battles and separate sound levels.
+- Town map, passport, trophies, light workshop, Downtown Block Party, family relay, championship, driving test, companion puzzles, posters, city photos and sky options.
+- Six optional field questions, links from Academy lessons, a fictional festival budget and local copies of shared progress between 2D and VR.
+- City and travel browser regressions under `tests/`.
+
 ## [1.0.0-rc.14] - 2026-12-17
 
 A security fix for online play in the 2D game. Nothing else in the 2D game changes.
