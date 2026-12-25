@@ -152,6 +152,8 @@ export function academy2d(src) {
   };
   const scope = {
     save: null, state: 'acad', menuT: 0, P: {}, Math: math,
+    // Remain in the Academy for the shared lessons. The optional 2D trip is covered by city-check.
+    busy: () => true,
     // Each step is well after the last, so the 2D 250 ms guard never refuses one.
     Date: { now: () => (now += 1000) },
     sfx: (k) => { sounds.push(k); }, persist: () => undefined, confetti: () => undefined, seaPts: () => undefined, toast: () => undefined, tr: (k) => k,
