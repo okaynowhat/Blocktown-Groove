@@ -1,16 +1,16 @@
 # Blocktown Groove
 
-Branch preview 1.0.0-rc.16. See the [integration plan and playtest route](docs/BLOCK_PARTY.md), [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ONLINE.md](docs/ONLINE.md), [docs/FORMATS.md](docs/FORMATS.md) and [docs/BITCOIN_ACADEMY.md](docs/BITCOIN_ACADEMY.md).
+Version 1.0.0. See the [integration plan and playtest route](docs/BLOCK_PARTY.md), [CHANGELOG.md](CHANGELOG.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ONLINE.md](docs/ONLINE.md), [docs/FORMATS.md](docs/FORMATS.md) and [docs/BITCOIN_ACADEMY.md](docs/BITCOIN_ACADEMY.md).
 
 An original browser game: a blocky open city where you build, drive and win dance battles.
 The game is `play.html` plus `net.js` (online play); `index.html` is a landing page with the rules in English and Estonian, plain ES5 and Canvas 2D, no dependencies, so it can
 run in old console browsers such as the PS4 one.
 
-## Try the branch
+## Try it
 
 Open `play.html` and press **Q** to start or continue. Use **M** or **Menu → Town** for the map, passport, practice, comfort settings, workshop and field trips. Win a story dance to unlock **Block Party**. Design a light show, invite a defeated rival, bring the speakers from Pizza Pat to DJ Zone and earn a poster. Family relay takes two or three local profiles. The championship takes all ten crowns.
 
-The preview includes a 2D game and a separate VR build. The Town activities run in 2D. Use **Move progress** in Town or on the VR start screen for a [limited manual copy](docs/FORMATS.md#town-and-local-progress-copies) into an empty slot. See [browser checks](tests/README.md#offline-browser-checks) for the automated route.
+The release includes a 2D game and a separate VR build. The Town activities run in 2D. Use **Move progress** in Town or on the VR start screen for a [limited manual copy](docs/FORMATS.md#town-and-local-progress-copies) into an empty slot. See [browser checks](tests/README.md#offline-browser-checks) for the automated route.
 
 ## Published game
 

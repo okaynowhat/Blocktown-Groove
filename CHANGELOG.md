@@ -2,11 +2,23 @@
 
 All notable changes to Blocktown Groove are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
-[Semantic Versioning](https://semver.org/). While the version is below 1.0.0 the game is still
-untested on a real PS4. Save data and online message formats are frozen from 1.0.0-rc.1, as described
+[Semantic Versioning](https://semver.org/). The game has not yet been played on a real PS4, phone or
+headset: see the device list under 1.0.0. Save data and online message formats are frozen from 1.0.0-rc.1, as described
 in [docs/FORMATS.md](docs/FORMATS.md).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-26
+
+The first stable release. It is the 1.0.0-rc.16 build with the version number changed: no gameplay, save
+format or online message changes.
+
+### Not yet verified
+
+- PS4 Pro (controller and pointer), a phone in portrait and landscape, and Meta Quest headsets have not
+  been tested. The automated checks run in desktop Chromium only.
+- No first-time player sessions have been observed.
+- The VR edition stays an alpha at 0.9.0 with headset driving disabled.
 
 ### Added
 
@@ -479,6 +491,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[1.0.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0
 [1.0.0-rc.13]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.13
 [1.0.0-rc.12]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.12
 [1.0.0-rc.11]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.11
