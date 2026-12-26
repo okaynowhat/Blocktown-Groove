@@ -123,11 +123,26 @@ async function waitFor(page, fn, arg, timeout = 10000) {
 // The repeatable software path is the default. Hardware qualification must opt
 // in and verify the actual renderer, since a GPU request can still fall back.
 const accelerated = process.env.E2E_GPU === '1';
-const browser = await chromium.launch({
+const launchBrowser = (extra = []) => chromium.launch({
   executablePath: process.env.CHROMIUM || undefined,
   args: ['--autoplay-policy=no-user-gesture-required', ...(accelerated
-    ? ['--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])],
+    ? ['--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']), ...extra],
 });
+const browser = await launchBrowser();
+
+async function verifyRenderer(instance, label) {
+  const probe = await instance.newPage();
+  const renderer = await probe.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+  });
+  await probe.close();
+  console.log(`Chromium ${instance.version()} · ${renderer || 'unidentified renderer'} · ${label}`);
+  if (accelerated && (!renderer || /swiftshader|llvmpipe|softpipe|software|basic render|warp/i.test(renderer))) {
+    throw Error('Accelerated run requires an identified hardware WebGL2 renderer');
+  }
+}
 
 /**
  * Every page's WebSocket is wrapped: each construction is recorded in window.__ws, and an address
@@ -878,7 +893,7 @@ async function measure() {
 // E2E_ONLY=access only the 0.9.0 ones.
 const only = process.env.E2E_ONLY;
 const group = process.env.E2E_GROUP;
-const helpers = { newPage, play, snap, shot, check, sleep, waitFor, aim, press, vrDoneCreator, base, onlineBase, relay, BUDGET, root, iwerBundle: () => iwerBundle };
+const helpers = { launchBrowser, verifyRenderer, newPage, play, snap, shot, check, sleep, waitFor, aim, press, vrDoneCreator, base, onlineBase, relay, BUDGET, root, iwerBundle: () => iwerBundle };
 const groups = {
   desktop: desktopTest, battle: battleTest, xr: xrTest, exit: xrExitTest, left: xrLeftOnlyTest,
   tabs: twoTabsTest, capture: captureTest, layout: panelLayoutTest, file: fileTest,
@@ -896,17 +911,7 @@ try {
   if ((group && only) || ((group || only) && !names.includes(group || only))) {
     throw Error('Choose one E2E_GROUP (single) or E2E_ONLY (from here onwards): ' + names.join(', '));
   }
-  const probe = await browser.newPage();
-  const renderer = await probe.evaluate(() => {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    const info = gl?.getExtension('WEBGL_debug_renderer_info');
-    return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
-  });
-  await probe.close();
-  console.log(`Chromium ${browser.version()} · ${renderer || 'unidentified renderer'} · ${group || (only ? 'from ' + only : 'full suite')}`);
-  if (accelerated && (!renderer || /swiftshader|llvmpipe|softpipe|software|basic render|warp/i.test(renderer))) {
-    throw Error('Accelerated run requires an identified hardware WebGL2 renderer');
-  }
+  await verifyRenderer(browser, group || (only ? 'from ' + only : 'full suite'));
   await buildIwer();
   for (const name of group ? [group] : names.slice(only ? names.indexOf(only) : 0)) {
     await groups[name](helpers);
