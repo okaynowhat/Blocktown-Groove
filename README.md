@@ -4,7 +4,7 @@ Build a stage, drive the speakers across town and dance with your neighbours. Bl
 
 [Play the published game](https://okaynowhat.github.io/Blocktown-Groove/) · [Compare editions and source versions](docs/EDITIONS.md) · [For parents](https://okaynowhat.github.io/Blocktown-Groove/parents.html)
 
-## The Last Ferry · branch preview
+## The Last Ferry
 
 Sam has an old concert ticket with ten dark windows. Every district boss you beat lights one up. When the old theatre closes, it’s up to you to give the city a place to dance.
 

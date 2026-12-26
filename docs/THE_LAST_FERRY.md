@@ -1,6 +1,6 @@
 # The Last Ferry · Viimane praam
 
-[Delivery tracker #1](https://github.com/okaynowhat/Blocktown-Groove/issues/1) · Baseline 39ecae5 · 2D campaign preview
+[Delivery tracker #1](https://github.com/okaynowhat/Blocktown-Groove/issues/1) · Baseline 39ecae5 · Released as 2.0.0 on 26 December 2026
 
 ## What the player does
 
@@ -35,4 +35,4 @@ Automate the ten chapter handoffs, locked and returning profiles, local poster, 
 | Phone | Repeat the trip, change orientation and resume a solo dance | Actual device and browser, portrait and landscape, safe areas and touch reach |
 | Quest 2 and newer Quest | Verify reach, legibility, frame pacing, comfort, tracking loss and network recovery | Per-device checklist and recorded defects before enabling headset driving |
 
-These sessions remain open until tested on hardware. Browser emulation is useful for regressions. It cannot certify physical controllers, headset comfort or first-time comprehension.
+Version 2.0.0 shipped with all four sessions unverified, by the project owner's decision. They remain open until tested on hardware. Browser emulation is useful for regressions. It cannot certify physical controllers, headset comfort or first-time comprehension.

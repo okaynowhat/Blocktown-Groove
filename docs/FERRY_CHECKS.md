@@ -1,6 +1,6 @@
 # The Last Ferry · verification record
 
-25 December 2026 · [Draft #10](https://github.com/okaynowhat/Blocktown-Groove/pull/10) · [Tracker #1](https://github.com/okaynowhat/Blocktown-Groove/issues/1)
+25 and 26 December 2026 · [PR #10](https://github.com/okaynowhat/Blocktown-Groove/pull/10) · [Tracker #1](https://github.com/okaynowhat/Blocktown-Groove/issues/1)
 
 ## What is live
 
@@ -124,4 +124,14 @@ The runs below use Chromium 158.0.8127.0, SwiftShader and IWER on Linux. No head
 
 The earlier uninterrupted run on aa9415d finished with **721 passes and four failures** (player creation, ferry recovery and the two driving CPU samples). The 725 total combines separate runs of the updated build. It is not a single uninterrupted pass. For Downtown the first 50 checks were followed by the complete 13-check VR retest. For the later district stories the first four districts were followed by the Coral Deep and Star Station retest, counting the shared guide check only once. The 47 disabled driving scenarios are outside the 725.
 
-**Release decision remains pending.** SwiftShader was rejected by the accelerated launcher. Complete the [device review](DEVICE_REVIEW.md) with a hardware GPU, PS4 Pro, phone, Quest 2, a newer Quest and five new players. Review any defects and rerun affected checks. No change to production, versions, tags or headset driving.
+### Hardware GPU run and release · 26 December
+
+The accelerated run that SwiftShader blocked was completed on a machine with hardware WebGL2: Chromium 151.0.7922.34 (the pinned Playwright build), ANGLE on an AMD Radeon (radeonsi renoir, OpenGL 4.6). `node tests/verify-webxr.mjs` on 154db9d ran the full suite in one uninterrupted pass: **724 passed, 1 failed**, with the 47 locked headset driving checks skipped as designed. The [report](WEBXR_GPU_RESULTS.json) lists the renderer, the 40 measurements and the failure. Every draw call, triangle, CPU, allocation and memory budget held without changing a threshold. The desktop start view measured 0.82 ms of CPU per frame against the 4 ms limit.
+
+The one failure was real. "Headset off pauses the battle" saw the paused battle time move from 5.50 to 5.51 s. The battle clock subtracted the sound device's live output latency, and a real device keeps revising that estimate while the game is paused. Software runs have no real device, so they never showed it. c122983 freezes the heard time for the length of a pause and adds a unit test that reproduces the 10 ms drift. On that commit the same hardware ran the VR session group again: 28 passed, 0 failed, with the pause check reading 5.50 to 5.50. The other 17 groups were not rerun on the fixed commit, so this is 724 checks from the full run plus a group rerun, not a single clean 725.
+
+The system Chromium 150 could not run the suite: it rejects the empty 404 page the desktop test navigates to. Use the pinned browser.
+
+On the same commit line the syntax, relay backoff, WebXR type, 3,206 unit, build, 21 browser, 51 campaign and first-visit checks passed after merging the 1.0.0 release.
+
+**Released as 2.0.0 on 26 December 2026 by the project owner's decision, with the following not verified:** PS4 Pro, a phone in both orientations, Quest 2, a newer Quest and five first-time players. The [device review](DEVICE_REVIEW.md) worksheet stays open for them. Headset driving stays disabled.

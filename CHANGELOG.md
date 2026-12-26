@@ -8,7 +8,9 @@ in [docs/FORMATS.md](docs/FORMATS.md).
 
 ## [Unreleased]
 
-## [1.0.0-rc.17] · Branch preview
+## [2.0.0] - 2026-12-26
+
+The Last Ferry. Existing saves, chart IDs and online message formats stay compatible with 1.0.0.
 
 [The Last Ferry](docs/THE_LAST_FERRY.md) connects ten chapters to the existing district events. Crowns light windows and unlock ten editable designs. After a Downtown debut, take the show on tour. Ten crowns unlock a shared encore and a replayable ending.
 
@@ -16,7 +18,17 @@ in [docs/FORMATS.md](docs/FORMATS.md).
 - Try three optional field stops, grow a rooftop garden from the floor design and keep local family turn scores on the poster.
 - Restore missing dance prizes without paying coins twice. Travel accepts every hair colour. WebXR checks for another tab before inserting a copy and previews the windows on the selected ticket.
 - Find the launch button above advanced VR settings. Short steering taps register between desktop frames. Headset driving stays disabled.
-- See the [edition guide](docs/EDITIONS.md) and [test evidence](docs/FERRY_CHECKS.md). Hardware validation is open.
+- See the [edition guide](docs/EDITIONS.md) and [test evidence](docs/FERRY_CHECKS.md).
+- Pull requests now run the syntax, WebXR and browser checks before review.
+- The full WebXR emulator suite ran on a hardware GPU for the first time: 724 of 725 checks passed. The one failure, a paused battle clock that crept on real sound devices, is fixed. See the [record](docs/FERRY_CHECKS.md#hardware-gpu-run-and-release--26-december).
+
+### Not yet verified
+
+- PS4 Pro, a phone in portrait and landscape, Quest 2 and a newer Quest have not been tested. Use the
+  [device review worksheet](docs/DEVICE_REVIEW.md) to record them.
+- No first-time player sessions have been observed. The automated campaign checks inject note judgements
+  and seed crowns, so they do not measure difficulty or unaided discovery.
+- The WebXR edition stays an alpha at 0.9.0 with headset driving disabled.
 
 ## [1.0.0] - 2026-12-26
 
@@ -501,6 +513,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[2.0.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v2.0.0
 [1.0.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0
 [1.0.0-rc.13]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.13
 [1.0.0-rc.12]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.12
