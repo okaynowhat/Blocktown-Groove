@@ -351,13 +351,18 @@ export async function downtownTests(h) {
     await page.waitForSelector('.slots');
     await shot(page, 'e5-start-players');
     await page.click('[data-slot-act="new"][data-slot="2"]');
-    await sleep(300);
+    // Saving is debounced. Wait for the write instead of racing it with a fixed delay.
+    await waitFor(page, () => !window.__btg.snapshot().dirty);
+    await page.reload();
+    await page.waitForSelector('.slots');
     const s2 = await stored(page);
     check('the start screen creates a player in an empty slot', s2.slots[2] !== null && s2.cur === 2);
     await page.click('[data-slot-act="delete"][data-slot="2"]');
     await shot(page, 'e6-start-delete-confirm');
     await page.click('[data-slot-act="confirm"][data-slot="2"]');
-    await sleep(300);
+    await waitFor(page, () => !window.__btg.snapshot().dirty);
+    await page.reload();
+    await page.waitForSelector('.slots');
     const s3 = await stored(page);
     check('the start screen deletes a player after the confirm step', s3.slots[2] === null && s3.slots[0] !== null && s3.cur === 0);
     check('no console errors (players)', errors.length === 0, errors.slice(0, 3).join(' | '));
