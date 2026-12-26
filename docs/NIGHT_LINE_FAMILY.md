@@ -1,6 +1,8 @@
 # The Night Line · pass the controller
 
-[Proposal for 3.4 · #25](https://github.com/okaynowhat/Blocktown-Groove/issues/25) · [3.2 route editor](THE_NIGHT_LINE.md)
+[Built for 4.0.0 · #25](https://github.com/okaynowhat/Blocktown-Groove/issues/25) · [What shipped](THE_NIGHT_LINE.md#what-shipped-in-400)
+
+**Status.** Take turns, the three roles, Ready, Ask Sam, Continue solo and Back are in the game on every line and in First Light, with `shared` and `hand` saved on the host's local record. Coaching is one question per role. The simulated controller, reload and solo paths are tested. No family, physical controller or screen reader session has been run.
 
 One to three people share one controller and one local journey. Keep solo play as the default. Offer **Take turns / Mängime kordamööda** at the depot and on replay. Anyone can take two roles, ask Sam to help or finish alone. The following handoffs and lessons are proposed.
 

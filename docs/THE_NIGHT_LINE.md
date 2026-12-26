@@ -2,7 +2,7 @@
 
 [Design review #21](https://github.com/okaynowhat/Blocktown-Groove/issues/21) · [Blocktown Radio](BLOCKTOWN_RADIO.md) · [The Last Ferry](THE_LAST_FERRY.md)
 
-**3.2 route editor in review.** On this branch, open `play.html?night=1` and choose Quick play. The version numbers below are roadmap targets. [The other four lines](NIGHT_LINE_DISTRICTS.md), [shared controller roles](NIGHT_LINE_FAMILY.md), finale and WebXR view remain proposals.
+**Released as 4.0.0 on 26 December 2026.** Open the game and choose **The Night Line**, or open `play.html?night=1` and choose Quick play. All five lines, shared turns and First Light are playable. The numbers 3.1 to 3.5 below were roadmap targets on the way to 4.0.0, not published versions. See [what shipped](#what-shipped-in-400) for the differences from this design. The WebXR view remains a proposal.
 
 The pilot supports station placement with undo, three departure choices across two runs, untimed signals or Sam's help, a choice of Radio tracks, an optional arrival dance and local PNG postcards. The saved plan resumes at the current activity. A signal puzzle starts over after a reload. The return leg resumes from Downtown once the tram has turned around. The previous morning remains in the city until the next arrival. No player scores or coins change on this route.
 
@@ -111,3 +111,20 @@ If scope tightens, protect the two-stop journey, legible map, offline recovery a
 3. Does watching the morning city make a second route worth trying? Test this before adding more collectible rewards.
 
 The release dependencies remain [WebXR #8](https://github.com/okaynowhat/Blocktown-Groove/issues/8), [Ferry qualification #9](https://github.com/okaynowhat/Blocktown-Groove/issues/9) and [Radio qualification #18](https://github.com/okaynowhat/Blocktown-Groove/issues/18). Planning can proceed while those checks remain open.
+
+## What shipped in 4.0.0
+
+The remaining milestones were built ahead of the pilot playtest, by the project owner's decision. Zero of the five first-time sessions had been observed, so the open question in "Decisions for the first review" is still open and parts of this may need rework once players have tried it.
+
+| Milestone | Built | Differs from the design above |
+| --- | --- | --- |
+| 3.3 · [#24](https://github.com/okaynowhat/Blocktown-Groove/issues/24) | Lines N2 to N5 with a route workshop each, one decision per line, a missed-service morning and a successful one, postcards, and a stop sign with a line of thanks beside each district's event host. A line map at the depot shows every line and the next stop. | Every line reuses the six-track switchboard with its own stops and minutes instead of a new map. The city change is a sign and a caption, not new buildings such as the rehearsal shelter. The middle lines open after one N1 ride. |
+| 3.4 · [#25](https://github.com/okaynowhat/Blocktown-Groove/issues/25) | **Take turns** on any line and in First Light. A waiting turn shows the role with a shape and a caption, and offers Ready, Ask Sam, Continue solo and Back. It survives a reload and a controller swap. | Coaching is one question per role on the handoff page. The predict-and-compare flow was not built. |
+| 3.5 · [#26](https://github.com/okaynowhat/Blocktown-Groove/issues/26) | First Light after N5: a street parade or a quiet lantern ride, the player's Radio set or the starter songs, an optional dance, a first morning with every line's callback, bunting or lanterns in Downtown, and a PNG ticket with the route, cast and stage. | "Ride the line once as a passenger" is a written walk through the stations, not an animated ride. |
+| 4.0 · [#27](https://github.com/okaynowhat/Blocktown-Groove/issues/27) | Browser, controller and rollback checks, versions and documents aligned. | Shipped with device and player sessions unverified. See [issue 31](https://github.com/okaynowhat/Blocktown-Groove/issues/31). |
+
+**Line rules.** N2 needs a five-minute transfer: three minutes of fog and a two-minute walk. N3 needs the same shape on both platforms, a steady outline and a caption. N4 needs one builder with one crate on each trip. N5 needs call, wait one beat, reply, with any visible signal and either caller. A wrong plan can still be dispatched. Nobody is stranded: the riders take a safe alternative, the morning says what to fix, and Sam offers a working plan after any missed ride.
+
+**Progress.** The first line keeps its 3.2 record. The later lines, shared turns and First Light use a separate optional record, so a 3.0.0 or 3.2 build leaves them alone. This replaces the planned migration of N1 into a per-line list. See [FORMATS.md](FORMATS.md#night-line-records).
+
+**Not built.** Custom station art, extra rolling stock, the stationary WebXR map, capacity and weather as free variables in the editor (each appears once, as a line's decision), and anything online.

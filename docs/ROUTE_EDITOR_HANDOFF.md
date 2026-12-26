@@ -1,6 +1,8 @@
 # Route editor handoff · 26 December 2026
 
-**Start at [draft PR #30](https://github.com/okaynowhat/Blocktown-Groove/pull/30), branch `codex/v4-route-editor`.** The last gameplay change is [53d3156](https://github.com/okaynowhat/Blocktown-Groove/commit/53d3156235ec5535ff4eca79b6174e74c19cd186). [01a42ab](https://github.com/okaynowhat/Blocktown-Groove/commit/01a42ab0df51ef7141a4d309280f54de7dc26598) adds the standalone input test and family design notes. Both produce the identical preview. This is a development branch. Main and Pages have not been promoted for this preview.
+**Superseded.** This was the handoff note for the 3.2 route editor on 26 December 2026. The work it describes was merged and released in 4.0.0, together with the later lines. It is kept for the history of the branch stack and the test commands. For the current state read [THE_NIGHT_LINE.md](THE_NIGHT_LINE.md#what-shipped-in-400).
+
+**Original note.** Start at [draft PR #30](https://github.com/okaynowhat/Blocktown-Groove/pull/30), branch `codex/v4-route-editor`. The last gameplay change is [53d3156](https://github.com/okaynowhat/Blocktown-Groove/commit/53d3156235ec5535ff4eca79b6174e74c19cd186).
 
 ## Resume in a fresh checkout
 

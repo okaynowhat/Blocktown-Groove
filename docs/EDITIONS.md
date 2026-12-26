@@ -4,11 +4,12 @@ This comparison describes the checked-out source. [Published builds](https://git
 
 | Feature | [2D](../README.md) | [WebXR alpha](../vr/README.md) |
 | --- | --- | --- |
-| Source version | 3.0.0 | 0.9.0 |
+| Source version | 4.0.0 | 0.9.0 |
 | Play | Open play.html with a keyboard, controller or pointer | Enter VR in a compatible browser or play on a computer with a keyboard and mouse |
 | The Last Ferry | Follow Sam’s ticket, collect stage designs and play the finale | Check earned windows under Move progress, then copy your dancer to 2D for the show |
 | Block Party | Build a stage, deliver speakers and earn a local poster | Play the district battles and events. Stage building is exclusive to 2D |
 | [Blocktown Radio](BLOCKTOWN_RADIO.md) | Build and resume a set, answer all ten districts and direct the closing show | Preview, edit and export a set card on the start screen |
+| [The Night Line](THE_NIGHT_LINE.md) | Restore five tram lines, pass the controller and stage First Light | Not available. Night Line records stay in 2D |
 | Driving | Cars or walking | On foot in headsets. Experimental desktop driving is off by default |
 | Languages | English and Estonian | English and Estonian |
 | Districts | 10 | 10 |

@@ -39,6 +39,7 @@ the end.
 | 1.0.0 | Stable | Promote the release candidate | Shipped from rc.16 without the PS4 Pro run, which stays open |
 | 2.0.0 | The Last Ferry | Ten connected chapters, a touring stage, map pins, Tap and Lanes, protected travel copies. See [THE_LAST_FERRY.md](THE_LAST_FERRY.md) | Shipped with device and first-time player sessions unverified |
 | 3.0.0 | Blocktown Radio | A three-song set, ten listener requests, a light desk, family broadcast, coaching, set cards and a closing show. See [BLOCKTOWN_RADIO.md](BLOCKTOWN_RADIO.md) | Shipped with device and first-time player sessions unverified |
+| 4.0.0 | The Night Line | Five tram lines with a route workshop, shared turns and the First Light finale. See [THE_NIGHT_LINE.md](THE_NIGHT_LINE.md) | Shipped with the pilot playtest, device and first-time player sessions unverified |
 
 Sizes are relative: small is about a day of focused work, medium two to three, large four or more.
 
@@ -137,6 +138,12 @@ Sizes are relative: small is about a day of focused work, medium two to three, l
 
 - The rc.16 build promoted unchanged on 26 December 2026.
 - Still open: play it on a PS4 Pro (controller, pointer, sound, speed and online play), on a phone and on a Quest headset, and fix what that finds in a later release.
+
+## After 4.0
+
+- Run the device and first-time player sessions that 1.0.0 to 4.0.0 shipped without ([issue 31](https://github.com/okaynowhat/Blocktown-Groove/issues/31)), starting with the Night Line pilot playtest, and fix what they find.
+- Quest 2 and newer Quest sessions before headset driving is enabled or WebXR leaves alpha.
+- Night Line follow-ups that were left out of 4.0.0: station art for each line, the animated passenger ride in First Light and an optional stationary WebXR line map.
 
 ## After 1.0
 

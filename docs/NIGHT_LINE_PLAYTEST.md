@@ -4,6 +4,8 @@
 
 Can a first-time player tell who missed the tram, explain why and change the next journey so everyone rides?
 
+**Status at 4.0.0:** 0 of 5 sessions observed. The later lines were built and released without this result. Run it on the released game with **Open the depot**, and record the outcome on [issue 31](https://github.com/okaynowhat/Blocktown-Groove/issues/31).
+
 ## Set up five individual sessions
 
 Use one build and five people who have never played this route. Obtain consent, including guardian permission and the child's agreement where applicable. Anyone can pause or withdraw. Discard a withdrawn session and recruit a replacement. Keep only anonymous observations. Leave recording, telemetry and online play off.

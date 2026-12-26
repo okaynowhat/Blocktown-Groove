@@ -1115,7 +1115,7 @@ function cChange(row,d){
 }
 function cDone(){persist();P.look=lookOf(save);menuT=Date.now();if(cfrom==='shop')state='shop';else enterGame(psel);}
 /* ---------- online (Nostr) ---------- */
-var VERSION='3.0.0';
+var VERSION='4.0.0';
 /* ?ns= and plain ws:// relays are for testing and only work from a local copy of the game. */
 var LOCAL=(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
 var NS=(function(){var m=/[?&]ns=([a-z0-9]{3,12})(&|$)/.exec(location.search);return(m&&LOCAL)?m[1]:'btg1';})();
@@ -3887,12 +3887,12 @@ MENU.deck=1;
 L.en.news1='Quick play and an eight-beat warm-up with Sam';
 L.en.news2='Open Town for directions, the passport and studio';
 L.en.news3='Win a dance, build a stage and host Block Party';
-L.en.news4='Try family relay, field trips and the championship';
+L.en.news4='Host Blocktown Radio, then restore the Night Line';
 L.en.news5='Find calm battles, captions and timing under Town';
 L.et.news1='Kiirmäng ja kaheksa löögiga soojendus Samiga';
 L.et.news2='Ava Linn, et leida kaart, pass ja stuudio';
 L.et.news3='Võida tants, ehita lava ja korralda Block Party';
-L.et.news4='Proovi perevõistlust, õpperetki ja suurvõistlust';
+L.et.news4='Juhi Blocktowni raadiot ja taasta siis Ööliin';
 L.et.news5='Menüüs Linn on rahulik tants, helitekstid ja ajastus';
 function say2(en,et){return LANG==='et'?et:en;}
 function el(parent,tag,label,style){
@@ -4831,7 +4831,7 @@ function nightOpen(){
   ];
   if(phase==='editor'){routeEditor(s,action,go);return;}
   if(phase==='intro'){
-    page(nightName(),z('V4 preview   /   Route editor','V4 eelvaade   /   Liiniredaktor'),town,preview[0]);
+    page(nightName(),z('N1   /   The first line','N1   /   Esimene liin'),town,preview[0]);
     el(sheet,'blockquote',z('“We heard the whole show. We couldn’t get there.”   — Wes','„Kuulsime tervet saadet. Me ei pääsenud kohale.”   — Wes'));
     note(z('Sam turns over the ferry ticket. Greta’s grandmother drew a tram line on the back. The last tram leaves before the first song. Can you change that?','Sam keerab praamipileti ümber. Greta vanaema joonistas tagaküljele trammiliini. Viimane tramm lahkub enne esimest laulu. Kas saad seda muuta?'));
     action('workshop',z('Build a route  →','Ehita liin  →'),function(){
@@ -5310,6 +5310,9 @@ function lineOpen(k){
 function lineCity(){
   var L=save.lines;
   if(!L||tour||visiting)return;
+  ctx.save();lineSigns(L);ctx.restore();
+}
+function lineSigns(L){
   if(DI===0&&L.fin.last){
     var host=npcOf('event'),hx=host.x-cam.rx,hy=host.y-cam.ry,j;
     for(j=0;j<6;j++){

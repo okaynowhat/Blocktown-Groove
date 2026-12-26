@@ -13,3 +13,4 @@ node tests/night-check.cjs
 node tests/route-check.cjs
 node tests/controller-route.cjs
 node tests/lines-check.cjs
+node tests/lines-pad.cjs

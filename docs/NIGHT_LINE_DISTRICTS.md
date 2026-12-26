@@ -1,6 +1,6 @@
 # The Night Line · district handoff for 3.3
 
-**Proposal for [#24](https://github.com/okaynowhat/Blocktown-Groove/issues/24).** The four additional lines, dialogue and tests below are design work. Start production after [the pilot observations](NIGHT_LINE_PLAYTEST.md) and 3.2 editor validation. See [the v4 roadmap](THE_NIGHT_LINE.md).
+**Built for 4.0.0 under [#24](https://github.com/okaynowhat/Blocktown-Groove/issues/24).** The four lines, their decisions and the dialogue below are in the game. This page is kept as the design record. See [what shipped](THE_NIGHT_LINE.md#what-shipped-in-400) for the differences: the lines share one switchboard, the city change is a stop sign and a caption beside the event host, and progress lives in a separate record instead of a migrated list. The [pilot observations](NIGHT_LINE_PLAYTEST.md) were not run first.
 
 ## Four journeys
 

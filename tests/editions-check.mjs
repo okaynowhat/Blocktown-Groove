@@ -51,6 +51,7 @@ This comparison describes the checked-out source. [Published builds](https://git
 | The Last Ferry | Follow Sam’s ticket, collect stage designs and play the finale | Check earned windows under Move progress, then copy your dancer to 2D for the show |
 | Block Party | Build a stage, deliver speakers and earn a local poster | Play the district battles and events. Stage building is exclusive to 2D |
 | [Blocktown Radio](BLOCKTOWN_RADIO.md) | Build and resume a set, answer all ten districts and direct the closing show | Preview, edit and export a set card on the start screen |
+| [The Night Line](THE_NIGHT_LINE.md) | Restore five tram lines, pass the controller and stage First Light | Not available. Night Line records stay in 2D |
 | Driving | Cars or walking | On foot in headsets. Experimental desktop driving is off by default |
 | Languages | English and Estonian | English and Estonian |
 | Districts | ${game.districts.length} | ${districts.length} |

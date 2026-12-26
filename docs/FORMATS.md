@@ -65,3 +65,12 @@ Optional 2D fields preserve format 1. `tapBest` maps rival IDs to local tap scor
 The separate `btg-trip-1` JSON file is a manual copy. The common fields are the format marker, preset name index `ni`, the five look indices, coins, blocks, district index `d`, defeated IDs `done`, outfit IDs `items`, and six 7-bit course masks `courses`. A 2D file may carry `town`. VR ignores it and does not restore it on re-export. Keep the original file if 2D-only progress matters.
 
 Both importers limit file size to 64 KiB, use their own lists of recognised IDs and offer an offline copy in a free slot after preview. Keys, publication history, online settings, device chest, city edits, scores, pets, shop purchases and edition-specific controls are outside the common copy. No background sync is performed.
+
+## Night Line records
+
+Two optional fields on a player hold the Night Line. Both are local to that player and device. Neither is part of a travel file, a Radio set card or any online message, and neither changes coins, scores, quests or story flags.
+
+- `night` is the first line, Downtown to Sunset Shore, unchanged since the 3.2 route editor (`version` 2): the applied track `mask`, an editable `draft` with bounded `undo` and `redo`, the station `parts` and `order`, the `phase`, the departure `choice`, `runs`, the `last` morning and the `song` index.
+- `lines` (`version` 1) was added in 4.0.0. `at` is the open page (0 first line, 1 line map, 2 to 5 a later line, 6 First Light). `n` holds four line records for N2 to N5, each with `mask`, `draft`, `undo`, `redo`, `phase`, the `pick` list for that line's decision, `runs`, `last` (1 someone waited, 2 everyone rode), `best`, `miss` and `song`. `shared` and `hand` hold shared turns and a waiting role. `fin` is First Light: `phase`, `venue` (1 street parade, 2 lantern ride), `runs`, `last` and `song`.
+
+The game repairs either record on load: unknown phases return to the start of that line, an unconnected mask falls back to the starter line and counters are clamped. A build older than 4.0.0 does not read `lines` and writes it back untouched, so a player can open an older build and return. `tests/lines-rollback.cjs` checks this against 3.0.0 and the 3.2 route editor build. No guest name, device ID or controller ID is stored.

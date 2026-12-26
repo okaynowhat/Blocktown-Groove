@@ -8,6 +8,28 @@ in [docs/FORMATS.md](docs/FORMATS.md).
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-26
+
+[The Night Line](docs/THE_NIGHT_LINE.md). After the Radio finale a call comes in from the old tram depot. Existing saves, chart IDs, travel files, Radio set cards and online message formats stay compatible with 3.0.0. The Last Ferry and Blocktown Radio endings are unchanged and replayable.
+
+### Added
+
+- The first line, Downtown to Sunset Shore: build the pier stop, choose an early pickup or a late return, signal the tram at your own pace and see who is in the city the next morning. Replay to serve both groups with one tram.
+- A route workshop: lay and lift six numbered tracks on a map or with labelled buttons, see the fastest open path, let Sam fill the gaps, undo and redo, and pick up a draft after a reload.
+- Four more lines, one idea each: a transfer that holds in fog (Frosty Harbour and Lightning Hills), a sign every rider can read (Neon Night and Cloud Harbour), cargo split over two trips (Desert Circuit and Volcano Valley) and a call and reply a beat apart (Coral Deep and Star Station). The middle three open after one ride on the first line and can be played in any order.
+- A line map at the depot with every line's state and the next stop, and a stop sign with a line of thanks beside each district's event host.
+- Take turns: pass one controller between a planner, a conductor and a performer. Sam can take any role, and anyone can continue solo.
+- First Light, the last ride: a street parade or a quiet lantern ride, your Radio set or the starter songs, and a ticket to keep as a picture.
+- Postcards and the ticket are local pictures without names or scores. Nothing on the Night Line changes coins, scores, quests or story progress, and nothing is sent online.
+- An offline single-file copy: `node scripts/night-preview.mjs`.
+- Browser checks for the lines, shared turns with a simulated controller, and rollback to 3.0.0.
+
+### Not yet verified
+
+- The first line was meant to be tried by five first-time players before the others were built. That was not done. The later lines were built ahead and may change once players have tried them.
+- PS4 Pro, a phone in portrait and landscape, a physical shared controller, Quest 2 and a newer Quest have not been tested. See [issue 31](https://github.com/okaynowhat/Blocktown-Groove/issues/31).
+- The Night Line is 2D only. The WebXR edition stays an alpha at 0.9.0 with headset driving disabled.
+
 ## [3.0.0] - 2026-12-26
 
 [Blocktown Radio](docs/BLOCKTOWN_RADIO.md). Sam finds a radio in the old ticket booth. Existing saves, chart IDs, travel files and online message formats stay compatible with 2.0.0, and the Last Ferry ending is unchanged.
@@ -534,6 +556,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[4.0.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v4.0.0
 [3.0.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v3.0.0
 [2.0.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v2.0.0
 [1.0.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0

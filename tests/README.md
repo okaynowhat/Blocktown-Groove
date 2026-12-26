@@ -56,8 +56,24 @@ export NODE_PATH="$PWD/tests/browser/node_modules"
 node tests/night-check.cjs
 node tests/route-check.cjs
 node tests/controller-route.cjs
+node tests/lines-check.cjs
+node tests/lines-pad.cjs
 ```
 
 The first covers the depot, three journeys and earlier player progress. The second compares all 64 track layouts against an independent list of simple paths. It also checks real clicks on the scaled map, editing across reloads, invalid data and two-tab conflicts. The last supplies a simulated gamepad after Quick play and verifies muted travel in both languages, including held inputs during reconnection. These checks do not replace physical device testing.
 
 For an end-to-end check of the actual offline file, run `node tests/route-inputs.cjs` with the same browser dependencies. The script creates an isolated temporary copy, or accepts the path to an existing preview as its first argument. It checks six muted journeys from first launch to the morning, with mouse, keyboard and touch separately in English and Estonian. This matrix is separate from the main browser job.
+
+### Lines N2 to N5, shared turns and First Light
+
+`tests/lines-check.cjs` plays the first line, then every later line through the real controls: both failing transfers and the working one on N2, each missing sign detail on N3 by keyboard only, both wrong loads on N4 and three wrong card orders on N5. It covers the line map, the workshop on a second switchboard, a stale second tab, both First Light endings with an interrupted ride, the eight district stop signs, every incomplete combination of middle lines, a damaged record, and shared turns in Estonian at 320 px with touch on a second player. Only the lock matrix and the damaged record are seeded. It compares coins, scores, Ferry, Radio and the other players before and after.
+
+`tests/lines-pad.cjs` uses the simulated gamepad for shared turns in both languages, including a second pad picked up with a button held during a handoff.
+
+`tests/lines-rollback.cjs` is not part of the browser job because it reads earlier builds from Git history. It loads a save with network progress into the 3.0.0 build and into the 3.2 route editor build, changes it there and returns. Run it from a full clone:
+
+```sh
+NODE_PATH="$PWD/tests/browser/node_modules" node tests/lines-rollback.cjs
+```
+
+These checks establish state changes and recovery. They do not show that a first-time player understands a line. See [the playtest protocol](../docs/NIGHT_LINE_PLAYTEST.md).
