@@ -6,6 +6,8 @@ Build a stage, drive the speakers across town and dance with your neighbours. Bl
 
 ## The Night Line · route editor preview
 
+[Developer handoff and verification record](docs/ROUTE_EDITOR_HANDOFF.md)
+
 Choose **Build a route** to start with a ready-made pier. Tap the numbered tracks on the map or select the matching buttons. The gold path shows the fastest connection. **Let Sam connect** fills the gaps. **Use this route** takes you to the timetable, where you can preview the trip, pick a departure and see who gets to ride. **Edit route** reopens the workshop.
 
 Choose **Open the depot** if you’d like to build the pier first. The first line connects Downtown and Sunset Shore. No prior wins or online account are needed.
