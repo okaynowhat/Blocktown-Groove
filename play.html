@@ -514,6 +514,7 @@ var MINI={0:'#6cbf5a',1:'#4a4a52',2:'#b0b0c0',3:'#3b8fd9',4:'#b07a3a',5:'#ff00ff
 function miniTile(x,y){mctx.fillStyle=MINI[tget(x,y)];mctx.fillRect(x*2,y*2,2,2);miniVer++;}
 function npcOf(type){var i;for(i=0;i<npcs.length;i++)if(npcs[i].type===type)return npcs[i];return npcs[0];}
 function loadDistrict(i){
+  if(race)restoreRacePlot();
   var w=worlds[i],d=DIST[i],k,x,y,cols=['#ee3333','#ffcc33','#33cc99','#3399ff','#ff66cc','#eeeeee'];
   scene=null;D=d;DI=i;
   if(!w){
@@ -1564,19 +1565,25 @@ function updateTag(dt){
 function inPlot(tx,ty){return race&&tx>=race.x0&&tx<race.x0+3&&ty>=race.y0&&ty<race.y0+3;}
 function isBlock(t){return t===4||(t>=13&&t<=18);}
 function startRace(){
-  var pat=[0,0,0,0,0,0,0,0,0],n=0,i,x,y,orig=[],lent;
+  var pat=[0,0,0,0,0,0,0,0,0],n=0,i,x,y,orig=[];
   if(P.car)exitCar();
   while(n<5){i=Math.floor(Math.random()*9);if(!pat[i]){pat[i]=1;n++;}}
-  race={t:0,pat:pat,x0:18,y0:26,orig:orig,lent:0,bots:[{name:'Bit',done:17+Math.random()*8},{name:'Bob',done:25+Math.random()*10}]};
+  race={t:0,pat:pat,x0:18,y0:26,orig:orig,blocks:5,bots:[{name:'Bit',done:17+Math.random()*8},{name:'Bob',done:25+Math.random()*10}]};
   for(y=0;y<3;y++)for(x=0;x<3;x++){i=(race.y0+y)*MW+race.x0+x;orig.push(tiles[i]);tiles[i]=0;miniTile(race.x0+x,race.y0+y);dirtyTile(race.x0+x,race.y0+y);}
-  lent=Math.max(0,5-save.blocks);race.lent=lent;save.blocks+=lent;
   if(boxHits(P.x,P.y,9)||inPlot(Math.floor(P.x/T),Math.floor(P.y/T))){P.x=17*T+16;P.y=24*T+16;}
   toast(tr('raceStart'),4);
 }
+/* Race blocks and temporary tiles never belong to a saved player or city. */
+function restoreRacePlot(){
+  var x,y,i,k=0;
+  for(y=0;y<3;y++)for(x=0;x<3;x++){
+    i=(race.y0+y)*MW+race.x0+x;tiles[i]=race.orig[k++];
+    miniTile(race.x0+x,race.y0+y);dirtyTile(race.x0+x,race.y0+y);
+  }
+}
 function endRace(won){
-  var x,y,i,k=0,placed=0,place=1,coins;
-  for(y=0;y<3;y++)for(x=0;x<3;x++){i=(race.y0+y)*MW+race.x0+x;if(isBlock(tiles[i]))placed++;tiles[i]=race.orig[k++];miniTile(race.x0+x,race.y0+y);dirtyTile(race.x0+x,race.y0+y);}
-  save.blocks=Math.max(0,save.blocks+placed-race.lent);
+  var i,place=1,coins;
+  restoreRacePlot();
   if(inPlot(Math.floor(P.x/T),Math.floor(P.y/T))||boxHits(P.x,P.y,9)){P.x=17*T+16;P.y=24*T+16;}
   if(won){
     for(i=0;i<race.bots.length;i++)if(race.bots[i].done<race.t)place++;
@@ -2595,15 +2602,17 @@ function doBlock(place){
   if(P.car){toast(tr('hopOutBuild'),2);return;}
   var tt=targetTile(),tx=tt.x,ty=tt.y,t=tget(tx,ty),i,n;
   if(tx<1||ty<1||tx>=MW-1||ty>=MH-1)return;
+  if(race&&!inPlot(tx,ty)){toast(tr('raceStart'),2);return;}
+  var stock=race||save;
   if(place){
-    if(save.blocks<=0){toast(tr('noBlocks'),2);return;}
+    if(stock.blocks<=0){toast(tr('noBlocks'),2);return;}
     if(SOLID[t]){return;}
     for(i=0;i<npcs.length;i++){n=npcs[i];if(Math.floor(n.x/T)===tx&&Math.floor(n.y/T)===ty)return;}
     for(i=0;i<cars.length;i++){n=cars[i];if(Math.abs(n.x-(tx*T+16))<30&&Math.abs(n.y-(ty*T+16))<30)return;}
-    tiles[ty*MW+tx]=btCur();save.blocks--;qEv('blocks',1);stat('blocks',1);
+    tiles[ty*MW+tx]=btCur();stock.blocks--;qEv('blocks',1);stat('blocks',1);
   }else{
     if(t===2||t===4||(t>=13&&t<=18))tiles[ty*MW+tx]=8;else if(t===7)tiles[ty*MW+tx]=0;else return;
-    save.blocks++;
+    stock.blocks++;
   }
   if(!visiting&&!inPlot(tx,ty)){if(!save.mods)save.mods={};if(!save.mods[DI])save.mods[DI]={};save.mods[DI][ty*MW+tx]=tiles[ty*MW+tx];}
   if(P.target&&P.target.route){var goal=P.target.route;walkTo(goal.x,goal.y,goal.range);}
@@ -3195,7 +3204,7 @@ function drawPlay(){
   else if(nearCar())pr=tr('prCar');
   else if(nodeHint())pr=tr(nodeHint());
   else if(spotNear())pr=tr('prSpot',spotNear().name||tr(spotNear().t));
-  sig=save.coins+'|'+save.blocks+'|'+qDoneToday()+'|'+o.txt+'|'+LANG+'|'+K+'|'+DI+'|'+btCur()+'|'+pr+'|'+miniVer+'|';
+  sig=save.coins+'|'+(race||save).blocks+'|'+qDoneToday()+'|'+o.txt+'|'+LANG+'|'+K+'|'+DI+'|'+btCur()+'|'+pr+'|'+miniVer+'|';
   for(i=0;i<5;i++)sig+=save.items[D.items[i]]?'1':'0';
   if(!hudCv||hudCv.width!==W*K){hudCv=document.createElement('canvas');hudCv.width=W*K;hudCv.height=H*K;hudCtx=hudCv.getContext('2d');hudSig='';}
   if(sig!==hudSig){
@@ -3249,7 +3258,7 @@ function hudStatic(o,pr){
   ctx.fillStyle='#ffd43b';ctx.beginPath();ctx.arc(34,28,9,0,6.283,false);ctx.fill();ctx.fillStyle='#e8a800';ctx.beginPath();ctx.arc(34,28,5,0,6.283,false);ctx.fill();
   text(''+save.coins,50,34,17,'#fff');
   ctx.fillStyle='#c98a3d';rr(112,19,18,18,4);ctx.fill();ctx.fillStyle='#8a5a24';ctx.fillRect(119,19,4,18);
-  text(''+save.blocks,138,34,17,'#fff');
+  text(''+(race||save).blocks,138,34,17,'#fff');
   card(12,52,92,26,13);ctx.fillStyle=qDoneToday()>=3?'#2fbf8a':'#ffd43b';ctx.beginPath();ctx.arc(28,65,5,0,6.283,false);ctx.fill();text(tr('quests')+' '+qDoneToday()+'/3',40,70,11,'#fff');
   d=tw(o.txt,16)+54;card(W/2-d/2,10,d,36,18);
   ctx.fillStyle='#ffd43b';ctx.beginPath();ctx.arc(W/2-d/2+20,28,5,0,6.283,false);ctx.fill();
