@@ -443,12 +443,15 @@ export class CarsFeature implements Feature {
 
   action(id: string): boolean {
     if (id === 'car:enter') this.ask();
-    else if (id === 'car:warnYes') {
-      if (this.core.hasProfile) this.warned.add(this.who());
+    else if (id === 'car:warnYes' || id === 'car:warnNo') {
+      // A stale click must never dismiss another menu or count as this player's acknowledgement.
+      if (this.core.overlay !== 'driveWarn') return true;
       this.overlays.resume();
-      this.enter();
-    } else if (id === 'car:warnNo') this.overlays.resume();
-    else if (id === 'car:exit') this.requestExit();
+      if (id === 'car:warnYes' && this.enabled && !this.vrLocked) {
+        this.warned.add(this.who());
+        this.enter();
+      }
+    } else if (id === 'car:exit') this.requestExit();
     else if (id === 'cars:home') {
       this.carsHome();
       this.overlays.show();
