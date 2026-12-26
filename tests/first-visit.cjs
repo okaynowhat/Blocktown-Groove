@@ -48,7 +48,13 @@ async function firstVisit(touch) {
     const elapsed = (Date.now() - start) / 1000;
     assert.ok(elapsed < 90);
     // Rotate a touch device during the dance and let the next frame lay out the controls.
-    if (touch) await page.setViewportSize(landscape);
+    if (touch) {
+      const portraitButton = await tap.elementHandle();
+      await page.setViewportSize(landscape);
+      // The dock replaces its controls on the first frame after rotation.
+      await page.waitForFunction(button => !button.isConnected, portraitButton);
+      await tap.waitFor({state: 'visible'});
+    }
     const deadline = Date.now() + 45000;
     await tap.scrollIntoViewIfNeeded();
     const box = await tap.boundingBox();
