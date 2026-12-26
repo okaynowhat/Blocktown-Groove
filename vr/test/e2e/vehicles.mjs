@@ -2,7 +2,7 @@
 // in, driving a block, meeting something (an eased stop), turning in steps; every stop the player did
 // not ease into happens in the dark (the menu, the way out, the break, standing up, another player or
 // another tab); nothing else while driving; budgets in every district.
-// Run with the rest by run.mjs, or alone: E2E_ONLY=vehicles (E2E_PART=off|desktop|et|players|budgets|vrLock|vr|vrRandom|vrBudgets).
+// Run with the rest by run.mjs, or alone: E2E_GROUP=vehicles (E2E_PART=off|desktop|et|players|budgets|vrLock|vr|vrRandom|vrBudgets).
 //
 // 0.6.0 ships driving for a computer screen only: inside a headset it is locked (VR_DRIVING in
 // src/game/drive.ts). The checks that drive in VR stay here and run again once it is set true; while
@@ -1187,7 +1187,8 @@ export async function vehicleTests(h) {
         await besideCar(page, 0);
         await page.evaluate(() => window.__btg.fixedStep(0.001));
         await page.keyboard.press('KeyE');
-        await sleep(100);
+        // Start XR during the actual entry fade, even if a frame takes over 100 ms.
+        await waitFor(page, () => window.__btg.snapshot().drive.phase === 'entering', undefined, 5000);
       }
       const before = await snap(page);
       await peak(page);
