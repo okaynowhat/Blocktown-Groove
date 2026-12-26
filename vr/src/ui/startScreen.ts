@@ -30,6 +30,7 @@ export class StartScreen {
   private warning = '';
   /** A player waiting for "Yes, delete" (or -1). */
   private confirming = -1;
+  private travelRequest = 0;
 
   constructor(private readonly root: HTMLElement, private readonly host: StartScreenHost, private readonly version: string) {
     root.addEventListener('click', (e) => this.click(e));
@@ -178,6 +179,8 @@ export class StartScreen {
   }
 
   private importTrip(): void {
+    // The browser may finish reading an earlier selection after the next file is open.
+    const request = ++this.travelRequest;
     const preview = this.root.querySelector<HTMLElement>('#preview')!;
     const slot = this.host.profiles().find(s => !s.name)?.slot;
     preview.textContent = '';
@@ -188,11 +191,12 @@ export class StartScreen {
       const file = input.files?.[0];
       if (!file) return;
       const copy = file.size <= 65536 ? travelPlayer(await file.text().catch(() => '')) : null;
+      if (request !== this.travelRequest || !preview.isConnected || this.root.hidden) return;
       if (!copy) { preview.textContent = this.host.t('badTrip'); return; }
       const add = document.createElement('button');
       add.textContent = this.host.t('addTrip', nameOf(copy.ni), copy.coins, slot + 1);
       add.onclick = () => {
-        if (!preview.isConnected || this.root.hidden) return;
+        if (request !== this.travelRequest || !add.isConnected || this.root.hidden) return;
         if (!this.host.addCopy(slot, copy)) {
           preview.textContent = this.host.t('needSlot');
           return;
