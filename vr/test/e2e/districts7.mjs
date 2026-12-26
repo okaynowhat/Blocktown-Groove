@@ -328,8 +328,9 @@ export async function district7Tests(h) {
     const { context, page, errors } = await newPage(undefined, { noPointerLock: true });
     await load(page, saveIn(7));
     await play(page);
-    await sleep(800);
+    // Sample before the play interval. Escape can open the menu within the same frame.
     const c0 = (await snap(page)).driftClock;
+    await sleep(800);
     await page.keyboard.press('Escape');
     await waitFor(page, () => window.__btg.snapshot().overlay === 'menu');
     const c1 = (await snap(page)).driftClock;

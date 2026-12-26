@@ -277,9 +277,13 @@ export async function vehicleTests(h) {
     await waitFor(page, () => window.__btg.snapshot().overlay === 'driveWarn');
     await page.click('[data-id="car:warnYes"]');
     await waitFor(page, () => window.__btg.snapshot().drive.phase === 'driving');
+    // The seat changes during the dark step, after this frame's cached head position.
+    // As in the headset check, inspect the first fully lit view of the cockpit.
+    await waitFor(page, () => window.__btg.snapshot().darkness < 0.01);
     const in0 = await snap(page);
     check('"Drive" seats the player in the car: the drive activity, the cockpit, the car\'s place', in0.activity === 'drive' && in0.drive.cockpit
-      && Math.hypot(in0.head.x - car0.x, in0.head.z - car0.z) < 0.01);
+      && Math.hypot(in0.head.x - car0.x, in0.head.z - car0.z) < 0.01,
+      JSON.stringify({ activity: in0.activity, cockpit: in0.drive.cockpit, head: in0.head, car: car0 }));
     await page.evaluate(() => window.__btg.look(window.__btg.snapshot().drive.car.yaw, -0.15));
     await sleep(300);
     await shot(page, 'v-en-cockpit');
