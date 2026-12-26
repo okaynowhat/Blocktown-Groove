@@ -8,6 +8,27 @@ in [docs/FORMATS.md](docs/FORMATS.md).
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-26
+
+[Blocktown Radio](docs/BLOCKTOWN_RADIO.md). Sam finds a radio in the old ticket booth. Existing saves, chart IDs, travel files and online message formats stay compatible with 2.0.0, and the Last Ferry ending is unchanged.
+
+### Added
+
+- Build a three-song set from the starter songs and the dancers you have beaten. Play it in Tap or Lanes, see each result and a recap, and pick up after a reload. Radio turns never change story rewards, coins, quests, ranked bests or public scores.
+- Ten listener requests, one per district, as short dances, signal puzzles and pinned reports. Open **Menu → Town → Blocktown Radio**.
+- A light desk: give each song a saved floor or an earned crown design and a companion cue, with still, high-contrast shapes for calm play.
+- Family broadcast on one controller: assign each turn to a local dancer or a guest, with a one-button spotlight role and a skip.
+- Timing feedback in early, late and missed groups, an eight-beat rehearsal of a tricky phrase, and three optional studio jobs.
+- A local set card (`btg-set-1`, three chart IDs and nothing else) to carry a running order between 2D and the WebXR start screen. See [docs/FORMATS.md](docs/FORMATS.md).
+- A closing show on the rooftop or the ferry after ten replies, with a printable programme.
+- Rollback and offline checks for Radio under `tests/`.
+
+### Not yet verified
+
+- PS4 Pro, a phone in portrait and landscape, Quest 2 and a newer Quest have not been tested. See [issue 31](https://github.com/okaynowhat/Blocktown-Groove/issues/31).
+- No first-time player sessions have been observed, so rhythm difficulty and unaided discovery of Radio are unmeasured. Some automated routes seed crowns, inject note judgements and advance clocks.
+- The WebXR edition stays an alpha at 0.9.0 with headset driving disabled. The set card is a stationary start-screen feature there.
+
 ## [2.0.0] - 2026-12-26
 
 The Last Ferry. Existing saves, chart IDs and online message formats stay compatible with 1.0.0.
@@ -513,6 +534,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[3.0.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v3.0.0
 [2.0.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v2.0.0
 [1.0.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0
 [1.0.0-rc.13]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v1.0.0-rc.13

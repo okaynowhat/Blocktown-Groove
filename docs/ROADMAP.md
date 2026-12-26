@@ -38,6 +38,7 @@ the end.
 | 1.0.0-rc.14 | Release candidate 14 | Security fix: the game's signature check could be skipped by a dishonest relay | Shipped |
 | 1.0.0 | Stable | Promote the release candidate | Shipped from rc.16 without the PS4 Pro run, which stays open |
 | 2.0.0 | The Last Ferry | Ten connected chapters, a touring stage, map pins, Tap and Lanes, protected travel copies. See [THE_LAST_FERRY.md](THE_LAST_FERRY.md) | Shipped with device and first-time player sessions unverified |
+| 3.0.0 | Blocktown Radio | A three-song set, ten listener requests, a light desk, family broadcast, coaching, set cards and a closing show. See [BLOCKTOWN_RADIO.md](BLOCKTOWN_RADIO.md) | Shipped with device and first-time player sessions unverified |
 
 Sizes are relative: small is about a day of focused work, medium two to three, large four or more.
 
