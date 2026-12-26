@@ -2,6 +2,8 @@
 // node, and an emulated VR session (IWER). Screenshots go to test-results/ (or $E2E_OUT).
 // Run after a build: npm run e2e
 import { build } from 'esbuild';
+import { playPads } from './pads.mjs';
+import { nextFrame } from './interactions.mjs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -121,7 +123,10 @@ async function waitFor(page, fn, arg, timeout = 10000) {
 }
 
 const browser = await chromium.launch({
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'],
+  executablePath: process.env.CHROMIUM || undefined,
+  // SwiftShader still renders WebGL. Use the software compositor for the headless
+  // window so a compositor stall does not block the game's draw submissions.
+  args: ['--disable-gpu-compositing', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'],
 });
 
 /**
@@ -199,10 +204,12 @@ async function vrDoneCreator(page) {
 
 /** Presses a button on an emulated controller ('a-button', 'b-button', 'y-button', 'trigger' ...). */
 async function press(page, hand, button) {
-  await page.evaluate(({ hand, button }) => window.__iwer.controllers[hand].updateButtonValue(button, 1), { hand, button });
-  await sleep(250);
-  await page.evaluate(({ hand, button }) => window.__iwer.controllers[hand].updateButtonValue(button, 0), { hand, button });
-  await sleep(250);
+  for (const value of [1, 0]) {
+    await page.evaluate(({ hand, button, value }) =>
+      window.__iwer.controllers[hand].updateButtonValue(button, value), { hand, button, value });
+    await nextFrame(page);
+    await sleep(250);
+  }
 }
 
 /**
@@ -214,7 +221,15 @@ async function press(page, hand, button) {
 async function aim(page, hand, panel, id, pull = true, at = null) {
   return page.evaluate(async ({ hand, panel, id, pull, at }) => {
     const c = window.__iwer.controllers[hand];
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const wait = async (ms) => {
+      const first = window.__btg.snapshot().frames;
+      const until = performance.now() + 5000;
+      await new Promise(resolve => setTimeout(resolve, ms));
+      while (window.__btg.snapshot().frames === first && window.__btg.snapshot().xr) {
+        if (performance.now() > until) throw new Error('No XR frame while aiming at ' + id);
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+    };
     const from = at ?? { x: hand === 'left' ? -0.15 : 0.15, y: 1.35, z: -0.15 };
     c.position.set(from.x, from.y, from.z);
     const target = window.__btg.buttonInRig(panel, id);
@@ -626,31 +641,7 @@ async function xrTest() {
   await page.evaluate(() => window.__iwer.controllers.right.updateButtonValue('a-button', 0));
   await waitFor(page, () => window.__btg.snapshot().battle);
   const vrStats = await page.evaluate(() => window.__btg.stats());
-  await page.evaluate(() => {
-    const pads = window.__btg.padsInRig();
-    const ctrl = window.__iwer.controllers.right;
-    const rest = () => ctrl.position.set(0.3, 0.7, 0.05);
-    rest();
-    const done = new Set();
-    const tick = () => {
-      const s = window.__btg.snapshot();
-      if (!s.battle || s.battleResult) return;
-      if (s.overlay) {
-        setTimeout(tick, 15);
-        return;
-      }
-      const { time, notes } = window.__btg.battleNotes();
-      notes.forEach((n, i) => {
-        if (n.state !== 0 || done.has(i) || n.t - time > 0.03) return;
-        done.add(i);
-        const p = pads[n.lane];
-        ctrl.position.set(p.x, p.y, p.z + 0.05);
-        setTimeout(rest, 110);
-      });
-      setTimeout(tick, 10);
-    };
-    tick();
-  });
+  await playPads(page);
   await waitFor(page, () => window.__btg.battleNotes().notes.filter((n) => n.state !== 0).length >= 5, undefined, 30000);
   await shot(page, 'c7-vr-battle');
 
@@ -856,27 +847,23 @@ async function measure() {
   await page.goto(base);
   await play(page);
   await page.keyboard.press('Backquote');
+  // Let shader compilation settle for a consistent minimum number of
+  // frames on slower software renderers, with the original three-second floor.
+  const baseline = (await snap(page)).frames;
   await sleep(3000);
+  await waitFor(page, n => window.__btg.snapshot().frames >= n + 100, baseline, 45000);
   const s = await page.evaluate(() => window.__btg.stats());
   await shot(page, 'm1-debug-readout');
   await context.close();
   return s;
 }
 
-// E2E_ONLY=downtown runs only the checks from 0.2.0 on, E2E_ONLY=places only those from 0.3.0 on,
-// E2E_ONLY=academy only those from 0.4.0 on, E2E_ONLY=districts those from 0.5.0 on,
-// E2E_ONLY=vehicles only the 0.6.0 ones, E2E_ONLY=districts7 only the 0.7.0 ones, E2E_ONLY=online only the 0.8.0 ones,
-// E2E_ONLY=access only the 0.9.0 ones.
-const only = process.env.E2E_ONLY;
-const onlyDowntown = only === 'downtown' || only === 'places' || only === 'academy' || only === 'districts' || only === 'vehicles' || only === 'districts7' || only === 'online' || only === 'access';
-try {
-  await buildIwer();
-  if (!onlyDowntown) {
+// E2E_GROUP runs one independent job. Keep the existing E2E_ONLY suffix
+// selector for local debugging. No selector runs every group.
+const groups = {
+  desktop: async () => {
     await desktopTest();
     await battleTest();
-    await xrTest();
-    await xrExitTest();
-    await xrLeftOnlyTest();
     await twoTabsTest();
     await captureTest();
     await panelLayoutTest();
@@ -885,17 +872,36 @@ try {
     check(`desktop start view within ${BUDGET.desktopDrawCalls} draw calls, ${BUDGET.desktopTriangles} triangles and ${BUDGET.cpuMsPerFrame} ms of our CPU time per frame`,
       m.calls <= BUDGET.desktopDrawCalls && m.triangles <= BUDGET.desktopTriangles && m.cpuMs <= BUDGET.cpuMsPerFrame,
       `${m.calls} calls, ${m.triangles} triangles, cpu ${m.cpuMs.toFixed(2)} ms, frame ${m.frameMs.toFixed(1)} ms (software GL)`);
-  }
+    },
+  xr: async () => {
+    await xrTest();
+    await xrExitTest();
+    await xrLeftOnlyTest();
+  },
+  downtown: downtownTests, places: placesTests, academy: academyTests,
+  districts: districtTests, vehicles: vehicleTests, districts7: district7Tests,
+  online: onlineTests, access: accessTests,
+};
+try {
+  const { E2E_GROUP: group, E2E_ONLY: only } = process.env;
+  const names = Object.keys(groups);
+  if ((group && only) || ((group || only) && !names.includes(group || only))) throw new Error('Invalid E2E selection');
+  const selected = group ? [group] : names.slice(only ? names.indexOf(only) : 0);
+  await buildIwer();
   const helpers = { newPage, play, snap, shot, check, sleep, waitFor, aim, press, vrDoneCreator, base, onlineBase, relay, BUDGET, root, iwerBundle: () => iwerBundle };
-  const later = (...ids) => ids.includes(only);
-  if (!later('places', 'academy', 'districts', 'vehicles', 'districts7', 'online', 'access')) await downtownTests(helpers);
-  if (!later('academy', 'districts', 'vehicles', 'districts7', 'online', 'access')) await placesTests(helpers);
-  if (!later('districts', 'vehicles', 'districts7', 'online', 'access')) await academyTests(helpers);
-  if (!later('vehicles', 'districts7', 'online', 'access')) await districtTests(helpers);
-  if (!later('districts7', 'online', 'access')) await vehicleTests(helpers);
-  if (!later('online', 'access')) await district7Tests(helpers);
-  if (!later('access')) await onlineTests(helpers);
-  await accessTests(helpers);
+  for (const name of selected) {
+    const before = results.length;
+    try {
+      console.log('Running ' + name);
+      await groups[name](helpers);
+      if (before === results.length && !process.env.E2E_PART) throw new Error('No checks ran');
+    } catch (e) {
+      check(name + ' completed', false, String(e?.stack ?? e));
+    } finally {
+      // A timeout must not leave the old tab rendering during the following group.
+      await Promise.all(browser.contexts().map(c => c.close()));
+    }
+  }
 } catch (e) {
   check('e2e run finished', false, String(e?.stack ?? e));
 } finally {

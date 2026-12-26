@@ -1,3 +1,5 @@
+import { clickPanel, nextFrame, playKeys } from './interactions.mjs';
+import { playPads } from './pads.mjs';
 // End-to-end checks for 0.7.0 "districts five to ten": each new district's story to its crown on
 // desktop (three rivals, the event lost and won, a delivery, the boss, the crown page), travel to it
 // with the paged guide, and in emulated VR the city, a battle and the event within the VR budget in
@@ -47,19 +49,13 @@ export async function district7Tests(h) {
     const ok = await page.evaluate((k) => window.__btg.goNear(k), key);
     if (!ok) throw new Error(`nobody called ${key} here (${(await snap(page)).district})`);
     await waitFor(page, (k) => window.__btg.snapshot().talk === k, key);
-    await sleep(250);
-  };
-  const clickPanel = async (page, panel, id) => {
-    const p = await page.evaluate(([panel, id]) => window.__btg.buttonOnScreen(panel, id), [panel, id]);
-    if (!p || p.x < 0 || p.y < 0 || p.x > 1280 || p.y > 720) throw new Error(`no button ${id} on ${panel}`);
-    await page.mouse.click(p.x, p.y);
-    await sleep(350);
+    await nextFrame(page);
   };
   const face = (page, panel) => page.evaluate((name) => {
     const v = window.__btg.panelAt(name);
     const s = window.__btg.snapshot();
     window.__btg.look(Math.atan2(-(v.x - s.head.x), -(v.z - s.head.z)), Math.atan2(v.y - s.head.y, Math.hypot(v.x - s.head.x, v.z - s.head.z)));
-  }, panel);
+  }, panel).then(() => nextFrame(page));
   /**
    * Our CPU time per frame: the lower of two readings a second apart; draw calls and triangles: the
    * higher of the two, so those limits stay strict.
@@ -85,7 +81,6 @@ export async function district7Tests(h) {
     await page.keyboard.press('KeyE');
     await waitFor(page, () => window.__btg.snapshot().guide);
     await face(page, 'guide');
-    await sleep(250);
     const from = Math.floor(IDS.indexOf((await snap(page)).district) / 4);
     const to = Math.floor(i / 4);
     for (let k = from; k !== to; k += to > from ? 1 : -1) await clickPanel(page, 'guide', to > from ? 'guide:page:next' : 'guide:page:prev');
@@ -94,65 +89,16 @@ export async function district7Tests(h) {
     await sleep(300);
   };
 
-  /** Desktop: plays a battle with the arrow keys from the notes the test hook reads out (double arrows too). */
-  const autoKeys = (page) => page.evaluate(() => {
-    const codes = ['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight'];
-    const done = new Set();
-    const tick = () => {
-      const s = window.__btg.snapshot();
-      if (!s.battle || s.battleResult) return;
-      const { time, notes } = window.__btg.battleNotes();
-      notes.forEach((n, i) => {
-        if (n.state !== 0 || done.has(i) || n.t - time > 0.25) return;
-        done.add(i);
-        setTimeout(() => {
-          const code = codes[n.lane];
-          window.dispatchEvent(new KeyboardEvent('keydown', { code, key: code }));
-          window.dispatchEvent(new KeyboardEvent('keyup', { code, key: code }));
-        }, Math.max(0, (n.t - window.__btg.battleNotes().time) * 1000));
-      });
-      setTimeout(tick, 15);
-    };
-    tick();
-  });
-
-  /** VR: plays a battle with both controllers (double arrows need two hands at once). */
-  const autoPads = (page) => page.evaluate(() => {
-    const pads = window.__btg.padsInRig();
-    const hands = [window.__iwer.controllers.right, window.__iwer.controllers.left];
-    const rest = [() => hands[0].position.set(0.35, 0.7, 0.05), () => hands[1].position.set(-0.35, 0.7, 0.05)];
-    rest[0]();
-    rest[1]();
-    const done = new Set();
-    const tick = () => {
-      const s = window.__btg.snapshot();
-      if (!s.battle || s.battleResult) return;
-      const { time, notes } = window.__btg.battleNotes();
-      let k = 0;
-      notes.forEach((n, i) => {
-        if (n.state !== 0 || done.has(i) || n.t - time > 0.03) return;
-        done.add(i);
-        const hand = k++ % 2;
-        const p = pads[n.lane];
-        hands[hand].position.set(p.x, p.y, p.z + 0.05);
-        setTimeout(rest[hand], 110);
-      });
-      setTimeout(tick, 10);
-    };
-    tick();
-  });
-
   const desktopBattle = async (page, id, shotName) => {
     await goNear(page, id);
     await page.keyboard.press('KeyE');
     await waitFor(page, () => window.__btg.snapshot().battle);
+    await playKeys(page);
     if (shotName) {
       await sleep(1500);
       await shot(page, shotName);
     }
-    await autoKeys(page);
     await waitFor(page, () => window.__btg.snapshot().battleResult, undefined, 120000);
-    await sleep(300);
     const s = await snap(page);
     await page.keyboard.press('Enter');
     await waitFor(page, () => window.__btg.snapshot().mode === 'play');
@@ -169,7 +115,7 @@ export async function district7Tests(h) {
     for (const s of spots) {
       // (Within 0.42 m: Star Station's parcels are taken only within 0.8 m.)
       await page.evaluate(({ x, z }) => window.__btg.warpTo(x + 0.3, z + 0.3), s);
-      await sleep(150);
+      await nextFrame(page);
     }
     await waitFor(page, () => window.__btg.snapshot().activity === 'none', undefined, 10000);
   };
@@ -212,7 +158,7 @@ export async function district7Tests(h) {
         stats.calls <= BUDGET.desktopDrawCalls && stats.triangles <= BUDGET.desktopTriangles, `${stats.calls} calls, ${stats.triangles} triangles`);
       await goNear(page, RIVALS[i][3]);
       await page.keyboard.press('KeyE');
-      await sleep(300);
+      await nextFrame(page);
       check(`${id}: the boss will not dance without the district's four pieces`, !(await snap(page)).battle);
       for (const [k, r] of RIVALS[i].slice(0, 3).entries()) {
         const res = await desktopBattle(page, r, k === 0 ? `g-en-${id}-battle` : null);
@@ -271,7 +217,7 @@ export async function district7Tests(h) {
       await goNear(page, rival);
       await press(page, 'right', 'a-button');
       await waitFor(page, () => window.__btg.snapshot().battle);
-      await autoPads(page);
+      await playPads(page, 'both');
       await sleep(4000);
       const bs = await steadyStats(page);
       check(`VR ${id}: a battle (with the district's twist) within ${BUDGET.vrDrawCalls} draw calls, ${BUDGET.vrTriangles} triangles and ${BUDGET.cpuMsPerFrame} ms`,

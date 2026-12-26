@@ -99,6 +99,20 @@ describe('driving locked in the headset (VR_DRIVING false)', () => {
     expect(pose(cars)).toEqual(before);
   });
 
+  it('ignores a stale warning response and still asks the first time on desktop', () => {
+    const { cars, core, overlays } = world();
+    cars.action('car:warnYes');
+    cars.action('car:warnNo');
+    expect(overlays.resume).not.toHaveBeenCalled();
+    core.xr = false;
+    cars.reset();
+    cars.updateOffer(false);
+    expect(cars.offering).toBe(true);
+    cars.action('car:enter');
+    expect(overlays.open).toHaveBeenCalledWith('driveWarn');
+    expect(cars.phase).toBe('none');
+  });
+
   it('the second layer: even with the player put in a car, the car\'s update moves nothing and asks for the way out', () => {
     const { cars, dark } = world();
     const before = pose(cars);

@@ -1,6 +1,7 @@
 // End-to-end checks for 0.2.0 "Downtown complete": the whole story, the event, deliveries, the
 // wardrobe, players, the 0.1.0 save migration, every new page in both languages, and the same
 // activities in emulated VR. Run from run.mjs, which passes its helpers in.
+import { playPads } from './pads.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -89,29 +90,6 @@ export async function downtownTests(h) {
         }, Math.max(0, (n.t - window.__btg.battleNotes().time) * 1000));
       });
       setTimeout(tick, 15);
-    };
-    tick();
-  });
-
-  /** VR: plays a battle by touching the pads with the right controller. */
-  const autoPads = (page) => page.evaluate(() => {
-    const pads = window.__btg.padsInRig();
-    const ctrl = window.__iwer.controllers.right;
-    const rest = () => ctrl.position.set(0.3, 0.7, 0.05);
-    rest();
-    const done = new Set();
-    const tick = () => {
-      const s = window.__btg.snapshot();
-      if (!s.battle || s.battleResult) return;
-      const { time, notes } = window.__btg.battleNotes();
-      notes.forEach((n, i) => {
-        if (n.state !== 0 || done.has(i) || n.t - time > 0.03) return;
-        done.add(i);
-        const p = pads[n.lane];
-        ctrl.position.set(p.x, p.y, p.z + 0.05);
-        setTimeout(rest, 110);
-      });
-      setTimeout(tick, 10);
     };
     tick();
   });
@@ -590,7 +568,7 @@ export async function downtownTests(h) {
       await warpTalk(page, id);
       await press(page, 'right', 'a-button');
       await waitFor(page, () => window.__btg.snapshot().battle);
-      await autoPads(page);
+      await playPads(page);
       await waitFor(page, () => window.__btg.snapshot().battleResult, undefined, 60000);
       await sleep(300);
       await shot(page, shotName);
@@ -667,7 +645,9 @@ export async function downtownTests(h) {
       zStats.calls <= BUDGET.vrDrawCalls && zStats.triangles <= BUDGET.vrTriangles, `${zStats.calls} calls, ${zStats.triangles} triangles`);
     await shot(page, 'h7-vr-zone');
     await page.evaluate(({ x, z }) => window.__btg.warpTo(x, z + 1), ZONE);
-    await waitFor(page, () => window.__btg.snapshot().activity === 'none', undefined, 70000);
+    // Zone time advances by at most 100 ms per XR frame. Software rendering
+    // can take longer than 70 s for the 45 s event. Keep the actual win check.
+    await waitFor(page, () => window.__btg.snapshot().activity === 'none', undefined, 180000);
     check('VR: the event is won, the shoes go on', (await snap(page)).items.shoes);
     await shot(page, 'h8-vr-zone-won');
     // A new player made from the menu in VR: the move to the spawn happens behind a fade, and

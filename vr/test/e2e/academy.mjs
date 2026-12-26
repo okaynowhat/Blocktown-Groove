@@ -1,3 +1,4 @@
+import { clickPanel, nextFrame } from './interactions.mjs';
 // End-to-end checks for 0.4.0 "Block Academy": a whole course on desktop (with a wrong answer on
 // every question), course 2 opening after course 1, the reward paid once, locked courses and
 // lessons, leaving and resuming a lesson, the board blocking battles and deliveries and the other
@@ -55,16 +56,15 @@ export async function academyTests(h) {
     window.__btg.look(Math.atan2(-(b.x - s.head.x), -(b.z - s.head.z)), Math.atan2(b.y - s.head.y, Math.hypot(b.x - s.head.x, b.z - s.head.z)));
   });
 
-  /** Desktop: clicks a board button with the mouse (it must be on the screen). */
+  // GO's 300 ms guard counts simulated time, which is capped per frame.
+  const ready = (page) => waitFor(page, () => window.__btg.snapshot().academy?.goReady);
   const clicker = (page) => async (id) => {
-    const p = await page.evaluate((x) => window.__btg.buttonOnScreen('board', x), id);
-    if (!p || p.x < 0 || p.y < 0 || p.x > 1280 || p.y > 720) throw new Error(`no button ${id} on the board`);
-    await page.mouse.click(p.x, p.y);
-    // GO turns at most one page in 300 ms (GO_COOLDOWN), so presses are spaced a little more.
-    await sleep(340);
+    if (id === 'acad:go') await ready(page);
+    await clickPanel(page, 'board', id);
   };
   /** VR: points the right controller at a board button and pulls the trigger. */
   const rayer = (page) => async (id) => {
+    if (id === 'acad:go') await ready(page);
     if (!(await aim(page, 'right', 'board', id))) throw new Error(`could not point at ${id}`);
     await sleep(200);
   };
@@ -72,11 +72,13 @@ export async function academyTests(h) {
   const samePose = (a, b) => !!a && !!b && ['x', 'y', 'z', 'yaw'].every((k) => Math.abs(a[k] - b[k]) < 1e-6);
   /** VR: puts the right hand on the GO button on the table, then lifts it away. */
   const handGo = (page) => async () => {
+    await ready(page);
+    await waitFor(page, () => window.__btg.snapshot().academy?.armed.right);
     const at = await page.evaluate(() => window.__btg.goInRig());
     await page.evaluate((g) => { const c = window.__iwer.controllers.right; c.quaternion.set(0, 0, 0, 1); c.position.set(g.x, g.y + 0.02, g.z + 0.06); }, at);
-    await sleep(350);
+    await waitFor(page, () => window.__btg.snapshot().academy?.armed.right === false);
     await page.evaluate((g) => window.__iwer.controllers.right.position.set(g.x + 0.1, g.y + 0.35, g.z + 0.25), at);
-    await sleep(300);
+    await nextFrame(page);
   };
 
   /**
@@ -134,21 +136,22 @@ export async function academyTests(h) {
     const p0 = await boardPose(page);
     const yaw0 = (await snap(page)).yaw;
     await page.evaluate((y) => window.__btg.look(y + 1.2, 0.3), yaw0);
-    await sleep(300);
+    await nextFrame(page);
     const head0 = (await snap(page)).head;
     await page.evaluate(({ x, z }) => window.__btg.warpTo(x + 0.3, z + 0.2), head0);
-    await sleep(300);
+    await nextFrame(page);
     const p1 = await boardPose(page);
     await faceBoard(page);
     await page.evaluate(({ x, z }) => window.__btg.warpTo(x, z), head0);
-    await sleep(300);
+    await nextFrame(page);
     check('the board does not move when the player looks around or takes a small step', samePose(p0, p1) && samePose(p0, await boardPose(page)), JSON.stringify([p0, p1]));
     const seen = await page.evaluate(() => window.__btg.boardSeen());
     check('the board is in plain view, 1.6 to 2.0 m from the eye', seen.seen && seen.dist >= 1.6 && seen.dist <= 2.0, `${seen.dist.toFixed(2)} m`);
     const placed0 = (await snap(page)).placed;
     await page.mouse.click(120, 650);
+    await nextFrame(page);
     await page.mouse.click(120, 650, { button: 'right' });
-    await sleep(300);
+    await nextFrame(page);
     check('nothing is built while the board is open', (await snap(page)).placed === placed0 && (await snap(page)).blocks === 10);
     const s0 = await snap(page);
     check('Professor Block opens the board: a lesson activity with course 1 shown', s0.activity === 'lesson' && s0.academy.course === 0 && s0.talk === null);
@@ -173,7 +176,7 @@ export async function academyTests(h) {
     check('the lesson starts again at its first page', (await lesson(page)).step === 0);
     await click('acad:go');
     await page.evaluate(() => window.__btg.warpTo(60, 12));
-    await sleep(500);
+    await waitFor(page, () => !window.__btg.snapshot().academy);
     check('walking away closes the board and ends the activity', (await snap(page)).academy === null && (await snap(page)).activity === 'none');
     await openBoard(page);
     await click('acad:lesson:0');
@@ -218,14 +221,22 @@ export async function academyTests(h) {
     await playLesson(page, { go: () => click('acad:go'), button: click });
     check('replaying a passed lesson pays nothing', (await snap(page)).coins === 105);
 
-    // E presses GO on desktop too, and two presses at once turn one page (GO_COOLDOWN).
+    // E presses GO on desktop too. Dispatch both taps in the same task so
+    // renderer stalls cannot accidentally separate them by the full cooldown.
     await click('acad:lesson:0');
+    await ready(page);
     await page.keyboard.press('KeyE');
-    await sleep(350);
+    await nextFrame(page);
     check('E turns a page like GO', (await lesson(page)).step === 1);
-    await page.keyboard.press('KeyE');
-    await page.keyboard.press('KeyE');
-    await sleep(350);
+    await ready(page);
+    await page.evaluate(() => {
+      for (let i = 0; i < 2; i++) {
+        for (const type of ['keydown', 'keyup']) {
+          window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyE', key: 'e' }));
+        }
+      }
+    });
+    await nextFrame(page);
     check('two GO presses within 300 ms turn one page', (await lesson(page)).step === 2);
     await click('acad:prev');
     check('the page before goes back one story page', (await lesson(page)).step === 1);

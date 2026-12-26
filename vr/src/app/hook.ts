@@ -224,7 +224,7 @@ function readHook(g: Game): Record<string, unknown> {
         codyHere: g.places.codyIsHere(), dieTumbling: g.places.die.tumbling, placeInfo: g.places.testInfo,
         academy: g.academy.open ? {
           course: g.academy.course, msg: g.academy.msg, note: g.academy.note, table: g.academy.table.visible,
-          board: g.academy.boardPose, armed: g.academy.plateArmed, uploads: g.academy.board.uploads,
+          board: g.academy.boardPose, armed: g.academy.plateArmed, goReady: g.academy.goReady, uploads: g.academy.board.uploads,
           lesson: g.academy.run ? {
             c: g.academy.run.c, i: g.academy.run.i, step: g.academy.run.step, wrong: g.academy.run.wrong, doneNow: g.academy.run.doneNow,
             mini: g.academy.run.spec.mini, r: g.academy.run.spec.r, m: JSON.parse(JSON.stringify(g.academy.run.m)),

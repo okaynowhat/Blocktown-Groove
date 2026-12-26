@@ -10,6 +10,7 @@
 // Run alone with E2E_ONLY=access; E2E_PART=desktop|vr|hands|alloc|academy picks a part
 // (the academy part also runs with vr).
 
+import { playPads } from './pads.mjs';
 import { createRequire } from 'node:module';
 
 const IDS = ['down', 'shore', 'frost', 'hills', 'neon', 'cloud', 'desert', 'volcano', 'coral', 'star'];
@@ -291,29 +292,7 @@ export async function accessTests(h) {
     check('VR one-handed: the floating panel goes away when a battle starts and cannot be called during it',
       f0.floatShown && f0.wristVisible && !f1.floatShown && !f1.wristVisible && !f2.floatShown && !f2.wristVisible);
     // One-handed battle: only the right controller dances; a double arrow counts with one touch (M4).
-    await page.evaluate(() => {
-      const pads = window.__btg.padsInRig();
-      const hand = window.__iwer.controllers.right;
-      window.__iwer.controllers.left.position.set(-0.35, 0.7, 0.05);
-      const rest = () => hand.position.set(0.35, 0.7, 0.05);
-      rest();
-      const done = new Set();
-      const tick = () => {
-        const s = window.__btg.snapshot();
-        if (!s.battle || s.battleResult) return;
-        const { time, notes } = window.__btg.battleNotes();
-        notes.forEach((n, i) => {
-          if (n.state !== 0 || done.has(i) || n.t - time > 0.03) return;
-          // Both halves of a double arrow are taken as done: one touch is all one hand can give.
-          notes.forEach((m, j) => { if (Math.abs(m.t - n.t) < 1e-6) done.add(j); });
-          const p = pads[n.lane];
-          hand.position.set(p.x, p.y, p.z + 0.05);
-          setTimeout(rest, 110);
-        });
-        setTimeout(tick, 10);
-      };
-      tick();
-    });
+    await playPads(page, 'oneHand');
     await waitFor(page, () => window.__btg.snapshot().battleResult, undefined, 120000);
     const one = await page.evaluate(() => window.__btg.battleNotes().notes);
     const pairs = [];
@@ -459,8 +438,17 @@ export async function accessTests(h) {
   /** Points a tracked hand's ray at a panel button (searching a little around it) and pinches to press it. */
   const handAim = (page, hand, panel, id, at = null) => page.evaluate(async ({ hand, panel, id, at }) => {
     const x = window.__iwer.hands[hand];
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const pinch = true;
+    // IWER updates hand joints on XR frames. A pose must actually be sampled
+    // before inspecting hover, changing aim or releasing the pinch.
+    const wait = async (ms, count = 1) => {
+      const first = window.__btg.snapshot().frames;
+      const start = performance.now();
+      await new Promise(resolve => setTimeout(resolve, ms));
+      while (window.__btg.snapshot().frames - first < count) {
+        if (performance.now() - start > 5000) throw new Error('No XR hand sample for ' + id);
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+    };
     const from = at ?? { x: hand === 'left' ? -0.15 : 0.15, y: 1.35, z: -0.15 };
     x.setPin(null);
     x.position.set(from.x, from.y, from.z);
@@ -476,12 +464,10 @@ export async function accessTests(h) {
       x.quaternion.set(Math.cos(y / 2) * Math.sin(p / 2), Math.sin(y / 2) * Math.cos(p / 2), -Math.sin(y / 2) * Math.sin(p / 2), Math.cos(y / 2) * Math.cos(p / 2));
       await wait(150);
       if (window.__btg.snapshot().hover === id) {
-        if (pinch) {
-          x.updatePinchValue(1);
-          await wait(350);
-          x.updatePinchValue(0);
-          await wait(350);
-        }
+        x.updatePinchValue(1);
+        await wait(350, 2);
+        x.updatePinchValue(0);
+        await wait(350, 2);
         return true;
       }
     }
@@ -601,12 +587,15 @@ export async function accessTests(h) {
       !oh.floatingWrist && oh.wristVisible && oh.wristOn === 'left' && built && oh2.handBreak === true && oh.handBreak === false);
     // The break switch belongs to no player: switching player (a new one, then back) puts the pinch back to placing (L7).
     await page.evaluate(() => window.__btg.act('profile:new:1'));
-    await sleep(800);
-    if ((await snap(page)).overlay === 'creator') await page.evaluate(() => window.__btg.act('look:done'));
+    await waitFor(page, () => window.__btg.snapshot().overlay === 'creator');
+    await page.evaluate(() => window.__btg.act('look:done'));
     await sleep(400);
     const other = await access(page);
     await page.evaluate(() => window.__btg.act('profile:play:0'));
-    await sleep(800);
+    await waitFor(page, () => {
+      const s = window.__btg.snapshot();
+      return s.slot === 0 && s.darkness < 0.02 && window.__btg.access().usingHands;
+    });
     await page.evaluate(() => window.__btg.open('menu'));
     await sleep(200);
     await page.evaluate(() => window.__btg.act('menu:resume'));
@@ -649,10 +638,13 @@ export async function accessTests(h) {
       x.quaternion.set(Math.sin(-0.35), 0, 0, Math.cos(-0.35));
       x.updatePinchValue(1);
     });
-    await sleep(600);
+    await waitFor(page, () => window.__btg.snapshot().aiming === 'left');
     const aiming = (await snap(page)).aiming;
     await page.evaluate(() => window.__iwer.hands.left.updatePinchValue(0));
-    await sleep(2000);
+    await waitFor(page, () => {
+      const s = window.__btg.snapshot();
+      return !s.aiming && !s.teleporting && s.darkness < 0.02;
+    });
     const t1 = await snap(page);
     check('hands: the left pinch aims a teleport and letting go teleports', aiming === 'left' && Math.hypot(t1.head.x - t0.head.x, t1.head.z - t0.head.z) > 0.5,
       `${aiming}, moved ${Math.hypot(t1.head.x - t0.head.x, t1.head.z - t0.head.z).toFixed(2)} m`);
@@ -664,30 +656,7 @@ export async function accessTests(h) {
     const started = await handAim(page, 'right', 'talk', 'battle:story:d1');
     await waitFor(page, () => window.__btg.snapshot().battle).catch(() => null);
     check('hands: a pinch on the talk panel starts the battle', started && (await snap(page)).battle);
-    await page.evaluate(() => {
-      const pads = window.__btg.padsInRig();
-      const hands = [window.__iwer.hands.right, window.__iwer.hands.left];
-      const rest = [[0.35, 0.7, 0.05], [-0.35, 0.7, 0.05]];
-      hands[0].setPin({ anchor: 'index-tip', target: rest[0] });
-      hands[1].setPin({ anchor: 'index-tip', target: rest[1] });
-      const done = new Set();
-      const tick = () => {
-        const s = window.__btg.snapshot();
-        if (!s.battle || s.battleResult) return;
-        const { time, notes } = window.__btg.battleNotes();
-        let k = 0;
-        notes.forEach((n, i) => {
-          if (n.state !== 0 || done.has(i) || n.t - time > 0.03) return;
-          done.add(i);
-          const hand = k++ % 2;
-          const p = pads[n.lane];
-          hands[hand].setPin({ anchor: 'index-tip', target: [p.x, p.y, p.z + 0.03] });
-          setTimeout(() => hands[hand].setPin({ anchor: 'index-tip', target: rest[hand] }), 110);
-        });
-        setTimeout(tick, 10);
-      };
-      tick();
-    });
+    await playPads(page, 'fingers');
     await sleep(8000);
     const notes = await page.evaluate(() => window.__btg.battleNotes().notes);
     const hit = notes.filter((n) => n.state === 1).length;
@@ -778,7 +747,10 @@ export async function accessTests(h) {
    */
   async function allocTest() {
     const { chromium } = createRequire(import.meta.url)('playwright');
-    const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--js-flags=--expose-gc', '--enable-precise-memory-info'] });
+    const browser = await chromium.launch({
+      executablePath: process.env.CHROMIUM || undefined,
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-compositing', '--js-flags=--expose-gc', '--enable-precise-memory-info'],
+    });
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     await context.addInitScript(() => { HTMLCanvasElement.prototype.requestPointerLock = () => Promise.reject(new Error('refused')); });
     const page = await context.newPage();

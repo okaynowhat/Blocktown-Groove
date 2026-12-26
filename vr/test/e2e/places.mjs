@@ -1,3 +1,4 @@
+import { clickPanel, nextFrame } from './interactions.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -47,14 +48,9 @@ export async function placesTests(h) {
     await page.keyboard.press('KeyE');
     await waitFor(page, (k) => window.__btg.snapshot().place === k, id);
     await page.evaluate(() => window.__btg.look(window.__btg.snapshot().yaw, -0.08));
-    await sleep(300);
+    await nextFrame(page);
   };
-  const click = async (page, id) => {
-    const p = await page.evaluate((x) => window.__btg.buttonOnScreen('place', x), id);
-    if (!p) throw new Error(`no button ${id} on the place panel`);
-    await page.mouse.click(p.x, p.y);
-    await sleep(300);
-  };
+  const click = (page, id) => clickPanel(page, 'place', id);
   const closePlace = async (page) => {
     await click(page, 'place:close');
     await waitFor(page, () => window.__btg.snapshot().place === null);
@@ -222,23 +218,23 @@ export async function placesTests(h) {
     await atNode(page);
     await shot(page, `p-${L}-node-key`);
     await page.keyboard.press('KeyE');
-    await sleep(300);
+    await nextFrame(page);
     const k = await snap(page);
     const keyIcon = await page.evaluate(() => document.querySelector('.hud-carry')?.classList.contains('key'));
     check('the node key is taken at the node and carried (its own HUD icon, and a goal line)', k.carryingKey && k.activity === 'key' && keyIcon
       && (await page.textContent('#hud')).includes(lang === 'en' ? 'Bring your node key to the vault' : 'Too oma sõlme võti'));
     await shot(page, `p-${L}-node-key-carried`);
     await page.keyboard.press('KeyE');
-    await sleep(300);
+    await nextFrame(page);
     check('E at the node puts the key back', !(await snap(page)).carryingKey && (await snap(page)).activity === 'none');
     await page.keyboard.press('KeyE');
-    await sleep(300);
+    await nextFrame(page);
     await page.evaluate(() => window.__btg.warp(18, 15, 16, 15));
     await waitFor(page, () => window.__btg.snapshot().talk === 'r1');
     await sleep(300);
     await shot(page, `p-${L}-key-first`);
     await page.keyboard.press('KeyE');
-    await sleep(400);
+    await nextFrame(page);
     check('while the key is carried a rival explains instead of starting a battle', !(await snap(page)).battle && (await snap(page)).carryingKey);
     await openPlace(page, 'vault');
     await click(page, 'place:vault:mine');
@@ -260,9 +256,9 @@ export async function placesTests(h) {
     await openPlace(page, 'kiosk');
     const k0 = await snap(page);
     await click(page, 'place:kiosk:buy');
-    await sleep(800);
+    const pending = await snap(page);
+    check(`kiosk (${L}): the normal way takes 3 coins and a 1-coin fee, and the blocks come after a wait`, pending.fun.paid === 1 && pending.coins === k0.coins - 4 && pending.blocks === k0.blocks);
     await shot(page, `p-${L}-kiosk-wait`);
-    check(`kiosk (${L}): the normal way takes 3 coins and a 1-coin fee, and the blocks come after a wait`, (await snap(page)).coins === k0.coins - 4 && (await snap(page)).blocks === k0.blocks);
     await waitFor(page, (b) => window.__btg.snapshot().blocks === b + 5, k0.blocks, 5000);
     await click(page, 'place:kiosk:lane');
     const k1 = await snap(page);
@@ -318,7 +314,7 @@ export async function placesTests(h) {
     }
     await goTo(page, 'kiosk');
     await page.keyboard.press('KeyE');
-    await sleep(400);
+    await nextFrame(page);
     check('no place opens during a delivery', (await snap(page)).place === null);
     await page.evaluate(({ x, z }) => window.__btg.warpTo(x, z), (await snap(page)).delivery.dest);
     await waitFor(page, () => !window.__btg.snapshot().delivery);

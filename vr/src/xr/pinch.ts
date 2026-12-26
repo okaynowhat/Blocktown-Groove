@@ -119,12 +119,14 @@ export class PalmHold {
       this.hasLast = false;
       return false;
     }
-    const speed = this.hasLast && dt > 0 ? Math.hypot(wrist.x - this.lx, wrist.y - this.ly, wrist.z - this.lz) / dt : 0;
+    // Require consecutive observations. A suspended frame cannot complete a hold.
+    const continuous = this.hasLast && dt >= 0 && dt < PALM_HOLD_S / 2;
+    const speed = continuous && dt > 0 ? Math.hypot(wrist.x - this.lx, wrist.y - this.ly, wrist.z - this.lz) / dt : 0;
     this.lx = wrist.x;
     this.ly = wrist.y;
     this.lz = wrist.z;
     this.hasLast = true;
-    if (speed > PALM_STILL || wrist.y < eyeY - PALM_HOLD_BELOW_EYE) {
+    if (!continuous || speed > PALM_STILL || wrist.y < eyeY - PALM_HOLD_BELOW_EYE) {
       this.held = 0;
       return false;
     }

@@ -119,11 +119,17 @@ export async function vehicleTests(h) {
   const getIn = async (page, i) => {
     await besideCar(page, i);
     await page.keyboard.press('KeyE');
-    await sleep(300);
-    if ((await snap(page)).overlay === 'driveWarn') await page.click('[data-id="car:warnYes"]');
+    // A warning can appear a frame after the keydown, or the player may already have seen it.
+    await waitFor(page, () => {
+      const s = window.__btg.snapshot();
+      return s.overlay === 'driveWarn' || s.drive.phase === 'driving';
+    });
+    const warned = (await snap(page)).overlay === 'driveWarn';
+    if (warned) await page.click('[data-id="car:warnYes"]');
     await waitFor(page, () => window.__btg.snapshot().drive.phase === 'driving');
     await page.evaluate(() => window.__btg.look(window.__btg.snapshot().drive.car.yaw, -0.15));
     await sleep(200);
+    return warned;
   };
   /** Records the driven car and the view every 20 ms until `recorded`. */
   const record = (page) => page.evaluate(() => {
@@ -193,8 +199,9 @@ export async function vehicleTests(h) {
     await sleep(800);
     check('the car left out for standing on its place is back once the player is clear of it', (await cars(page)).length === 6);
     // DJ Zone's dancers never stand inside a parked car, from the start (review 12).
-    await page.evaluate(() => window.__btg.goNear('event'));
-    await sleep(300);
+    if (!await page.evaluate(() => window.__btg.goNear('event'))) throw new Error('No free ground beside DJ Zone');
+    // Moving the rig and finding the nearest character happen on separate frames.
+    await waitFor(page, () => window.__btg.snapshot().talk === 'event');
     await page.keyboard.press('KeyE');
     await waitFor(page, () => window.__btg.snapshot().zone !== null, undefined, 4000);
     const standing = await cars(page);
@@ -328,8 +335,9 @@ export async function vehicleTests(h) {
     const tappedAt = (await snap(page)).frames;
     await waitFor(page, f => window.__btg.snapshot().frames > f, tappedAt);
     const c3 = (await drive(page)).car;
-    check('above walking pace the car does not turn, and says to slow down (on the dashboard while driving)',
-      fast.speed > 2 && Math.abs(c3.yaw - c2.yaw) < 1e-9, `${fast.speed.toFixed(2)} m/s`);
+    const slow = await page.evaluate(() => document.querySelector('.hud-toast:not([hidden])')?.textContent);
+    check('above walking pace the car does not turn, and the desktop HUD says to slow down',
+      fast.speed > 2 && Math.abs(c3.yaw - c2.yaw) < 1e-9 && slow === 'Slow down to turn.', `${fast.speed.toFixed(2)} m/s, ${slow}`);
     // The menu while moving: black first, the car stops there, then the menu (review 1).
     await headsetPace(page, true);
     await seen(page);
@@ -443,8 +451,8 @@ export async function vehicleTests(h) {
     const home1 = home.find((c) => c.id === 1);
     check('a car left right beside a character goes back to its last proper place (here its 2D place), in the dark',
       back.standing && Math.hypot(back.x - home1.x, back.z - home1.z) < 1e-6 && Math.hypot(back.x - who.x, back.z - who.z) > 3, `car at ${back.x.toFixed(1)}, ${back.z.toFixed(1)}; ${who.key} at ${who.x.toFixed(1)}, ${who.z.toFixed(1)}`);
-    await getIn(page, 1);
-    check('the warning shows once per session for this player', (await snap(page)).overlay === null && (await drive(page)).phase === 'driving');
+    const warnedAgain = await getIn(page, 1);
+    check('the warning shows once per session for this player', !warnedAgain && (await snap(page)).overlay === null && (await drive(page)).phase === 'driving');
     // In a car, the driving page says to get out to put the cars back, and has no button that would do nothing (finding 7).
     await menu(page, 'menu:settings');
     await page.click('[data-id="menu:driving"]');
@@ -496,7 +504,7 @@ export async function vehicleTests(h) {
       b.slot === 1 && b.drive.phase === 'none' && b.activity === 'none' && bCars.length === 6 && (await stored(page, 0)).settings.posture === 'standing', `${bCars.length} cars`);
     await besideCar(page, 0);
     await page.keyboard.press('KeyE');
-    await sleep(300);
+    await waitFor(page, () => window.__btg.snapshot().overlay === 'driveWarn');
     check('the other player gets the warning the first time too', (await snap(page)).overlay === 'driveWarn');
     await page.click('[data-id="car:warnNo"]');
     await sleep(200);
@@ -519,7 +527,7 @@ export async function vehicleTests(h) {
     await sleep(300);
     await besideCar(page, 1);
     await page.keyboard.press('KeyE');
-    await sleep(300);
+    await waitFor(page, () => window.__btg.snapshot().overlay === 'driveWarn');
     check('a new player in a slot whose old player was warned is warned too (by player, not slot)', (await snap(page)).overlay === 'driveWarn' && (await snap(page)).slot === 0);
     check('no console errors (driving players)', errors.length === 0, errors.slice(0, 3).join(' | '));
     await context.close();

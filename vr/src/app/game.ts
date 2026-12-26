@@ -626,7 +626,7 @@ export class Game {
   }
 
   private readonly palmHold = new PalmHold();
-  private frameDt = 0;
+  private gestureDt = 0;
 
   /** The one-handed setting as it was before the last settings change (the hint shows only when it is switched on). */
   private oneHandWas = false;
@@ -923,6 +923,8 @@ export class Game {
     const started = performance.now();
     c.stats.begin(time);
     const dt = this.fixedDt !== null ? Math.min(0.1, Math.max(0, this.fixedDt)) : this.lastTime < 0 ? 0 : Math.min(0.1, (time - this.lastTime) / 1000);
+    // Hand dwell is measured in real time. Keep movement and physics capped.
+    this.gestureDt = this.lastTime < 0 ? 0 : (time - this.lastTime) / 1000;
     this.lastTime = time;
     // A failing update must never stop rendering: in a headset a frozen image is far worse than
     // a game that skips a step. The error is reported once.
@@ -974,19 +976,24 @@ export class Game {
    * there), the game pauses, as when the headset is taken off; never in the middle of a teleport,
    * which finishes first. An aim already made by a lost hand was called off (Locomotion).
    */
-  private watchHands(dt: number): void {
+  private watchHands(nowMs: number): void {
     const c = this.core;
     if (!c.hasProfile || !c.profile.settings.hands || c.modes.mode === 'start') {
-      this.handsLostFor = 0;
+      this.handsLostSince = null;
       this.hadHands = false;
       return;
     }
     if (c.controllers.usingHands) this.hadHands = true;
     const any = c.controllers.connected('left') || c.controllers.connected('right');
-    this.handsLostFor = this.hadHands && !any ? this.handsLostFor + dt : 0;
-    if (this.handsLostFor > HANDS_LOST_PAUSE && !this.locomotion.teleporting && !c.overlay) {
+    if (!this.hadHands || any) {
+      this.handsLostSince = null;
+      return;
+    }
+    // Start at the first missing sample, never before a stall or headset resume.
+    if (this.handsLostSince === null || nowMs < this.handsLostSince) this.handsLostSince = nowMs;
+    if (nowMs - this.handsLostSince >= 1000 * HANDS_LOST_PAUSE && !this.locomotion.teleporting && !c.overlay) {
       this.overlays.pauseForInterruption();
-      this.handsLostFor = 0;
+      this.handsLostSince = null;
       this.hadHands = false;
     }
   }
@@ -1018,7 +1025,7 @@ export class Game {
   frameScale = 1;
   /** The lower-detail hint was shown this session (for the test hook too). */
   slowHinted = false;
-  private handsLostFor = 0;
+  private handsLostSince: number | null = null;
   private hadHands = false;
   private jumpSeen = false;
   private jumpYaw = 0;
@@ -1038,7 +1045,6 @@ export class Game {
 
   private step(time: number, dt: number): void {
     const c = this.core;
-    this.frameDt = dt;
     if (c.xr) {
       c.player.rig.updateMatrixWorld();
       c.renderer.xr.updateCamera(c.player.camera);
@@ -1046,7 +1052,7 @@ export class Game {
       // The head first, so the controllers' resting spots follow this frame's head (review N7).
       c.player.headPosition(c.head);
       c.controllers.update(dt, c.head, c.player.headYaw());
-      this.watchHands(dt);
+      this.watchHands(time);
       this.watchSpeed(dt);
     } else {
       c.player.applyDesktopLook();
@@ -1145,7 +1151,7 @@ export class Game {
     const offHand: Handedness = c.profile.settings.hand === 'right' ? 'left' : 'right';
     const onlyMain = c.profile.settings.oneHand && mainH.isHand && !c.controllers.connected(offHand);
     if (c.modes.mode === 'battle' && onlyMain && !c.overlay) {
-      if (this.palmHold.update(mainH.palmUp, c.controllers.wrist(c.profile.settings.hand, palmAt), c.head.y, this.frameDt)) {
+      if (this.palmHold.update(mainH.palmUp, c.controllers.wrist(c.profile.settings.hand, palmAt), c.head.y, this.gestureDt)) {
         this.overlays.open('menu');
         return;
       }

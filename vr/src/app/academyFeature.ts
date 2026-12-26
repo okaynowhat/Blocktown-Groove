@@ -302,7 +302,7 @@ export class AcademyFeature implements Feature {
       if (d > GO_RELEASE) this.armed[hand] = true;
       else if (d < GO_TOUCH && this.armed[hand]) {
         this.armed[hand] = false;
-        if (this.goAllowed() && this.goCool <= 0) {
+        if (this.goReady) {
           this.pressT = 0.15;
           c.controllers.pulse(hand, 0.3, 30);
           this.action('acad:go');
@@ -332,6 +332,11 @@ export class AcademyFeature implements Feature {
   get boardPose(): { x: number; y: number; z: number; yaw: number } {
     const m = this.board.mesh;
     return { x: m.position.x, y: m.position.y, z: m.position.z, yaw: m.rotation.y };
+  }
+
+  /** A lesson can take a GO press once the simulated cooldown expires. */
+  get goReady(): boolean {
+    return this.goAllowed() && this.goCool <= 0;
   }
 
   get plateArmed(): { left: boolean; right: boolean } {

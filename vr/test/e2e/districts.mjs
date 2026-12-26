@@ -1,3 +1,5 @@
+import { clickPanel, nextFrame, playKeys } from './interactions.mjs';
+import { playPads } from './pads.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -53,20 +55,14 @@ export async function districtTests(h) {
     const ok = await page.evaluate((k) => window.__btg.goNear(k), key);
     if (!ok) throw new Error(`nobody called ${key} here (${(await snap(page)).district})`);
     await waitFor(page, (k) => window.__btg.snapshot().talk === k, key);
-    await sleep(250);
-  };
-  const clickPanel = async (page, panel, id) => {
-    const p = await page.evaluate(([panel, id]) => window.__btg.buttonOnScreen(panel, id), [panel, id]);
-    if (!p || p.x < 0 || p.y < 0 || p.x > 1280 || p.y > 720) throw new Error(`no button ${id} on ${panel}`);
-    await page.mouse.click(p.x, p.y);
-    await sleep(350);
+    await nextFrame(page);
   };
   /** Desktop: turns to a world panel so its buttons are on the screen (a player turns the mouse). */
   const face = (page, panel) => page.evaluate((name) => {
     const v = window.__btg.panelAt(name);
     const s = window.__btg.snapshot();
     window.__btg.look(Math.atan2(-(v.x - s.head.x), -(v.z - s.head.z)), Math.atan2(v.y - s.head.y, Math.hypot(v.x - s.head.x, v.z - s.head.z)));
-  }, panel);
+  }, panel).then(() => nextFrame(page));
   const menu = async (page, id) => {
     await page.keyboard.press('Escape');
     await waitFor(page, () => window.__btg.snapshot().overlay === 'menu');
@@ -86,72 +82,21 @@ export async function districtTests(h) {
     await page.keyboard.press('KeyE');
     await waitFor(page, () => window.__btg.snapshot().guide);
     await face(page, 'guide');
-    await sleep(250);
     await clickPanel(page, 'guide', `guide:go:${i}`);
     await waitFor(page, (id) => window.__btg.snapshot().district === id && window.__btg.snapshot().activity === 'none', IDS[i]);
     await sleep(300);
   };
 
-  /** Desktop: plays a battle with the arrow keys from the notes the test hook reads out (double arrows too). */
-  const autoKeys = (page) => page.evaluate(() => {
-    const codes = ['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight'];
-    const done = new Set();
-    const tick = () => {
-      const s = window.__btg.snapshot();
-      if (!s.battle || s.battleResult) return;
-      const { time, notes } = window.__btg.battleNotes();
-      notes.forEach((n, i) => {
-        if (n.state !== 0 || done.has(i) || n.t - time > 0.25) return;
-        done.add(i);
-        setTimeout(() => {
-          const code = codes[n.lane];
-          window.dispatchEvent(new KeyboardEvent('keydown', { code, key: code }));
-          window.dispatchEvent(new KeyboardEvent('keyup', { code, key: code }));
-        }, Math.max(0, (n.t - window.__btg.battleNotes().time) * 1000));
-      });
-      setTimeout(tick, 15);
-    };
-    tick();
-  });
-
-  /** VR: plays a battle with both controllers (double arrows need two hands at once). */
-  const autoPads = (page) => page.evaluate(() => {
-    const pads = window.__btg.padsInRig();
-    const hands = [window.__iwer.controllers.right, window.__iwer.controllers.left];
-    const rest = [() => hands[0].position.set(0.35, 0.7, 0.05), () => hands[1].position.set(-0.35, 0.7, 0.05)];
-    rest[0]();
-    rest[1]();
-    const done = new Set();
-    const tick = () => {
-      const s = window.__btg.snapshot();
-      if (!s.battle || s.battleResult) return;
-      const { time, notes } = window.__btg.battleNotes();
-      let k = 0;
-      notes.forEach((n, i) => {
-        if (n.state !== 0 || done.has(i) || n.t - time > 0.03) return;
-        done.add(i);
-        const hand = k++ % 2;
-        const p = pads[n.lane];
-        hands[hand].position.set(p.x, p.y, p.z + 0.05);
-        setTimeout(rest[hand], 110);
-      });
-      setTimeout(tick, 10);
-    };
-    tick();
-  });
-
-  /** Desktop: talks to a rival, wins, continues. */
   const desktopBattle = async (page, id, shotName) => {
     await goNear(page, id);
     await page.keyboard.press('KeyE');
     await waitFor(page, () => window.__btg.snapshot().battle);
+    await playKeys(page);
     if (shotName) {
       await sleep(400);
       await shot(page, shotName);
     }
-    await autoKeys(page);
     await waitFor(page, () => window.__btg.snapshot().battleResult, undefined, 90000);
-    await sleep(300);
     const s = await snap(page);
     await page.keyboard.press('Enter');
     await waitFor(page, () => window.__btg.snapshot().mode === 'play');
@@ -169,7 +114,7 @@ export async function districtTests(h) {
     const spots = (await snap(page)).hunt.spots;
     for (const s of spots) {
       await page.evaluate(({ x, z }) => window.__btg.warpTo(x + 0.6, z + 0.6), s);
-      await sleep(120);
+      await nextFrame(page);
     }
     await waitFor(page, () => window.__btg.snapshot().activity === 'none');
   };
@@ -239,7 +184,7 @@ export async function districtTests(h) {
       // The boss waits for the four pieces.
       await goNear(page, RIVALS[i][3]);
       await page.keyboard.press('KeyE');
-      await sleep(300);
+      await nextFrame(page);
       check(`${id}: the boss will not dance without the district's four pieces`, !(await snap(page)).battle);
       for (const [k, r] of RIVALS[i].slice(0, 3).entries()) {
         const res = await desktopBattle(page, r, k === 0 ? `e-en-${id}-battle` : null);
@@ -281,7 +226,7 @@ export async function districtTests(h) {
     await shot(page, 'e-en-freeplay-down');
     await page.click('[data-id="battle:free:r2"]');
     await waitFor(page, () => window.__btg.snapshot().battle);
-    await autoKeys(page);
+    await playKeys(page);
     await waitFor(page, () => window.__btg.snapshot().battleResult, undefined, 90000);
     const fp = await snap(page);
     check('Freeplay plays a Downtown song in the Hills, with no coins', fp.rival === 'r2' && fp.coins === before.coins);
@@ -309,7 +254,7 @@ export async function districtTests(h) {
     await goNear(page, 'f1');
     check('on a tour the rivals only say it is a tour (no battle)', (await page.evaluate(() => window.__btg.talkText())).includes('tour'));
     await page.keyboard.press('KeyE');
-    await sleep(300);
+    await nextFrame(page);
     check('on a tour no battle starts', !(await snap(page)).battle);
     const placed = (await snap(page)).placed;
     await page.evaluate(() => window.__btg.look(window.__btg.snapshot().yaw, -0.9));
@@ -336,7 +281,7 @@ export async function districtTests(h) {
     await waitFor(page, () => window.__btg.snapshot().delivery);
     await goNear(page, 'ferry');
     await page.keyboard.press('KeyE');
-    await sleep(300);
+    await nextFrame(page);
     check('Captain Coral offers no travel during a delivery', !(await snap(page)).guide && (await page.evaluate(() => window.__btg.talkText())).includes('Finish'));
     await shot(page, 'e-en-coral-busy');
     await page.evaluate(({ x, z }) => window.__btg.warpTo(x, z), (await snap(page)).delivery.dest);
@@ -352,12 +297,19 @@ export async function districtTests(h) {
     // On a tour it cannot be put down, and the player is told why (review S3).
     await guideTo(page, 2);
     // Walk away from Captain Coral first, so the key is not a talk.
+    const from = (await snap(page)).head;
     await page.keyboard.down('KeyW');
-    await sleep(1500);
-    await page.keyboard.up('KeyW');
+    try {
+      await waitFor(page, ({ x, z }) => {
+        const s = window.__btg.snapshot();
+        return !s.talk && Math.hypot(s.head.x - x, s.head.z - z) > 0.5;
+      }, from);
+    } finally {
+      await page.keyboard.up('KeyW');
+    }
     const talking = (await snap(page)).talk;
     await page.keyboard.press('KeyE');
-    await sleep(200);
+    await nextFrame(page);
     const tourToast = await page.textContent('.hud-toast');
     check('on a tour the carried node is not put down, and a short line says why (review S3)', (await snap(page)).nodeCarried && tourToast.includes('tour'), `${tourToast} (near: ${talking})`);
     await guideTo(page, 0);
@@ -365,7 +317,7 @@ export async function districtTests(h) {
     await page.evaluate(() => window.__btg.warp(12, 21, 14, 21));
     await sleep(200);
     await page.keyboard.press('KeyE');
-    await sleep(300);
+    await nextFrame(page);
     const c1 = await snap(page);
     const st = await stored(page);
     check('the carried node is put down in Sunset Shore, on the tile ahead', !c1.nodeCarried && c1.nodeHere && st.node.d === 1 && !st.node.carry, JSON.stringify(st.node));
@@ -575,7 +527,7 @@ export async function districtTests(h) {
       await waitFor(page, () => window.__btg.snapshot().battle).catch(async (e) => {
         throw new Error(`${e.message}: ${JSON.stringify(await page.evaluate(() => ({ s: window.__btg.snapshot(), text: window.__btg.talkText() })), (k, v) => (['fun', 'placeInfo', 'best', 'items', 'owned', 'wear'].includes(k) ? undefined : v))}`);
       });
-      await autoPads(page);
+      await playPads(page, 'both');
       await sleep(4000);
       const bs = await page.evaluate(() => window.__btg.stats());
       const mem = await page.evaluate(() => window.__btg.memory());
@@ -596,7 +548,7 @@ export async function districtTests(h) {
       check(`VR ${id}: the event stays within the VR budget`, est.calls <= BUDGET.vrDrawCalls && est.triangles <= BUDGET.vrTriangles, `${est.calls} calls, ${est.triangles} triangles`);
       for (const p of spots) {
         await page.evaluate(({ x, z }) => window.__btg.warpTo(x + 0.6, z + 0.6), p);
-        await sleep(150);
+        await nextFrame(page);
       }
       await waitFor(page, () => window.__btg.snapshot().activity === 'none');
       check(`VR ${id}: the event is won on foot`, (await snap(page)).items[['', 'sandals', 'skates', 'boots'][i]] === true);
