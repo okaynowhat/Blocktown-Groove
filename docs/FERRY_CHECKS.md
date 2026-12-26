@@ -78,3 +78,28 @@ The initial check on [5f209b4](https://github.com/okaynowhat/Blocktown-Groove/co
 The [regression test on aa9415d](https://github.com/okaynowhat/Blocktown-Groove/blob/aa9415d/tests/travel-check.cjs) deliberately completes the first read last. The newer choice survived preview, confirmation, reload and a trip back to 2D. Both production file pickers rejected 92 malformed inputs each with unchanged saved data. Cases include malformed JSON, oversized input, missing fields, wrong types, invalid ranges, repeated IDs and unknown content. The WebXR assertion now inspects the actual per-profile online setting and best score. ES5, relay backoff, both type checks, 3,204 unit tests, production build and all six browser and edition checks passed.
 
 The accelerated launch on this host returned SwiftShader. The [device review worksheet](DEVICE_REVIEW.md) includes the command to collect a fresh GPU report, the physical device routes and anonymous player observations. These remain pending.
+
+### Playing offline through a restart
+
+From the repository root with the browser dependencies on `NODE_PATH`, run `node tests/first-visit.cjs`. Optionally supply the path to an extracted `play.html`. This opens a fresh offline browser profile for each language. The English route uses a pointer. The Estonian route uses touch and rotates from portrait to landscape during the song. Each takes the guided walk to Sam, plays in real time, wins the cap and 20 coins, closes Chromium and reopens the same profile. The test checks the Tap result and the story reward after restart, then removes only its own temporary data.
+
+Both routes passed against the game in aa9415d. The scripted inputs reached the dance in 5.7 and 6.7 seconds respectively. There were no external requests or page errors. This verifies the route in Chromium. It does not measure how long a new player takes to discover it or how input feels on a console or phone.
+
+### Race inventory and the city routes
+
+The [pre-fix build](https://github.com/okaynowhat/Blocktown-Groove/commit/f7cc8a0) wrote five loaned blocks into a player’s permanent inventory on a mid-race save, even when that player owned none. The [fix](https://github.com/okaynowhat/Blocktown-Groove/commit/f742f80) gives the race five temporary blocks, limits construction to its plot while the timer runs and restores the original tiles on departure. Existing saves keep their recorded inventory. The game has no way to tell old loans from earned blocks.
+
+On [db269b2](https://github.com/okaynowhat/Blocktown-Groove/commit/db269b2), ES5 syntax, local relay backoff, WebXR type checks, **3,206 tests across 38 files**, the production build and all six browser checks passed. The WebXR bundle was `app-fe095ea762.js`. This includes the [slow-frame hand tracking and stale prompt changes](https://github.com/okaynowhat/Blocktown-Groove/commit/ae461a4). The rotation test now waits for the replacement touch controls before measuring their position. Both offline first visits passed again, in 5.6 s and 5.9 s to the first dance.
+
+The expanded [story check](../tests/story-check.cjs) passed these routes.
+
+- Tour all nine locked districts, try to start a rival battle and take the ferry home without earning a crown.
+- With access and companion ownership supplied, walk all 60 two-stop trails, solve the puzzles, find all ten stamps and retain the awards on reload.
+- Save during a build race, reload, place and recover temporary blocks, win, travel away, time out and recover an earlier city edit.
+- Steer through all three licence rings with simulated directional keys. Enter the final ring above the parking limit, slow down to qualify and find the licence after reload.
+
+### From first visit to the encore
+
+Run `node tests/campaign-check.cjs` with the same Playwright setup. This separate [campaign test](../tests/campaign-check.cjs) starts with an empty browser, earns the prizes through the game and never supplies crowns, items, event outcomes or note judgements. It walks to the stops, completes the ten events, plays 40 charts, reloads at five crowns, builds the finale, delivers the speakers, plays the encore and checks the ending and saved progress on reload. The 40 Tap scores remain separate from lane scores. Four runs passed with the virtual song clock on the 2D game in db269b2.
+
+Use `BTG_REALTIME=1 node tests/campaign-check.cjs` to play songs with the normal clock and scripted Space presses. Both modes accelerate walking and events in a temporary instrumented page with sockets stubbed. Neither measures human timing or discovery.
