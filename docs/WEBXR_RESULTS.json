@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-26",
+  "edition": "The Last Ferry v2 roadmap preview",
+  "runtime": "db269b2",
+  "bundle": "app-fe095ea762.js",
+  "browser": "Chromium 158.0.8127.0",
+  "renderer": "SwiftShader",
+  "emulator": "IWER",
+  "method": "Results across separate groups and targeted reruns on the same WebXR bundle. Each check counted once. See FERRY_CHECKS.md for initial failures.",
+  "groups": [
+    {
+      "group": "desktop",
+      "passed": 17
+    },
+    {
+      "group": "battle",
+      "passed": 8
+    },
+    {
+      "group": "exit",
+      "passed": 5
+    },
+    {
+      "group": "left",
+      "passed": 9
+    },
+    {
+      "group": "tabs",
+      "passed": 4
+    },
+    {
+      "group": "capture",
+      "passed": 1
+    },
+    {
+      "group": "layout",
+      "passed": 1
+    },
+    {
+      "group": "file",
+      "passed": 1
+    },
+    {
+      "group": "performance",
+      "passed": 1
+    },
+    {
+      "group": "xr",
+      "passed": 28
+    },
+    {
+      "group": "vehicles",
+      "passed": 79
+    },
+    {
+      "group": "access",
+      "passed": 67
+    },
+    {
+      "group": "downtown",
+      "passed": 63
+    },
+    {
+      "group": "places",
+      "passed": 96
+    },
+    {
+      "group": "academy",
+      "passed": 52
+    },
+    {
+      "group": "districts",
+      "passed": 103
+    },
+    {
+      "group": "districts7",
+      "passed": 121
+    },
+    {
+      "group": "online",
+      "passed": 69
+    }
+  ],
+  "passed": 725,
+  "skippedHeadsetDriving": 47,
+  "hardwareValidated": false,
+  "releaseApproved": false
+}
