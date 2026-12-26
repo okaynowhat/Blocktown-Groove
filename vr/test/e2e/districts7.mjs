@@ -127,20 +127,32 @@ export async function district7Tests(h) {
     const rest = [() => hands[0].position.set(0.35, 0.7, 0.05), () => hands[1].position.set(-0.35, 0.7, 0.05)];
     rest[0]();
     rest[1]();
-    const done = new Set();
+    // Keep contacts until the emulator has sampled them. Alternate hands
+    // for successive notes and let both controllers play a pair together.
+    let frame = -1;
+    let hand = 0;
+    const touching = [false, false];
     const tick = () => {
       const s = window.__btg.snapshot();
       if (!s.battle || s.battleResult) return;
-      const { time, notes } = window.__btg.battleNotes();
-      let k = 0;
-      notes.forEach((n, i) => {
-        if (n.state !== 0 || done.has(i) || n.t - time > 0.03) return;
-        done.add(i);
-        const hand = k++ % 2;
-        const p = pads[n.lane];
-        hands[hand].position.set(p.x, p.y, p.z + 0.05);
-        setTimeout(rest[hand], 110);
-      });
+      if (s.frames !== frame) {
+        frame = s.frames;
+        const { time, notes } = window.__btg.battleNotes();
+        const due = notes.filter(n => n.state === 0 && n.t - time <= 0.09 && time - n.t < 0.18);
+        const first = hand;
+        for (let i = 0; i < 2; i++) {
+          const index = (first + i) % 2;
+          if (touching[index]) {
+            rest[index]();
+            touching[index] = false;
+          } else if (due.length) {
+            const p = pads[due.shift().lane];
+            hands[index].position.set(p.x, p.y, p.z + 0.05);
+            touching[index] = true;
+            hand = 1 - index;
+          }
+        }
+      }
       setTimeout(tick, 10);
     };
     tick();

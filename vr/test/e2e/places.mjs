@@ -260,9 +260,15 @@ export async function placesTests(h) {
     await openPlace(page, 'kiosk');
     const k0 = await snap(page);
     await click(page, 'place:kiosk:buy');
+    await waitFor(page, coins => window.__btg.snapshot().coins === coins - 4, k0.coins);
     await sleep(800);
+    // Capture one balance while the order is pending. Taking a screenshot
+    // first can outlast the remaining part of the three-second wait.
+    const pending = await snap(page);
+    check(`kiosk (${L}): the normal way takes 3 coins and a 1-coin fee, and the blocks come after a wait`,
+      pending.coins === k0.coins - 4 && pending.blocks === k0.blocks,
+      JSON.stringify({ charged: k0.coins - pending.coins, blocksAdded: pending.blocks - k0.blocks }));
     await shot(page, `p-${L}-kiosk-wait`);
-    check(`kiosk (${L}): the normal way takes 3 coins and a 1-coin fee, and the blocks come after a wait`, (await snap(page)).coins === k0.coins - 4 && (await snap(page)).blocks === k0.blocks);
     await waitFor(page, (b) => window.__btg.snapshot().blocks === b + 5, k0.blocks, 5000);
     await click(page, 'place:kiosk:lane');
     const k1 = await snap(page);
