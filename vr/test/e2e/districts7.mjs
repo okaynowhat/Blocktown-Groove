@@ -3,7 +3,7 @@
 // with the paged guide, and in emulated VR the city, a battle and the event within the VR budget in
 // each one; then ten trips across all ten districts, after which the renderer holds no more
 // geometries or textures than before. With a screenshot of each district, battle and event.
-// Run alone with E2E_ONLY=districts7; E2E_PART=story|vr|leak|calm picks a part, and E2E_DISTRICTS=4,7
+// Run alone with E2E_GROUP=districts7; E2E_PART=story|vr|leak|calm picks a part, and E2E_DISTRICTS=4,7
 // picks districts (indexes 4 to 9; all six by default).
 
 const IDS = ['down', 'shore', 'frost', 'hills', 'neon', 'cloud', 'desert', 'volcano', 'coral', 'star'];
@@ -164,16 +164,22 @@ export async function district7Tests(h) {
     return s;
   };
 
-  /** Walks (warps) past what the event asks for: in order, or the six best fees in Star Station; or only the five lowest fees to lose. */
+  /** Walks (warps) past what the event asks for: in order, or the six best fees in Star Station; or only the six lowest fees to lose. */
   const collect = async (page, mode = 'win') => {
-    let spots = (await snap(page)).hunt.spots;
-    if (spots.some((s) => s.k > 0) && IDS.indexOf((await snap(page)).district) === 9) {
-      spots = [...spots].sort((a, b) => (mode === 'win' ? b.k - a.k : a.k - b.k)).slice(0, 6);
+    const start = await snap(page);
+    let spots = start.hunt.spots.map((s, index) => ({ ...s, index }));
+    if (start.district === 'star') {
+      spots = spots.sort((a, b) => (mode === 'win' ? b.k - a.k : a.k - b.k)).slice(0, 6);
     }
     for (const s of spots) {
-      // (Within 0.42 m: Star Station's parcels are taken only within 0.8 m.)
+      // A slow frame must not skip the next item in an ordered hunt. Use its
+      // original index because fees can be sorted and other spots can repeat.
       await page.evaluate(({ x, z }) => window.__btg.warpTo(x + 0.3, z + 0.3), s);
-      await sleep(150);
+      await waitFor(page, index => {
+        const hunt = window.__btg.snapshot().hunt;
+        return !hunt || hunt.spots[index].got;
+      }, s.index);
+      if (!(await snap(page)).hunt) break;
     }
     await waitFor(page, () => window.__btg.snapshot().activity === 'none', undefined, 10000);
   };
