@@ -38,25 +38,77 @@ const fs = require('node:fs/promises');
     for(const key of ['sk','online','best','tapBest']) assert.ok(!(key in trip));
     await p.goto('http://localhost/vr/dist/index.html?lang=en');
     await p.locator('summary').first().click();
-    const [chooser]=await Promise.all([p.waitForEvent('filechooser'),p.click('[data-act=import]')]);
-    await chooser.setFiles(file({...trip,online:true,sk:'secret'}));
+    const pickVR = async upload => {
+      const [chooser]=await Promise.all([p.waitForEvent('filechooser'),p.click('[data-act=import]')]);
+      await chooser.setFiles(upload);
+    };
+    // Finish the older read last. A slow file must never replace a newer preview.
+    await p.evaluate(() => {
+      const read = File.prototype.text;
+      File.prototype.text = async function () {
+        if (this.name === 'slow.json') await new Promise(resolve => { window.finishRead = resolve; });
+        const text = await read.call(this);
+        if (this.name === 'slow.json') setTimeout(() => { window.oldReadDone = true; }, 0);
+        return text;
+      };
+    });
+    await pickVR({...file({...trip,coins:87}),name:'slow.json'});
+    await p.waitForFunction(()=>!!window.finishRead);
+    await pickVR(file({...trip,online:true,settings:{online:true},sk:'secret',best:{r1:999}}));
+    await p.locator('#preview button').filter({hasText:'21 coins'}).waitFor();
+    await p.evaluate(()=>window.finishRead());
+    await p.waitForFunction(()=>window.oldReadDone);
+    assert.match(await p.locator('#preview').innerText(),/21 coins/);
+    console.log('PASS slow WebXR import cannot replace the newest selection');
     await p.click('#preview button');
     await p.reload();
     const slots=await save('vr-v1');
     const i=slots.findIndex(s=>s && s.coins===21);
-    assert.ok(i>=0 && slots[i].done.r1 && slots[i].items.cap && !slots[i].online && !slots[i].sk);
+    assert.ok(i>=0 && slots[i].done.r1 && slots[i].items.cap && slots[i].settings.online===false && !slots[i].sk && !slots[i].best.r1);
     await p.click('[data-slot-act=choose][data-slot="'+i+'"]');
     await p.locator('summary').first().click();
     const back=await download(p.locator('[data-act=export]'));
     assert.equal(back.coins,21); assert.equal(back.look.hairc,7);
+    // Deterministic mutations of the same travel file in both production importers.
+    const malformed = ['{', 'null', '[]', ' '.repeat(65537)];
+    for (const key of ['format','ni','coins','blocks','d','look','done','items','courses']) {
+      malformed.push(JSON.stringify({...back,[key]:undefined}));
+    }
+    for (const key of ['ni','coins','blocks','d', 'skin','hair','hairc','shirt','pants']) {
+      for (const bad of [null, false, '0', -1, 0.5, 1e15, [], {}]) {
+        const mutation = key in back.look ? {look:{...back.look,[key]:bad}} : {[key]:bad};
+        malformed.push(JSON.stringify({...back,...mutation}));
+      }
+    }
+    for (const change of [{format:'btg-trip-2'}, {items:['cap','cap']}, {done:['r1','r1']},
+        {done:['unknown']}, {items:['unknown']}, {courses:[0]}, {courses:[0,0,0,0,0,128]}]) {
+      malformed.push(JSON.stringify({...back,...change}));
+    }
+    const rejectTrips = async (vr) => {
+      const storage = () => p.evaluate(key => localStorage.getItem('blocktown-groove-'+key),vr?'vr-v1':'v2');
+      const original = await storage();
+      const error = p.getByText('Cannot read this travel file.',{exact:true});
+      const add = p.locator(vr?'#preview button':'#sheet button').filter({hasText:vr?/Add .* to slot/:/Import copy/});
+      for (const [index, raw] of malformed.entries()) {
+        const upload = {name:'invalid-'+index+'.json',mimeType:'application/json',buffer:Buffer.from(raw)};
+        if (vr) await pickVR(upload);
+        else await p.locator('#sheet input').setInputFiles(upload);
+        await error.waitFor({timeout:3000}).catch(() => {throw Error('Accepted or unreported malformed copy '+index+' in '+(vr?'VR':'2D'));});
+        assert.equal(await add.count(),0);
+        assert.equal(await storage(),original);
+      }
+      console.log('PASS',vr?'WebXR':'2D',malformed.length,'malformed files rejected with unchanged storage');
+    };
+    // Allow the previous profile selection to finish saving before taking the baseline.
+    await p.waitForFunction(slot=>JSON.parse(localStorage.getItem('blocktown-groove-vr-v1')).cur===slot,i);
+    await rejectTrips(true);
     await p.goto('http://localhost/play.html?lang=en');
     await p.keyboard.press('q');
     await p.waitForFunction(()=>window.__bg.state==='play');
     await p.keyboard.press('m');
     await click('Move progress');
 
-    await p.locator('#sheet input').setInputFiles(file({...back,items:['unknown']}));
-    await p.getByText('Cannot read this travel file.').waitFor();
+    await rejectTrips(false);
     await p.locator('#sheet input').setInputFiles(file({...back,online:true,sk:'secret',best:{r1:999}}));
     // A second tab takes the previewed destination before confirmation.
     const other=await p.context().newPage();
