@@ -163,7 +163,7 @@ export async function districtTests(h) {
     return s;
   };
 
-  /** Starts the district's event at its host, and walks (warps) past every thing to collect, nearest first. */
+  /** Starts the district's event at its host, and walks (warps) past each pickup in the event. */
   const runHunt = async (page, collect) => {
     await goNear(page, 'event');
     await page.keyboard.press('KeyE');
@@ -171,9 +171,14 @@ export async function districtTests(h) {
     await sleep(200);
     if (!collect) return;
     const spots = (await snap(page)).hunt.spots;
-    for (const s of spots) {
-      await page.evaluate(({ x, z }) => window.__btg.warpTo(x + 0.6, z + 0.6), s);
-      await sleep(120);
+    for (const [index, spot] of spots.entries()) {
+      // Keep the player at the pickup until the simulation processes it.
+      await page.evaluate(({ x, z }) => window.__btg.warpTo(x + 0.6, z + 0.6), spot);
+      await waitFor(page, i => {
+        const hunt = window.__btg.snapshot().hunt;
+        return !hunt || hunt.spots[i].got;
+      }, index);
+      if (!(await snap(page)).hunt) break;
     }
     await waitFor(page, () => window.__btg.snapshot().activity === 'none');
   };
