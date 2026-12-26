@@ -70,3 +70,11 @@ E2E_GROUP=access E2E_PART=alloc node test/e2e/run.mjs
 ```
 
 For #8 run `E2E_GPU=1 npm run e2e` in `vr` on a machine with a hardware WebGL2 renderer. This environment reported SwiftShader even when acceleration was requested. The guard correctly stopped the run. Keep #9 open until the [device and player record](THE_LAST_FERRY.md#how-to-decide-whether-to-ship) is complete.
+
+## 26 December 2026 · overlapping imports and malformed files
+
+The initial check on [5f209b4](https://github.com/okaynowhat/Blocktown-Groove/commit/5f209b4) reproduced a slow file replacing a later choice in WebXR. After selecting a 21-coin profile, the preview reverted to the older 87-coin profile. [06b90f6](https://github.com/okaynowhat/Blocktown-Groove/commit/06b90f6) gives each selection a request number and ignores late reads and detached confirmation buttons.
+
+The [regression test on aa9415d](https://github.com/okaynowhat/Blocktown-Groove/blob/aa9415d/tests/travel-check.cjs) deliberately completes the first read last. The newer choice survived preview, confirmation, reload and a trip back to 2D. Both production file pickers rejected 92 malformed inputs each with unchanged saved data. Cases include malformed JSON, oversized input, missing fields, wrong types, invalid ranges, repeated IDs and unknown content. The WebXR assertion now inspects the actual per-profile online setting and best score. ES5, relay backoff, both type checks, 3,204 unit tests, production build and all six browser and edition checks passed.
+
+The accelerated launch on this host returned SwiftShader. The [device review worksheet](DEVICE_REVIEW.md) includes the command to collect a fresh GPU report, the physical device routes and anonymous player observations. These remain pending.
