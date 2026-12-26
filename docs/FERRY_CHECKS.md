@@ -35,3 +35,38 @@ The full published-build end-to-end run was incomplete. A subsequent diagnostic 
 | Cars and tabs | A steering tap could fall between frames. A parked car could take too long to reappear. The two-tab checks failed in the first run. | Targeted checks passed after corrections. Repeat the full vehicle group and mixed session. |
 
 Keep headset driving disabled. Complete the [device and first-session checklist](THE_LAST_FERRY.md) before release. Record failures against a build, hardware, language and input mode. Reproduce the same route after fixing each blocker.
+
+## PR #10 follow-up · 25 December 2026
+
+**Hold for devices.** [The Last Ferry](THE_LAST_FERRY.md) is a review build. [Block Party](BLOCK_PARTY.md) requires hardware evidence before promotion. The source versions and headset driving lock are unchanged.
+
+The new import check uses two live tabs. A preview waiting in one tab can no longer overwrite newer progress from the other. The file remains available on failure and the player can retry. The full browser checks also cover the last empty slot, malformed files, full storage and a real 2D → WebXR → 2D round trip. ES5, relay backoff, edition comparison, WebXR type checks, 3,204 unit tests and the production build passed.
+
+### WebXR baseline and retests
+
+The run on [e774c88](https://github.com/okaynowhat/Blocktown-Groove/commit/e774c88) used Linux, headless Chromium 158.0.8127.0, Playwright 1.62.1, SwiftShader and IWER. It reported **715 passes and 10 failures**. The first nine were assertions and the last was a browser launch failure. The runner explicitly skipped 47 headset-driving checks. The application bundle was `app-06b9bdc510.js`. The start view drew 21,898 triangles in 11 calls. CPU time was 0.79 ms and software frame time was 43.0 ms. The local room group passed 69 checks, including play across editions. No public relay was required.
+
+| Initial result | Diagnosis and retest |
+| --- | --- |
+| Six node failures | After turning the camera the old projected button was at y570 and the rendered button at y525. Wait for rendering, hover and the saved move. The node stays in hand on a tour, moves to Sunset Shore and appears in the correct goals. |
+| One additional geometry | The ferry guide’s hover highlight first appeared after the initial count. Hover during warm-up too. The ten measured return trips keep 21 geometries and 22 textures. The all-district route keeps 19 and 21. |
+| One car entry failure | The seat moves in the dark after the frame has cached the old eye position. Inspect the lit cockpit. The head and car agree at x57, z45 within the original 0.01 tolerance. |
+| One ember pause failure | The pre-menu sample and Escape occurred in one frame. Take the sample before the play interval. The clock advances, freezes for the menu and continues without jumping. |
+| Allocation browser failed to start | The separate browser ignored `CHROMIUM`. Both launchers now use the same executable and renderer checks. The original 20 kB per frame budget remains in force. |
+
+The updated test files on this branch passed all 52 checks in the five affected groups on a rebuilt copy. Counts were 17 for travel, 2 for all-district memory, 29 for desktop driving, 3 for pausing and 1 for allocation. Allocation was 8.1 kB per frame during play and 7.4 kB during a battle. A separate rerun of the full accessibility group, including hand tracking, seated play, captions and the allocation test, passed 67 of 67. These focused results overlap the original run. A single clean hardware run is still required.
+
+To rerun from the repository root after installing the [test dependencies](../tests/README.md), set `CHROMIUM` if needed and run the following.
+
+```sh
+export NODE_PATH="$PWD/tests/browser/node_modules"
+cd vr
+npm run build
+E2E_GROUP=districts E2E_PART=travel node test/e2e/run.mjs
+E2E_GROUP=districts7 E2E_PART=leak node test/e2e/run.mjs
+E2E_GROUP=vehicles E2E_PART=desktop node test/e2e/run.mjs
+E2E_GROUP=districts7 E2E_PART=calm node test/e2e/run.mjs
+E2E_GROUP=access E2E_PART=alloc node test/e2e/run.mjs
+```
+
+For #8 run `E2E_GPU=1 npm run e2e` in `vr` on a machine with a hardware WebGL2 renderer. This environment reported SwiftShader even when acceleration was requested. The guard correctly stopped the run. Keep #9 open until the [device and player record](THE_LAST_FERRY.md#how-to-decide-whether-to-ship) is complete.
