@@ -36,6 +36,8 @@ export class AudioEngine {
   private musicLevel: MusicLevel = 'city';
   /** Game time. Pausing it freezes battles, while the audio device keeps running for clicks. */
   private readonly clock = new PausableClock(() => performance.now() / 1000);
+  /** The heard time when the game was paused. A real sound device keeps revising its latency, and a paused battle must not move. */
+  private pausedHeard: number | null = null;
 
   /** Must be called from a user gesture (a click or the Enter VR button). */
   start(): void {
@@ -85,6 +87,7 @@ export class AudioEngine {
 
   /** The game time the player is hearing now (output latency removed), for judging and drawing notes. */
   heardTime(): number {
+    if (this.pausedHeard !== null) return this.pausedHeard;
     if (!this.audioClock || !this.ac) return this.now();
     return this.now() - (this.ac.outputLatency || this.ac.baseLatency || 0);
   }
@@ -99,12 +102,17 @@ export class AudioEngine {
 
   /** Freezes game time and silences the music; sound effects (menu clicks) still play. */
   pause(): void {
-    this.clock.pause();
+    if (!this.clock.paused) {
+      const heard = this.heardTime();
+      this.clock.pause();
+      this.pausedHeard = heard;
+    }
     if (this.ac && this.music) this.music.gain.setTargetAtTime(0, this.ac.currentTime, 0.03);
   }
 
   resume(): void {
     if (this.ac) void this.ac.resume().catch(() => undefined);
+    this.pausedHeard = null;
     this.clock.resume();
     this.setMusic(this.musicLevel);
   }

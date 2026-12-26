@@ -4,7 +4,7 @@ This comparison describes the checked-out source. [Published builds](https://git
 
 | Feature | [2D](../README.md) | [WebXR alpha](../vr/README.md) |
 | --- | --- | --- |
-| Source version | 1.0.0-rc.17 | 0.9.0 |
+| Source version | 2.0.0 | 0.9.0 |
 | Play | Open play.html with a keyboard, controller or pointer | Enter VR in a compatible browser or play on a computer with a keyboard and mouse |
 | The Last Ferry | Follow Sam’s ticket, collect stage designs and play the finale | Check earned windows under Move progress, then copy your dancer to 2D for the show |
 | Block Party | Build a stage, deliver speakers and earn a local poster | Play the district battles and events. Stage building is exclusive to 2D |
