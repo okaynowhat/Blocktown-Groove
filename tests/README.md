@@ -46,3 +46,16 @@ NODE_PATH="$PWD/tests/browser/node_modules" node tests/radio-offline.cjs /path/t
 ```
 
 Omit the final argument to check this checkout. The separate one-minute check opens a fresh offline browser, plays the starter set in real time using repeated Space presses, reloads after the first song and checks the programme download. It fails on page errors, attempted external requests or a changed first result. It uses no test hooks. Its automatic taps give no information about human timing or how easily a player finds Radio.
+
+## The Night Line · offline route checks
+
+The browser job also runs the three scripts below. To run them individually, install the browser dependencies above and use the repository root.
+
+```sh
+export NODE_PATH="$PWD/tests/browser/node_modules"
+node tests/night-check.cjs
+node tests/route-check.cjs
+node tests/controller-route.cjs
+```
+
+The first covers the depot, three journeys and earlier player progress. The second compares all 64 track layouts against an independent list of simple paths. It also checks real clicks on the scaled map, editing across reloads, invalid data and two-tab conflicts. The last supplies a simulated gamepad after Quick play and verifies muted travel in both languages, including held inputs during reconnection. These checks do not replace physical device testing.

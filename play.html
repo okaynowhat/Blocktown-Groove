@@ -75,6 +75,43 @@ html,body{margin:0;padding:0;height:100%;background:#111;overflow:hidden}
  #sheet.night .nightLine{font-size:.77em;padding:8px}
  #sheet.night button{padding:8px 10px}
 }
+#sheet.routeEditor{max-width:760px;padding:15px 20px;margin:10px auto}
+#sheet.routeEditor h1{font-size:1.55em;margin-bottom:4px}
+#sheet.routeEditor p{margin:4px 0 6px}
+#sheet.routeEditor canvas{cursor:pointer;touch-action:manipulation;margin-top:8px}
+.routeReadout{background:#20284e;border-radius:0 0 12px 12px;padding:8px 12px;margin-bottom:8px;font-size:.95em}
+.routeReadout .connected{color:#8df9dc}
+.routeReadout .gap{color:#ffdc88}
+.routeReadout div{font-weight:450;color:#e2e5fc}
+.trackGrid{display:flex;flex-wrap:wrap}
+#sheet.night .trackGrid button{flex:1 1 30%;display:flex;align-items:center;text-align:left;padding:6px 8px;line-height:1.15;min-width:0;font-size:.95em}
+.trackGrid b,.trackGrid i{flex:none;font-style:normal;font-weight:800}
+.trackGrid b{border:1px solid currentColor;border-radius:50%;line-height:1.4;text-align:center;width:1.4em}
+.trackGrid span{flex:1;padding:0 6px}
+#sheet.night .routeTools button{padding:6px 10px}
+#sheet.night .routeStrip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:6px 0;padding:4px 6px 4px 12px;background:#232c52;border-radius:12px}
+.routeStrip span{color:#a0f8e6;font-size:.94em}
+@media(min-width:701px) and (max-height:740px){
+ #sheet.routeEditor{max-width:670px;padding:10px 16px;margin:4px auto}
+ #sheet.routeEditor canvas{max-width:580px}
+ #sheet.routeEditor .routeReadout{max-width:556px;margin:0 auto 4px}
+ #sheet.routeEditor button{margin:3px}
+}
+@media(max-width:700px){
+ #sheet.routeEditor{margin:0;padding:14px 10px}
+ #sheet.night .trackGrid button{flex-basis:45%;font-size:.87em;padding:6px 5px}
+ .trackGrid span{padding:0 4px}
+ #sheet.routeEditor h1{margin-top:16px}
+}
+@media(max-width:410px){
+ #sheet.night .trackGrid button{padding:5px 4px;font-size:.84em;margin:3px}
+ #sheet.night .trackGrid span{padding:0 3px}
+ #sheet.night .trackGrid i{display:none}
+ #sheet.night .trackGrid button[aria-pressed=true] b:after{content:'✓';margin-left:2px}
+ #sheet.night .trackGrid button[aria-pressed=true] b{line-height:1.2;width:auto;border:0}
+ #sheet.night .routeTools button{font-size:.9em;padding:5px 6px}
+}
+#sheet.night .routeLarge button{flex-basis:90%}
 </style>
 </head>
 <body>
@@ -990,14 +1027,21 @@ function migrate(){
 function persist(){
   var r,i;
   if(save&&save.coins>21000000)save.coins=21000000; /* Blocktown's own supply limit */
-  if(saveRO)return false;
+  if(saveRO||routeConflict)return false;
   try{
     r=readStore();
+    if(save&&save===routeOwner&&save.night&&store.slots[store.cur]===save&&routeBase!==null&&
+        (r.ok!==1||JSON.stringify(r.v.slots[store.cur])!==routeBase)){
+      routeConflict=true;
+      if(!saveFail)saveFail=Date.now();
+      return false;
+    }
     if(r.ok===1){
       if(r.v.fmt>SAVE_FMT||r.v.slots.length!==3){saveRO=true;saveNote='saveNewer';return false;}
       for(i=0;i<3;i++)if(!dirty[i]){try{store.slots[i]=migrateSlot(r.v.slots[i]);}catch(e2){}}
     }else if(r.ok===0){if(!backupRaw(r.raw)){saveRO=true;saveNote='saveUnreadable';return false;}}
     localStorage.setItem(STORE_KEY,JSON.stringify(store));
+    routeOwner=save;routeBase=save?JSON.stringify(save):null;
     saveFail=0;return true;
   }catch(e){if(!saveFail)saveFail=new Date().getTime();return false;}
 }
@@ -2072,7 +2116,7 @@ function wrap2c(s,cx,y,maxW,size,lh,col){
   return y;
 }
 /* ---------- input ---------- */
-var padPrev={},pointerMode=false,lastDown=0,helpT=0;
+var padPrev={},padLost=false,padIndex=-1,pointerMode=false,lastDown=0,helpT=0;
 var LANE_KEYS={37:0,65:0,40:1,83:1,38:2,87:2,39:3,68:3};
 function press(name){
   try{pressInner(name);}catch(e){loopErr(e);if(battle&&battle.over){battle=null;state=(save&&D)?'play':'profiles';setGain(0.3);}}
@@ -2273,9 +2317,17 @@ function pollPad(){
   var gp=null,list,i;
   try{list=navigator.getGamepads?navigator.getGamepads():(navigator.webkitGetGamepads?navigator.webkitGetGamepads():[]);}catch(e){list=[];}
   for(i=0;list&&i<list.length;i++)if(list[i]){gp=list[i];break;}
-  var out={x:0,y:0};padMove=false;if(!gp)return out;
+  var out={x:0,y:0};padMove=false;
+  if(!gp){if(padIndex!==-1)padLost=true;padPrev={};return out;}
   function b(n){return gp.buttons[n]&&(gp.buttons[n].pressed||gp.buttons[n]===1||gp.buttons[n].value>0.5);}
   function edge(n){var d=b(n),was=padPrev[n];padPrev[n]=d;return d&&!was;}
+  if(padIndex!==-1&&padIndex!==i)padLost=true;
+  padIndex=i;
+  if(padLost){
+    if(Math.abs(gp.axes[0])>0.3||Math.abs(gp.axes[1])>0.3)return out;
+    for(i=0;i<gp.buttons.length;i++)if(b(i))return out;
+    padPrev={};padLost=false;
+  }
   if(Math.abs(gp.axes[0])>0.3)out.x=gp.axes[0];if(Math.abs(gp.axes[1])>0.3)out.y=gp.axes[1];
   if(b(14))out.x=-1;if(b(15))out.x=1;if(b(12))out.y=-1;if(b(13))out.y=1;
   padMove=!!(out.x||out.y);
@@ -4306,6 +4358,275 @@ function nightSignal(onArrive,back){
 /* The Night Line. Route state is profile-local, never part of a portable trip. */
 var nightLink=nightPreview||/(?:^|[?&])night=1(?:&|$)/.test(location.search),nightTrack=null;
 function nightName(){return say2('The Night Line','Ööliin');}
+/* Night Line switchboard. Geometry is shared by the illustration and hit tests. */
+function routeMap(canvas,opts){
+  opts=opts||{};
+  var g=canvas.getContext('2d'),ink='#101630',blue='#252451',ice='#89faff',mint='#55ffcf',
+      gold='#ffbd51',paper='#fff2ca',coral='#ff6c86',et=opts.et,
+      mask=opts.mask|0,trace=opts.trace&mask,i,j,k,x,y,u,v,h,c,
+      A=[61,84],B=[174,28],C=[174,142],D=[309,84],E=[422,84],
+      paths=[[A,[74,84],[130,28],B],[A,[74,84],[132,142],C],
+       [B,[235,28],[291,84],D],[C,[233,142],[291,84],D],[D,E],[B,C]],
+      handles=[[112,46],[112,122],[253,46],[253,122],[365,84],[174,84]],
+      hits=[];
+  function r(a,b,w,d,color){g.fillStyle=color;g.fillRect(a,b,w,d);}
+  function disc(a,b,d,color){
+    for(var l=-d;l<=d;l++){var w=Math.floor(Math.sqrt(d*d-l*l));r(a-w,b+l,w*2+1,1,color);}
+  }
+  function text(a,b,name,size,color){
+    g.font='900 '+size+'px sans-serif';g.fillStyle=color;g.fillText(name,a,b+0.5);
+  }
+  function tag(a,b,name){
+    g.font='bold 14px sans-serif';
+    var w=Math.ceil(g.measureText(name).width/2)+6;
+    r(a-w,b-9,w*2,19,ink);r(a-w+2,b-11,w*2-4,23,ink);
+    text(a,b,name,14,paper);
+  }
+  function rail(path,size,color,dots){
+    var a,b,l,d,m,step=0;
+    for(l=1;l<path.length;l++){
+      a=path[l-1];b=path[l];m=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));
+      for(d=0;d<m;d++,step++){
+        if(dots&&step%8>=4)continue;
+        r(a[0]+Math.round((b[0]-a[0])*d/m)-size,a[1]+Math.round((b[1]-a[1])*d/m)-size,size*2+1,size*2+1,color);
+      }
+    }
+  }
+  g.save();g.setTransform(canvas.width/480,0,0,canvas.height/170,0,0);
+  g.textAlign='center';g.textBaseline='middle';g.imageSmoothingEnabled=false;
+  /* Estuary, stepped coastline, sandbars and tiled streets. */
+  c=g.createLinearGradient(0,0,0,170);
+  c.addColorStop(0,'#262056');c.addColorStop(.55,'#1c6584');c.addColorStop(1,'#19335f');
+  r(0,0,480,170,c);
+  for(i=0;i<290;i++){
+    x=(i*83+11)%480;y=(i*41+i*i)%170;
+    r(x,y,2+i%8,1,i%4?'#266184':'#4484a3');
+  }
+  for(i=0;i<170;i+=3){
+    u=Math.round(Math.cos(i*.064)*3)*3;
+    x=183+u-3*Math.floor(Math.min(i,170-i)*.32);
+    r(0,i,x+8,3,'#316d8f');r(0,i,x+3,3,'#4d78a3');r(0,i,x,3,'#433967');
+    y=393+u+3*Math.floor(Math.abs(81-i)*.23);
+    r(y-8,i,106,3,'#398198');r(y-4,i,104,3,'#a06c80');r(y,i,100,3,'#4e3964');
+  }
+  for(i=0;i<7;i++)for(j=0;j<7;j++){
+    x=i*25-7;y=j*26-10;
+    if(x>151-Math.min(y,168-y)*.83)continue;
+    r(x,y,22,23,blue);r(x+1,y+1,19,19,(j+i)%2?'#383469':'#323463');
+    r(x+4,y+3,12,8,'#2d2854');r(x+4,y+14,6,6,'#262955');
+    r(x+4,y+3,7,1,'#835778');r(x+14,y+16,3,2,i%3?'#ac755f':'#8472b5');
+  }
+  for(i=0;i<58;i++){
+    x=421+(i*37)%59;y=(i*19)%170;
+    disc(x,y,2+i%5,'#352f59');disc(x,y-2,2+i%5,i%2?'#34657a':'#2d4d70');
+  }
+  /* Masts, windows, wheel and beach palms at the two termini. */
+  for(i=0;i<7;i++){
+    x=27+i*10;h=[20,31,24,44,28,34,21][i];y=65-h;
+    r(x,y,10,h,ink);r(x+1,y+2,7,h-2,blue);
+    r(x,y,10,2,i%2?mint:coral);
+    for(j=y+4;j<63;j+=4)for(k=1;k<7;k+=4)r(x+k,j,2,2,(j+k)%3?gold:'#605379');
+  }
+  r(61,11,2,10,ink);r(60,12,4,3,coral);r(26,64,72,3,ink);
+  for(i=0;i<8;i++){
+    x=Math.round(21*Math.cos(i*Math.PI/4));y=Math.round(21*Math.sin(i*Math.PI/4));
+    rail([[422,39],[422+x,39+y]],0,'#bb8195');
+  }
+  for(i=0;i<150;i++){
+    x=Math.round(21*Math.cos(i*Math.PI/75));y=Math.round(21*Math.sin(i*Math.PI/75));
+    r(421+x,38+y,2,2,'#eba386');
+    if(i%10===0){disc(422+x,39+y,3,ink);disc(422+x,39+y,2,i%20?mint:gold);}
+  }
+  rail([[413,66],[422,39],[431,66]],1,ink);disc(422,39,4,coral);disc(422,39,2,paper);
+  for(i=0;i<2;i++){
+    x=394+60*i;y=46-12*i;
+    rail([[x,66],[x+3,y+10],[x,y]],1,ink);
+    for(j=-12;j<=12;j++){
+      r(x+j,y+Math.round(j*j*.08)-Math.floor(Math.abs(j)*.7),2,3,ink);
+      r(x+j,y-Math.round(Math.abs(j)*.5),2,3,ink);
+    }
+  }
+  /* Rail beds stay continuous under the detachable sections. */
+  for(i=0;i<6;i++)rail(paths[i],4,ink);
+  for(i=0;i<6;i++){
+    if(mask&(1<<i)){
+      rail(paths[i],2,trace&(1<<i)?gold:mint);
+      rail(paths[i],0,trace&(1<<i)?paper:'#129798');
+    }else rail(paths[i],1,'#9babc9',true);
+  }
+  tag(45,115,et?'Kesklinn':'Downtown');
+  tag(418,115,et?'Loojangurand':'Sunset Shore');
+  tag(133,14,et?'Kell':'Clock');tag(131,156,et?'Turg':'Market');tag(309,110,et?'Sild':'Bridge');
+  for(i=0;i<5;i++){
+    x=[A,B,C,D,E][i][0];y=[A,B,C,D,E][i][1];
+    disc(x,y,12,ink);disc(x,y,9,paper);disc(x,y,6,ink);
+    if((i===0&&(opts.served&1))||(i===4&&(opts.served&2))){
+      disc(x,y,10,gold);rail([[x-5,y],[x-2,y+3],[x+5,y-4]],1,ink);
+    }else if(i===1){
+      disc(x,y,7,gold);rail([[x,y-5],[x,y],[x+3,y+2]],0,ink);
+    }else if(i===2){
+      for(j=0;j<5;j++)r(x-5+2*j,y-3,2,4,j%2?paper:coral);
+      r(x-4,y+3,8,1,gold);
+    }else if(i===3){
+      r(x-5,y-3,11,6,mint);disc(x,y+3,3,ink);
+    }else disc(x,y,3,ice);
+  }
+  for(i=0;i<6;i++){
+    x=handles[i][0];y=handles[i][1];hits.push([2*x,2*y]);
+    if(opts.focus===i){disc(x,y,23,ink);disc(x,y,21,paper);}
+    disc(x,y,18,ink);
+    c=trace&(1<<i)?gold:mask&(1<<i)?mint:'#90a0c4';
+    disc(x,y,15,c);
+    if(!(mask&(1<<i)))disc(x,y,13,blue);
+    text(x,y,String(i+1),21,mask&(1<<i)?ink:paper);
+  }
+  g.restore();return hits;
+}
+
+/* Each bit is one authored track. Find the fastest complete walk or the repair
+   adding the fewest segments. Times in minutes, with ties broken by track order. */
+function routeSolve(mask){
+  var edges=[[0,1,4],[0,2,6],[1,3,4],[2,3,5],[3,4,4],[1,2,3]],best=null;
+  if(typeof mask!=='number'||mask!==(mask|0)||mask<0||mask>63)return {ok:false,trace:0,repair:21,path:[],minutes:0};
+  function visit(at,seen,trace,minutes,path,missing){
+    if(at===4){
+      if(!best||missing<best.missing||(missing===best.missing&&minutes<best.minutes)){
+        best={ok:missing===0,trace:missing?0:trace,repair:trace&~mask,path:path,minutes:minutes,missing:missing};
+      }
+      return;
+    }
+    for(var i=0;i<edges.length;i++){
+      var e=edges[i],next=e[0]===at?e[1]:e[1]===at?e[0]:-1;
+      if(next<0||(seen&(1<<next)))continue;
+      visit(next,seen|(1<<next),trace|(1<<i),minutes+e[2],path.concat(next),missing+((mask&(1<<i))?0:1));
+    }
+  }
+  visit(0,1,0,0,[0],0);
+  return best;
+}
+function routeStops(){
+  return [tr('dDown'),say2('Clock','Kellatorn'),say2('Market','Turg'),say2('Bridge','Sild'),tr('dShore')];
+}
+function routeLine(mask,choice){
+  var result=routeSolve(mask),names=routeStops(),path=result.path.slice();
+  if(!result.ok)return say2('No through service','Ühendus puudub');
+  if(choice===1)path.reverse();
+  return path.map(function(id){return names[id];}).join(choice===1||choice===2?' → ':' ↔ ')+'  ·  '+result.minutes+' min';
+}
+function routeStamp(s){
+  var r=routeSolve(s.mask),z=say2;
+  return r.path.length===5?z('Market and Clock','Turg ja kellatorn'):r.trace&1?z('Clock express','Kellatorni kiirliin'):z('Market line','Turuliin');
+}
+function routeSchedule(s){
+  var z=say2,m=routeSolve(s.mask).minutes;
+  return routeStamp(s)+'  ·  '+(s.choice===1?'18:'+m+' '+tr('dDown'):s.choice===2?'22:'+m+' '+tr('dShore'):
+    s.choice===3?'18:'+m+' '+tr('dDown')+'  /  22:'+m+' '+tr('dShore'):m+z(' min each way',' min ühes suunas'));
+}
+/* Compare the slot as last written by this tab, including non-route progress.
+   A stale editor must not overwrite progress earned in another tab. */
+var routeBase=null,routeOwner=null,routeConflict=false;
+function routeWarning(){
+  routeConflict=true;
+  panelPage(say2('This save has changed','Salvestus on muutunud'),
+    say2('Another tab changed this player. Your edit was stopped to protect their progress. Reload the latest save to continue.','Teine vahekaart muutis mängija andmeid. Edusammude kaitseks muudatust ei salvestatud. Jätkamiseks laadi uusim salvestus.'),null);
+  var b=btn(say2('Reload latest save','Laadi uusim salvestus'),function(){location.reload();},'primary');
+  b.setAttribute('data-night','reload');b.focus();
+}
+function routeEditor(s,action,go){
+  var z=say2,names=routeStops(),edges=[[0,1],[0,2],[1,3],[2,3],[3,4],[1,2]];
+  var links=[],handles,canvas,grid,summary,detail,buttons,undo,redo,apply,help,focus=-1;
+  function leave(){
+    s.draft=s.mask;s.undo=[];s.redo=[];go('plan');
+  }
+  function draw(){
+    var r=routeSolve(s.draft);
+    handles=routeMap(canvas,{mask:s.draft,trace:r.trace,focus:focus,served:r.ok?s.choice:0,et:LANG==='et'});
+  }
+  function update(){
+    var r=routeSolve(s.draft),gaps=[],active=0;
+    links.forEach(function(b,i){
+      var on=!!(s.draft&(1<<i));
+      if(on)active++;
+      if(r.repair&(1<<i))gaps.push(i+1);
+      b.setAttribute('aria-pressed',String(on));
+      b.lastChild.textContent=on?'✓':'+';
+    });
+    summary.textContent=r.ok?routeLine(s.draft,s.choice):z('Track gap · add ','Ühendus puudub · lisa ')+gaps.join(' + ');
+    summary.className=r.ok?'connected':'gap';
+    canvas.setAttribute('aria-label',summary.textContent);
+    var riders=[z('Connected. The timetable shows who can ride.','Ühendus on valmis. Sõiduplaan näitab, kes saab sõita.'),
+      z('Wes rides to the show. The crew waits for the van.','Wes sõidab etendusele. Meeskond ootab bussi.'),
+      z('The crew rides home. Wes listens by radio.','Meeskond sõidab koju. Wes kuulab raadiot.'),
+      z('Both groups ride the same tram.','Mõlemad rühmad sõidavad sama trammiga.')];
+    detail.textContent=r.ok?(active>r.path.length-1&&!s.choice?z('The tram takes the fastest open path.','Tramm valib kiireima avatud tee.'):
+      riders[s.choice]):
+      z('Both groups are waiting. Connect the two ends or ask Sam to fill the gaps.','Mõlemad rühmad ootavad. Ühenda liini otsad või palu Samil lüngad täita.');
+    undo.disabled=!s.undo.length;redo.disabled=!s.redo.length;apply.disabled=!r.ok;
+    help.disabled=r.ok&&s.draft===r.trace;
+    help.textContent=r.ok?z('Trim branches','Eemalda harud'):z('Let Sam connect','Sam ühendab');
+    draw();
+  }
+  function commit(value){
+    s.draft=value;
+    if(!persist()){
+      if(routeConflict){routeWarning();return;}
+      if(!sheet.querySelector('[role=alert]'))el(sheet,'p',z('Storage unavailable. Edits last only in this tab.','Salvestamine ei õnnestunud. Muudatused säilivad ainult siin.')).setAttribute('role','alert');
+    }
+    update();
+    if(document.activeElement&&document.activeElement.disabled)links[0].focus();
+  }
+  function change(value){
+    if(value===s.draft)return;
+    s.undo.push(s.draft);if(s.undo.length>32)s.undo.shift();s.redo=[];commit(value);
+  }
+  function toggle(i){focus=i;change(s.draft^(1<<i));}
+  panelPage(z('Build your route','Ehita oma liin'),'',leave);
+  sheet.className='night routeEditor';deck.className='nightDeck';
+  sheet.firstChild.textContent=z('N1   /   TRACK WORKSHOP','N1   /   RÖÖBASTE TÖÖTUBA');
+  el(sheet,'p',z('Select a number on the map or below to lay or lift a track.','Rööbaste lisamiseks või eemaldamiseks vali number kaardil või allpool.'));
+  canvas=el(sheet,'canvas');canvas.width=960;canvas.height=340;canvas.setAttribute('role','img');
+  var readout=el(sheet,'div',undefined,'routeReadout');
+  readout.setAttribute('role','status');readout.setAttribute('aria-atomic','true');
+  summary=el(readout,'strong');detail=el(readout,'div');
+  grid=el(sheet,'div',undefined,save.set.big&&window.innerWidth<500?'trackGrid routeLarge':'trackGrid');grid.setAttribute('role','group');grid.setAttribute('aria-label',z('Track segments','Rööpalõigud'));
+  edges.forEach(function(edge,i){
+    var b=action('link'+(i+1),'',function(){toggle(i);},false,grid);
+    el(b,'b',String(i+1));el(b,'span',names[edge[0]]+' – '+names[edge[1]]);
+    el(b,'i','+').setAttribute('aria-hidden','true');
+    b.onfocus=function(){focus=i;draw();};
+    b.onblur=function(){if(focus===i&&sheet.contains(canvas)){focus=-1;draw();}};
+    links.push(b);
+  });
+  canvas.onclick=function(event){
+    if(!sheet.contains(canvas))return;
+    var box=canvas.getBoundingClientRect(),best=Infinity,idx=-1;
+    handles.forEach(function(p,i){
+      var dx=event.clientX-box.left-p[0]*box.width/960,dy=event.clientY-box.top-p[1]*box.height/340;
+      var distance=dx*dx+dy*dy;
+      if(distance<best){best=distance;idx=i;}
+    });
+    if(idx!==-1&&best<=Math.pow(Math.max(24,box.width/22),2)){
+      try{links[idx].focus({preventScroll:true});}catch(e){links[idx].focus();}
+      links[idx].click();
+    }
+  };
+  buttons=el(sheet,'div',undefined,'nightRow routeTools');
+  undo=action('revert',z('Undo','Võta tagasi'),function(){if(s.undo.length){s.redo.push(s.draft);commit(s.undo.pop());}},false,buttons);
+  redo=action('redo',z('Redo','Tee uuesti'),function(){if(s.redo.length){s.undo.push(s.draft);commit(s.redo.pop());}},false,buttons);
+  action('clear',z('Clear','Tühjenda'),function(){change(0);},false,buttons);
+  action('restore',z('Starter line','Algne liin'),function(){change(21);},false,buttons);
+  help=action('assist','',function(){
+    var r=routeSolve(s.draft);change(r.ok?r.trace:s.draft|r.repair);
+  },false,buttons);
+  apply=action('apply',z('Use this route  →','Kasuta seda liini  →'),function(){
+    if(!routeSolve(s.draft).ok)return;
+    s.mask=s.draft;leave();
+  },true);
+  action('discard',z('Cancel edits','Loobu muudatustest'),leave);
+  action('language',LANG==='et'?'EN':'ET',function(){setLang(LANG==='et'?'en':'et');nightOpen();}).className='nightLang';
+  update();
+}
+
 function cleanNight(raw){
   var s=isObj(raw)?raw:{},phase=s.phase,parts=inti(s.parts,0,7,0),order=[],mask=0,i,k;
   var runs=inti(s.runs,0,999999,0),last=inti(s.last,0,3,0);
@@ -4315,13 +4636,16 @@ function cleanNight(raw){
     k=s.order[i];if((k===1||k===2||k===4)&&(parts&k)&&!(mask&k)){order.push(k);mask|=k;}
   }
   for(k=1;k<=4;k*=2)if((parts&k)&&!(mask&k))order.push(k);
-  if(['build','plan','signal','ready','ride','morning'].indexOf(phase)<0)phase='intro';
+  if(['build','editor','plan','signal','ready','ride','morning'].indexOf(phase)<0)phase='intro';
   if(phase==='morning'&&!runs)phase='intro';
   if(phase==='morning')choice=last;
   if(phase==='intro'){parts=choice=0;order=[];}
   else if(parts!==7)phase='build';
-  else if(phase!=='build'&&!choice)phase='plan';
-  return {version:1,turned:phase==='ride'&&choice===3&&s.turned===true,phase:phase,parts:parts,order:order,runs:runs,last:last,choice:choice,song:inti(s.song,0,2,0)};
+  else if(phase!=='build'&&phase!=='editor'&&!choice)phase='plan';
+  var saved=routeSolve(s.mask).ok?s.mask:21;
+  function stack(a){return phase==='editor'&&isList(a)?a.slice(-32).filter(function(m){return inti(m,0,63,-1)!==-1;}):[];}
+  return {version:2,mask:saved,draft:phase==='editor'?inti(s.draft,0,63,saved):saved,undo:stack(s.undo),redo:stack(s.redo),
+    turned:phase==='ride'&&choice===3&&s.turned===true,phase:phase,parts:parts,order:order,runs:runs,last:last,choice:choice,song:inti(s.song,0,2,0)};
 }
 function nightChart(s){return radioIndex((cleanRadio(save)||radioStarter()).ids[s.song]);}
 function nightCity(){
@@ -4344,20 +4668,24 @@ function nightCalm(){return save.set.calm||!!(window.matchMedia&&window.matchMed
 function nightView(s,caption){
   var c=el(sheet,'canvas'),start=Date.now(),prev=-100,calm=nightCalm(),ride=s.phase==='ride',day=s.phase==='morning',both=s.choice===3;
   c.width=960;c.height=360;c.setAttribute('role','img');c.setAttribute('aria-label',caption);
-  var halfway=ride&&both&&s.turned,progress;
+  var halfway=ride&&both&&s.turned,progress,trip=routeSolve(s.mask);
+  var duration=trip.minutes/3,turn=duration+1;
   function paint(){
     if(!sheet.contains(c))return;
-    var ms=Date.now()-start,t=calm?10:ms/1000+(halfway?5:0),d=day?s.last:0,x=day?(d===1?0:1):0.5;
+    var ms=Date.now()-start,t=calm?2*turn:ms/1000+(halfway?turn:0),d=day?s.last:0,x=day?(d===1?0:1):0.5;
     if(ms-prev>=50){
       prev=ms;
       if(ride){
-        var leg=Math.min(t/4,1),returnLeg=Math.max(0,Math.min((t-5)/4,1));
+        var leg=Math.min(t/duration,1),returnLeg=Math.max(0,Math.min((t-turn)/duration,1));
         x=s.choice===2?leg:1-leg+(both?returnLeg:0);
-        if(both&&leg===1&&!s.turned){s.turned=true;persist();}
+        if(both&&leg===1&&!s.turned){s.turned=true;persist();if(routeConflict){routeWarning();return;}}
         if(leg===1)d=both?(returnLeg===1?3:1):s.choice;
       }
       if(progress){
-        var label=d===s.choice?say2('At the stop','Peatuses'):s.choice===2||d===1?say2('22:00 · To the Shore','22:00 · Randa'):say2('18:00 · To Downtown','18:00 · Kesklinna');
+        var returning=s.choice===2||d===1,part=s.choice===2?leg:returning?returnLeg:leg;
+        var index=Math.floor(part*(trip.path.length-1));
+        var stop=trip.path[returning?index:trip.path.length-1-index];
+        var label=d===s.choice?say2('At the stop','Peatuses'):(returning?'22:00':'18:00')+' · '+routeStops()[stop];
         if(progress.textContent!==label)progress.textContent=label;
       }
       nightArt(c,{x:x,served:d,parts:s.parts,morning:day,calm:calm,time:t,colour:save.done.sboss?'#ffe375':save.done.boss?'#ff8bcb':'#69ffe7'});
@@ -4378,7 +4706,7 @@ function nightPostcard(s){
   nightArt(art,{x:s.last===1?0:1,served:s.last,parts:7,morning:true,calm:true});
   g.fillStyle='#131936';g.fillRect(0,0,960,512);g.drawImage(art,0,64);
   g.font='bold 25px sans-serif';g.fillStyle='#89f8de';g.fillText('BLOCKTOWN GROOVE    /    '+nightName().toUpperCase(),28,42);
-  g.fillStyle='#ffdc7f';g.textAlign='right';g.fillText('N° 01',930,42);g.textAlign='left';
+  g.fillStyle='#ffdc7f';g.textAlign='right';g.fillText(routeStamp(s)+'   /   '+routeSolve(s.mask).minutes+' min',930,42,340);g.textAlign='left';
   g.font='bold 30px sans-serif';g.fillText(tr('dDown')+['','  ←  ','  →  ','  ⇄  '][s.last]+tr('dShore'),28,462);
   g.fillStyle='#fef7eb';g.font='22px sans-serif';
   g.fillText(['',say2('Front row for Wes and the dancers','Wes ja tantsijad esireas'),say2('The crew is home. The kiosk is open.','Meeskond on kodus. Kiosk on avatud.'),say2('Two trips, one tram. Everyone made it.','Kaks sõitu ühe trammiga. Kõik jõudsid kohale.')][s.last],28,493,904);
@@ -4391,6 +4719,7 @@ function nightArrive(){
 }
 function nightOpen(){
   if(!save||busy())return;
+  if(routeConflict){routeWarning();return;}
   var z=say2,s=save.night=cleanNight(save.night),phase=s.phase,c=s.choice,row,info;
   function go(p){s.phase=p;persist();nightOpen();}
   function action(id,label,fn,primary,parent){
@@ -4409,7 +4738,8 @@ function nightOpen(){
   function group(){return el(sheet,'div',undefined,'nightRow');}
   function build(){go('build');}
   function plan(){go('plan');}
-  function signal(){go('signal');}
+  function edit(){s.draft=s.mask;s.undo=[];s.redo=[];go('editor');}
+  function signal(){if(routeSolve(s.mask).ok)go('signal');else edit();}
   function ready(){go('ready');}
   function choose(n){
     s.choice=n;plan();
@@ -4433,11 +4763,15 @@ function nightOpen(){
     z('Downtown → Shore. The crew gets home in time to open the kiosk. Wes and the dancers listen on the radio.','Kesklinnast randa. Meeskond jõuab koju ja avab hommikul kioski. Wes ja tantsijad kuulavad raadiot.'),
     z('18:00 from the Shore. Keep the tram Downtown after the show, then take the crew home at 22:00.','Kell 18 rannast kesklinna. Jäta tramm etenduse ajaks kesklinna ja vii meeskond kell 22 koju.')
   ];
+  if(phase==='editor'){routeEditor(s,action,go);return;}
   if(phase==='intro'){
-    page(nightName(),z('V4 preview   /   Blocktown Radio','V4 eelvaade   /   Blocktowni raadio'),town,preview[0]);
+    page(nightName(),z('V4 preview   /   Route editor','V4 eelvaade   /   Liiniredaktor'),town,preview[0]);
     el(sheet,'blockquote',z('“We heard the whole show. We couldn’t get there.”   — Wes','„Kuulsime tervet saadet. Me ei pääsenud kohale.”   — Wes'));
     note(z('Sam turns over the ferry ticket. Greta’s grandmother drew a tram line on the back. The last tram leaves before the first song. Can you change that?','Sam keerab praamipileti ümber. Greta vanaema joonistas tagaküljele trammiliini. Viimane tramm lahkub enne esimest laulu. Kas saad seda muuta?'));
-    action('start',z('Open the depot  →','Ava depoo  →'),build,true);
+    action('workshop',z('Build a route  →','Ehita liin  →'),function(){
+      s.parts=7;s.order=[1,2,4];s.draft=s.runs?s.mask:16;s.undo=[];s.redo=[];go('editor');
+    },true);
+    action('start',z('Open the depot','Ava depoo'),build);
   }else if(phase==='build'){
     page(z('Build the pier stop','Ehita peatus muulile'),z('01   /   Depot','01   /   Depoo'),function(){go('intro');},preview[0]);
     note(z('Fit three free pieces to the pier. The lit path leads from the cottages to the tram.','Paigalda muulile kolm tasuta osa. Valgustatud tee viib majadest trammini.')+'  ·  '+s.order.length+' / 3');
@@ -4447,6 +4781,9 @@ function nightOpen(){
     action('plan',z('Plan the journey  →','Plaani sõit  →'),s.parts===7?plan:null,true);
   }else if(phase==='plan'){
     page(s.runs?z('Change the timetable','Muuda sõiduplaani'):z('One extra departure','Üks lisaväljumine'),z('02   /   Timetable','02   /   Sõiduplaan'),build,preview[c]);
+    row=el(sheet,'div',undefined,'routeStrip');
+    el(row,'span',routeSchedule(s));
+    action('edit',z('Edit route','Muuda liini'),edit,false,row);
     row=group();
     action('early',early,function(){choose(1);},false,row).setAttribute('aria-pressed',c===1);
     action('late',late,function(){choose(2);},false,row).setAttribute('aria-pressed',c===2);
@@ -4458,12 +4795,14 @@ function nightOpen(){
     nightSignal(ready,plan);sheet.firstChild.textContent='N1   /   03   /   '+z('SIGNALS','SIGNAALID');return;
   }else if(phase==='ready'){
     page(z('All aboard!','Kõik peale!'),z('04   /   Departure','04   /   Väljumine'),plan,preview[c]);
+    el(sheet,'strong',routeLine(s.mask,c));
     note(preview[c]);
     action('ride',z('Ride the tram  →','Sõida trammiga  →'),board,true);
     action('song',z('Change track','Vaheta lugu')+'  ·  '+CHARTS[nightChart(s)].name,function(){s.song=(s.song+1)%3;ready();});
   }else if(phase==='ride'){
     page(c===3?z('One tram, two trips','Üks tramm, kaks sõitu'):c===1?early:late,z('05   /   On board','05   /   Trammis'),ready,preview[c]);
     nightTrack=DIST[Math.floor(nightChart(s)/4)];
+    note(routeLine(s.mask,c));
     note(z('Play a few beats as the passengers step off, or skip ahead. Everyone on board arrives even if you miss every beat.','Mängi reisijate väljudes paar takti või liigu edasi. Kõik jõuavad kohale ka siis, kui ükski löök ei taba.'));
     action('arrive',z('See the morning  →','Vaata hommikut  →'),nightArrive,true);
     action('dance',z('Dance · Tap','Tants · Puuduta'),function(){dance(2);});
@@ -4475,7 +4814,12 @@ function nightOpen(){
       z('Wes hands the microphone to the smallest dancer. “We were there!” Across the bay the crew turns up the kiosk radio. One tram served both groups.','Wes ulatab mikrofoni väikseimale tantsijale. „Me olime seal!” Üle lahe keerab meeskond kioskiraadio valjemaks. Üks tramm teenindas mõlemat rühma.')
     ][s.last];
     page(s.last===3?z('Everyone made it','Kõik jõudsid kohale'):z('The next morning','Järgmisel hommikul'),z('06   /   Postcard','06   /   Postkaart'),town,message);
+    el(sheet,'strong',routeSchedule(s));
     note(message);
+    var stops=routeSolve(s.mask).path;
+    note(stops.length===5?z('Sam collected a market basket and rang the clock bell. Can you find a quicker way across?','Sam võttis turult korvi ja lõi tornikella. Kas leiad kiirema tee?'):
+      stops[1]===2?z('The market baker sent warm rolls on your tram. The clock route takes three minutes less.','Turupagar saatis trammiga sooje saiu. Kellatorni kaudu jõuab kolm minutit kiiremini.'):
+      z('The clock keeper timed your crossing at twelve minutes. Can you take the tram past the market instead?','Kellavaht mõõtis sõiduajaks kaksteist minutit. Kas saad trammi ka turu kaudu viia?'));
     action('replay',z('Try another timetable','Proovi teist sõiduplaani'),function(){s.choice=0;plan();},true);
     action('postcard',z('Save postcard · PNG','Salvesta postkaart · PNG'),function(){nightPostcard(s);});
   }

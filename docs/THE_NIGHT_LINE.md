@@ -2,11 +2,30 @@
 
 [Design review #21](https://github.com/okaynowhat/Blocktown-Groove/issues/21) · [Blocktown Radio](BLOCKTOWN_RADIO.md) · [The Last Ferry](THE_LAST_FERRY.md)
 
-**Two-stop prototype in review.** On this branch, open `play.html?night=1` and choose Quick play. The version numbers below are roadmap targets. The other four lines, shared controller roles, finale and WebXR view remain proposals.
+**3.2 route editor in review.** On this branch, open `play.html?night=1` and choose Quick play. The version numbers below are roadmap targets. [The other four lines](NIGHT_LINE_DISTRICTS.md), shared controller roles, finale and WebXR view remain proposals.
 
 The pilot supports station placement with undo, three departure choices across two runs, untimed signals or Sam's help, a choice of Radio tracks, an optional arrival dance and local PNG postcards. The saved plan resumes at the current activity. A signal puzzle starts over after a reload. The return leg resumes from Downtown once the tram has turned around. The previous morning remains in the city until the next arrival. No player scores or coins change on this route.
 
 Run `node tests/night-check.cjs` with the browser dependencies in `tests/browser` on NODE_PATH. This check is also in the browser suite. For the [five first-time sessions](NIGHT_LINE_PLAYTEST.md), use a fresh test profile and record the exact build. Automated runs do not count as player observations.
+
+## Building the first line
+
+Choose **Build a route** for the workshop. The pier link is in place and the two ends still need connecting. **Open the depot** keeps the original build and timetable available. In either flow, **Edit route** returns to the workshop from the timetable.
+
+| Line through the bay | Track numbers | Minutes each way |
+| --- | --- | --- |
+| Clock | 1, 3, 5 | 12 |
+| Market | 2, 4, 5 | 15 |
+| Clock then Market | 1, 6, 4, 5 | 16 |
+| Market then Clock | 2, 6, 3, 5 | 17 |
+
+Track numbers are the same in both languages and both directions. Gold shows the fastest complete path. Teal shows available branches. Dotted links are missing. Each segment has a text button with a pressed state. Use Tab or the D-pad and confirm with Enter or A. B or Escape cancels the draft. After a controller change release buttons and centre the stick before continuing.
+
+If the ends are disconnected, the hint finds a path needing the fewest additional tracks, preferring the quicker option on a tie. Sam can add those tracks in one action. Dispatch needs a connected route and a departure. Early pickup runs from the Shore, late return from Downtown. The two-leg timetable unlocks after one run. Compare the times on the next postcard.
+
+A local version 2 journey stores the working line separately from the editable draft, with up to 32 changes available for undo and redo. An earlier pilot save uses the Clock route. Invalid track sets fall back to a safe line. If another tab changes that player, a save check stops the stale write and asks the player to reload. This is a local check and cannot guarantee atomic writes across simultaneous tabs. Trip exports and Radio cards keep their existing formats.
+
+The [5-player protocol](NIGHT_LINE_PLAYTEST.md) still measures the original pilot. Run it on the frozen #29 build or choose **Open the depot** and record the precise revision. Keep results from different versions separate.
 
 ## The last caller
 
