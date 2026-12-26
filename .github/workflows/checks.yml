@@ -1,0 +1,70 @@
+name: Checks
+
+# Runs the same read-only checks as the Pages deployment on every pull request,
+# so a branch shows a result before it is merged. It publishes nothing.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check old-browser syntax
+        run: |
+          (cd tests/ci && npm ci --ignore-scripts --no-audit --no-fund)
+          NODE_PATH="$PWD/tests/ci/node_modules" node tests/es5-check.js
+
+  vr-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install, check and build
+        working-directory: vr
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vr-dist
+          path: vr/dist
+          if-no-files-found: error
+          retention-days: 3
+
+  browser:
+    needs: [syntax, vr-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: vr-dist
+          path: vr/dist
+      - name: Install pinned browser runner and Chromium
+        working-directory: tests/browser
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Check 2D and cross-edition copies without public relays
+        run: bash tests/browser/check.sh

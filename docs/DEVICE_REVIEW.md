@@ -4,7 +4,7 @@ Use one commit per record. Link the completed record to [#8](https://github.com/
 
 ## 1. Capture the accelerated run
 
-In a clean Git checkout on a computer with hardware WebGL2 and Node 22.12 or newer, run the following from the root. The installer uses the pinned browser dependency. If using a local Chromium executable, set `CHROMIUM` to its absolute path and omit the browser installation line.
+In a clean Git checkout on a computer with hardware WebGL2 and Node 22.12 or newer, run the following from the root. The installer uses the pinned browser dependency. If using a local Chromium executable, set `CHROMIUM` to its absolute path and omit the browser installation line. Prefer the pinned browser: a system Chromium 150 stopped at the desktop group because it rejects the empty page the test opens.
 
 ```sh
 git rev-parse HEAD
@@ -49,7 +49,7 @@ For [Block Party](BLOCK_PARTY.md) the start target is at least four of five. Rec
 
 ## 4. Review the evidence
 
-- [ ] Attach the reviewed GPU results and document any expected skips.
+- [x] Attach the reviewed GPU results and document any expected skips. Done for 2.0.0: [report](WEBXR_GPU_RESULTS.json) and [notes](FERRY_CHECKS.md#hardware-gpu-run-and-release--26-december). Repeat for later builds.
 - [ ] Complete the device rows and link the two headset records.
 - [ ] Count unaided starts and record observed player blockers.
 - [ ] Repeat failures on the same devices after fixes.

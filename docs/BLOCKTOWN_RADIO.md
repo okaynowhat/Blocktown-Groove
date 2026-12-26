@@ -4,7 +4,7 @@
 
 Sam has found a radio in the old ticket booth. You put three dancers on air. Ten neighbourhoods can hear you, and each has a request. When the last one answers, choose the roof or the ferry for the closing show.
 
-**Try it on the review branch.** Extract the repository, open `play.html`, press **Q**, choose **Explore first** if prompted and press **M → Blocktown Radio**. No account, external server, completed district or time limit is required. The milestone numbers below are planning targets. The source versions stay at 1.0.0-rc.17 and WebXR 0.9.0 pending release review.
+**Released as 3.0.0 on 26 December 2026.** Open the game, press **Q**, choose **Explore first** if prompted and press **M → Blocktown Radio**. No account, external server, completed district or time limit is required. The milestone numbers below (2.1 to 2.7) were planning targets on the way to 3.0.0, not published versions. WebXR stays at 0.9.0.
 
 ## What the v2 plan delivered
 
@@ -85,6 +85,14 @@ The default WebXR run uses software rendering. A single group isolates a failure
 | PS4 Pro | Controller and pointer-only runs, legibility, sound, persistence after browser restart and mixed rooms. |
 | Phone | Portrait and landscape, safe areas, interruption during a dance and file handling. |
 | Quest 2 and newer Quest | Run the [WebXR checklist](../vr/docs/TESTING.md). Check tracking loss, reach, comfort, performance, seated use and recovery. Keep headset driving disabled. |
-| Release review | Resolve [#8](https://github.com/okaynowhat/Blocktown-Groove/issues/8) and [#9](https://github.com/okaynowhat/Blocktown-Groove/issues/9), attach results to #18 and review the stacked branches. Update versions, changelog, landing translations and edition guide together. Check the reviewed archive and deployed build after promotion. |
+| Release review | Done for 3.0.0. See the release record below. |
 
 Automated fixtures can advance a clock, inject hits and seed crowns. They establish state transitions and recovery. Only observed sessions can establish rhythm difficulty, unaided discovery and device comfort.
+
+## Release record · 3.0.0
+
+Radio was rebuilt on top of the released 2.0.0 line, which added the 17 later Last Ferry fixes the review branch lacked. On that tree the syntax, relay backoff, WebXR type check, 3,208 unit tests, the WebXR build, all 24 browser checks, the 51-check campaign run, the first-visit run, the real-time offline set (`tests/radio-offline.cjs`) and the copied-profile rollback (`tests/radio-rollback.cjs`) passed in desktop Chromium. The browser suite covers each milestone: set editing and resume (2.1), ten requests (2.2), the light desk (2.3), guest and profile turns (2.4), coaching and studio jobs (2.5), set cards through both file pickers (2.6) and both closing venues with the programme (2.7).
+
+The accelerated WebXR emulator suite passed on a hardware GPU for the 2.0.0 line, as recorded in [FERRY_CHECKS.md](FERRY_CHECKS.md#hardware-gpu-run-and-release--26-december). It was not repeated for 3.0.0. Radio changes one WebXR file, the start screen that exchanges set cards, and the unit tests and the cross-edition browser checks cover it.
+
+**Shipped with every manual gate in the table above unverified**, by the project owner's decision: five first visits, PS4 Pro, phone, Quest 2 and a newer Quest. They are tracked in [issue 31](https://github.com/okaynowhat/Blocktown-Groove/issues/31).

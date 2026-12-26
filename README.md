@@ -4,27 +4,23 @@ Build a stage, drive the speakers across town and dance with your neighbours. Bl
 
 [Play the published game](https://okaynowhat.github.io/Blocktown-Groove/) · [Compare editions and source versions](docs/EDITIONS.md) · [For parents](https://okaynowhat.github.io/Blocktown-Groove/parents.html)
 
-## The Night Line · route editor preview
+## The Night Line
 
-[Developer handoff and verification record](docs/ROUTE_EDITOR_HANDOFF.md)
+After the Radio finale a call comes in from the old tram depot. Restore five night lines across the ten districts and decide who gets to the show and home again.
 
-Choose **Build a route** to start with a ready-made pier. Tap the numbered tracks on the map or select the matching buttons. The gold path shows the fastest connection. **Let Sam connect** fills the gaps. **Use this route** takes you to the timetable, where you can preview the trip, pick a departure and see who gets to ride. **Edit route** reopens the workshop.
+Open the game and choose **The Night Line** on the welcome screen or under **Menu → Town**. The first line connects Downtown and Sunset Shore. Build the pier stop, lay track in the route workshop, pick a departure and see who is in the city the next morning. One ride opens the **Line map** with three more lines to play in any order: a transfer that has to survive fog, a sign every rider can read, and a cargo run split over two trips. A fifth line and the closing ride, **First Light**, follow. Choose **Take turns** to pass one controller between a planner, a conductor and a performer. No wins, coins or online account are needed, and nothing on these routes changes your scores.
 
-Choose **Open the depot** if you’d like to build the pier first. The first line connects Downtown and Sunset Shore. No prior wins or online account are needed.
+For a direct start open `play.html?night=1` and press **Q**. For a single offline file run `node scripts/night-preview.mjs` from the project root. It saves separately from the main game.
 
-Open **play.html** and choose **The Night Line** on the welcome screen or under **Town**. For a direct start, open **play.html?night=1** and choose **Quick play** or press **Q**. Switch between English and Estonian in the top corner. Use **Town → Comfort & sound** for larger text and calm effects.
+[Design and roadmap](docs/THE_NIGHT_LINE.md) · [District lines](docs/NIGHT_LINE_DISTRICTS.md) · [Shared turns](docs/NIGHT_LINE_FAMILY.md) · [First-time playtest](docs/NIGHT_LINE_PLAYTEST.md) · [Tracker #21](https://github.com/okaynowhat/Blocktown-Groove/issues/21)
 
-For an offline copy, run `node scripts/night-preview.mjs` from the project root. Open the resulting **Blocktown-Groove-Route-Editor.html** in a browser. It opens directly and saves separately from the main game. Use a fresh browser profile for each first-time observation.
+## Blocktown Radio
 
-[Roadmap](docs/THE_NIGHT_LINE.md) · [First-time playtest](docs/NIGHT_LINE_PLAYTEST.md) · [Route editor #23](https://github.com/okaynowhat/Blocktown-Groove/issues/23)
-
-## Blocktown Radio · v3 development preview
-
-Open `play.html` in this checkout, press **Q**, choose **Explore first** if prompted, then **M → Blocktown Radio**. Build a three-song show, take ten listener requests and host a rooftop or ferry finale. Each completed turn stays on your dancer’s profile. The WebXR start screen can preview and exchange a set card.
+Open the game, press **Q**, choose **Explore first** if prompted, then **M → Blocktown Radio**. Build a three-song show, take ten listener requests and host a rooftop or ferry finale. Each completed turn stays on your dancer’s profile. The WebXR start screen can preview and exchange a set card.
 
 [Roadmap and playtest route](docs/BLOCKTOWN_RADIO.md) · [GitHub tracker #19](https://github.com/okaynowhat/Blocktown-Groove/issues/19) · [Block Party’s v2 targets](docs/BLOCK_PARTY.md)
 
-## The Last Ferry · branch preview
+## The Last Ferry
 
 Sam has an old concert ticket with ten dark windows. Every district boss you beat lights one up. When the old theatre closes, it’s up to you to give the city a place to dance.
 

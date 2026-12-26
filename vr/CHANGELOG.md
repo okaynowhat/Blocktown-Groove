@@ -7,6 +7,7 @@ All notable changes to Blocktown Groove VR are recorded here. This app has its o
 - Put play controls directly below the safety guidance. Keep the edition's separate save visible before entry.
 - Add a local travel file on the start screen. Preview a copy and put it into an empty profile only. Online settings, keys and high scores stay on the original device.
 - Use the selected rival's district audio for guest battles, then return to the local district track.
+- Keep the heard battle time still while paused. On a real sound device the latency estimate keeps changing, which moved a paused battle by about 10 ms.
 
 ## [0.9.0] - 2026-12-18
 
