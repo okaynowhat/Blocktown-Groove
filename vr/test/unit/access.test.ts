@@ -167,6 +167,19 @@ describe('the menu by a held palm in a one-handed battle with one tracked hand (
     expect(fired).toBe(0);
   });
 
+  it('counts elapsed time at five frames per second, never the gap before the first pose or after interruption', () => {
+    const h = new PalmHold();
+    const still = { x: 0.1, y: eyeY - 0.2, z: -0.3 };
+    const step = (seconds: number) => h.update(true, still, eyeY, seconds);
+    expect(step(0.3)).toBe(false);
+    for (let i = 0; i < 4; i++) expect(step(0.2)).toBe(false);
+    expect(step(3)).toBe(false);
+    for (let i = 0; i < 4; i++) expect(step(0.2)).toBe(false);
+    expect(step(0.2)).toBe(true);
+    expect(step(1.5)).toBe(false);
+    for (let i = 0; i < 7; i++) expect(step(0.2)).toBe(false);
+  });
+
   it('a palm held still to the face for a second opens it once; it can open again only after turning away', () => {
     const h = new PalmHold();
     const still = { x: 0.1, y: eyeY - 0.2, z: -0.3 };

@@ -163,7 +163,7 @@ export async function districtTests(h) {
     return s;
   };
 
-  /** Starts the district's event at its host, and walks (warps) past every thing to collect, nearest first. */
+  /** Starts the district's event at its host, and walks (warps) past each pickup in the event. */
   const runHunt = async (page, collect) => {
     await goNear(page, 'event');
     await page.keyboard.press('KeyE');
@@ -171,9 +171,14 @@ export async function districtTests(h) {
     await sleep(200);
     if (!collect) return;
     const spots = (await snap(page)).hunt.spots;
-    for (const s of spots) {
-      await page.evaluate(({ x, z }) => window.__btg.warpTo(x + 0.6, z + 0.6), s);
-      await sleep(120);
+    for (const [index, spot] of spots.entries()) {
+      // Keep the player at the pickup until the simulation processes it.
+      await page.evaluate(({ x, z }) => window.__btg.warpTo(x + 0.6, z + 0.6), spot);
+      await waitFor(page, i => {
+        const hunt = window.__btg.snapshot().hunt;
+        return !hunt || hunt.spots[i].got;
+      }, index);
+      if (!(await snap(page)).hunt) break;
     }
     await waitFor(page, () => window.__btg.snapshot().activity === 'none');
   };
@@ -631,28 +636,33 @@ export async function districtTests(h) {
     check('VR: after resuming, the trip goes on and arrives in Downtown', (await snap(page)).district === 'down', JSON.stringify(back));
     // Another tab's progress arriving during a trip calls it off (review 5): here that tab has
     // Downtown's crown not won, so Sunset Shore is not open to this player any more.
-    const otherTab = async (edit) => {
-      const other = await context.newPage();
-      await other.goto(`${base}blank`);
-      await other.evaluate((e) => {
-        const st = JSON.parse(localStorage.getItem('blocktown-groove-vr-v1'));
-        st.slots[0].done.boss = e;
-        localStorage.setItem('blocktown-groove-vr-v1', JSON.stringify(st));
-      }, edit);
-      await other.close();
-    };
-    await sleep(1200);
+    // Prepare the second tab before pulling. Opening a tab during the fade can
+    // delay the storage change until after the trip on a busy machine.
+    const other = await context.newPage();
+    await other.goto(`${base}blank`);
+    const otherTab = edit => other.evaluate(e => {
+      const st = JSON.parse(localStorage.getItem('blocktown-groove-vr-v1'));
+      st.slots[0].done.boss = e;
+      localStorage.setItem('blocktown-groove-vr-v1', JSON.stringify(st));
+    }, edit);
+    await page.bringToFront();
     await vrPoint(1);
     await pull();
-    await sleep(250);
+    await waitFor(page, () => window.__btg.snapshot().activity === 'travel');
     await otherTab(false);
-    await sleep(2500);
+    // Adoption initiates its own respawn fade. Observe both phases.
+    await waitFor(page, () => window.__btg.snapshot().done.boss === false);
+    await waitFor(page, () => {
+      const s = window.__btg.snapshot();
+      return s.activity === 'none' && !s.sailing && s.darkness < 0.01;
+    });
     const cut = await snap(page);
     check('VR: another tab\'s progress during a trip calls it off; the player stays in their own district, in the light (review 5)',
       cut.district === 'down' && !cut.tour && cut.activity === 'none' && cut.darkness < 0.01 && !cut.sailing && (await stored(page)).d === 0 && cut.done.boss === false,
       JSON.stringify({ district: cut.district, tour: cut.tour, activity: cut.activity, darkness: cut.darkness, boss: cut.done.boss }));
     await otherTab(true);
-    await sleep(500);
+    await waitFor(page, () => window.__btg.snapshot().done.boss === true);
+    await other.close();
     // Leaving VR during a trip: it is called off, and the player is still where they were.
     await vrPoint(1);
     await pull();

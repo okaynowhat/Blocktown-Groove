@@ -31,7 +31,7 @@ Can four of five new players start a dance unaided in 90 seconds? Can a child ex
 
 The Pages workflow now requires the city and travel browser checks after syntax checks and the VR build. The branch does not trigger a Pages deployment. Local runs used Chromium with stubbed sockets and software WebGL. The hosted runner still needs its first execution.
 
-This branch combines the first two milestones as **1.0.0-rc.16** and includes playable previews of the later 2D activities. VR remains an unreleased change on 0.9.0. No release, tag, production deployment or hardware sign-off is implied.
+This branch combines the first two milestones as **1.0.0-rc.16** and includes playable previews of the later 2D activities. VR remains an unreleased change on 0.9.0. It was promoted unchanged to 1.0.0 on 26 December 2026. No hardware sign-off is implied.
 
 ### Ten-minute route
 

@@ -10,8 +10,6 @@
 // Run alone with E2E_ONLY=access; E2E_PART=desktop|vr|hands|alloc|academy picks a part
 // (the academy part also runs with vr).
 
-import { createRequire } from 'node:module';
-
 const IDS = ['down', 'shore', 'frost', 'hills', 'neon', 'cloud', 'desert', 'volcano', 'coral', 'star'];
 const PIECES = [
   ['cap', 'shades', 'jacket', 'shoes', 'crown'], ['straw', 'lei', 'palm', 'sandals', 'shell'], ['beanie', 'scarf', 'parka', 'skates', 'icecrown'],
@@ -777,8 +775,16 @@ export async function accessTests(h) {
    * transforms) are most of what a frame leaves, which says nothing about the game.
    */
   async function allocTest() {
-    const { chromium } = createRequire(import.meta.url)('playwright');
-    const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--js-flags=--expose-gc', '--enable-precise-memory-info'] });
+    const browser = await h.launchBrowser(['--js-flags=--expose-gc', '--enable-precise-memory-info']);
+    try {
+      await h.verifyRenderer(browser, 'allocation');
+      await measureHeap(browser);
+    } finally {
+      await browser.close();
+    }
+  }
+
+  async function measureHeap(browser) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     await context.addInitScript(() => { HTMLCanvasElement.prototype.requestPointerLock = () => Promise.reject(new Error('refused')); });
     const page = await context.newPage();
@@ -809,7 +815,6 @@ export async function accessTests(h) {
     check(`the frame loop leaves at most ${BUDGET.allocBytesPerFrame / 1000} kB of garbage a frame, in play and in a battle (a screen)`,
       inPlay <= BUDGET.allocBytesPerFrame && inBattle <= BUDGET.allocBytesPerFrame && errors.length === 0,
       `${(inPlay / 1000).toFixed(1)} kB in play, ${(inBattle / 1000).toFixed(1)} kB in a battle`);
-    await browser.close();
   }
 
   if (!part || part === 'desktop') await desktopTest();

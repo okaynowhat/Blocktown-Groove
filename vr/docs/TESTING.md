@@ -9,9 +9,9 @@ Read this first (it is true of 0.9.0 as it was of every earlier release): everyt
 | Layer | Command | Count today | Runs in CI | What it proves |
 |---|---|---|---|---|
 | Typecheck | `npm run typecheck` | whole app and tests | yes | Strict TypeScript compiles; every Estonian string exists |
-| Unit tests | `npm test` | 3,192 tests in 36 files (0.9.0) | yes | Pure rules and data: the car motion model, the dark queue, the sit gate and the VR lock, the ten districts (maps, characters, story numbers, the events on foot, the calm battle twists, the number cards, the strings copied from 2D), the Block Academy (its rules, unlocks and rewards, the lesson text, the board's and the GO table's placement), the six places, timing, score, story, the event, deliveries, the shop, players, the mode machine, save, migration and two-tab handling, map, layout, collision, building, teleport arc, pad comfort and reach, panel placement, where a battle fits, strings, dialogs, panel layout |
+| Unit tests | `npm test` | 3,206 tests in 38 files (review build) | yes | Pure rules and data: the car motion model, the dark queue, the sit gate and the VR lock, the ten districts (maps, characters, story numbers, the events on foot, the calm battle twists, the number cards, the strings copied from 2D), the Block Academy (its rules, unlocks and rewards, the lesson text, the board's and the GO table's placement), the six places, timing, score, story, the event, deliveries, the shop, players, the mode machine, save, migration and two-tab handling, map, layout, collision, building, teleport arc, pad comfort and reach, panel placement, where a battle fits, strings, dialogs, panel layout |
 | Parity tests | part of `npm test` (`map`, `chart`, `fixture`, `content`, `places`) | 45 tests plus the 76 scripted place steps, the 411 scripted academy steps and a few dozen more in `places.test.ts` and `academy.test.ts` (the live ones need `play.html`) | yes | The 3D city, the four charts, the characters, items, prices, palettes, event and delivery numbers, grade cuts, the music, the six places' rules and the Block Academy's rules and sounds, step by step, equal the 2D game's, through a committed snapshot and, when `play.html` is present, live |
-| End to end | `npm run e2e` | 720 checks (the whole run takes about an hour; 47 vehicle checks are skipped while driving in a headset is locked) | no | The built app loads and plays in a browser, desktop and emulated VR: the whole Downtown story, the six places and a Block Academy course, the event, deliveries, the shop, players, saves, a 0.1.0 migration and a 0.4.0 migration, and the story, event and delivery of each of the nine other districts, travel, tours and the node carried; it stays within draw call, triangle, CPU and texture upload budgets and makes no outside requests |
+| End to end | `npm run e2e` | 725 software checks plus 47 skipped while headset driving is locked | no | The built app loads and plays in a browser, desktop and emulated VR: the whole Downtown story, the six places and a Block Academy course, the event, deliveries, the shop, players, saves, a 0.1.0 migration and a 0.4.0 migration, and the story, event and delivery of each of the nine other districts, travel, tours and the node carried; it stays within draw call, triangle, CPU and texture upload budgets and makes no outside requests |
 | Device checklist | by hand | 75 steps, plus a separate "Before unlocking VR driving" protocol | no | Everything that depends on a real headset |
 
 `npm run check` runs typecheck, unit tests and build. It is what CI runs.
@@ -84,7 +84,11 @@ The building heights, tower splitting and all VR-only behaviour (the comfort cha
 
 ## 5. End-to-end tests
 
-`vr/test/e2e/run.mjs` (the original blocks and the shared helpers), `vr/test/e2e/downtown.mjs` (the 0.2.0 checks) `vr/test/e2e/places.mjs` (the 0.3.0 checks) `vr/test/e2e/academy.mjs` (the 0.4.0 checks) and `vr/test/e2e/districts.mjs` (the 0.5.0 checks) and `vr/test/e2e/vehicles.mjs` (the 0.6.0 checks), run with `npm run e2e` (which builds first). It starts a tiny static server on a random local port over `vr/dist`, launches headless Chromium with software rendering (`--use-angle=swiftshader`), and prints PASS or FAIL for each check; the process exits non-zero if any fails. The last run I made myself (2026-12-14, for 0.2.0) passed 133 of 133: 70 from the original blocks and 63 new. For 0.3.0 the build run reported 229 checks passing; I did not re-run the e2e for this document, so the new group below is described from reading `places.mjs`. `E2E_ONLY=downtown npm run e2e` runs the checks from 0.2.0 on, `E2E_ONLY=places` those from 0.3.0 on, `E2E_ONLY=academy` those from 0.4.0 on `E2E_ONLY=districts` those from 0.5.0 on and `E2E_ONLY=vehicles` only the 0.6.0 ones. For 0.5.0 the build run reported 384 checks passing (103 more than the 281 of 0.4.0, from that difference); a whole run now takes about 30 minutes, so use `E2E_ONLY=districts` while working on districts, and `E2E_PART=migrate`, `travel`, `story`, `panels`, `vr` or `vrTour` to run one part of those (parts run in the order migrate, travel, story, panels, vr, vrTour). I did not re-run the e2e for this document. It also writes screenshots to `vr/test-results/` (or `$E2E_OUT`), for people to look at; most are not asserted.
+Run `npm run e2e` in `vr` after the setup in section 8. The runner builds the game, serves `vr/dist` locally and launches headless Chromium with SwiftShader by default. It records individual results and exits with an error on failure. Screenshots go to `vr/test-results` or `E2E_OUT`. Most screenshots need visual review.
+
+Use `E2E_GROUP` for one group or `E2E_ONLY` to run from a named group through the end. Use one selector at a time. The order is desktop, battle, xr, exit, left, tabs, capture, layout, file, performance, downtown, places, academy, districts, vehicles, districts7, online and access. Some groups also accept `E2E_PART`. Remove all filters for a full run.
+
+For hardware WebGL2 follow the [device review](../../docs/DEVICE_REVIEW.md). The accelerated runner rejects software rendering and records the browser and renderer. A passing desktop emulator run still leaves both headset checks open.
 
 The budgets it enforces are in the `BUDGET` constant at the top of `run.mjs` (limits and measured values are in [ARCHITECTURE.md](ARCHITECTURE.md) section 6). Test pages watch for console errors, and the desktop page also checks for any request to an origin other than the test server.
 
@@ -158,7 +162,7 @@ Six parts (the names are the `E2E_PART` values). All in headless Chromium; `vr` 
 
 ### The 0.6.0 checks (`vr/test/e2e/vehicles.mjs`)
 
-`E2E_ONLY=vehicles npm run e2e` runs only these; `E2E_PART=` with it runs one part: `off`, `desktop`, `et`, `players`, `budgets`, `vrLock`, `vr`, `vrRandom`, `vrBudgets`. Driving in a headset is locked (`VR_DRIVING` is false in `vr/src/game/drive.ts`), so the three headset driving parts, `vr`, `vrRandom` and `vrBudgets`, are skipped. The file looks at `drive.ts` and, for each skipped part, prints a line such as `skipped: VR driving locked (vr, N checks)`, and at the end one summary line `skipped: VR driving locked, 3 parts, 47 checks in all (vr, vrRandom, vrBudgets)`. Seeing those lines is expected, not a failure; they are what makes a locked run honest. If the constant is ever set to true, the parts run and the lines disappear.
+`E2E_GROUP=vehicles npm run e2e` runs only these; `E2E_PART=` with it runs one part: `off`, `desktop`, `et`, `players`, `budgets`, `vrLock`, `vr`, `vrRandom`, `vrBudgets`. Driving in a headset is locked (`VR_DRIVING` is false in `vr/src/game/drive.ts`), so the three headset driving parts, `vr`, `vrRandom` and `vrBudgets`, are skipped. The file looks at `drive.ts` and, for each skipped part, prints a line such as `skipped: VR driving locked (vr, N checks)`, and at the end one summary line `skipped: VR driving locked, 3 parts, 47 checks in all (vr, vrRandom, vrBudgets)`. Seeing those lines is expected, not a failure; they are what makes a locked run honest. If the constant is ever set to true, the parts run and the lines disappear.
 
 | Part | What it proves |
 |---|---|
@@ -171,7 +175,7 @@ Six parts (the names are the `E2E_PART` values). All in headless Chromium; `vr` 
 
 ### The 0.9.0 checks (`vr/test/e2e/access.mjs`)
 
-`E2E_ONLY=access npm run e2e` runs only these; `E2E_PART=desktop`, `vr`, `hands`, `alloc` or `academy` picks one part (check the header of `access.mjs` for the exact list; the `academy` part also runs with `vr`). The budgets are tighter in 0.9.0 (`BUDGET` in `run.mjs`, to just above the most any check measured): VR 54 draw calls and 56,000 triangles (60 and 80,000 before), desktop 24 and 28,000 (30 and 40,000), 300 kB of texture uploads per judged note in a battle (400 kB), our CPU time 4 ms (unchanged; software rendering sometimes stalls a single reading past 3 ms), and a new 20 kB of garbage a frame on a screen (measured about 7 kB in play and 6.5 kB in a battle; the middle of five readings counts). The panel layout check runs at every text size in both languages.
+`E2E_GROUP=access npm run e2e` runs only these; `E2E_PART=desktop`, `vr`, `hands`, `alloc` or `academy` picks one part (check the header of `access.mjs` for the exact list; the `academy` part also runs with `vr`). The budgets are tighter in 0.9.0 (`BUDGET` in `run.mjs`, to just above the most any check measured): VR 54 draw calls and 56,000 triangles (60 and 80,000 before), desktop 24 and 28,000 (30 and 40,000), 300 kB of texture uploads per judged note in a battle (400 kB), our CPU time 4 ms (unchanged; software rendering sometimes stalls a single reading past 3 ms), and a new 20 kB of garbage a frame on a screen (measured about 7 kB in play and 6.5 kB in a battle; the middle of five readings counts). The panel layout check runs at every text size in both languages.
 
 | Part | What it proves |
 |---|---|
@@ -184,7 +188,7 @@ Not covered by an end-to-end check: a delivery with tracked hands; a tracked han
 
 ### The 0.8.0 checks (`vr/test/e2e/online.mjs`)
 
-`E2E_ONLY=online npm run e2e` runs only these; `E2E_PART=off`, `migrate`, `room`, `mixed`, `lb`, `drop`, `hostile` or `vr` picks one part. They run against a tiny Nostr relay on `127.0.0.1` (`vr/test/relay.mjs`; the app under `/online/` has its policy pointed at it). `run.mjs` wraps every page's WebSocket, records each construction and refuses any address but `127.0.0.1`, so no test can reach another host. Nothing ever connected to a public relay, and nothing ran on a real headset. The fake members and the hostile input are signed with the 2D game's own `net.js`.
+`E2E_GROUP=online npm run e2e` runs only these; `E2E_PART=off`, `migrate`, `room`, `mixed`, `lb`, `drop`, `hostile` or `vr` picks one part. They run against a tiny Nostr relay on `127.0.0.1` (`vr/test/relay.mjs`; the app under `/online/` has its policy pointed at it). `run.mjs` wraps every page's WebSocket, records each construction and refuses any address but `127.0.0.1`, so no test can reach another host. Nothing ever connected to a public relay, and nothing ran on a real headset. The fake members and the hostile input are signed with the 2D game's own `net.js`.
 
 | Part | What it proves |
 |---|---|
@@ -199,7 +203,7 @@ Not covered by an end-to-end check: a delivery with tracked hands; a tracked han
 
 ### The 0.7.0 checks (`vr/test/e2e/districts7.mjs`)
 
-`E2E_ONLY=districts7 npm run e2e` runs only these. `E2E_PART=story`, `vr`, `leak` or `calm` runs one part, and `E2E_DISTRICTS=4,7` runs only some of the six districts (indexes 4 to 9: Neon Night, Cloud Harbour, Desert Circuit, Volcano Valley, Coral Deep, Star Station; all six by default). Each check starts from a format 6 save of a player who has won every district before the one tested.
+`E2E_GROUP=districts7 npm run e2e` runs only these. `E2E_PART=story`, `vr`, `leak` or `calm` runs one part, and `E2E_DISTRICTS=4,7` runs only some of the six districts (indexes 4 to 9: Neon Night, Cloud Harbour, Desert Circuit, Volcano Valley, Coral Deep, Star Station; all six by default). Each check starts from a format 6 save of a player who has won every district before the one tested.
 
 | Part | What it proves |
 |---|---|
@@ -240,9 +244,12 @@ Headless Chromium renders very slowly while the mouse pointer is locked, which w
 
 ## 8. Running everything locally
 
-Requirements: Node.js 22.12 or newer. For the e2e only, also Playwright with Chromium installed globally and resolvable from `vr/test/e2e/run.mjs` (it is not a project dependency; in some environments you need to set `NODE_PATH` to the global `node_modules` folder).
+Use Node.js 22.12 or newer. From the repository root install the pinned Playwright dependency. If `CHROMIUM` already points to a local browser executable, omit the browser installation line.
 
 ```sh
+npm ci --prefix tests/browser --ignore-scripts
+(cd tests/browser && ./node_modules/.bin/playwright install chromium)
+export NODE_PATH="$PWD/tests/browser/node_modules"
 cd vr
 npm ci                 # install the pinned dependencies
 npm run typecheck      # strict TypeScript, app and tests
@@ -251,12 +258,12 @@ npm run build          # writes dist/
 npm run check          # all three of the above, what CI runs
 npm run e2e            # builds, then runs the browser checks; screenshots in test-results/
 E2E_OUT=/tmp/shots npm run e2e   # send screenshots somewhere else
-E2E_ONLY=districts npm run e2e   # only the 0.5.0 checks (the others: downtown, places, academy, vehicles)
-E2E_ONLY=vehicles npm run e2e    # only the 0.6.0 checks; expect the three `skipped: VR driving locked` lines
-E2E_ONLY=access npm run e2e      # only the 0.9.0 checks; E2E_PART=desktop|vr|hands|alloc picks a part
-E2E_ONLY=online npm run e2e      # only the 0.8.0 checks, against a relay on 127.0.0.1; E2E_PART=off|migrate|room|mixed|lb|drop|hostile|vr picks one part
-E2E_ONLY=districts7 npm run e2e  # only the 0.7.0 checks; E2E_PART=story|vr|leak|calm picks a part, E2E_DISTRICTS=4,7 picks districts (indexes 4 to 9)
-E2E_PART=travel E2E_ONLY=districts npm run e2e   # one part: migrate, travel, story, panels, vr, vrTour
+E2E_GROUP=districts npm run e2e   # only the 0.5.0 checks (the others: downtown, places, academy, vehicles)
+E2E_GROUP=vehicles npm run e2e    # only the 0.6.0 checks; expect the three `skipped: VR driving locked` lines
+E2E_GROUP=access npm run e2e      # only the 0.9.0 checks; E2E_PART=desktop|vr|hands|alloc picks a part
+E2E_GROUP=online npm run e2e      # only the 0.8.0 checks, against a relay on 127.0.0.1; E2E_PART=off|migrate|room|mixed|lb|drop|hostile|vr picks one part
+E2E_GROUP=districts7 npm run e2e  # only the 0.7.0 checks; E2E_PART=story|vr|leak|calm picks a part, E2E_DISTRICTS=4,7 picks districts (indexes 4 to 9)
+E2E_PART=travel E2E_GROUP=districts npm run e2e   # one part: migrate, travel, story, panels, vr, vrTour
 ```
 
 Run one unit test file with `npx vitest run test/unit/judge.test.ts`. `test-results/` and `dist/` are ignored by git and by the em dash scan, so `npm run check` passes after an e2e run.
@@ -268,7 +275,7 @@ Run one unit test file with `npx vitest run test/unit/judge.test.ts`. `test-resu
 | `.github/workflows/pages.yml`, job `vr-build` | Every push to `main`, and by hand | `npm ci --ignore-scripts --no-audit --no-fund` then `npm run check` in `vr/`, then uploads `vr/dist` as an artifact. The deploy job needs both this job and the 2D checks to pass, so a failing VR check also stops the 2D site from deploying. |
 | `.github/workflows/vr-release.yml`, job `build` | A push to `main` that changes `vr/VERSION`, and by hand | The version consistency checks, then the same install and `npm run check`, then packaging |
 
-Neither runs the e2e tests (they need a browser and Playwright), so the budgets in `BUDGET` are enforced only when someone runs `npm run e2e`. Neither runs on pull requests, so a broken change is found after it reaches `main`, not before. Adding a pull request trigger and an e2e job are candidates for the 0.1.1 phase.
+Pages also runs the browser checks in `tests/browser/check.sh`, including travel between editions. Neither workflow runs the full WebXR suite or triggers on draft pull requests. Run the full suite separately to check the budgets.
 
 ## 10. Not covered by any test
 

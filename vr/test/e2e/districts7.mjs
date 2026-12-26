@@ -3,7 +3,7 @@
 // with the paged guide, and in emulated VR the city, a battle and the event within the VR budget in
 // each one; then ten trips across all ten districts, after which the renderer holds no more
 // geometries or textures than before. With a screenshot of each district, battle and event.
-// Run alone with E2E_ONLY=districts7; E2E_PART=story|vr|leak|calm picks a part, and E2E_DISTRICTS=4,7
+// Run alone with E2E_GROUP=districts7; E2E_PART=story|vr|leak|calm picks a part, and E2E_DISTRICTS=4,7
 // picks districts (indexes 4 to 9; all six by default).
 
 const IDS = ['down', 'shore', 'frost', 'hills', 'neon', 'cloud', 'desert', 'volcano', 'coral', 'star'];
@@ -127,20 +127,32 @@ export async function district7Tests(h) {
     const rest = [() => hands[0].position.set(0.35, 0.7, 0.05), () => hands[1].position.set(-0.35, 0.7, 0.05)];
     rest[0]();
     rest[1]();
-    const done = new Set();
+    // Keep contacts until the emulator has sampled them. Alternate hands
+    // for successive notes and let both controllers play a pair together.
+    let frame = -1;
+    let hand = 0;
+    const touching = [false, false];
     const tick = () => {
       const s = window.__btg.snapshot();
       if (!s.battle || s.battleResult) return;
-      const { time, notes } = window.__btg.battleNotes();
-      let k = 0;
-      notes.forEach((n, i) => {
-        if (n.state !== 0 || done.has(i) || n.t - time > 0.03) return;
-        done.add(i);
-        const hand = k++ % 2;
-        const p = pads[n.lane];
-        hands[hand].position.set(p.x, p.y, p.z + 0.05);
-        setTimeout(rest[hand], 110);
-      });
+      if (s.frames !== frame) {
+        frame = s.frames;
+        const { time, notes } = window.__btg.battleNotes();
+        const due = notes.filter(n => n.state === 0 && n.t - time <= 0.09 && time - n.t < 0.18);
+        const first = hand;
+        for (let i = 0; i < 2; i++) {
+          const index = (first + i) % 2;
+          if (touching[index]) {
+            rest[index]();
+            touching[index] = false;
+          } else if (due.length) {
+            const p = pads[due.shift().lane];
+            hands[index].position.set(p.x, p.y, p.z + 0.05);
+            touching[index] = true;
+            hand = 1 - index;
+          }
+        }
+      }
       setTimeout(tick, 10);
     };
     tick();
@@ -164,16 +176,22 @@ export async function district7Tests(h) {
     return s;
   };
 
-  /** Walks (warps) past what the event asks for: in order, or the six best fees in Star Station; or only the five lowest fees to lose. */
+  /** Walks (warps) past what the event asks for: in order, or the six best fees in Star Station; or only the six lowest fees to lose. */
   const collect = async (page, mode = 'win') => {
-    let spots = (await snap(page)).hunt.spots;
-    if (spots.some((s) => s.k > 0) && IDS.indexOf((await snap(page)).district) === 9) {
-      spots = [...spots].sort((a, b) => (mode === 'win' ? b.k - a.k : a.k - b.k)).slice(0, 6);
+    const start = await snap(page);
+    let spots = start.hunt.spots.map((s, index) => ({ ...s, index }));
+    if (start.district === 'star') {
+      spots = spots.sort((a, b) => (mode === 'win' ? b.k - a.k : a.k - b.k)).slice(0, 6);
     }
     for (const s of spots) {
-      // (Within 0.42 m: Star Station's parcels are taken only within 0.8 m.)
+      // A slow frame must not skip the next item in an ordered hunt. Use its
+      // original index because fees can be sorted and other spots can repeat.
       await page.evaluate(({ x, z }) => window.__btg.warpTo(x + 0.3, z + 0.3), s);
-      await sleep(150);
+      await waitFor(page, index => {
+        const hunt = window.__btg.snapshot().hunt;
+        return !hunt || hunt.spots[index].got;
+      }, s.index);
+      if (!(await snap(page)).hunt) break;
     }
     await waitFor(page, () => window.__btg.snapshot().activity === 'none', undefined, 10000);
   };
@@ -328,8 +346,9 @@ export async function district7Tests(h) {
     const { context, page, errors } = await newPage(undefined, { noPointerLock: true });
     await load(page, saveIn(7));
     await play(page);
-    await sleep(800);
+    // Sample before the play interval. Escape can open the menu within the same frame.
     const c0 = (await snap(page)).driftClock;
+    await sleep(800);
     await page.keyboard.press('Escape');
     await waitFor(page, () => window.__btg.snapshot().overlay === 'menu');
     const c1 = (await snap(page)).driftClock;

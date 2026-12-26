@@ -97,5 +97,96 @@ const html=src.slice(0,at)+'window.runGame=function(s){return eval(s);};\n'+src.
  await p.reload();await run(slot(0));await eq('[TData().encores,TData().field,TData().layout===scholarLights]',[1,7,true]);
  await run('pauseAct(9);'+slot(1));await eq('[ferryMask(),TData().field,TData().encores]',[0,0,0]);
  await check();console.log('PASS field tasks, retries, unchanged balance, rooftop, Estonian ending, reload and isolation');
+ // Start with an empty slot. Locked tours must never act like a story unlock.
+ for(let i=1;i<10;i++){
+   await run('openGuide();guideAct('+i+');true');
+   await eq('[DI,tour,save.d||0,distOpen(DI)]',[i,true,0,false]);
+   await run("var rival=npcOf('rival');walkTo(rival.x,rival.y,34);for(var n=0;n<2000&&P.target;n++)update(1/45);true");
+   await eq("nearNpc()&&nearNpc().type","rival");
+   await run("doAction();true");
+   await eq('[state,!!battle,!!scene,crowns()]',['play',false,false,0]);
+   await run("var ferry=npcOf('ferry');walkTo(ferry.x,ferry.y,34);for(var n=0;n<2000&&P.target;n++)update(1/45);doAction();true");
+   await eq('state','guide');
+   await run('guideAct(0);closePage();true');
+   await eq('[DI,tour,save.d,crowns()]',[0,false,0,0]);
+ }
+ console.log('PASS nine locked tours, rival interaction blocked and ferry return');
+ // Seed ownership and district access only. Use real stops, movement and puzzle buttons.
+ await run('DIST.forEach(function(d){save.done[d.bossId]=1;});for(var k=1;k<=6;k++)save.pets[k]=1;persist();true');
+ const walk = 'for(var n=0;n<2000&&scene&&P.target;n++)update(1/45);true';
+ for(let i=0;i<10;i++){
+   await run('closePage();travel('+i+');secretHunt();true');
+   await click('Search');await run(walk);
+   await eq('[DI,!!scene,TData().secrets]',[i,false,(1<<(i+1))-1]);
+   for(let id=1;id<=6;id++){
+     await run('closePage();trails();true');
+     await p.locator('#sheet .wide').nth(id-1).click();
+     await run(walk);
+     await eq('[DI,save.pet,scene&&scene.i]',[i,id,1]);
+     await run('doAction();'+walk);
+     await eq('[DI,save.pet,!!scene,state]',[i,id,false,'deck']);
+     // Wrong order must leave the later tile available.
+     await run("sheet.querySelector('[aria-label=\"Tile 3\"]').click();true");
+     await eq("sheet.querySelector('[aria-label=\"Tile 3\"]').disabled",false);
+     await run('for(var tile=1;tile<='+ (2*id+3) +';tile+=2)sheet.querySelector(\'[aria-label="Tile \'+tile+\'"]\').click();true');
+     await eq('[!!(TData().trails & (1<<save.pet)),sheet.textContent.indexOf("Complete!")>=0]',[true,true]);
+   }
+ }
+ await p.reload();await run(slot(1));
+ await eq('[TData().secrets,TData().trails]',[1023,126]);
+ await check();console.log('PASS ten district stamps, 60 companion trails, puzzle order, rewards and reload');
+ // A race loan belongs only to its temporary plot, even on a mid-race save.
+ await run('closePage();travel(0);save.blocks=0;persist();startRace();persist();true');
+ await eq('JSON.parse(localStorage.getItem(STORE_KEY)).slots[1].blocks',0);
+ await p.reload();await run(slot(1));
+ await eq('[save.blocks,!!race]',[0,false]);
+ const place='P.x=17*T+16;P.y=26*T+16;P.dx=1;P.dy=0;doBlock(true);true';
+ await run('startRace();'+place);
+ await eq('[isBlock(tget(18,26)),save.blocks,race.blocks]',[true,0,4]);
+ await run('doBlock(false);true');
+ await eq('[isBlock(tget(18,26)),save.blocks,race.blocks]',[false,0,5]);
+ // The race is confined to the marked plot. A successful pattern restores the original tiles.
+ await run('P.y=25*T+16;doBlock(true);true');
+ await eq('[save.blocks,race.blocks]',[0,5]);
+ await run(`
+   // Finish behind the two bots so a daily first-place bonus cannot change inventory.
+   race.t=40;
+   for(var k=0;k<9;k++)if(race.pat[k]){
+     P.x=(17+k%3)*T+16;P.y=(26+Math.floor(k/3))*T+16;P.dx=1;P.dy=0;
+     doBlock(true);
+   }
+   updateRace(1/45);true
+ `);
+ await eq('[!!race,isBlock(tget(18,26)),save.blocks]',[false,false,0]);
+ await run('save.blocks=7;'+place);
+ await eq('[isBlock(tget(18,26)),save.blocks]',[true,6]);
+ await run('startRace();'+place);
+ await eq('[save.blocks,JSON.parse(localStorage.getItem(STORE_KEY)).slots[1].blocks]',[6,6]);
+ await run('doBlock(false);travel(1);travel(0);true');
+ await eq('[isBlock(tget(18,26)),save.blocks,!!race]',[true,6,false]);
+ await run('startRace();endRace(false);true');
+ await eq('[isBlock(tget(18,26)),save.blocks]',[true,6]);
+ await p.reload();await run(slot(1));await eq('[isBlock(tget(18,26)),save.blocks]',[true,6]);
+ await check();console.log('PASS race inventory, mid-race save, break, win, travel, timeout and city edit recovery');
+ // Steer with directional inputs through the three road-test rings.
+ await run('licence();true');await click('Start driving');
+ await eq('[!!P.car,scene.kind,scene.i]',[true,'drive',0]);
+ const drive = await run(`
+   var rings=[],fast=false;
+   for(var frameNo=0;frameNo<1200&&scene;frameNo++){
+     var p=sceneGoal(),c=P.car,dx=p.x-c.x,dy=p.y-c.y,before=scene.i;
+     if(before===2&&dx*dx+dy*dy<42*42&&Math.abs(c.vx)+Math.abs(c.vy)>30)fast=true;
+     keys[37]=dx-0.31*c.vx<-3;keys[39]=dx-0.31*c.vx>3;
+     keys[38]=dy-0.31*c.vy<-3;keys[40]=dy-0.31*c.vy>3;
+     update(1/45);
+     if(!scene||scene.i!==before)rings.push(before);
+   }
+   keys[37]=keys[38]=keys[39]=keys[40]=0;
+   [rings,fast,TData().licence,Math.abs(P.car.vx)+Math.abs(P.car.vy)]
+ `);
+ assert.deepEqual(drive.slice(0,3),[[0,1,2],true,1]);
+ assert.ok(drive[3]<=30);
+ await p.reload();await run(slot(1));await eq('TData().licence',1);
+ await check();console.log('PASS steering through three rings, parking speed and licence after reload');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

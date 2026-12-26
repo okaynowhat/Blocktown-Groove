@@ -99,18 +99,28 @@ export async function downtownTests(h) {
     const ctrl = window.__iwer.controllers.right;
     const rest = () => ctrl.position.set(0.3, 0.7, 0.05);
     rest();
-    const done = new Set();
+    // Hold each contact for a rendered sample. On a slow emulator the
+    // old wall-clock reset could happen before the game saw the controller.
+    let lastFrame = -1;
+    let touching = false;
     const tick = () => {
       const s = window.__btg.snapshot();
       if (!s.battle || s.battleResult) return;
-      const { time, notes } = window.__btg.battleNotes();
-      notes.forEach((n, i) => {
-        if (n.state !== 0 || done.has(i) || n.t - time > 0.03) return;
-        done.add(i);
-        const p = pads[n.lane];
-        ctrl.position.set(p.x, p.y, p.z + 0.05);
-        setTimeout(rest, 110);
-      });
+      if (s.frames !== lastFrame) {
+        lastFrame = s.frames;
+        if (touching) {
+          rest();
+          touching = false;
+        } else {
+          const { time, notes } = window.__btg.battleNotes();
+          const next = notes.find(n => n.state === 0 && n.t - time <= 0.09 && time - n.t < 0.18);
+          if (next) {
+            const p = pads[next.lane];
+            ctrl.position.set(p.x, p.y, p.z + 0.05);
+            touching = true;
+          }
+        }
+      }
       setTimeout(tick, 10);
     };
     tick();
@@ -351,13 +361,18 @@ export async function downtownTests(h) {
     await page.waitForSelector('.slots');
     await shot(page, 'e5-start-players');
     await page.click('[data-slot-act="new"][data-slot="2"]');
-    await sleep(300);
+    // Saving is debounced. Wait for the write instead of racing it with a fixed delay.
+    await waitFor(page, () => !window.__btg.snapshot().dirty);
+    await page.reload();
+    await page.waitForSelector('.slots');
     const s2 = await stored(page);
     check('the start screen creates a player in an empty slot', s2.slots[2] !== null && s2.cur === 2);
     await page.click('[data-slot-act="delete"][data-slot="2"]');
     await shot(page, 'e6-start-delete-confirm');
     await page.click('[data-slot-act="confirm"][data-slot="2"]');
-    await sleep(300);
+    await waitFor(page, () => !window.__btg.snapshot().dirty);
+    await page.reload();
+    await page.waitForSelector('.slots');
     const s3 = await stored(page);
     check('the start screen deletes a player after the confirm step', s3.slots[2] === null && s3.slots[0] !== null && s3.cur === 0);
     check('no console errors (players)', errors.length === 0, errors.slice(0, 3).join(' | '));
@@ -601,7 +616,8 @@ export async function downtownTests(h) {
     };
     const sam = await vrBattle('r1', 'h1-vr-sam-result');
     const tina = await vrBattle('r2', 'h2-vr-tina-result');
-    check('VR: battles against two different rivals are won with the pads', sam.done.r1 && tina.done.r2 && tina.rival === 'r2' && tina.coins === 40);
+    check('VR: battles against two different rivals are won with the pads', sam.done.r1 && tina.done.r2 && tina.rival === 'r2' && tina.coins === 40,
+      JSON.stringify({ sam: sam.done.r1, tina: tina.done.r2, coins: tina.coins }));
 
     // The wardrobe, bought with the controller ray.
     await warpTalk(page, 'shop');
@@ -694,6 +710,7 @@ export async function downtownTests(h) {
     await context.close();
   }
 
+  if (process.env.E2E_GROUP === 'downtown' && process.env.E2E_PART === 'vr') return vrTest();
   if (!process.env.E2E_SKIP_STORY) await storyTest();
   await reviewTest();
   await twoTabTest();

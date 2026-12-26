@@ -36,7 +36,7 @@ the end.
 | 1.0.0-rc.12 | Release candidate 12 | Bitcoin ideas in ordinary play: the player's node, delivery fees, the coin limit | Shipped |
 | 1.0.0-rc.13 | Release candidate 13 | Six places in Downtown, the halving festival and node neighbours | Shipped |
 | 1.0.0-rc.14 | Release candidate 14 | Security fix: the game's signature check could be skipped by a dishonest relay | Shipped |
-| 1.0.0 | Stable | Promote the release candidate once it has been played on a PS4 Pro | Open: needs the console |
+| 1.0.0 | Stable | Promote the release candidate | Shipped from rc.16 without the PS4 Pro run, which stays open |
 
 Sizes are relative: small is about a day of focused work, medium two to three, large four or more.
 
@@ -131,10 +131,10 @@ Sizes are relative: small is about a day of focused work, medium two to three, l
 - Wardrobe tabs, Freeplay unlocks, a display cache for speed, and frozen formats. See [FORMATS.md](FORMATS.md).
 - Online play confirmed on three public relays. See [ONLINE.md](ONLINE.md).
 
-## 1.0.0 Stable
+## 1.0.0 Stable (shipped)
 
-- Play the release candidate on a PS4 Pro: controller, pointer, sound, speed and online play.
-- Fix what that finds, then promote the same build to 1.0.0.
+- The rc.16 build promoted unchanged on 26 December 2026.
+- Still open: play it on a PS4 Pro (controller, pointer, sound, speed and online play), on a phone and on a Quest headset, and fix what that finds in a later release.
 
 ## After 1.0
 

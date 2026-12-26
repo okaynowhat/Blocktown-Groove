@@ -60,8 +60,11 @@ export async function academyTests(h) {
     const p = await page.evaluate((x) => window.__btg.buttonOnScreen('board', x), id);
     if (!p || p.x < 0 || p.y < 0 || p.x > 1280 || p.y > 720) throw new Error(`no button ${id} on the board`);
     await page.mouse.click(p.x, p.y);
-    // GO turns at most one page in 300 ms (GO_COOLDOWN), so presses are spaced a little more.
+    // GO has a 300 ms simulation cooldown. The game caps each step at
+    // 100 ms, so wall time alone can leave it active on slow displays.
+    const frame = (await snap(page)).frames;
     await sleep(340);
+    if (id === 'acad:go') await waitFor(page, f => window.__btg.snapshot().frames >= f + 5, frame);
   };
   /** VR: points the right controller at a board button and pulls the trigger. */
   const rayer = (page) => async (id) => {
@@ -178,6 +181,7 @@ export async function academyTests(h) {
     await openBoard(page);
     await click('acad:lesson:0');
     for (let i = 0; i < 3; i++) await click('acad:go');
+    await waitFor(page, () => window.__btg.snapshot().academy?.lesson?.step === 4);
     const q = await lesson(page);
     await page.reload();
     await play(page);
