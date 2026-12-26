@@ -2,7 +2,7 @@
 
 [Design review #21](https://github.com/okaynowhat/Blocktown-Groove/issues/21) · [Blocktown Radio](BLOCKTOWN_RADIO.md) · [The Last Ferry](THE_LAST_FERRY.md)
 
-**3.2 route editor in review.** On this branch, open `play.html?night=1` and choose Quick play. The version numbers below are roadmap targets. [The other four lines](NIGHT_LINE_DISTRICTS.md), shared controller roles, finale and WebXR view remain proposals.
+**3.2 route editor in review.** On this branch, open `play.html?night=1` and choose Quick play. The version numbers below are roadmap targets. [The other four lines](NIGHT_LINE_DISTRICTS.md), [shared controller roles](NIGHT_LINE_FAMILY.md), finale and WebXR view remain proposals.
 
 The pilot supports station placement with undo, three departure choices across two runs, untimed signals or Sam's help, a choice of Radio tracks, an optional arrival dance and local PNG postcards. The saved plan resumes at the current activity. A signal puzzle starts over after a reload. The return leg resumes from Downtown once the tram has turned around. The previous morning remains in the city until the next arrival. No player scores or coins change on this route.
 

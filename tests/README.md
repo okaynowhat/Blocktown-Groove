@@ -59,3 +59,5 @@ node tests/controller-route.cjs
 ```
 
 The first covers the depot, three journeys and earlier player progress. The second compares all 64 track layouts against an independent list of simple paths. It also checks real clicks on the scaled map, editing across reloads, invalid data and two-tab conflicts. The last supplies a simulated gamepad after Quick play and verifies muted travel in both languages, including held inputs during reconnection. These checks do not replace physical device testing.
+
+For an end-to-end check of the actual offline file, run `node tests/route-inputs.cjs` with the same browser dependencies. The script creates an isolated temporary copy, or accepts the path to an existing preview as its first argument. It checks six muted journeys from first launch to the morning, with mouse, keyboard and touch separately in English and Estonian. This matrix is separate from the main browser job.
