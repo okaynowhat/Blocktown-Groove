@@ -2,7 +2,11 @@
 
 [Design review #21](https://github.com/okaynowhat/Blocktown-Groove/issues/21) · [Blocktown Radio](BLOCKTOWN_RADIO.md) · [The Last Ferry](THE_LAST_FERRY.md)
 
-**Proposal for discussion.** The version numbers describe a possible sequence. The first decision is whether to prototype two stops. This document changes no game code, saves or release versions.
+**Two-stop prototype in review.** On this branch, open `play.html?night=1` and choose Quick play. The version numbers below are roadmap targets. The other four lines, shared controller roles, finale and WebXR view remain proposals.
+
+The pilot supports station placement with undo, three departure choices across two runs, untimed signals or Sam's help, a choice of Radio tracks, an optional arrival dance and local PNG postcards. The saved plan resumes at the current activity. A signal puzzle starts over after a reload. The return leg resumes from Downtown once the tram has turned around. The previous morning remains in the city until the next arrival. No player scores or coins change on this route.
+
+Run `node tests/night-check.cjs` with the browser dependencies in `tests/browser` on NODE_PATH. This check is also in the browser suite. For the [five first-time sessions](NIGHT_LINE_PLAYTEST.md), use a fresh test profile and record the exact build. Automated runs do not count as player observations.
 
 ## The last caller
 

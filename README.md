@@ -4,6 +4,16 @@ Build a stage, drive the speakers across town and dance with your neighbours. Bl
 
 [Play the published game](https://okaynowhat.github.io/Blocktown-Groove/) · [Compare editions and source versions](docs/EDITIONS.md) · [For parents](https://okaynowhat.github.io/Blocktown-Groove/parents.html)
 
+## The Night Line · v4 prototype
+
+Build a stop on the pier, pick a departure and see who gets to ride. The first line connects Downtown and Sunset Shore. No prior wins or online account are needed.
+
+Open **play.html** and choose **The Night Line** on the welcome screen or under **Town**. For a direct start, open **play.html?night=1** and choose **Quick play** or press **Q**. Switch between English and Estonian in the top corner. Use **Town → Comfort & sound** for larger text and calm effects.
+
+For an offline copy, run `node scripts/night-preview.mjs` from the project root. Open the resulting **Blocktown-Groove-The-Night-Line.html** in a browser. It opens directly and saves separately from the main game. Use a fresh browser profile for each first-time observation.
+
+[Roadmap](docs/THE_NIGHT_LINE.md) · [First-time playtest](docs/NIGHT_LINE_PLAYTEST.md) · [Pilot issue #22](https://github.com/okaynowhat/Blocktown-Groove/issues/22)
+
 ## Blocktown Radio · v3 development preview
 
 Open `play.html` in this checkout, press **Q**, choose **Explore first** if prompted, then **M → Blocktown Radio**. Build a three-song show, take ten listener requests and host a rooftop or ferry finale. Each completed turn stays on your dancer’s profile. The WebXR start screen can preview and exchange a set card.

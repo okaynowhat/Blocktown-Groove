@@ -44,6 +44,37 @@ html,body{margin:0;padding:0;height:100%;background:#111;overflow:hidden}
 #sheet .route strong{display:block;color:#ffdf76;margin:4px}
 #notice{position:fixed;bottom:6px;left:12px;background:#1b1033;border-radius:10px;padding:5px 12px;pointer-events:none;display:none}
 @media(max-width:600px){#sheet{margin:0;padding:14px;border:0;border-radius:0}#sheet .cell{margin:2px}}
+#deck.nightDeck{background:radial-gradient(ellipse at 75% 30%,#31205a,transparent 65%),linear-gradient(125deg,#0e2340,#110f27)}
+#sheet.night{position:relative;max-width:780px;padding:20px 24px;margin:2.5vh auto;background:#141937;color:#fff8eb;border-color:#404971;box-shadow:0 12px 64px #0e0a25}
+#sheet.night small{display:block;padding-right:48px;line-height:1.55;color:#83f5dc;letter-spacing:1.8px;font-size:.78em}
+#sheet.night h1{font-size:2em;letter-spacing:-.03em}
+#sheet.night p{color:#e2e5fc;line-height:1.4;margin:10px 0}
+#sheet.night blockquote{margin:12px 0 6px;font-size:1.1em;font-weight:700;color:#ffdc88}
+#sheet.night button{background:#242d53;border-color:#516187;margin:4px;padding:8px 13px;min-height:44px}
+#sheet.night button:hover{background:#374579}
+#sheet.night button.primary{background:#ffcf61;color:#171931;border-color:#ffe8a6}
+#sheet.night button[aria-pressed=true]{background:#86f4d8;color:#14203c;border-color:#a6fce9}
+#sheet.night canvas{width:100%;margin-bottom:0;border-radius:12px 12px 0 0;image-rendering:pixelated}
+#sheet.night .nightLine{display:flex;align-items:center;background:#20284e;border-radius:0 0 12px 12px;padding:6px 12px;margin-bottom:10px;font-size:.9em;color:#e8eaff}
+.nightLine:before,.nightLine:after{content:'';flex:1;margin:0 8px;height:2px;background:#60d7c1}
+.nightLine span:first-child{order:-1}
+.nightLine span:last-child{order:1}
+.nightLine b{color:#81fbe7;font-size:1.25em}
+#sheet.night .nightRow{display:flex;flex-wrap:wrap}
+#sheet.night .nightRow button{flex:1 1 auto}
+#sheet.night .nightLang{position:absolute;top:8px;right:13px;border-radius:50%;padding:0;font-size:.85em}
+@media(max-height:650px) and (min-width:720px){
+ #sheet.night{max-width:650px;margin:6px auto;padding:12px 20px}
+ #sheet.night h1{font-size:1.6em;margin:.2em 0}
+ #sheet.night p{margin:6px 0}
+}
+@media(max-width:600px){
+ #sheet.night{margin:0;padding:16px 12px;min-height:100%;box-sizing:border-box}
+ #sheet.night .nightLang{top:2px;right:6px}
+ #sheet.night h1{font-size:1.55em;margin-top:16px}
+ #sheet.night .nightLine{font-size:.77em;padding:8px}
+ #sheet.night button{padding:8px 10px}
+}
 </style>
 </head>
 <body>
@@ -130,7 +161,7 @@ function music(){
     audioChecked=0;
   }
   if(musicT0+nextStep*STEP<now-0.1)nextStep=Math.ceil((now-musicT0)/STEP);
-  while(musicT0+nextStep*STEP<now+0.15){try{if(soundLevel('music')&&musicT0+nextStep*STEP>=codaUntil)schedStep(nextStep,musicT0+nextStep*STEP,battle&&battle.track);}catch(e){}nextStep++;}
+  while(musicT0+nextStep*STEP<now+0.15){try{if(soundLevel('music')&&musicT0+nextStep*STEP>=codaUntil)schedStep(nextStep,musicT0+nextStep*STEP,battle?battle.track:nightTrack);}catch(e){}nextStep++;}
 }
 function soundLevel(key){
   return inti(danceSettings()[key],0,4,4)/4;
@@ -841,7 +872,8 @@ var PANTS=['#222a44','#3a3a3a','#5b4636','#1f5f8b','#6a2c70','#c9c4b8'];
 var NAMES=['Dash','Pixel','Nova','Ziggy','Blaze','Luna','Rocket','Echo','Miko','Jazz','Turbo','Kiki','Bolt','Sunny','Rio','Koda'];
 var SHOP=[['phones',30],['cape',50],['pack',40],['party',25],['visor',60]];
 var ICOL={cap:'#19d3da',shades:'#15131c',jacket:'#12a39a',shoes:'#ffcf33',crown:'#ffb300',phones:'#ff4d6d',cape:'#7c3aed',pack:'#ff8a3d',party:'#ff6fb5',visor:'#00e5ff',straw:'#e8c36a',lei:'#ff6fb5',palm:'#2f9e44',sandals:'#4dabf7',shell:'#ff8fab',miner:'#ffd43b',keyneck:'#cfd3dc',vest:'#3a3d4d',boots:'#f7931a',blockcrown:'#f7931a',gown:'#22252e',beanie:'#e4572e',scarf:'#d62828',parka:'#4dabf7',skates:'#cfd3dc',icecrown:'#9fd0f2',hoodie:'#f7931a',sband:'#ffd43b',glowj:'#ff6fb5',boltcap:'#22252e',stormcape:'#1f3a6e',bloom:'#2f9e44',leaf:'#51cf66',glowcap:'#ff4dd2',specs:'#00e5ff',lightj:'#1b1d3a',glowkicks:'#39ff88',neoncrown:'#ff4dd2',aviator:'#8b5a2b',goggles:'#4dabf7',flightj:'#8b5a2b',windboots:'#4dabf7',skycrown:'#ffffff',medal:'#ffd43b',rhelmet:'#e4572e',dscarf:'#f2e6c8',racesuit:'#e4572e',dshoes:'#f2f2f2',suncrown:'#ffb300',lavahat:'#3f3a44',heatgog:'#ff7a00',ashcoat:'#3f3a44',lavaboots:'#ff7a00',firecrown:'#ff7a00',sash:'#f7931a',divecap:'#1f6f8c',divemask:'#8fe3ff',wetsuit:'#1f6f8c',fins:'#ffd43b',pearlcrown:'#bfeef0',laurel:'#2f9e44',spacehelm:'#e8ecf2',starvisor:'#b06cff',spacesuit:'#e8ecf2',moonboots:'#cfd3dc',starcrown:'#ffd43b',starcape:'#1b1f3a'};
-var STORE_KEY='blocktown-groove-v2',store={cur:0,slots:[null,null,null]},save=null,SAVE_FMT=1;
+var nightPreview=document.body.getAttribute('data-night-preview')==='1';
+var STORE_KEY=nightPreview?'blocktown-night-preview-v1':'blocktown-groove-v2',store={cur:0,slots:[null,null,null]},save=null,SAVE_FMT=1;
 /* saveRO: never write (the stored data is newer or could not be backed up). saveNote: message key shown on the player screen. */
 var saveRO=false,saveNote='',saveFail=0,saveWarnT=0,dirty=[false,false,false];
 function newSlot(){return{name:'Dash',ni:0,look:{skin:0,hair:1,hairc:0,shirt:0,pants:0},coins:0,blocks:10,items:{},done:{},owned:{},wear:{}};}
@@ -879,6 +911,7 @@ function backupRaw(raw){
     store=r.v;return;
   }
   if(r.ok===0){if(backupRaw(r.raw))saveNote='saveBackup';else{saveRO=true;saveNote='saveUnreadable';}return;}
+  if(nightPreview)return;
   try{old=JSON.parse(localStorage.getItem('blocktown-groove'));
     if(isObj(old)&&isObj(old.items)){s=newSlot();s.coins=nni(old.coins)?old.coins:0;s.blocks=nni(old.blocks)?old.blocks:0;s.done=obj(old.done);s.seenHelp=1;
       if(old.items.hat)s.items.cap=1;if(old.items.glove)s.items.shades=1;if(old.items.jacket)s.items.jacket=1;if(old.items.shoes)s.items.shoes=1;if(old.items.crown)s.items.crown=1;
@@ -892,6 +925,7 @@ function okTile(t){return t===0||t===4||t===8||(nni(t)&&t>=13&&t<=18);}
 function migrateSlot(s){
   var l,i,k,q,ok,keys=['skin','hair','hairc','shirt','pants'];
   if(!isObj(s))return null;
+  if(s.night)s.night=cleanNight(s.night);
   s.online=s.online===true;s.tapBest=obj(s.tapBest);cleanMap(s.tapBest,function(id,v){return nni(v);});if(s.town)s.town=cleanTown(s.town);
   if(s.pin){
     if(isObj(s.pin)&&ival(s.pin.d,0,DIST.length-1)&&pinName(s.pin))s.pin={d:s.pin.d,key:s.pin.key};
@@ -1022,7 +1056,7 @@ function pauseAct(i){
 }
 var newsFrom='',PPOS=[0,1,2,3,4,10,5,6,7,8,9,11];
 /* Leave the game for the landing page. Progress is saved first. */
-function exitHome(){try{if(save)persist();if(room)roomLeave();netStop();}catch(e){}location.href='index.html';}
+function exitHome(){try{if(save)persist();if(room)roomLeave();netStop();}catch(e){}if(nightPreview)location.reload();else location.href='index.html';}
 function pickProfile(i){
   psel=i;pdel=-1;if(Date.now()-menuT<300)return;
   if(!store.slots[i]){dirty[i]=true;var s=newSlot();s.ni=Math.floor(Math.random()*NAMES.length);s.name=NAMES[s.ni];s.look.shirt=i%SHIRTS.length;store.slots[i]=s;save=s;crow=0;cfrom='new';state='creator';menuT=Date.now();}
@@ -2731,10 +2765,11 @@ function startBattle(n,mode,target){
   if(mode==='family')battle.guest=team.players[team.i];
   var dancer=battle.guest||save;
   battle.input=inti(dancer.set&&dancer.set.dance,0,2,0);
+  if(mode==='tram')battle.input=target.input;
   if(mode==='radio'&&target&&target.cue)battle.input=2;
   battle.assisted=battle.input===2;
   battle.track=DIST[Math.floor(CHARTS.map(function(r){return r.id;}).indexOf(n.id)/4)]||D;
-  if(mode==='practice'||mode==='request'||mode==='family'){
+  if(mode==='practice'||mode==='request'||mode==='family'||mode==='tram'){
     /* Do not split simultaneous arrows at the practice boundary. */
     var limit=mode!=='family'&&notes[8]&&notes[8].t===notes[7].t?9:8;
     battle.notes=notes.slice(0,limit);battle.end=battle.notes[battle.notes.length-1].t+1;
@@ -2897,6 +2932,7 @@ function updateBattle(){
     if(!n.rdone&&t>=n.t){n.rdone=1;b.rpose=['left','down','up','right'][(n.lane+1)%4];b.rposeT=t;}
   }
   if(t>b.end){
+    if(b.mode==='tram'){battle=null;setGain(0.3);nightArrive();return;}
     if(b.mode==='drill'){
       battle=null;setGain(0.2);radioCoach(b.target.index);
       el(sheet,'p',say2('Practice hits · ','Harjutuse tabamused · ')+b.notes.filter(function(a){return a.hit===1;}).length+' / '+b.notes.length);return;
@@ -3807,6 +3843,7 @@ function btn(label,fn,style,parent){
   return b;
 }
 function panelPage(name,body,back){
+  sheet.className='';deck.className='';nightTrack=null;
   state='deck';hot=[];P.target=null;keys={};backFromDeck=back;
   sheet.textContent='';deck.style.display='block';deck.scrollTop=0;dock.style.display='none';
   sheet.style.fontSize=save&&save.set&&save.set.big?'20px':'16px';
@@ -3817,6 +3854,7 @@ function panelPage(name,body,back){
   sheet.focus();
 }
 function closePage(){
+  sheet.className='';deck.className='';nightTrack=null;
   deck.style.display='none';sheet.textContent='';backFromDeck=null;
   dockKey='';keys={};hot=[];resume();
 }
@@ -3848,6 +3886,605 @@ function guide(){
   HELP_TIPS.forEach(function(r){el(sheet,'h2',tr(r[0]));el(sheet,'p',tr(r[2]));});
   backBtn();
 }
+/* A 480 x 180 pixel diorama. The skyline is painted once per canvas and time of day.
+   The caller controls the clock, the journey and all passenger changes. */
+function nightArt(canvas,opts){
+  opts=opts||{};
+  var g=canvas.getContext('2d'),day=!!opts.morning,t=opts.calm?0:(opts.time||0),
+      pieces=opts.parts|0,served=opts.served|0,accent=opts.colour||'#63ffcf',
+      pos=Math.max(0,Math.min(1,typeof opts.x==='number'?opts.x:0.5)),
+      x=54+Math.round(pos*255),i,j,cached=canvas._nightSky,
+      ink='#111536',navy=day?'#334975':'#272351',violet=day?'#716793':'#4c3a78',
+      gold='#ffbc50',cream='#fff0b2',mint='#84ffdf',coral='#ff627d',white='#fffcda';
+  function r(a,b,w,h,c){g.fillStyle=c;g.fillRect(a,b,w,h);}
+  function dot(a,b,c){r(a,b,1,1,c);}
+  function line(a,b,u,v,c){
+    var n=Math.max(Math.abs(u-a),Math.abs(v-b)),k;
+    for(k=0;k<=n;k++)dot(Math.round(a+(u-a)*k/(n||1)),Math.round(b+(v-b)*k/(n||1)),c);
+  }
+  function grad(y,b,a,m,z){
+    var q=g.createLinearGradient(0,y,0,b);
+    q.addColorStop(0,a);q.addColorStop(0.58,m);q.addColorStop(1,z);return q;
+  }
+  function disc(a,b,d,c){
+    var k,s;
+    for(k=-d;k<=d;k++){s=Math.floor(Math.sqrt(d*d-k*k));r(a-s,b+k,2*s+1,1,c);}
+  }
+  function halo(a,b,d,c){
+    var q=g.createRadialGradient(a,b,0,a,b,d);
+    q.addColorStop(0,c);q.addColorStop(1,'rgba(255,154,93,0)');r(a-d,b-d,d*2,d*2,q);
+  }
+  function spark(a,b,c){r(a-1,b,3,1,c);r(a,b-2,1,5,c);dot(a,b,white);}
+  function cloud(a,b,w){
+    var c=day?'#fff5cd':'#ed82a1';
+    g.globalAlpha=day?0.68:0.24;r(a,b,w,2,c);r(a+7,b-2,w-15,2,c);r(a+12,b-4,9,2,c);
+    r(a+w-12,b+3,23,1,c);r(a-11,b+1,8,1,c);g.globalAlpha=1;
+  }
+  function tower(a,b,w,k,light){
+    var y,u,n;
+    r(a,b,w,98-b,k);r(a,b,w,1,day?'#fff1c8':'#df88b5');
+    r(a+w-5,b+1,4,97-b,day?'#747598':'#714978');
+    for(y=b+4;y<94;y+=5)for(u=a+3;u<a+w-6;u+=4){
+      n=(u*19+y*41+u*y)%17;
+      r(u,y,2,3,n<6?light:n<9?day?'#dceadc':cream:day?'#556a94':'#40396b');
+    }
+    for(y=b+3;y<95;y+=5)r(a+w-4,y,2,2,(y+a)%4?light:k);
+  }
+  function palm(a,b,h){
+    var k,z,v;
+    for(k=0;k<h;k++){
+      z=a+Math.floor(k*(h-k)*0.011);
+      r(z,b+k,3,1,ink);if(k%4===0)dot(z+2,b+k,violet);
+    }
+    for(k=-1;k<=1;k+=2){
+      for(v=0;v<=15;v++){
+        z=Math.round(v*v/17-v*0.68);
+        r(a+v*k,b+z,2,v%4===2?2:4,ink);
+        if(v<11)r(a+v*k,b-1-v+Math.round(v*v*0.04),2,3,ink);
+        if(v<8)r(a+v*k,b+Math.floor(v*v*0.15),2,3,ink);
+      }
+    }
+  }
+  function backdrop(){
+    var k,n,a,b,color,s,dx,dy,sky,roof;
+    sky=day?grad(0,95,'#389cc9','#8de3e0','#ffecaa'):grad(0,95,'#171947','#7548a4','#ffa072');
+    r(0,0,480,95,sky);
+    halo(316,85,155,day?'rgba(255,203,119,0.72)':'rgba(255,99,126,0.68)');
+    if(!day){
+      for(k=0;k<123;k++){
+        a=(k*227+41)%480;b=(k*13+k*k*7+3)%67;
+        if(k%16===0)spark(a,b,cream);
+        else dot(a,b,k%3?'#ae9ddc':'#f9d6cb');
+      }
+      for(k=0;k<25;k++){
+        g.globalAlpha=0.8-k*0.03;r(187+k,26-Math.floor(k/3),2,1,white);
+      }
+      g.globalAlpha=1;spark(187,26,white);
+    }
+    a=day?275:295;b=day?62:32;
+    halo(a,b,day?67:44,'rgba(255,213,147,0.6)');
+    g.globalAlpha=0.16;disc(a,b,day?29:19,cream);g.globalAlpha=1;
+    disc(a,b,day?23:14,day?'#fffcdd':'#ffdf95');
+    if(!day){
+      r(a-8,b+4,6,2,'#ffc471');r(a+4,b-8,3,2,'#ffc471');r(a+6,b+1,4,3,'#ffca77');
+      r(a-3,b-4,9,1,cream);r(a-12,b,4,1,cream);
+    }
+    cloud(5,28,47);cloud(127,41,38);cloud(199,55,67);cloud(254,44,37);
+    cloud(340,22,44);cloud(411,36,51);cloud(360,64,62);
+    for(k=0;k<15;k++)r(147+k*19,67+((k*23)%17),8+k%5*7,1,day?'#fff4bf':'#f79aa0');
+    /* Two headlands behind the water. */
+    for(k=0;k<480;k++){
+      n=87+Math.round(4*Math.sin(k*0.06)+3*Math.cos(k*0.1)-0.055*Math.abs(k-263));
+      r(k,n,1,95-n,day?'#8aabb7':'#9e619c');
+      n=92-Math.round(3*Math.abs(Math.sin(k*0.05))+0.045*Math.abs(k-263));
+      r(k,n,1,95-n,day?'#6299aa':'#655090');
+    }
+    for(k=0;k<24;k++){
+      a=k*9-3;b=46+(k*29)%21+k;
+      r(a,b,12,95-b,day?'#81a1b7':'#67468e');
+      if(k%3===1)r(a+4,b-7,4,7,day?'#81a1b7':'#67468e');
+    }
+    for(k=0;k<9;k++){
+      a=k*22-4;b=[27,50,37,44,54,30,61,44,68][k];
+      tower(a,b,21,day?'#617597':'#393369',k%2?day?'#bce3e6':'#ffc480':day?'#9cc7d2':'#a48def');
+      r(a+3,b-3,11,3,navy);
+    }
+    /* Downtown's radio mast, rose and aqua neon. */
+    tower(38,33,30,navy,day?'#bde5dd':mint);
+    r(42,27,22,6,navy);r(45,21,16,6,navy);r(49,16,8,5,navy);
+    r(52,5,2,11,ink);r(51,5,4,2,coral);halo(53,6,9,'rgba(255,80,87,0.7)');
+    for(k=0;k<3;k++)r(41+3*k,33-6*k,24-6*k,2,k===1?cream:coral);
+    r(39,35,2,39,coral);r(64,35,1,41,coral);
+    tower(76,45,24,ink,cream);r(78,39,18,6,navy);r(86,28,1,12,ink);
+    r(75,44,26,2,mint);r(96,46,2,35,mint);
+    tower(115,58,27,navy,day?'#b8e4de':gold);r(115,58,27,2,coral);
+    tower(147,66,21,ink,mint);tower(23,61,23,ink,gold);
+    /* Boardwalk wheel and lit gondolas. */
+    a=383;b=59;color=day?'#626794':'#492f72';
+    for(k=-1;k<=1;k+=2){
+      line(a,b,a+k*12,95,ink);line(a+k,b,a+k*13,95,ink);
+    }
+    for(k=0;k<176;k++){
+      dx=Math.round(27*Math.sin(k*Math.PI/88));dy=Math.round(27*Math.cos(k*Math.PI/88));
+      dot(a+dx,b+dy,color);dot(a+dx,b+dy+1,day?'#fff5db':'#ffbe8d');
+      if(k%11===0)line(a,b,a+dx,b+dy,color);
+    }
+    for(k=0;k<16;k++){
+      dx=Math.round(27*Math.sin(k*Math.PI/8));dy=Math.round(27*Math.cos(k*Math.PI/8));
+      r(a+dx-2,b+dy-1,5,5,ink);r(a+dx-1,b+dy,3,3,k%2?mint:gold);
+    }
+    disc(a,b,5,color);disc(a,b,3,gold);spark(a,b,white);
+    /* Promenade, beach kiosks, palms. */
+    for(k=0;k<7;k++){
+      a=328+k*24;b=78+k%3*3;roof=k%2?mint:coral;
+      r(a,b,21,95-b,navy);r(a-1,b,23,2,roof);
+      for(n=0;n<4;n++){r(a+2+4*n,b+4,3,5,cream);r(a+4*n,b-1,2,2,white);}
+      r(a+5,b-3,12,2,roof);
+    }
+    palm(433,42,55);palm(461,53,43);palm(340,61,35);
+    r(323,91,157,6,ink);r(329,91,151,1,gold);
+    r(0,92,198,5,ink);r(0,92,198,1,mint);
+    /* The rails cross the bay. */
+    r(0,97,480,83,day?grad(97,180,'#56bec3','#3993aa','#28456b'):grad(97,180,'#524388','#27366e','#121f48'));
+    r(198,95,125,2,day?'#fff2ac':'#f3a5a1');
+    halo(day?275:295,98,28,'rgba(255,197,126,0.48)');
+    for(k=0;k<210;k++){
+      a=(k*79+9)%480;b=97+(k*17+k*k)%83;
+      r(a,b,2+k%11,1,k%3?day?'#62c6cd':'#453f81':day?'#88d7d2':'#6064a5');
+    }
+    for(k=0;k<9;k++)r(332+k*18,96,3,9+k%4,navy);
+    for(k=0;k<5;k++)r(20+k*39,95,4,9+k%3,ink);
+    /* Repeating arch stones and inset light strips. */
+    for(k=0;k<9;k++){
+      a=k*60;
+      for(n=0;n<24;n++){
+        s=23-Math.floor(Math.sqrt(529-(23-n)*(23-n)));
+        r(a-6-s,146+n,13+s*2,1,ink);
+        if(n<17)r(a-4-s,146+n,10+s*2,1,navy);
+      }
+      r(a-6,165,13,9,ink);r(a-8,171,17,5,ink);
+      r(a-4,149,3,20,violet);r(a+2,149,2,19,navy);
+      r(a-7,148,15,2,violet);r(a-5,149,3,1,coral);
+      r(a-13,176,26,1,navy);
+    }
+    r(0,136,480,10,ink);r(0,138,480,3,navy);r(0,135,480,1,cream);
+    r(0,144,480,1,violet);
+    for(k=0;k<24;k++){r(k*20,138,16,1,violet);r(k*20+1,142,8,1,k%2?gold:cream);}
+    /* Catenary masts and overhead wire. */
+    for(k=0;k<3;k++){
+      a=121+k*119;r(a,69,3,66,ink);r(a+1,70,1,64,violet);
+      r(a-6,76,15,2,ink);line(a,83,a-6,77,ink);
+      r(a-3,70,9,2,ink);r(a-2,69,7,1,mint);
+      r(a-1,73,4,2,gold);
+    }
+    r(0,80,480,1,ink);
+    for(k=0;k<480;k++){
+      n=k%119;dot(k,72+Math.round(6*Math.sin(n*Math.PI/119)),ink);
+      if(n%17===0)r(k,72+Math.round(6*Math.sin(n*Math.PI/119)),1,8-Math.round(6*Math.sin(n*Math.PI/119)),ink);
+    }
+  }
+  function station(a){
+    r(a+4,94,3,44,ink);r(a+63,94,3,44,ink);
+    r(a+5,95,1,40,mint);r(a+64,95,1,40,mint);
+    r(a,89,70,6,ink);r(a+3,86,64,3,ink);r(a+6,85,58,3,navy);
+    r(a+3,88,64,2,'#2baea7');r(a+2,90,66,2,mint);r(a+4,94,61,2,gold);
+    r(a+9,96,52,39,navy);r(a+11,97,48,29,day?'#81cace':'#427694');
+    for(var k=0;k<4;k++){
+      r(a+11+12*k,97,1,29,ink);r(a+12+12*k,98,10,2,cream);
+      line(a+13+k*12,112,a+20+k*12,105,'#86ccc7');
+    }
+    r(a+14,124,39,3,ink);r(a+15,124,36,1,coral);
+    r(a+16,127,2,8,ink);r(a+49,127,2,8,ink);
+  }
+  function sign(a){
+    r(a-2,83,4,52,ink);r(a-12,80,24,17,ink);r(a-10,78,20,20,ink);
+    r(a-10,82,20,13,accent);r(a-8,80,16,17,accent);
+    r(a-9,83,18,11,ink);r(a-7,81,14,15,ink);
+    for(var k=-5;k<=5;k++)r(a-5+Math.abs(k),88+k,11-Math.abs(k)*2,1,accent);
+    spark(a,88,white);
+  }
+  function platform(a){
+    r(a,134,91,14,ink);r(a+1,134,90,6,day?'#9688a6':'#766799');
+    r(a,140,91,2,cream);r(a,142,91,2,coral);
+    for(var k=0;k<9;k++){r(a+3+k*10,135,6,1,cream);r(a+5+k*10,145,3,1,violet);}
+  }
+  function kiosk(){
+    var k,a;
+    r(423,61,51,30,ink);r(425,63,47,24,'#ad4b52');
+    r(427,64,43,17,ink);
+    if(day&&(served&2)){
+      r(428,65,41,15,grad(65,80,'#8e3458','#fb8557','#ffcf7e'));
+      rider(439,87,0,true);rider(452,87,1,true);
+      /* A little blue radio on the counter. */
+      line(465,76,468,71,ink);r(459,74,9,6,ink);r(460,75,7,4,mint);
+      r(461,76,3,2,navy);dot(465,76,coral);
+    }else{
+      r(428,65,41,15,navy);
+      for(k=0;k<4;k++)r(428,67+k*3,41,2,day?'#788da5':'#544b82');
+      r(446,77,5,3,ink);r(447,78,3,1,cream);
+    }
+    r(422,80,53,10,ink);r(423,80,51,2,cream);r(425,82,47,6,'#cb624f');
+    r(420,58,57,7,ink);r(422,56,53,4,ink);r(424,54,49,3,ink);
+    for(k=0;k<9;k++){
+      a=422+k*6;
+      r(a+(k===0?2:0),56,k===0||k===8?4:6,4,k%2?white:coral);
+      r(a,59,6,4,k%2?cream:'#e8495c');r(a+1,63,4,2,k%2?gold:'#af3951');
+    }
+  }
+  function rider(a,b,k,crew){
+    var skin=['#c87955','#ffbd82','#ffdfa0'][k],coat=crew?(k?coral:gold):[mint,coral,'#c9acff'][k],
+      u=crew?b-20:b-15-(k===1?2:0),wave=crew?0:Math.floor(Math.sin(t*3+k*2)*1.3);
+    r(a-5,b-1,11,2,ink);r(a-3,b-6,3,5,ink);r(a+1,b-6,3,5,ink);
+    r(a-4,b-2,3,1,white);r(a+2,b-2,3,1,white);
+    r(a-4,u+7,9,b-u-10,ink);r(a-3,u+7,7,b-u-12,coat);
+    r(a-4,u+1,9,7,ink);r(a-3,u+3,7,4,skin);r(a-2,u+7,5,1,skin);
+    r(a-3,u,7,3,ink);r(a-4,u+2,2,4,ink);
+    dot(a,u+4,ink);dot(a+3,u+4,ink);
+    if(crew){
+      r(a-4,u-1,9,4,gold);r(a-5,u+2,11,1,cream);
+      r(a,u-1,1,4,white);r(a-3,u+11,7,2,cream);
+    }else{
+      r(a-3,u,7,2,coat);r(a-4,u-2,3,3,coat);
+      r(a+4,u+8+wave,2,4-wave,coat);r(a+4,u+6+wave,2,2,skin);
+    }
+  }
+  function tram(a){
+    var k,u,h,b;
+    /* Diamond collector, roof details and wheels. */
+    line(a+56,80,a+45,86,ink);line(a+45,86,a+56,93,ink);
+    line(a+56,80,a+67,86,ink);line(a+67,86,a+56,93,ink);r(a+50,80,13,2,ink);
+    r(a+48,91,18,3,ink);r(a+20,91,17,4,ink);r(a+78,91,17,4,ink);
+    for(k=0;k<4;k++){
+      u=a+11+(k%2)*10+Math.floor(k/2)*74;
+      disc(u,131,4,ink);disc(u,131,2,'#625f7d');dot(u,131,white);
+    }
+    r(a+7,124,101,7,ink);r(a+3,129,109,2,ink);
+    r(a,102,115,24,ink);r(a+2,97,111,31,ink);r(a+5,94,105,4,ink);
+    r(a+9,93,97,2,ink);r(a+6,96,103,30,'#ffe095');r(a+10,95,95,2,white);
+    r(a+3,99,109,27,cream);r(a+2,103,111,22,'#17b7ae');
+    r(a+2,116,111,10,'#0e838c');r(a+3,117,109,2,mint);r(a+3,125,109,2,'#0b586d');
+    r(a+5,98,105,2,'#ee7651');r(a+3,114,109,2,white);
+    for(k=0;k<10;k++){
+      u=a+5+11*k;r(u-1,101,10,13,ink);
+      r(u,102,8,11,grad(102,113,cream,'#ffbb57','#ed854b'));
+      r(u,102,8,1,white);r(u,104,1,5,cream);
+      if(k===1||k===8){
+        r(u-1,114,10,13,ink);r(u,114,8,10,'#20bcb1');
+        r(u+3,102,1,23,ink);r(u,124,8,1,cream);r(u+5,116,1,2,cream);
+      }else if(k===0||k===9){
+        r(u,103,8,9,'#285274');line(u+1,108,u+5,104,'#61b8c2');
+        line(u+2,109,u+6,105,'#61b8c2');
+      }else if(k!==4&&k!==6){
+        h=k%2?106:107;
+        r(u+2,h,4,5,'#844363');r(u+1,h+4,6,113-h-4,'#653454');r(u+2,h,4,2,'#4c284a');
+      }
+    }
+    r(a+29,122,24,1,'#44d5bf');r(a+62,122,24,1,'#44d5bf');
+    r(a+55,120,5,5,cream);r(a+56,121,3,3,'#0e838c');dot(a+57,122,white);
+    for(k=0;k<2;k++){
+      b=a+4+k*103;r(b-1,120,5,5,ink);r(b,121,3,2,white);
+      halo(b,121,11,'rgba(255,194,71,0.5)');r(b,121,3,2,white);
+      r(b+4-8*k,121,2,2,coral);
+    }
+  }
+  g.save();
+  g.setTransform(canvas.width/480,0,0,canvas.height/180,0,0);
+  g.imageSmoothingEnabled=false;g.globalAlpha=1;
+  if(canvas.ownerDocument){
+    if(!cached||cached.day!==day){
+      cached=canvas._nightSky={day:day,layer:canvas.ownerDocument.createElement('canvas')};
+      cached.layer.width=480;cached.layer.height=180;
+      g=cached.layer.getContext('2d');backdrop();g=canvas.getContext('2d');
+    }
+    g.drawImage(cached.layer,0,0,480,180);
+  }else backdrop();
+  /* Distant birds, tiny highlights and reflected moonlight. */
+  for(i=0;i<5;i++){
+    j=192+i*9+Math.round(5*Math.sin(t*0.32+i));
+    var y=50+Math.round(5*Math.cos(i*1.6+t*0.6));
+    line(j-2,y-1,j,y,navy);line(j,y,j+2,y-1,navy);
+  }
+  for(i=0;i<65;i++){
+    j=(day?275:295)+((i*19)%28)-15+Math.round(3*Math.sin(i+t*2));
+    y=98+(i*7)%34;r(j,y,2+i%8,1,i%3?day?'#ffe989':'#db7d99':cream);
+  }
+  if(!day)for(i=0;i<6;i++)if(Math.sin(i+t*1.4)>0.42)spark(126+i*52,11+(i*13)%26,cream);
+  kiosk();
+  station(0);
+  if(pieces&2)station(410);
+  tram(x);
+  platform(0);
+  if(pieces&1){
+    platform(389);
+    if(!day)for(i=0;i<9;i++){
+      j=394+10*i;
+      halo(j,138,7,'rgba(255,195,68,0.8)');
+      r(j-2,137,5,2,gold);r(j-1,137,3,2,white);
+    }
+  }
+  if(pieces&4)sign(396);
+  /* The depot clock reads ten to nine. */
+  r(78,88,3,47,ink);disc(79,87,10,ink);disc(79,87,8,gold);disc(79,87,7,cream);
+  line(79,87,75,84,ink);line(79,87,77,90,ink);dot(79,87,coral);
+  for(i=0;i<3;i++)rider((served&1?10:442)+i*13,139,i,false);
+  if(!day||!(served&2))for(i=0;i<2;i++)rider((served&2?414:51)+i*14,139,i,true);
+  g.restore();
+}
+
+/* The Night Line. Copy the conductor's lanterns at your own pace. All state
+   belongs to this visit. A wrong lamp leaves the completed prefix intact. */
+function nightSignal(onArrive,back){
+  var z=say2,round=0,step=0,done=false;
+  var calls=[
+    [z('Boarding','Pardaleminek'),[0,1],z('Stop for the last passengers. Ring the bell when everyone is aboard.','Peatu viimaste reisijate jaoks. Kui kõik on peal, helista kella.')],
+    [z('The drawbridge','Tõstesild'),[1,2,0],z('Ring for the bridge keeper, cross the bridge and stop at the crossing.','Anna sillavahile kellaga märku, ületa sild ja peatu ristmikul.')],
+    [z('The last bend','Viimane kurv'),[2,0,1,2],z('Round the bend, stop for the crossing, then ring and roll into the station.','Sõida kurvist läbi, peatu ülekäiguraja ees ning anna kella ja sõida peatusse.')]
+  ];
+  var labels=[z('Stop','Peatu'),z('Bell','Kell'),z('Go','Sõida')];
+  var shapes=[z('square','ruut'),z('triangle','kolmnurk'),z('circle','ring')];
+  var symbols=['■','▲','●'],colours=['#ffa0ae','#ffda67','#77efd9'];
+  var box,heading,story,lamps,note,keys=[],sam,tiles=[];
+  function finish(){
+    if(done||!sheet.contains(box))return;
+    done=true;onArrive();
+  }
+  function mark(parent,index){
+    var icon=el(parent,'span',symbols[index]);
+    icon.setAttribute('aria-hidden','true');
+    icon.style.cssText='font-family:sans-serif;color:'+colours[index]+';font-size:1.25em;line-height:1';
+  }
+  function show(){
+    var i,index,tile,face,handle,desc,number;
+    heading.textContent=(round+1)+' / 3  ·  '+calls[round][0];
+    story.textContent=calls[round][2];
+    lamps.textContent='';tiles=[];
+    for(i=0;i<calls[round][1].length;i++){
+      index=calls[round][1][i];
+      tile=el(lamps,'div');
+      tile.style.cssText='flex:1;min-width:0;text-align:center;padding:6px 0;border-radius:12px;border:2px solid transparent';
+      handle=el(tile,'div');
+      handle.style.cssText='width:14px;height:7px;border-radius:5px 5px 0 0;border:2px solid #c6bbeb;border-bottom:0;margin:auto';
+      face=el(tile,'div');
+      face.style.cssText='width:1.76em;height:1.76em;font-size:1.16em;line-height:1.6;border:2px solid '+colours[index]+';background:#160f31;border-radius:9px;margin:0 auto 4px';
+      mark(face,index);
+      desc=el(tile,'div',labels[index]);
+      desc.style.cssText='font-size:.875em;font-weight:700;overflow-wrap:anywhere';
+      number=el(tile,'div',String(i+1));
+      number.style.cssText='margin-top:4px;color:#d5cdeb;font-size:.85em';
+      tiles.push([tile,number]);
+    }
+  }
+  function cue(prefix){
+    var n=calls[round][1][step],pair=tiles[step];
+    pair[0].style.background='#352e5c';pair[0].style.borderColor='#fff';
+    pair[1].textContent='↑';pair[1].style.color='#fff';
+    note.textContent=prefix+z('Lamp ','Latern ')+(step+1)+' / '+tiles.length+' · '+labels[n]+' ('+shapes[n]+')';
+  }
+  function choose(n){
+    if(done||!sheet.contains(box))return;
+    if(n!==calls[round][1][step]){
+      cue(labels[n]+' · '+z('Try again. ','Proovi uuesti. '));return;
+    }
+    var pair=tiles[step],prefix='';
+    pair[0].style.borderColor='transparent';pair[0].style.background='#10363f';
+    pair[1].textContent='✓';pair[1].style.color='#77efd9';
+    step++;
+    if(step===tiles.length){
+      sfx('coin');round++;step=0;
+      if(round===calls.length){finish();return;}
+      show();
+      prefix=(round===1?z('All aboard! ','Kõik on peal! '):z('Bridge clear! ','Sild ületatud! '))+calls[round][0]+' · ';
+    }else sfx('hit');
+    cue(prefix);
+  }
+  panelPage(z('Signal the tram','Anna trammile märku'),
+    z('Match the lanterns from left to right. Take your time.','Järgi laternaid vasakult paremale. Aega on küll.'),back);
+  sheet.className='night';deck.className='nightDeck';
+  box=el(sheet,'div',undefined,'nightSignal');
+  heading=el(box,'strong');
+  heading.style.color='#ffdf76';
+  story=el(box,'p');
+  lamps=el(box,'div',undefined,'nightLamps');
+  lamps.style.cssText='display:flex;max-width:420px;padding:6px;border-radius:15px;background:#110d28';
+  lamps.setAttribute('aria-hidden','true');
+  note=el(box,'div',undefined,'nightSignalNote');
+  note.id='night-current-lamp';note.setAttribute('role','status');note.setAttribute('aria-atomic','true');
+  note.style.cssText='margin:10px 0;color:#d4fcfa';
+  labels.forEach(function(label,index){
+    var b=btn('',function(){choose(index);},'',box);
+    b.setAttribute('aria-label',label+' · '+shapes[index]);
+    b.setAttribute('data-signal',String(index));b.setAttribute('aria-describedby',note.id);
+    b.style.padding='8px 10px';
+    mark(b,index);el(b,'span',' '+label);keys.push(b);
+  });
+  el(box,'br');
+  sam=btn(z('Let Sam signal','Las Sam annab märku'),finish,'',box);
+  sam.setAttribute('data-sam','');sam.setAttribute('data-night','sam');
+  backBtn();show();cue('');keys[0].focus();
+}
+
+/* The Night Line. Route state is profile-local, never part of a portable trip. */
+var nightLink=nightPreview||/(?:^|[?&])night=1(?:&|$)/.test(location.search),nightTrack=null;
+function nightName(){return say2('The Night Line','Ööliin');}
+function cleanNight(raw){
+  var s=isObj(raw)?raw:{},phase=s.phase,parts=inti(s.parts,0,7,0),order=[],mask=0,i,k;
+  var runs=inti(s.runs,0,999999,0),last=inti(s.last,0,3,0);
+  if(!runs||!last){runs=last=0;}
+  var choice=inti(s.choice,0,runs?3:2,0);
+  if(isList(s.order))for(i=0;i<Math.min(s.order.length,3);i++){
+    k=s.order[i];if((k===1||k===2||k===4)&&(parts&k)&&!(mask&k)){order.push(k);mask|=k;}
+  }
+  for(k=1;k<=4;k*=2)if((parts&k)&&!(mask&k))order.push(k);
+  if(['build','plan','signal','ready','ride','morning'].indexOf(phase)<0)phase='intro';
+  if(phase==='morning'&&!runs)phase='intro';
+  if(phase==='morning')choice=last;
+  if(phase==='intro'){parts=choice=0;order=[];}
+  else if(parts!==7)phase='build';
+  else if(phase!=='build'&&!choice)phase='plan';
+  return {version:1,turned:phase==='ride'&&choice===3&&s.turned===true,phase:phase,parts:parts,order:order,runs:runs,last:last,choice:choice,song:inti(s.song,0,2,0)};
+}
+function nightChart(s){return radioIndex((cleanRadio(save)||radioStarter()).ids[s.song]);}
+function nightCity(){
+  if(!save.night||!save.night.last||tour||visiting||DI>1)return;
+  var last=save.night.last,n=npcOf(DI?'ferry':'event'),x=n.x-cam.rx,y=n.y-cam.ry;
+  if(!DI&&(last&1)){
+    var beat=save.set.calm?0.5:clock()*2%1;
+    guy(x-37,y+29,1.65,npcs[0].look,{},'up',beat);
+    guy(x+37,y+29,1.65,npcs[1].look,{},'left',beat);
+  }else if(DI&&(last&2)){
+    ctx.save();ctx.translate(x+59,y+28);
+    ctx.fillStyle='#192342';ctx.fillRect(-24,-44,48,44);
+    ctx.fillStyle='#ffe194';ctx.fillRect(-20,-33,40,22);
+    for(var i=0;i<6;i++){ctx.fillStyle=i%2?'#fff5cd':'#ed506a';ctx.fillRect(i*9-27,-45,9,13);}
+    ctx.fillStyle='#43e7c7';ctx.fillRect(-25,-13,50,5);
+    guy(0,-12,1.25,npcs[2].look,{},'idle',0);ctx.restore();
+  }
+}
+function nightCalm(){return save.set.calm||!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
+function nightView(s,caption){
+  var c=el(sheet,'canvas'),start=Date.now(),prev=-100,calm=nightCalm(),ride=s.phase==='ride',day=s.phase==='morning',both=s.choice===3;
+  c.width=960;c.height=360;c.setAttribute('role','img');c.setAttribute('aria-label',caption);
+  var halfway=ride&&both&&s.turned,progress;
+  function paint(){
+    if(!sheet.contains(c))return;
+    var ms=Date.now()-start,t=calm?10:ms/1000+(halfway?5:0),d=day?s.last:0,x=day?(d===1?0:1):0.5;
+    if(ms-prev>=50){
+      prev=ms;
+      if(ride){
+        var leg=Math.min(t/4,1),returnLeg=Math.max(0,Math.min((t-5)/4,1));
+        x=s.choice===2?leg:1-leg+(both?returnLeg:0);
+        if(both&&leg===1&&!s.turned){s.turned=true;persist();}
+        if(leg===1)d=both?(returnLeg===1?3:1):s.choice;
+      }
+      if(progress){
+        var label=d===s.choice?say2('At the stop','Peatuses'):s.choice===2||d===1?say2('22:00 · To the Shore','22:00 · Randa'):say2('18:00 · To Downtown','18:00 · Kesklinna');
+        if(progress.textContent!==label)progress.textContent=label;
+      }
+      nightArt(c,{x:x,served:d,parts:s.parts,morning:day,calm:calm,time:t,colour:save.done.sboss?'#ffe375':save.done.boss?'#ff8bcb':'#69ffe7'});
+    }
+    if(!calm)raf.call(window,paint);
+  }
+  var line=el(sheet,'div',undefined,'nightLine');
+  el(line,'span',tr('dDown'));el(line,'b',s.phase==='intro'||s.phase==='build'||!s.choice?'◆':s.choice===3?'⇄':s.choice===1?'←':'→');
+  el(line,'span',tr('dShore'));
+  if(ride){
+    progress=el(sheet,'strong');progress.setAttribute('role','status');
+  }
+  paint();
+}
+function nightPostcard(s){
+  var m=document.createElement('canvas'),g=m.getContext('2d'),art=document.createElement('canvas');
+  m.width=960;m.height=512;art.width=960;art.height=360;
+  nightArt(art,{x:s.last===1?0:1,served:s.last,parts:7,morning:true,calm:true});
+  g.fillStyle='#131936';g.fillRect(0,0,960,512);g.drawImage(art,0,64);
+  g.font='bold 25px sans-serif';g.fillStyle='#89f8de';g.fillText('BLOCKTOWN GROOVE    /    '+nightName().toUpperCase(),28,42);
+  g.fillStyle='#ffdc7f';g.textAlign='right';g.fillText('N° 01',930,42);g.textAlign='left';
+  g.font='bold 30px sans-serif';g.fillText(tr('dDown')+['','  ←  ','  →  ','  ⇄  '][s.last]+tr('dShore'),28,462);
+  g.fillStyle='#fef7eb';g.font='22px sans-serif';
+  g.fillText(['',say2('Front row for Wes and the dancers','Wes ja tantsijad esireas'),say2('The crew is home. The kiosk is open.','Meeskond on kodus. Kiosk on avatud.'),say2('Two trips, one tram. Everyone made it.','Kaks sõitu ühe trammiga. Kõik jõudsid kohale.')][s.last],28,493,904);
+  download(m.toDataURL('image/png'),'night-line-'+s.last+'.png');
+}
+function nightArrive(){
+  var s=save.night;
+  if(!s||s.phase!=='ride')return;
+  s.turned=false;s.last=s.choice;s.runs=Math.min(999999,s.runs+1);s.phase='morning';persist();nightOpen();
+}
+function nightOpen(){
+  if(!save||busy())return;
+  var z=say2,s=save.night=cleanNight(save.night),phase=s.phase,c=s.choice,row,info;
+  function go(p){s.phase=p;persist();nightOpen();}
+  function action(id,label,fn,primary,parent){
+    var b=btn(label,fn?function(){
+      if(!sheet.contains(b))return;
+      if(id!=='language'&&id!=='comfort')initAudio();fn();
+    }:null,primary?'primary':'',parent);
+    b.setAttribute('data-night',id);return b;
+  }
+  function page(title,step,back,alt){
+    panelPage(title,'',back);sheet.className='night';deck.className='nightDeck';
+    sheet.firstChild.textContent='N1   /   '+step.toUpperCase();
+    nightView(s,alt);
+  }
+  function note(label){return el(sheet,'p',label);}
+  function group(){return el(sheet,'div',undefined,'nightRow');}
+  function build(){go('build');}
+  function plan(){go('plan');}
+  function signal(){go('signal');}
+  function ready(){go('ready');}
+  function choose(n){
+    s.choice=n;plan();
+    var selected=sheet.querySelector('[aria-pressed=true]');
+    if(selected)selected.focus();
+  }
+  function board(){go('ride');}
+  function part(id,bit,label){
+    var hasPart=s.parts&bit;
+    action(id,(hasPart?'✓ ':'+ ')+label,hasPart?null:function(){
+      s.order.push(bit);s.parts|=bit;sfx('coin');build();
+    },false,row);
+  }
+  function dance(input){
+    var chart=CHARTS[nightChart(s)];closePage();startBattle(chart,'tram',{input:input});
+  }
+  var early=z('18:00 · Pick up Wes','18:00 · Wes peale'),late=z('22:00 · Crew home','22:00 · Meeskond koju');
+  var preview=[
+    z('Wes and the young dancers need to get to the show. The crew needs a ride home after it ends.','Wes ja noored tantsijad tahavad etendusele. Meeskond vajab pärast etendust kojusõitu.'),
+    z('Shore → Downtown. Wes and the dancers get front-row seats. The crew waits safely inside for the morning van.','Rannast kesklinna. Wes ja tantsijad saavad esirea kohad. Meeskond ootab turvaliselt saalis hommikust bussi.'),
+    z('Downtown → Shore. The crew gets home in time to open the kiosk. Wes and the dancers listen on the radio.','Kesklinnast randa. Meeskond jõuab koju ja avab hommikul kioski. Wes ja tantsijad kuulavad raadiot.'),
+    z('18:00 from the Shore. Keep the tram Downtown after the show, then take the crew home at 22:00.','Kell 18 rannast kesklinna. Jäta tramm etenduse ajaks kesklinna ja vii meeskond kell 22 koju.')
+  ];
+  if(phase==='intro'){
+    page(nightName(),z('V4 preview   /   Blocktown Radio','V4 eelvaade   /   Blocktowni raadio'),town,preview[0]);
+    el(sheet,'blockquote',z('“We heard the whole show. We couldn’t get there.”   — Wes','„Kuulsime tervet saadet. Me ei pääsenud kohale.”   — Wes'));
+    note(z('Sam turns over the ferry ticket. Greta’s grandmother drew a tram line on the back. The last tram leaves before the first song. Can you change that?','Sam keerab praamipileti ümber. Greta vanaema joonistas tagaküljele trammiliini. Viimane tramm lahkub enne esimest laulu. Kas saad seda muuta?'));
+    action('start',z('Open the depot  →','Ava depoo  →'),build,true);
+  }else if(phase==='build'){
+    page(z('Build the pier stop','Ehita peatus muulile'),z('01   /   Depot','01   /   Depoo'),function(){go('intro');},preview[0]);
+    note(z('Fit three free pieces to the pier. The lit path leads from the cottages to the tram.','Paigalda muulile kolm tasuta osa. Valgustatud tee viib majadest trammini.')+'  ·  '+s.order.length+' / 3');
+    row=group();part('platform',1,z('Platform','Ooteplatvorm'));part('shelter',2,z('Shelter','Ootekoda'));part('sign',4,z('Lit sign','Valgustatud silt'));
+    action('undo',z('Undo','Võta tagasi'),s.order.length?function(){s.parts&=~s.order.pop();build();}:null,false,row);
+    if(s.parts!==7)action('preset',z('Use Sam’s layout','Kasuta Sami plaani'),function(){[1,2,4].forEach(function(b){if(!(s.parts&b))s.order.push(b);});s.parts=7;build();});
+    action('plan',z('Plan the journey  →','Plaani sõit  →'),s.parts===7?plan:null,true);
+  }else if(phase==='plan'){
+    page(s.runs?z('Change the timetable','Muuda sõiduplaani'):z('One extra departure','Üks lisaväljumine'),z('02   /   Timetable','02   /   Sõiduplaan'),build,preview[c]);
+    row=group();
+    action('early',early,function(){choose(1);},false,row).setAttribute('aria-pressed',c===1);
+    action('late',late,function(){choose(2);},false,row).setAttribute('aria-pressed',c===2);
+    if(s.runs)action('both',z('Keep tram until 22:00','Hoia trammi kella 22-ni'),function(){choose(3);},false,row).setAttribute('aria-pressed',c===3);
+    info=note(preview[c]);info.setAttribute('role','status');info.id='night-plan';
+    if(c)row.querySelector('[aria-pressed=true]').setAttribute('aria-describedby',info.id);
+    action('dispatch',z('Signal the tram  →','Anna märku  →'),c?signal:null,true);
+  }else if(phase==='signal'){
+    nightSignal(ready,plan);sheet.firstChild.textContent='N1   /   03   /   '+z('SIGNALS','SIGNAALID');return;
+  }else if(phase==='ready'){
+    page(z('All aboard!','Kõik peale!'),z('04   /   Departure','04   /   Väljumine'),plan,preview[c]);
+    note(preview[c]);
+    action('ride',z('Ride the tram  →','Sõida trammiga  →'),board,true);
+    action('song',z('Change track','Vaheta lugu')+'  ·  '+CHARTS[nightChart(s)].name,function(){s.song=(s.song+1)%3;ready();});
+  }else if(phase==='ride'){
+    page(c===3?z('One tram, two trips','Üks tramm, kaks sõitu'):c===1?early:late,z('05   /   On board','05   /   Trammis'),ready,preview[c]);
+    nightTrack=DIST[Math.floor(nightChart(s)/4)];
+    note(z('Play a few beats as the passengers step off, or skip ahead. Everyone on board arrives even if you miss every beat.','Mängi reisijate väljudes paar takti või liigu edasi. Kõik jõuavad kohale ka siis, kui ükski löök ei taba.'));
+    action('arrive',z('See the morning  →','Vaata hommikut  →'),nightArrive,true);
+    action('dance',z('Dance · Tap','Tants · Puuduta'),function(){dance(2);});
+    action('lanes',z('Dance · Arrows','Tants · Nooled'),function(){dance(1);});
+  }else{
+    var message=['',
+      z('Wes leads a rehearsal in the square. The pier kiosk is closed. “We waited for the van. Could the tram stay until we pack up?” — The crew','Wes juhib väljakul proovi. Kiosk on kinni. „Ootasime bussi. Kas tramm võiks pakkimise lõpuni jääda?” — Meeskond'),
+      z('The crew opens the pier kiosk at sunrise. The front row stayed empty. “We danced by the radio. Could you fetch us before the show?” — Wes','Meeskond avab päikesetõusul kioski. Esirida jäi tühjaks. „Tantsisime raadio kõrval. Kas saaksid meile enne etendust järele tulla?” — Wes'),
+      z('Wes hands the microphone to the smallest dancer. “We were there!” Across the bay the crew turns up the kiosk radio. One tram served both groups.','Wes ulatab mikrofoni väikseimale tantsijale. „Me olime seal!” Üle lahe keerab meeskond kioskiraadio valjemaks. Üks tramm teenindas mõlemat rühma.')
+    ][s.last];
+    page(s.last===3?z('Everyone made it','Kõik jõudsid kohale'):z('The next morning','Järgmisel hommikul'),z('06   /   Postcard','06   /   Postkaart'),town,message);
+    note(message);
+    action('replay',z('Try another timetable','Proovi teist sõiduplaani'),function(){s.choice=0;plan();},true);
+    action('postcard',z('Save postcard · PNG','Salvesta postkaart · PNG'),function(){nightPostcard(s);});
+  }
+  if(phase!=='morning'&&phase!=='intro')backBtn();
+  if(phase==='intro')action('comfort',z('Comfort & sound','Mugavus ja heli'),comfort);
+  action('town',z('Town','Linn'),town);
+  action('language',LANG==='et'?'EN':'ET',function(){setLang(LANG==='et'?'en':'et');nightOpen();}).className='nightLang';
+}
+
 function town(){
   panelPage(say2('Around town','Linnas'),objective().txt,closePage);
   btn(say2('City map','Linnakaart'),cityMap,'primary');
@@ -3863,6 +4500,7 @@ function town(){
     el(sheet,'p',say2('Play offline with your dancer or take turns with family.','Mängi oma tantsijaga või perega kordamööda.'));
     btn('Block Party',party,'primary');
     btn(radioName(),radio);
+    btn(nightName(),nightOpen,'primary');
     btn(say2('My home','Minu kodu'),home);
     btn(say2('Family relay','Perevõistlus'),family);
     btn(say2('Driving licence','Juhiluba'),licence);
@@ -3882,6 +4520,7 @@ function welcome(){
   btn(say2('Try 8 beats','Proovi 8 lööki'),function(){practice(CHARTS[0]);});
   btn(say2('Style my dancer','Muuda tantsijat'),function(){closePage();cfrom='new';crow=0;state='creator';menuT=Date.now();});
   btn(say2('Explore first','Avasta linna'),closePage);
+  btn(nightName(),nightOpen);
   el(sheet,'h2',ferryTitle());el(sheet,'p',ferryChapters()[0].arrival);
   ferryTicket(0,TData().layout);
   el(sheet,'p',say2('Tap a place to walk. Stand beside a car and press GO to drive. BUILD places a block in the white square. Find Block Party under MENU → Town.','Kõndimiseks puuduta sihtkohta. Auto juures vajuta GO. EHITA asetab klotsi valgesse ruutu. Block Party leiad valikust MENÜÜ → Linn.'));
@@ -3889,10 +4528,10 @@ function welcome(){
 function quickLabel(){
   return store.slots[store.cur]?say2('Continue · ','Jätka · ')+store.slots[store.cur].name:say2('Quick play','Kiirmäng');
 }
-function quick(){
-  var i;initAudio();menuT=0;if(store.slots[store.cur]){pickProfile(store.cur);return;}
+function quick(silent){
+  var i;if(silent!==true)initAudio();menuT=0;if(store.slots[store.cur]){pickProfile(store.cur);if(nightLink)nightOpen();return;}
   for(i=0;i<3;i++)if(!store.slots[i]){
-    menuT=0;pickProfile(i);cDone();return;
+    menuT=0;pickProfile(i);cDone();if(nightLink)nightOpen();return;
   }
   press('action');
 }
@@ -4361,7 +5000,7 @@ function pauseDance(){
   }
   panelPage(tr('paused'),b.n.name,carry);setGain(0.1);
   btn(tr('resume'),carry,'primary');btn(say2('Restart','Alusta uuesti'),again);
-  btn(say2('Leave dance','Lahku tantsust'),function(){battle=null;closePage();if(b.mode==='radio')radio();else if(b.mode==='request')radioCall(b.target.district);else if(b.mode==='drill')radioCoach(b.target.index);});
+  btn(say2('Leave dance','Lahku tantsust'),function(){battle=null;closePage();if(b.mode==='tram')nightOpen();else if(b.mode==='radio')radio();else if(b.mode==='request')radioCall(b.target.district);else if(b.mode==='drill')radioCoach(b.target.index);});
   if(!b.guest)chooseDance(again);
 }
 function finishPractice(b){
@@ -4607,6 +5246,7 @@ function sceneTick(dt){
   btn(say2('Passport','Pass'),passport);btn(tr('resume'),closePage,'primary');
 }
 function drawExtras(){
+  nightCity();
   var k=save.set.weather,i,x,y;
   if(k===1||k===3){ctx.fillStyle='rgba(57,21,111,'+(k===1?0.31:0.18+0.16*Math.sin(clock()/24))+')';ctx.fillRect(0,0,W,H);}
   if(k===2&&QFX&&!save.set.calm){ctx.strokeStyle='#c9e8ff';ctx.globalAlpha=0.65;ctx.beginPath();
@@ -5491,6 +6131,7 @@ window.addEventListener('blur',loseFocus,false);
 musicT0=Date.now()/1000;
 var DBG={get spot(){return sp;},get spMsg(){return spMsg;},SPOTS:SPOTS,openSpot:openSpot,spotKeys:spotKeys,get chest(){return chest();},get fun(){return fun();},hutReward:hutReward,get node(){return save&&save.node;},get nodeCur(){return nodeCur;},nodeAct:function(i){nodeAct(i);},dfAct:function(i){dfAct(i);},get delivery(){return delivery;},get saveNote(){return saveNote;},get saveFail(){return saveFail;},get saveRO(){return saveRO;},get relayOk(){return relayOk;},get pickList(){return pickList;},get rxCount(){return rxCount;},get tour(){return tour;},guideAct:function(i){guideAct(i);},get wtab(){return wtab;},perf:function(){var v=perfN?perfAcc/perfN:0;perfAcc=0;perfN=0;return v;},get les(){return les;},ACAD:ACAD,COURSES:COURSES,get errN(){return errN;},get lastErr(){return lastErr;},pauseAct:function(i){pauseAct(i);},sp:seaPts,set playT(v){playT=v;},get tag(){return tag;},get race(){return race;},get votes(){return voteCounts;},get galRows(){return galRows;},get galCounts(){return galCounts;},react:react,btCycle:btCycle,get photo(){return photo;},stat:stat,petCheck:petCheck,roomAct:function(i){roomAct(i);},roomTeam:function(){return roomTeam();},openOnline:openOnline,qEv:qEv,ratingOf:ratingOf,get net(){return net;},get room(){return room;},get info(){return info;},get lbRows(){return lbRows;},CHARTS:CHARTS,get visiting(){return visiting;},P:P,get save(){return save;},store:store,get npcs(){return npcs;},get K(){return K;},get QFX(){return QFX;},get DI(){return DI;},get hunt(){return hunt;},travel:travel,tget:tget,get state(){return state;},get battle(){return battle;},get zone(){return zone;},press:press,clock:clock};
 if(LOCAL)window.__bg=DBG;
+if(nightPreview)quick(true);
 loop();
 })();
 </script>

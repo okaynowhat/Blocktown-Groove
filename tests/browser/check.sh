@@ -9,3 +9,4 @@ node tests/editions-check.mjs
 node tests/town-check.cjs
 node tests/rhythm-check.cjs
 node tests/story-check.cjs
+node tests/night-check.cjs
