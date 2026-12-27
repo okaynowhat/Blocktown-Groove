@@ -1,4 +1,4 @@
-// Minimal NIP-01 test relay: verifies ids and signatures, stores addressable events, serves kinds/#t/since/limit filters.
+// Minimal NIP-01 test relay: verifies ids and signatures, stores addressable events, serves kinds/#t/since/limit filters, honours deletion requests.
 const {WebSocketServer}=require('ws');const crypto=require('crypto');const {schnorr}=require('@noble/curves/secp256k1.js');
 const port=+process.argv[2]||7777;const wss=new WebSocketServer({port});const store=new Map();const stats={ok:0,bad:0,perKey:{}};
 function match(f,e){if(f.kinds&&!f.kinds.includes(e.kind))return false;if(f.since&&e.created_at<f.since)return false;
@@ -9,6 +9,9 @@ wss.on('connection',ws=>{ws.subs={};ws.on('message',raw=>{let m;try{m=JSON.parse
       good=id===e.id&&schnorr.verify(Buffer.from(e.sig,'hex'),Buffer.from(e.id,'hex'),Buffer.from(e.pubkey,'hex'))&&Math.abs(e.created_at-Date.now()/1000)<900;}catch(x){}
     if(!good){stats.bad++;ws.send(JSON.stringify(['OK',e&&e.id,false,'invalid: bad event']));return;}
     stats.ok++;stats.perKey[e.pubkey]=(stats.perKey[e.pubkey]||0)+1;
+    // Deletion request (kind 5): remove the stored events named by 'a' tags, only the sender's own and none newer than the request. The request is not stored.
+    if(e.kind===5){for(const t of e.tags)if(t[0]==='a'&&typeof t[1]==='string'&&t[1].startsWith('30078:'+e.pubkey+':')){const old=store.get(t[1]);if(old&&old.pubkey===e.pubkey&&old.created_at<=e.created_at)store.delete(t[1]);}
+      ws.send(JSON.stringify(['OK',e.id,true,'']));return;}
     const d=(e.tags.find(t=>t[0]==='d')||[])[1];store.set(e.kind+':'+e.pubkey+':'+d,e);
     ws.send(JSON.stringify(['OK',e.id,true,'']));
     for(const c of wss.clients)for(const sid of Object.keys(c.subs||{}))if(match(c.subs[sid],e))c.send(JSON.stringify(['EVENT',sid,e]));

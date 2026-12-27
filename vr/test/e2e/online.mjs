@@ -257,7 +257,7 @@ export async function onlineTests(h) {
     const x = await newPage();
     await x.page.goto(twoDUrl);
     await x.page.waitForFunction(() => window.__2d && typeof window.BTGNet === 'object');
-    await d2(x.page, 'menuT=0;pickProfile(0);save.ni=9;cDone();closePage();save.online=true;persist();netStart();true');
+    await d2(x.page, 'menuT=0;pickProfile(0);save.ni=9;cDone();closePage();save.online=true;save.oc=1;persist();netStart();true');
     await wait2d(x.page, 'netN>0');
     return x;
   }
@@ -476,6 +476,9 @@ export async function onlineTests(h) {
       // The VR build in the 2D game (its footprint), and a 2D build in VR (one layer per tile).
       const D = await open2d();
       await d2(D.page, `codeFor='visit';code='${code}'.split('').map(Number);codeOk();true`);
+      // A VR code has five digits, so the 2D game shows its short-code page first, with Back chosen. Choose the other button.
+      await wait2d(D.page, 'visiting!==null||(state==="info"&&!!info&&!info.wait&&!!info.act)');
+      await d2(D.page, 'if(!visiting){info.sel=1;info.act();}true');
       await wait2d(D.page, 'visiting!==null');
       check('the 2D game visits the VR build (its footprint, as wooden blocks)', await d2(D.page, 'visiting.m.length>0&&visiting.m.every(function(x){return x[1]===4;})'));
       // Two block tiles on the pavement (row 24) south of the spawn in the 2D save, shared from the 2D game.

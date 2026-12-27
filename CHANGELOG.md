@@ -8,6 +8,49 @@ in [docs/FORMATS.md](docs/FORMATS.md).
 
 ## [Unreleased]
 
+## [4.0.1] - 2026-12-27
+
+Online play fixes after the review of 4.0.0. Offline play is unchanged. Saves from every older version load, and a 4.0.0 game and a 4.0.1 game can still play, share and visit together: nothing new is sent, and the four new save fields are optional and stay on the device. See [docs/ONLINE.md](docs/ONLINE.md) and [docs/FORMATS.md](docs/FORMATS.md).
+
+### Security
+
+- Build codes and challenge codes: a stranger could publish under a friend's five digits, look the same as the friend, be listed first, or push the friend out of the list. A shared code now shows eight numbers. The last three are check digits worked out from the sharer's key, and answers from keys that do not match are left out. Every player has a stamp of six small badges worked out from their key. A player met for the first time is shown with that stamp before anything opens.
+- The list of answers is no longer sorted by the time a message claims. Up to four are shown in random order with their stamps, and Back is the chosen button. The game remembers on the device which player was behind each of the last 30 codes and says so when a code now answers from someone else. When there are too many answers to check, or two answers carry the same stamp, the game says "Too many answers" and lists nobody.
+- A search waits for every connected server, up to eight seconds, so a build that only a slower server holds is still found. A five-digit code, or a search that a server did not answer, opens a caution page first, with Back chosen.
+- Relay links (`?relay=`): such a link no longer gets a one-button page and can no longer switch online play on for good. It opens the same grown-up page as normal online play, with "Stay offline" first. The page prints the host and port of each server and nothing else from the link. The yes holds for that visit and that player only.
+- A player who was switched on before 4.0.1 starts offline once and sees the grown-up page again, because a yes given through a relay link in 4.0.0 cannot be told apart from a real one.
+- A misbehaving server can no longer freeze the game. Messages are first tested cheaply. Signature checks for rooms, leaderboards and code searches wait in one queue, run one at a time and never during a song. A server is dropped for the rest of the session after three bad signatures, twenty messages in a minute that do not fit what was asked for, or five seconds in a row above 300 frames a second. The player is told and the other servers stay in use.
+- Dance rooms and leaderboards: a message dated more than a minute ahead is ignored. A message whose signature has not been checked never replaces a checked one, so a forged message under the host's key cannot keep a guest from following the host. A score from one server never pushes out the same player's score from another server. A message must fit the kind and tag that was asked for.
+
+### Fixed
+
+- Deleting a player who ever went online: the deletion request went to one server only, and to none when online play had been switched off first, when a relay link was open and not agreed to, or (reported, not confirmed by a second check) when the save came from 1.0.0-rc.14 or earlier. The game now opens a page first, connects only after someone agrees, sends the request to every server the player used over its own connection, waits up to eight seconds and shows what each server answered. The player is erased only when every server took the request, or when the person at the screen chooses "Delete anyway" or "Delete on this device only".
+- The deletion request now also names the oldest district vote (`d3`) and carries a `k` tag with `30078`.
+- A challenge code no longer remembers a player's key just because the challenge page was shown. The key is remembered when "Play now" is pressed, as it already was for builds.
+- A relay link leaves out addresses whose host name is longer than 40 characters or has more than 20 characters between two dots, so the name has little room for words of the link's own.
+- "What's new" in the menu showed a list from 1.0.0-rc.13. It now lists this release.
+
+### Changed
+
+- The share screens show the eight numbers and "Your stamp". The code screen has eight boxes; the last three can stay empty for a code from an older game or the VR game.
+- The save keeps, on the device only: the servers a player published to (`rl`, `rlx`), a mark that the grown-up page was answered with yes (`oc`) and the players behind the last 30 codes (`kc`). A build older than 4.0.1 ignores them and writes them back untouched.
+- [docs/ONLINE.md](docs/ONLINE.md), [docs/FORMATS.md](docs/FORMATS.md) and the parents page describe codes, stamps, relay links, the limits on servers and what deleting a player really does. The old promise that deleting a player sends a request was not true in every case and is replaced.
+- The online checks run in the browser job on a local test relay only: code hijack, relay link, flood, room flood, deletion and play between 4.0.0 and 4.0.1 in both directions. The 4.0.0 files are stored under `tests/fixtures/4.0.0` for that.
+- The WebXR edition carries the same copy of the network module. It stays at 0.9.0, shows five-digit codes and no stamps, and sends no deletion request.
+
+### Known limits
+
+- While one of the servers is down, a first visit to a friend's build by code shows "Not every server answered" each time, and the visit is not remembered. This is on the safe side, but a caution seen too often is pressed past. Whether to relax it is not decided.
+- Three check digits and a stamp slow a stranger down. They do not prove who someone is. Someone who spends days of computer time on one code could still match both, and the stamp only helps when the two friends really compare it. Whether children do that has not been observed.
+- A five-digit code from a 4.0.0 game or the VR game has no check digits. The visitor gets a caution and the stamp, nothing more. A 4.0.0 visitor has none of the new protection.
+- Codes still travel in the clear. A stranger who learns a room code can still fill a room or set off the two-hosts warning. In a room, an unchecked message can still change what is drawn for a player who is already in the list (name, score, emote) until the next checked message; it cannot steer the room.
+- Reactions and district votes are still counted without a signature check and can be inflated.
+- "Took the request" is not proof that a server deleted anything, and copies made by others are not touched. Only the newest 200 codes are named in the request. At most eight servers from links are remembered. Deleting on the device only removes the key, so no request can be sent later.
+- Backup copies that the game makes of a save it could not read can still hold a deleted player's key and progress. This is not changed in 4.0.1.
+- A server that is dropped for bad messages stays dropped until online play is switched off and on. A server run by someone hostile can still send wrong or old data that is correctly signed by its real author, or hold data back.
+- The other findings of the 4.0.0 review are not fixed here: the landing page still names PS4 under an old heading, two tabs with the same player can still overwrite or stop saving, and several older tests are still outside the release gate.
+- All online checks ran in one desktop browser against a local test relay. 4.0.1 has not been run against the public relays, on a PS4, a phone or a headset, and the Estonian text added in this release has not been reviewed by a native speaker.
+
 ## [4.0.0] - 2026-12-26
 
 [The Night Line](docs/THE_NIGHT_LINE.md). After the Radio finale a call comes in from the old tram depot. Existing saves, chart IDs, travel files, Radio set cards and online message formats stay compatible with 3.0.0. The Last Ferry and Blocktown Radio endings are unchanged and replayable.
@@ -556,6 +599,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[4.0.1]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v4.0.1
 [4.0.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v4.0.0
 [3.0.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v3.0.0
 [2.0.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v2.0.0

@@ -22,6 +22,23 @@ district), `q` (quests), `stat` (lifetime counters), `pets` and `pet`, `kit` and
 `sk` (signing key), `pubd` (the codes this player has published, used for the deletion request) and
 `seenHelp` complete the list.
 
+Four optional fields were added in 4.0.1. All stay on the device: none is published, and none
+is part of a travel file. A build older than 4.0.1 does not read them and writes them back untouched
+(`tests/interop-400.cjs` checks this against 4.0.0).
+
+- `rl`: the relay addresses this player has published to, used to send the deletion request to the
+  right servers: the three defaults and at most 8 others. A value that is not a list is removed on
+  load. Without it the default relays are used; a save that already has a key when the list is
+  first made starts it with the three defaults.
+- `rlx`: `1` when a relay could not be added to `rl` because the list was full. Any other value is
+  removed on load.
+- `oc`: `1` when the grown-up page of 4.0.1 or later was answered with yes for this player. Online
+  play is on only when `online` is `true` and `oc` is `1`, so a player switched on by an older
+  build is asked once more. Any other value is removed on load.
+- `kc`: which key was behind each build or challenge code this player has opened, newest last, at
+  most 30 pairs `[id, key]`. `id` is `b` or `c` followed by the five digits of the code, `key` is 64
+  hex characters. Pairs of any other shape are dropped on load.
+
 What the game does with saved data, from 1.0.0-rc.4:
 
 - **Repair.** On load, a field that is missing or of the wrong type is replaced by its default. Fields
@@ -51,6 +68,25 @@ All messages are Nostr addressable events of kind 30078 in the `btg1` namespace,
 - New optional content fields may be added. Receivers ignore fields they do not know.
 - The meaning and range of an existing field does not change.
 - A change that older versions could not read uses a new `d` and `t` prefix, as the district vote did when it moved from `btg1:v:d3` to `btg1:v:d4` and onwards, one new tag for each vote.
+- From 4.0.1 a build or challenge code is shown with three check digits after its five digits. They
+  are not sent. Both sides work them out: SHA-256 of the text `btg1-chk:<kind>:<five digits>:<public
+  key in hex>`, where kind is `b` for a build and `c` for a challenge; the first three bytes read as
+  one number, modulo 1000, written with three digits. The stamp shown beside a player is six numbers
+  from 0 to 63. Start with SHA-256 of the text `btg1-stamp2:<public key in hex>`, then replace the
+  32 bytes by their own SHA-256 2048 times; the low six bits of the first six bytes are the stamp.
+  In each number the low three bits pick the shape, the next three the colour. The `btg1` in both texts is
+  fixed and does not follow `?ns=`. `tests/code-check.js` pins these sums.
+- The deletion request is the one message of another kind (kind 5, see [ONLINE.md](ONLINE.md)). From
+  4.0.1 it also names the oldest vote (`btg1:v:d3`) and carries one `k` tag with `30078`. Its other
+  tags are as before, so a relay that took the old request takes the new one.
+- 4.0.1 changes no message. It is stricter about what it accepts, which the rules above allow: a
+  room message or a score dated more than a minute ahead is ignored, a room message whose content
+  is longer than 400 characters is ignored, and a message that does not fit the kind and tag that
+  were asked for is dropped. A 4.0.0 game sends none of these, and `tests/interop-400.cjs` plays
+  both versions against each other in both directions.
+- A relay link (`play.html?relay=`) changes where messages go, not what they are. From 4.0.1 an
+  address in such a link is used only when its host name has at most 40 characters and at most 20
+  between two dots.
 - `play.html?ns=<name>` selects another namespace. It exists for testing, keeps test data out of the real one, and works only from a local copy of the game.
 
 ## What is not frozen

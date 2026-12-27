@@ -9,6 +9,13 @@ Run `npm install` in this folder first.
 - `npm run relay`: starts a small local Nostr relay on port 7777 that verifies every event. Open
   `play.html?relay=ws://localhost:7777` in two browser windows to try online play locally.
 - `npm run backoff`: checks that the client backs off when a relay answers rate-limited or keeps refusing.
+- `npm run code`: checks the three check digits of a full code and the slow six-part key stamp against an independent
+  computation, with fixed vectors.
+- `npm run flood`: a hostile socket server on localhost sends forged messages. Checks that they are rejected
+  cheaply, that signature checks stay inside their budget, that an honest relay is not starved and that a relay
+  which keeps sending rubbish is dropped. Starts `relay.js` on a spare port as the honest relay.
+- `npm run deliver`: checks that the deletion request reaches every relay over its own connection and that
+  each answer (took it, refused, silent, unreachable) is reported.
 - `npm run real-relays`: publishes a few test events to the default public relays in a test namespace and
   reports acceptance, read-back, live delivery, replacement and pacing. Needs an open network connection.
 
@@ -77,3 +84,48 @@ NODE_PATH="$PWD/tests/browser/node_modules" node tests/lines-rollback.cjs
 ```
 
 These checks establish state changes and recovery. They do not show that a first-time player understands a line. See [the playtest protocol](../docs/NIGHT_LINE_PLAYTEST.md).
+
+
+## Online checks on the local relay
+
+The browser job also runs the scripts below. They need the packages of this folder as well as the browser ones
+(`cd tests && npm ci --ignore-scripts`). Every page is served from the checkout, every socket goes to
+`tests/relay.js` or to a small server inside the test on `localhost`, and a socket to any other address is refused
+by the test before it is opened. No public relay is contacted, and `real-relay-check.js` is not part of any of
+them.
+
+```sh
+export NODE_PATH="$PWD/tests/browser/node_modules"
+node tests/hijack-check.cjs
+node tests/relay-link.cjs
+node tests/room-flood.cjs
+node tests/forget-check.cjs
+node tests/interop-400.cjs
+```
+
+- `hijack-check.cjs`: a stranger tries to take over a build code or a challenge code: a backdated twin, six newer
+  keys, forty entries under other names, a key ground to match the check digits (beside the friend, and alone when
+  the friend's entry is gone, for builds and for challenges, where looking at the page must remember nothing), a friend whose entry is only on a relay that answers late or never, two answers with
+  the same stamp, and a swap after a first visit. Also the wire format of a share, the eight boxes with a
+  controller, the saved memory of codes and the layout of the new screens in both languages.
+- `relay-link.cjs`: a `?relay=` link on a made-up outside address with a stub socket. The link must get the
+  grown-up page, never switch online play on, print host names only, leave out host names long enough to carry a sentence and keep its shape with long addresses. Also:
+  switching the saved setting off from a link visit, a player switched on by 4.0.0 being asked once more, and the
+  usual relays staying on the deletion list whatever links were agreed to. The last part uses the local relay to
+  show that a local copy behaves as before.
+- `room-flood.cjs`: a hostile relay floods a dance room, a leaderboard and a code search with forged messages while
+  the game keeps drawing frames, no signature check runs during a song or outside the queue, and a forged message
+  under the host's key cannot stop a guest from following the host.
+- `forget-check.cjs`: deleting a player who went online: the page before anything connects, all three relays
+  asked, silent and refusing relays reported, retry, device-only deletion, a relay that really deletes, and a
+  4.0.0 save that first publishes through another relay.
+- `interop-400.cjs`: plays builds, reactions, scores and rooms between 4.0.0 and this build in both directions,
+  pairs each page with the other version's `net.js`, and takes a save with the new optional fields to 4.0.0 and
+  back. The 4.0.0 files are stored as released in `tests/fixtures/4.0.0` (never edit them); with Git history at
+  hand the script also compares them with the release commit.
+
+`online-lab.cjs` holds what these share. Setting `BTG_PLAY` and `BTG_NET` to the files of another build runs
+a check against that build; against 4.0.0 each of the first four fails, which is how the fixes were shown to matter.
+
+These checks run in one desktop browser on a fast machine. They say nothing about an old console browser, real
+relay software or whether a child compares stamps.

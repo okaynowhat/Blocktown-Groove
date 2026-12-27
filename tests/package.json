@@ -7,6 +7,9 @@
     "crypto": "node crypto-check.js bip340-vectors.csv",
     "relay": "node relay.js 7777",
     "backoff": "node backoff-check.js",
+    "code": "node code-check.js",
+    "flood": "node flood-check.js",
+    "deliver": "node deliver-check.js",
     "real-relays": "node real-relay-check.js"
   },
   "devDependencies": {

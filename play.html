@@ -40,6 +40,7 @@ html,body{margin:0;padding:0;height:100%;background:#111;overflow:hidden}
 #dock button:focus{outline-offset:0}
 #sheet h1,#sheet button,#sheet .record{word-wrap:break-word;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
 #sheet .wide{max-width:calc(100% - 8px)}
+#sheet .addr{word-wrap:break-word;overflow-wrap:anywhere;word-break:break-all;margin:2px 0 2px 12px;font-family:monospace;color:#fff}
 #sheet .route{padding:8px 12px;border-left:3px solid #ffd43b;background:#302049;margin:12px 0}
 #sheet .route strong{display:block;color:#ffdf76;margin:4px}
 #notice{position:fixed;bottom:6px;left:12px;background:#1b1033;border-radius:10px;padding:5px 12px;pointer-events:none;display:none}
@@ -731,7 +732,13 @@ th0:'Castle',th1:'Bridge',th2:'Maze',th3:'Tower',th4:'Garden',th5:'Rocket',th6:'
 pets:'Companions',petNew:'New companion: {0}!',petActive:'With you',petChoose:'Take along',petNote:'Companions are earned by playing. They cannot be bought.',
 pe1:'Earn an S grade on any song',pe2:'Make 10 deliveries',pe3:'Place 100 blocks',pe4:'Win the Groove Crown',pe5:'Win the Shell Crown',pe6:'Complete a weekly quest',
 mod0:'Normal',mod1:'Fast arrows',mod2:'Mirror',mod3:'Fading arrows',modBtn:'Twist: {0}',teamOn:'Team goal: ON',teamOff:'Team goal: OFF',emoteBtn:'Send emote',rematch:'Rematch',
-teamBar:'Team {0} / {1}',teamWin:'Team goal reached! +10 coins',teamMiss:'Team goal not reached this time. Rematch?',teamWin0:'Team goal reached!',roomTwoHosts:'Two players say they are the host. Leave and make a new room.',visitOnly:'You can only look here. Go back to your own city to build.',pickT:'Which one?',pickWarn:'More than one player uses this code. Pick the one you know. If you are not sure, go back.',relayAskT:'Different servers',relayAsk:'This link asks the game to use {0} other relay server(s).',relayAsk2:'Only agree if a grown-up you trust set this up.',relayYes:'Use them',e1:'Nice!',e2:'Good game!',e3:'Again!',e4:'Wow!',e5:'Ready!',e6:'Ha ha!',
+teamBar:'Team {0} / {1}',teamWin:'Team goal reached! +10 coins',teamMiss:'Team goal not reached this time. Rematch?',teamWin0:'Team goal reached!',roomTwoHosts:'Two players say they are the host. Leave and make a new room.',visitOnly:'You can only look here. Go back to your own city to build.',pickT:'Which one?',pickWarn:'More than one player uses this code. Pick the one you know. If you are not sure, go back.',relayAskT:'Different servers',relayAsk:'This link asks the game to use {0} other relay server(s).',relayAsk2:'Only agree if a grown-up you trust set this up.',
+pickWarn2:"More than one player uses this code. Look at the stamps. Pick the one with your friend's stamp. Not sure? Go back.",codeHint5:'Old code with 5 numbers? Leave the last 3 boxes empty.',codePart:'Fill in all 8 numbers, or only the first 5.',shortT:'Short code',shortWarn:'This is a short code. The game cannot check who made this.',shortWarn2:'Go on only if a friend you know gave you this code.',visitGo:'Visit',seenBefore:'Same one as last time',changedT:'Not the same player',changedP:'Last time this code was from another player. This could be a stranger.',changedP2:'Ask your friend for a new code.',goOn:'Go on anyway',tooManyT:'Too many answers',tooMany:'Too many players use this code. Ask your friend for a new code.',yourStamp:'Your stamp',stampTell:'Your friend will see this stamp next to your name.',stampOf:'Stamp',
+relayOnce:'This is only for this visit. Next time the game asks again.',relayUsual:'Use the usual servers',onDropped:'A relay sent bad messages. We stopped using it.',
+visitAskT:'Visit {0}?',stampAsk:'Ask your friend: is this their stamp?',partT:'Not every server answered',partWarn:'So the game cannot check who made this.',pickNoStamp:'No stamp from your friend? Go back and ask for a new code from the newest game.',codeOld:'An older game or the VR game needs only the first 5 numbers.',
+relayNotice:"Online play sends your dancer's name, look, companion, scores, vote, shared builds, reactions and dance-room activity to these servers. The people who run them can read all of it and pass it on. There is no chat and no account. Ask a grown-up first.",relayKeep:'The game keeps these addresses on this device. It needs them if you later ask to delete the player.',relaySavedOn:'Online play with the usual servers is still switched on for this player.',relayOff:'Switch online play off',fgMore:'Some servers used before are not in this list.',
+fgT:'Ask the servers to delete too?',fgP:'{0} played online. Scores, votes and builds went to servers run by other people. The game can ask them to delete these. To ask, it connects to them one time. A server can say yes and still keep the data. Ask a grown-up.',fgList:'Servers: {0}',fgAsk:'Ask the servers, then delete',fgLocal:'Delete on this device only',fgKeep:'Keep the player',fgWaitT:'Asking the servers...',fgWait:'This takes a few seconds. Please wait.',fgOk:'{0}: took the request',fgNo:'{0}: said no',fgSilent:'{0}: no answer',fgNone:'{0}: could not connect',fgDoneT:'Player deleted',fgDoneP:'The player is gone from this device. Every server took the request. A server can still keep the data. The game cannot check that.',fgPartT:'Not every server said yes',fgPartP:'The player is still on this device. If you delete now, the game can never ask these servers again.',fgRetry:'Try again',fgAnyway:'Delete anyway',fgNoWs:'The game cannot ask the servers from this browser.',fgLocalDone:'The player is gone from this device. The servers that did not say yes may still have the data.',
+e1:'Nice!',e2:'Good game!',e3:'Again!',e4:'Wow!',e5:'Ready!',e6:'Ha ha!',
 quests:'Quests',qDaily:'TODAY',qWeekly:'THIS WEEK',qDone:'Quest complete: {0}  +{1} coins',qNote:'New quests arrive every day. Nothing is lost if you miss one.',
 q_win:'Win {0} dance battles',q_del:'Make {0} deliveries',q_blocks:'Place {0} blocks',q_combo:'Reach a combo of {0}',q_grade:'Earn grade A or better',q_drive:'Drive {0} metres',q_perfect:'Hit {0} perfect arrows',q_event:'Win a district event',
 w_win:'Win {0} dance battles this week',w_del:'Make {0} deliveries this week',w_s:'Earn {0} S grades this week',w_blocks:'Place {0} blocks this week',
@@ -748,7 +755,7 @@ stReady:'Ready',stDance:'Dancing',roomSong:'Song: {0}',host:'host',songDone:'Son
 chalMade:'Challenge code',chalMadeP:'Friends who enter this code try to beat your {0} on {1}.',chalFrom:'Challenge from {0}',chalBeat:'Beat {0} points on {1}.',playNow:'Play now',chalWin:'You beat {0}!',chalLose:'{0} keeps the record.',
 searching:'Searching...',notFound:'Nothing found for that code.',buildCode:'Build code',buildP:'Friends who enter this code can visit your {0}.',buildNone:'Place or break some blocks in your own city first.',
 visitingT:"Visiting {0}'s build. Changes here are not saved.",needShore:'Unlock Sunset Shore first to visit this build.',backHome:'Back in your own city.',
-newsT:"What's new",news1:'Six new places in Downtown, each a small game',news2:'Bury treasure with four secret words. Do not lose them!',news3:'Copycat Cody is about. Can you spot his tricks?',news4:'Miner\'s hut, two-key vault, Lightning kiosk, notice board',news5:'Every 20 blocks on your node: a halving festival!',
+newsT:"What's new",news1:'A shared code now has 8 numbers',news2:'Every player has a stamp. Compare it with your friend!',news3:'Online play asks a grown-up again, one time',news4:'Deleting a player can ask the servers to delete too',news5:'A server that sends bad messages is not used any more',
 del:'Delete',delQ:'Delete {0}?',delWarn:'All progress will be lost.',delYes:'Yes, delete',cancel:'Cancel',hintDel:'X key or Circle: delete the selected player',
 btnMenu:'MENU',paused:'Paused',resume:'Resume',langRow:'Language: English',noPause:'',
 dDown:'Downtown',dShore:'Sunset Shore',prFerry:'Take the ferry to {0}',ferryLocked:'Captain Coral: "The ferry sails once you wear the Groove Crown."',
@@ -831,7 +838,13 @@ th0:'Loss',th1:'Sild',th2:'Labürint',th3:'Torn',th4:'Aed',th5:'Rakett',th6:'Sta
 pets:'Kaaslased',petNew:'Uus kaaslane: {0}!',petActive:'Sinuga kaasas',petChoose:'Võta kaasa',petNote:'Kaaslased teenitakse mängides. Neid ei saa osta.',
 pe1:'Teeni mis tahes loos S-hinne',pe2:'Tee 10 kohalevedu',pe3:'Pane 100 klotsi',pe4:"Võida Groove'i kroon",pe5:'Võida merikarbikroon',pe6:'Täida nädalaülesanne',
 mod0:'Tavaline',mod1:'Kiired nooled',mod2:'Peegel',mod3:'Hajuvad nooled',modBtn:'Vimka: {0}',teamOn:'Meeskonnaeesmärk: SEES',teamOff:'Meeskonnaeesmärk: VÄLJAS',emoteBtn:'Saada emotsioon',rematch:'Uus mäng',
-teamBar:'Meeskond {0} / {1}',teamWin:'Meeskonnaeesmärk täidetud! +10 münti',teamMiss:'Meeskonnaeesmärk jäi seekord täitmata. Uus katse?',teamWin0:'Meeskonnaeesmärk täidetud!',roomTwoHosts:'Kaks mängijat väidavad end olevat juht. Lahku ja loo uus tuba.',visitOnly:'Siin saad ainult vaadata. Ehitamiseks mine tagasi oma linna.',pickT:'Milline?',pickWarn:'Seda koodi kasutab mitu mängijat. Vali see, keda tunned. Kui sa pole kindel, mine tagasi.',relayAskT:'Teised serverid',relayAsk:'See link palub mängul kasutada {0} muud releeserverit.',relayAsk2:'Nõustu ainult siis, kui selle seadistas täiskasvanu, keda usaldad.',relayYes:'Kasuta neid',e1:'Tubli!',e2:'Hea mäng!',e3:'Uuesti!',e4:'Vau!',e5:'Valmis!',e6:'Ha-ha!',
+teamBar:'Meeskond {0} / {1}',teamWin:'Meeskonnaeesmärk täidetud! +10 münti',teamMiss:'Meeskonnaeesmärk jäi seekord täitmata. Uus katse?',teamWin0:'Meeskonnaeesmärk täidetud!',roomTwoHosts:'Kaks mängijat väidavad end olevat juht. Lahku ja loo uus tuba.',visitOnly:'Siin saad ainult vaadata. Ehitamiseks mine tagasi oma linna.',pickT:'Milline?',pickWarn:'Seda koodi kasutab mitu mängijat. Vali see, keda tunned. Kui sa pole kindel, mine tagasi.',relayAskT:'Teised serverid',relayAsk:'See link palub mängul kasutada {0} muud releeserverit.',relayAsk2:'Nõustu ainult siis, kui selle seadistas täiskasvanu, keda usaldad.',
+pickWarn2:'Seda koodi kasutab mitu mängijat. Vaata templeid. Vali see, millel on sinu sõbra tempel. Kui sa pole kindel, mine tagasi.',codeHint5:'Vanal koodil on 5 numbrit? Jäta viimased 3 kasti tühjaks.',codePart:'Sisesta kõik 8 numbrit või ainult esimesed 5.',shortT:'Lühike kood',shortWarn:'See on lühike kood. Mäng ei saa kontrollida, kes selle tegi.',shortWarn2:'Jätka ainult siis, kui selle koodi andis sulle tuttav sõber.',visitGo:'Külasta',seenBefore:'Sama mis eelmisel korral',changedT:'Teine mängija',changedP:'Eelmisel korral oli see kood teiselt mängijalt. See võib olla võõras.',changedP2:'Palu sõbralt uus kood.',goOn:'Jätka ikkagi',tooManyT:'Liiga palju vastuseid',tooMany:'Seda koodi kasutab liiga palju mängijaid. Palu sõbralt uus kood.',yourStamp:'Sinu tempel',stampTell:'Sõber näeb seda templit sinu nime kõrval.',stampOf:'Tempel',
+relayOnce:'See kehtib ainult selle külastuse ajal. Järgmisel korral küsib mäng uuesti.',relayUsual:'Kasuta tavalisi servereid',onDropped:'Relee saatis vigaseid sõnumeid. Me ei kasuta seda enam.',
+visitAskT:'Kas külastada mängijat {0}?',stampAsk:'Küsi sõbralt: kas see on tema tempel?',partT:'Mõni server ei vastanud',partWarn:'Seepärast ei saa mäng kontrollida, kes selle tegi.',pickNoStamp:'Sõbral pole templit? Mine tagasi ja palu uus kood kõige uuemast mängust.',codeOld:'Vanem mäng ja VR-mäng vajavad ainult esimest 5 numbrit.',
+relayNotice:'Võrgumäng saadab sinu tantsija nime, välimuse, kaaslase, tulemused, hääle, jagatud ehitised, reaktsioonid ja tantsutoa tegevuse nendesse serveritesse. Serverite haldajad saavad kõike seda lugeda ja edasi anda. Vestlust ega kontot ei ole. Küsi enne täiskasvanult luba.',relayKeep:'Mäng jätab need aadressid selles seadmes meelde. Neid on vaja, kui palud hiljem mängija kustutada.',relaySavedOn:'Selle mängija võrgumäng tavaliste serveritega on endiselt sisse lülitatud.',relayOff:'Lülita võrgumäng välja',fgMore:'Mõnda varem kasutatud serverit selles loendis ei ole.',
+fgT:'Kas paluda ka serveritel kustutada?',fgP:'{0} mängis võrgus. Tulemused, hääled ja ehitised saadeti serveritesse, mida haldavad teised inimesed. Mäng saab paluda neil need kustutada. Selleks võtab mäng nendega ühe korra ühendust. Server võib vastata jah ja andmed siiski alles jätta. Küsi täiskasvanult.',fgList:'Serverid: {0}',fgAsk:'Palu serveritel kustutada, siis kustuta',fgLocal:'Kustuta ainult sellest seadmest',fgKeep:'Jäta mängija alles',fgWaitT:'Küsin serveritelt...',fgWait:'See võtab mõne sekundi. Palun oota.',fgOk:'{0}: võttis palve vastu',fgNo:'{0}: keeldus',fgSilent:'{0}: ei vastanud',fgNone:'{0}: ühendus ebaõnnestus',fgDoneT:'Mängija on kustutatud',fgDoneP:'Mängija on sellest seadmest kustutatud. Kõik serverid võtsid palve vastu. Server võib andmed siiski alles jätta. Mäng ei saa seda kontrollida.',fgPartT:'Mõni server ei öelnud jah',fgPartP:'Mängija on veel selles seadmes alles. Kui kustutad kohe, ei saa mäng neilt serveritelt enam kunagi küsida.',fgRetry:'Proovi uuesti',fgAnyway:'Kustuta ikkagi',fgNoWs:'Sellest brauserist ei saa mäng serveritelt küsida.',fgLocalDone:'Mängija on sellest seadmest kustutatud. Serverites, mis ei öelnud jah, võivad andmed alles olla.',
+e1:'Tubli!',e2:'Hea mäng!',e3:'Uuesti!',e4:'Vau!',e5:'Valmis!',e6:'Ha-ha!',
 quests:'Ülesanded',qDaily:'TÄNA',qWeekly:'SEL NÄDALAL',qDone:'Ülesanne täidetud: {0}  +{1} münti',qNote:'Uued ülesanded tulevad iga päev. Kui mõni jääb tegemata, ei kaota sa midagi.',
 q_win:'Võida {0} tantsulahingut',q_del:'Tee {0} kohalevedu',q_blocks:'Pane {0} klotsi',q_combo:'Saavuta kombo {0}',q_grade:'Teeni hinne A või parem',q_drive:'Sõida {0} meetrit',q_perfect:'Taba {0} täiuslikku noolt',q_event:'Võida linnaosa üritus',
 w_win:'Võida sel nädalal {0} tantsulahingut',w_del:'Tee sel nädalal {0} kohalevedu',w_s:'Teeni sel nädalal {0} S-hinnet',w_blocks:'Pane sel nädalal {0} klotsi',
@@ -848,7 +861,7 @@ stReady:'Valmis',stDance:'Tantsib',roomSong:'Lugu: {0}',host:'looja',songDone:'L
 chalMade:'Väljakutse kood',chalMadeP:'Sõbrad, kes selle koodi sisestavad, proovivad ületada sinu tulemust {0} loos {1}.',chalFrom:'Väljakutse mängijalt {0}',chalBeat:'Ületa {0} punkti loos {1}.',playNow:'Mängi kohe',chalWin:'Sa võitsid mängijat {0}!',chalLose:'{0} hoiab rekordit.',
 searching:'Otsin...',notFound:'Selle koodiga ei leitud midagi.',buildCode:'Ehitise kood',buildP:'Sõbrad, kes selle koodi sisestavad, saavad külastada sinu linnaosa: {0}.',buildNone:'Pane või lõhu kõigepealt oma linnas mõni klots.',
 visitingT:'Külastad mängija {0} ehitist. Muudatusi siin ei salvestata.',needShore:'Selle ehitise külastamiseks ava kõigepealt Loojangurand.',backHome:'Oled tagasi oma linnas.',
-newsT:'Mis on uut',news1:'Kuus uut kohta kesklinnas, igaüks väike mäng',news2:'Mata aare nelja salasõnaga. Ära neid kaota!',news3:'Copycat Cody luusib ringi. Kas näed tema trikid läbi?',news4:'Kaevandaja onn, kahe võtme varakamber, kiosk, teadetetahvel',news5:'Iga 20 ploki järel sinu sõlmes: poolitumispidu!',
+newsT:'Mis on uut',news1:'Jagatud koodil on nüüd 8 numbrit',news2:'Igal mängijal on oma tempel. Võrdle seda sõbraga!',news3:'Võrgumäng küsib täiskasvanult luba veel ühe korra',news4:'Mängijat kustutades saab paluda ka serveritel kustutada',news5:'Vigaseid sõnumeid saatvat serverit mäng enam ei kasuta',
 del:'Kustuta',delQ:'Kustutada {0}?',delWarn:'Kogu edu läheb kaotsi.',delYes:'Jah, kustuta',cancel:'Tühista',hintDel:'X-klahv või Ring: kustuta valitud mängija',
 btnMenu:'MENÜÜ',paused:'Paus',resume:'Jätka',langRow:'Keel: eesti',
 dDown:'Kesklinn',dShore:'Loojangurand',prFerry:'Sõida praamiga: {0}',ferryLocked:'Captain Coral: "Praam väljub siis, kui kannad Groove\'i krooni."',
@@ -1015,6 +1028,16 @@ function migrateSlot(s){
   if(s.vote!==undefined&&inti(s.vote,0,3,-1)<0)s.vote=0;
   if(s.sk!==undefined&&!(typeof s.sk==='string'&&/^[0-9a-f]{64}$/.test(s.sk)))delete s.sk;
   if(s.pubd!==undefined&&!isList(s.pubd))delete s.pubd;
+  if(s.rl!==undefined&&!isList(s.rl))delete s.rl;
+  if(s.rlx!==undefined&&s.rlx!==1)delete s.rlx;
+  if(s.oc!==undefined&&s.oc!==1)delete s.oc;
+  if(s.kc!==undefined){
+    if(!isList(s.kc))delete s.kc;
+    else{
+      for(i=s.kc.length-1;i>=0;i--)if(!(isList(s.kc[i])&&s.kc[i].length===2&&typeof s.kc[i][0]==='string'&&/^[bc][0-9]{5}$/.test(s.kc[i][0])&&typeof s.kc[i][1]==='string'&&/^[0-9a-f]{64}$/.test(s.kc[i][1])))s.kc.splice(i,1);
+      if(s.kc.length>30)s.kc=s.kc.slice(s.kc.length-30);
+    }
+  }
   return s;
 }
 function migrate(){
@@ -1077,13 +1100,15 @@ function enterGame(i){
   resetPlayer();
   try{
     dirty=[false,false,false];dirty[i]=true;
-    save=store.slots[i];repairPrizes(save);store.cur=i;P.look=lookOf(save);worlds=[];visiting=null;tour=false;if(save.online&&relayOk)netStart();loadDistrict(DIST[save.d]?save.d:0);P.x=D.spawn[0]*T+16;P.y=D.spawn[1]*T+16;P.car=null;P.target=null;
+    save=store.slots[i];repairPrizes(save);store.cur=i;P.look=lookOf(save);worlds=[];visiting=null;tour=false;if(onOn())netStart();loadDistrict(DIST[save.d]?save.d:0);P.x=D.spawn[0]*T+16;P.y=D.spawn[1]*T+16;P.car=null;P.target=null;
     qRoll();petCheck();seaInit();setGain(gainBase);petPos.x=P.x;petPos.y=P.y;
     if(!save.seenHelp){save.seenHelp=1;welcome();}else{state='play';toast(tr('welcomeBack',NAMES[save.ni]||save.name),3);}
     persist();
   }catch(e){loopErr(e);save=null;state='profiles';menuT=Date.now();saveNote='profileBroken';}
 }
-function delProfile(i){forget(store.slots[i]);dirty[i]=true;store.slots[i]=null;if(store.cur===i)store.cur=0;save=null;persist();dirty[i]=false;sfx('miss');}
+function eraseProfile(i){dirty[i]=true;store.slots[i]=null;if(store.cur===i)store.cur=0;save=null;persist();dirty[i]=false;sfx('miss');}
+/* A player who ever published gets a page first: the servers are asked only after someone agrees. */
+function delProfile(i){if(forgetNeeded(store.slots[i]))forgetAsk(i);else eraseProfile(i);}
 function askDel(i){if(store.slots[i]){psel=i;pdel=i;pdsel=0;}}
 function resume(){state='play';setGain(0.3);}
 function pauseAct(i){
@@ -1115,7 +1140,7 @@ function cChange(row,d){
 }
 function cDone(){persist();P.look=lookOf(save);menuT=Date.now();if(cfrom==='shop')state='shop';else enterGame(psel);}
 /* ---------- online (Nostr) ---------- */
-var VERSION='4.0.0';
+var VERSION='4.0.1';
 /* ?ns= and plain ws:// relays are for testing and only work from a local copy of the game. */
 var LOCAL=(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
 var NS=(function(){var m=/[?&]ns=([a-z0-9]{3,12})(&|$)/.exec(location.search);return(m&&LOCAL)?m[1]:'btg1';})();
@@ -1126,19 +1151,57 @@ var RELAYS=(function(){
   try{a=decodeURIComponent(m[1]).split(',');}catch(e){return RELAY_DEF;}
   for(i=0;i<a.length&&out.length<4;i++){
     u=a[i];
-    if(/^wss:\/\/[a-z0-9.-]{1,80}(:[0-9]{1,5})?(\/[A-Za-z0-9._~\/-]{0,60})?$/.test(u)||(LOCAL&&/^ws:\/\/(localhost|127\.0\.0\.1)(:[0-9]{1,5})?$/.test(u)))out.push(u);
+    if(okRelay(u)&&okLinkHost(u))out.push(u);
   }
   if(!out.length)return RELAY_DEF;
   relayCustom=true;relayOk=LOCAL; /* on the live site the player has to agree first */
   return out;
 })();
+/* A link prints its host names on the grown-up page. Short names with short parts leave little room for a sentence
+   of the link's own: at most 40 characters, at most 20 between two dots. A longer address is left out. */
+function okLinkHost(u){var m=/^wss?:\/\/([^:\/]+)/.exec(u),a,i;if(!m||m[1].length>40)return false;a=m[1].split('.');for(i=0;i<a.length;i++)if(!a[i].length||a[i].length>20)return false;return true;}
+function okRelay(u){return typeof u==='string'&&(/^wss:\/\/[a-z0-9.-]{1,80}(:[0-9]{1,5})?(\/[A-Za-z0-9._~\/-]{0,60})?$/.test(u)||(LOCAL&&/^ws:\/\/(localhost|127\.0\.0\.1)(:[0-9]{1,5})?$/.test(u)));}
 var net=null,netN=0,CHARTS=[],osel=0,lbI=0,lbRows=[],lbSel=0,lbBusy=false,code=[0,0,0,0,0],codeI=0,codeFor='',room=null,rsel=0,info=null,visiting=null,qTimer=0;
 (function(){var i;function col(type,name,pos,look,o){var n={type:type,name:name,look:look},q;for(q in o)n[q]=o[q];if(type==='rival'||type==='boss')CHARTS.push(n);}
   for(i=0;i<DIST.length;i++)DIST[i].npcs(col);})();
 function netAvail(){return !!(window.BTGNet&&window.WebSocket);}
-function netStart(){if(net||!netAvail()||!relayOk)return;net=new BTGNet.Client(RELAYS);net.onstatus=function(n){netN=n;};net.connect();}
+/* A relay link on the live site is only for this visit. It needs its own yes every time and never switches the saved
+   setting on. The one thing it leaves in the save is the list of addresses the player published to (rl), so that a
+   later deletion request can reach them; the page says so.
+   The saved switch counts only with the mark (oc) that the yes was given on the grown-up page of 4.0.1 or later.
+   A save switched on by an older build is asked once more before it connects. */
+function relayAsk(){return relayCustom&&!LOCAL;}
+function savedOn(){return !!(save&&save.online===true&&save.oc===1);}
+function onOn(){return relayAsk()?relayOk:savedOn();}
+function netStart(){
+  if(net||!netAvail()||!relayOk)return;
+  net=new BTGNet.Client(RELAYS);net.onstatus=function(n){netN=n;};
+  net.ondrop=function(){if(state!=='battle')toast(tr('onDropped'),4);};
+  net.connect();
+}
+/* Signature checks wait in a queue inside the client. One may run per frame, never during a song. */
+function netPump(){if(!net||!net.pump||state==='battle')return;net.pump((state==='info'&&info&&info.wait)?2:5);}
+function netCheck(ev,s,id,cb){if(net&&net.check&&s)return net.check(ev,s,id,cb);cb(BTGNet.verifyEvent(ev));return true;}
 function netStop(){if(net){net.close();net=null;netN=0;}room=null;}
-function ident(){var ok=false;try{ok=typeof save.sk==='string'&&/^[0-9a-f]{64}$/.test(save.sk)&&!!BTGNet.pubKey(save.sk);}catch(e){ok=false;}if(!ok){save.sk=BTGNet.randomKeyHex();persist();}return save.sk;}
+function ident(){
+  var ok=false,i,n=0,links=0;
+  try{ok=typeof save.sk==='string'&&/^[0-9a-f]{64}$/.test(save.sk)&&!!BTGNet.pubKey(save.sk);}catch(e){ok=false;}
+  if(!ok){save.sk=BTGNet.randomKeyHex();persist();}
+  /* The key is asked for whenever something is about to be published. Remember which relays this player used, for the deletion request.
+     A save that had its key before the list existed published on the usual relays, so the list starts with them.
+     The usual relays always fit. Other relays (from links) are kept up to eight; if one more cannot be kept, the save says so (rlx). */
+  if(net){
+    if(!isList(save.rl)){save.rl=[];if(ok)for(i=0;i<RELAY_DEF.length;i++)save.rl.push(RELAY_DEF[i]);n++;}
+    for(i=0;i<save.rl.length;i++)if(RELAY_DEF.indexOf(save.rl[i])<0)links++;
+    for(i=0;i<RELAYS.length;i++)if(save.rl.indexOf(RELAYS[i])<0){
+      if(RELAY_DEF.indexOf(RELAYS[i])>=0){save.rl.push(RELAYS[i]);n++;}
+      else if(links<8){save.rl.push(RELAYS[i]);links++;n++;}
+      else if(save.rlx!==1){save.rlx=1;n++;}
+    }
+    if(n)persist();
+  }
+  return save.sk;
+}
 function pub(tagD,tagT,obj){pubTags(tagD,[tagT],obj);}
 function pubTags(tagD,tagTs,obj){
   /* only checked values ever leave the device */
@@ -1171,35 +1234,92 @@ function genNotes(n){
 }
 function maxScore(n){var i,c,m=0;if(!n.maxS){c=genNotes(n).length;for(i=1;i<=c;i++)m+=100+Math.min(i,20)*2;n.maxS=m;}return n.maxS;}
 function genCode(){var s='',i;for(i=0;i<5;i++)s+=Math.floor(Math.random()*10);return s;}
-function codeStr(){return code.join('');}
+function codeStr(){return code.slice(0,5).join('');}
+/* The check digits and the stamp come from net.js. If an older cached net.js is paired with this page, the same sums are done here. */
+function codeChk(kind,c5,pk){
+  var h,s;
+  if(BTGNet.codeCheck)return BTGNet.codeCheck(kind,c5,pk);
+  h=BTGNet.sha256(BTGNet.utf8('btg1-chk:'+kind+':'+c5+':'+pk));s=''+(((h[0]*65536)+(h[1]*256)+h[2])%1000);
+  while(s.length<3)s='0'+s;
+  return s;
+}
+var stampMemo={},stampMemoN=0;
+function keyStampOf(pk){
+  var h,i,out=[];
+  if(BTGNet.keyStamp)return BTGNet.keyStamp(pk);
+  if(has(stampMemo,pk))return stampMemo[pk];
+  h=BTGNet.sha256(BTGNet.utf8('btg1-stamp2:'+pk));for(i=0;i<2048;i++)h=BTGNet.sha256(h);
+  for(i=0;i<6;i++)out.push(h[i]&63);
+  if(stampMemoN>=200){stampMemo={};stampMemoN=0;}
+  stampMemo[pk]=out;stampMemoN++;
+  return out;
+}
+/* The code a player reads out: five digits (info.code) plus three check digits that depend on the player's own key (info.chk). */
+function myCheck(kind,c5){return codeChk(kind,c5,BTGNet.pubKey(ident()));}
+function myStamp(){return keyStampOf(BTGNet.pubKey(ident()));}
+/* Which key was behind a code last time. Kept on this device only, never sent. */
+function knownKey(kind,c5){var i,a=save&&save.kc;if(!isList(a))return '';for(i=a.length-1;i>=0;i--)if(isList(a[i])&&a[i][0]===kind+c5)return a[i][1];return '';}
+function rememberKey(kind,c5,pk){
+  var i,a;
+  if(!isList(save.kc))save.kc=[];a=save.kc;
+  for(i=a.length-1;i>=0;i--)if(!isList(a[i])||a[i][0]===kind+c5)a.splice(i,1);
+  a.push([kind+c5,pk]);while(a.length>30)a.shift();
+  persist();
+}
 function showInfo(o){info=o;state='info';menuT=Date.now();}
-function openOnline(){osel=0;state='online';menuT=Date.now();setGain(0.3);if(save.online)netStart();}
-var lbMap={},lbN=0,lbDirty=false,lbAt=0;
+function openOnline(){osel=0;state='online';menuT=Date.now();setGain(0.3);if(onOn())netStart();}
+var lbMap={},lbPer={},lbDirty=false,lbAt=0;
+/* One entry per player: the last score whose signature was checked (ok), and the newest unchecked score from each relay (c).
+   An unchecked score never replaces a checked one, and what one relay sends never pushes out what another relay sent. */
 function lbLoad(){
   var idx=lbI,ch=CHARTS[idx];
-  lbRows=[];lbBusy=true;lbMap={};lbN=0;lbDirty=false;if(!net)return;
+  lbRows=[];lbBusy=true;lbMap={};lbPer={};lbDirty=false;if(!net)return;
   net.unsub('lb');
-  net.sub('lb',{kinds:[30078],'#t':[NS+'-s-'+ch.id],limit:200},function(ev){
-    var o=parseMsg(ev);
-    if(idx!==lbI||!o||!ival(o.s,1,maxScore(ch)))return;
-    if(has(lbMap,o.pk)){if(lbMap[o.pk].at>=o.at)return;}else{if(lbN>=400)return;lbN++;}
-    o.ev=ev;lbMap[o.pk]=o;lbDirty=true;
+  net.sub('lb',{kinds:[30078],'#t':[NS+'-s-'+ch.id],limit:200},function(ev,s){
+    var o=parseMsg(ev),e,i=(s&&s.i)|0,old;
+    if(idx!==lbI||!o||!ival(o.s,1,maxScore(ch))||o.at>now0()/1000+60)return; /* a score dated ahead of now is not taken */
+    if(has(lbMap,o.pk))e=lbMap[o.pk];else e=null;
+    if(e&&e.ok&&e.ok.at>=o.at)return;
+    old=e?e.c[i]:null;
+    if(old){if(old.at>=o.at)return;}
+    else{if((lbPer[i]||0)>=400)return;lbPer[i]=(lbPer[i]||0)+1;}
+    if(!e)e=lbMap[o.pk]={ok:null,c:{},top:0,open:0};
+    o.ev=ev;o.src=s||null;o.q=0;e.c[i]=o;lbDirty=true;
   },function(){if(idx===lbI)lbBusy=false;});
   setTimeout(function(){if(idx===lbI)lbBusy=false;},5000);
 }
-/* Rebuilt a few times a second at most; a row is shown only after its signature has been checked. */
-function lbRebuild(){
-  var a=[],k,out=[],i,checks=0;
-  if(!lbDirty||now0()-lbAt<400)return;lbAt=now0();lbDirty=false;
-  for(k in lbMap)if(has(lbMap,k)&&!lbMap[k].bad)a.push(lbMap[k]);
-  a.sort(function(x,y){return y.s-x.s;});
-  for(i=0;i<a.length&&out.length<8;i++){
-    if(a[i].okd){out.push(a[i]);continue;}
-    if(checks>=4){lbDirty=true;break;}
-    checks++;if(BTGNet.verifyEvent(a[i].ev)){a[i].okd=1;out.push(a[i]);}else a[i].bad=1;
-    a[i].ev=null;
+/* Every signature check goes through the queue of the client: one at a time, never during a song,
+   and a relay that sends three bad signatures is dropped. A row is shown only after its check. */
+function lbCheck(e,j,o,per){
+  o.q=1;
+  function gone(){if(e.c[j]===o){delete e.c[j];if(per[j]>0)per[j]--;}o.ev=null;o.src=null;}
+  if(!netCheck(o.ev,o.src,'lb',function(ok){
+    gone();
+    if(ok&&(!e.ok||o.at>e.ok.at)){o.okd=1;e.ok=o;}
+    lbDirty=true;
+  })){
+    /* no free place right now: ask again later, unless that relay is no longer in use */
+    o.q=0;if(o.src&&o.src.gone)gone();
   }
-  lbRows=out;
+}
+/* Rebuilt a few times a second at most. At most four checks are asked for in one pass. */
+function lbRebuild(){
+  var a=[],k,j,e,m,out=[],i,firm=0,started=0;
+  if(!lbDirty||now0()-lbAt<400)return;lbAt=now0();lbDirty=false;
+  for(k in lbMap)if(has(lbMap,k)){
+    e=lbMap[k];m=e.ok?e.ok.s:0;e.open=0;
+    for(j in e.c)if(has(e.c,j)){e.open=1;if(e.c[j].s>m)m=e.c[j].s;}
+    e.top=m;if(e.ok||e.open)a.push(e);
+  }
+  a.sort(function(x,y){return y.top-x.top;});
+  for(i=0;i<a.length&&firm<8;i++){
+    e=a[i];if(e.ok)out.push(e.ok);
+    if(!e.open){firm++;continue;}
+    lbDirty=true;
+    for(j in e.c)if(has(e.c,j)&&!e.c[j].q&&started<4){started++;lbCheck(e,j,e.c[j],lbPer);}
+  }
+  out.sort(function(x,y){return y.s-x.s;});
+  lbRows=out.slice(0,8);
 }
 function lbOpen(){lbSel=0;state='lb';menuT=Date.now();if(!lbOff)lbLoad();}
 function lbShift(d){lbI=(lbI+d+CHARTS.length)%CHARTS.length;if(!lbOff)lbLoad();}
@@ -1212,40 +1332,113 @@ function lbAct(i){
     c=Math.floor(Math.min(maxScore(ch),(save.best&&typeof save.best[ch.id]==='number'&&isFinite(save.best[ch.id]))?save.best[ch.id]:0));
     if(c<1){toast(tr('lbNoBest'),3);return;}
     i=c;c=genCode();pub(NS+':c:'+c,NS+'-c-'+c,{s:i,c:lbI});
-    showInfo({title:tr('chalMade'),code:c,lines:[tr('chalMadeP',i,ch.name)],back:'lb'});
+    showInfo({title:tr('chalMade'),code:c,chk:myCheck('c',c),stamp:myStamp(),stampK:'yourStamp',lines:[tr('chalMadeP',i,ch.name),tr('stampTell'),tr('codeOld')],back:'lb'});
   }else{if(net)net.unsub('lb');state='online';}
 }
-function query(tagT,check,found){
-  var cand={},n=0,done=false;
+/* Look up a build or challenge code. The check digits of a full code (eight digits) sort out other keys,
+   but neither a full nor a short code is trusted silently: a key seen for the first time is shown with its stamp.
+   No limit ever hides a player without saying so. */
+function query(kind,c5,chk,check,found){
+  var cand={},tried={},nTried=0,waiting=[],lost=[],ck={},done=false,over=false,part=false,raw=0,LIM=40,tagT=NS+'-'+kind+'-'+c5,tagD=NS+':'+kind+':'+c5,known=knownKey(kind,c5);
   showInfo({title:tr('searching'),wait:true,back:'online'});
+  /* sure: every relay answered, so this key may be remembered for the code. A visit made while an answer
+     was missing is never remembered: the friend may be on the relay that stayed silent. */
+  function go(o,sure){if(sure)rememberKey(kind,c5,o.pk);found(o);}
+  function pick(o){go(o,!part);}
+  function tooMany(){showInfo({title:tr('tooManyT'),lines:[tr('tooMany')],back:'online'});}
+  function list(a,first){
+    var i,j,t,out=[];
+    /* Two rows with the same stamp could not be told apart. That choice is never offered. */
+    for(i=0;i<a.length;i++)for(j=i+1;j<a.length;j++)if(keyStampOf(a[i].pk).join()===keyStampOf(a[j].pk).join()){tooMany();return;}
+    for(i=0;i<a.length;i++)if(a[i]!==first)out.push(a[i]);
+    for(i=out.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=out[i];out[i]=out[j];out[j]=t;} /* the place in the list means nothing */
+    if(first)out.unshift(first);
+    pickList=out.slice(0,4);pickKnown=first?first.pk:'';pickSel=first?0:pickList.length;pickFn=pick;info=null;state='pick';menuT=Date.now();
+  }
+  /* One answer, from a key this device has not seen for the code. The check digits of a full code are only three
+     digits: a stranger can make a matching key in a few hundred tries. So a full code is never proof by itself.
+     The name, the look and the stamp are always shown before anything is entered. With a full code and an answer from
+     every relay the button to go on is chosen; with a short code or a missing answer, Back is. */
+  function plain(a){
+    var o=a[0],st;
+    if(a.length>1){list(a,null);return;}
+    st=keyStampOf(o.pk);
+    if(chk&&!part){
+      /* the challenge page that follows shows the name and the stamp before any song starts. Seeing is not agreeing:
+         the key is remembered only when the player presses the button on that page */
+      if(kind==='c'){found(o,function(){rememberKey(kind,c5,o.pk);});return;}
+      showInfo({title:tr('visitAskT',NAMES[o.n]),look:lookArr(o.l),stamp:st,lines:[tr('stampAsk')],btn:tr('visitGo'),act:function(){go(o,true);},back:'online'});
+      return;
+    }
+    showInfo({title:tr(part?'partT':'shortT'),look:lookArr(o.l),stamp:st,lines:[tr(part?'partWarn':'shortWarn'),tr('shortWarn2')],careful:true,sel:0,btn:tr(kind==='b'?'visitGo':'goContinue'),act:function(){go(o,!part);},back:'online'});
+  }
   function finish(){
-    var a=[],k;
-    if(done)return;done=true;if(net)net.unsub('q');if(state!=='info'||!info||!info.wait)return;
-    for(k in cand)if(has(cand,k))a.push(cand[k]);
-    a.sort(function(x,y){return x.at-y.at;});
-    if(!a.length)showInfo({title:tr('notFound'),back:'online'});
-    else if(a.length===1)found(a[0]);
-    else{pickList=a.slice(0,4);pickSel=0;pickFn=found;info=null;state='pick';menuT=Date.now();}
+    var a=[],k,mine=null;
+    if(done)return;done=true;
+    if(net){
+      part=!net.silent||net.silent('q')>0; /* a relay of the list never sent its end mark: its answer is missing */
+      if((net.cut&&net.cut('q'))||(net.pending&&net.pending('q')>0))over=true; /* an answer cut short, or checks that ran out of time */
+      net.unsub('q');
+    }
+    for(k=0;k<waiting.length;k++)if(!waiting[k][1].gone)over=true; /* someone was never looked at */
+    for(k=0;k<lost.length;k++)if(!lost[k].gone)over=true;
+    if(state!=='info'||!info||!info.wait)return;
+    for(k in cand)if(has(cand,k)){a.push(cand[k]);if(k===known)mine=cand[k];}
+    if(mine){if(a.length===1)go(mine,true);else list(a,mine);return;}
+    if(!a.length){if(over)tooMany();else showInfo({title:tr('notFound'),back:'online'});return;}
+    if(over||a.length>4){tooMany();return;} /* strangers are never listed when some answers may be missing */
+    if(known){showInfo({title:tr('changedT'),lines:[tr('changedP'),tr('changedP2')],careful:true,sel:0,btn:tr('goOn'),act:function(){plain(a);},back:'online'});return;}
+    plain(a);
   }
-  net.sub('q',{kinds:[30078],'#t':[tagT],limit:12},function(ev){
-    var o;
-    if(n>=6&&!has(cand,ev.pubkey))return;
-    o=parseMsg(ev);if(!o||!check(o)||!BTGNet.verifyEvent(ev))return;
-    if(!has(cand,o.pk)){n++;cand[o.pk]=o;}else if(o.at>cand[o.pk].at)cand[o.pk]=o;
-  },function(){setTimeout(finish,600);});
-  clearTimeout(qTimer);qTimer=setTimeout(finish,6000);
+  /* The search ends when every connected relay has sent its end mark and no check is waiting, or after eight seconds. */
+  function waitDone(){if(done)return;if(net&&((net.pending&&net.pending('q')>0)||(net.silent&&net.silent('q',true)>0))){setTimeout(waitDone,200);return;}finish();}
+  function dTag(ev){var i;for(i=0;i<ev.tags.length;i++)if(ev.tags[i][0]==='d')return ev.tags[i][1];return '';}
+  /* At most six keys are checked at a time; the key seen last time always gets its check. A few more wait for a free place.
+     A place taken by a forged message is given back, and what a dropped relay sent does not count. */
+  function start(ev,s,o){
+    var pk=o.pk;
+    tried[pk]=1;nTried++;
+    function free(){
+      var x;
+      if(has(tried,pk)&&!has(cand,pk)){delete tried[pk];nTried--;}
+      while(waiting.length&&nTried<6){x=waiting.shift();if(!x[1].gone&&!has(tried,x[2].pk))start(x[0],x[1],x[2]);}
+    }
+    if(!netCheck(ev,s,'q',function(ok){
+      if(done)return;
+      if(!ok){free();return;}
+      if(!has(tried,pk)){tried[pk]=1;nTried++;}
+      if(!has(cand,pk)||o.at>cand[pk].at)cand[pk]=o;
+    })){if(!s.gone)lost.push(s);free();}
+  }
+  net.sub('q',{kinds:[30078],'#t':[tagT],limit:LIM},function(ev,s){
+    var o,pk=ev.pubkey,i,n=0;
+    if(done)return;
+    if(!net.cut&&++raw>=LIM)over=true; /* an older net.js cannot tell whether an answer was cut */
+    if(dTag(ev)!==tagD)return; /* one key cannot fill the answer with other entries that only carry the tag */
+    if(chk){if(!has(ck,pk))ck[pk]=codeChk(kind,c5,pk);if(ck[pk]!==chk)return;}
+    o=parseMsg(ev);if(!o||!check(o))return;
+    s=s||{};
+    if(has(tried,pk)||pk===known||nTried<6){if(has(tried,pk)){nTried--;}start(ev,s,o);return;}
+    for(i=0;i<waiting.length;i++)if(waiting[i][1]===s)n++;
+    if(n<8)waiting.push([ev,s,o]);else lost.push(s);
+  },function(){setTimeout(waitDone,600);},{max:60000});
+  clearTimeout(qTimer);qTimer=setTimeout(finish,8000);
 }
-function codeOpen(what){codeFor=what;code=[0,0,0,0,0];codeI=0;state='code';menuT=Date.now();}
+function codeOpen(what){codeFor=what;code=what==='join'?[0,0,0,0,0]:[0,0,0,0,0,-1,-1,-1];codeI=0;state='code';menuT=Date.now();}
+/* Boxes one to five go 0 to 9. The three check boxes can also be empty (-1), for an old short code. */
+function codeStep(i,d){if(i<5)code[i]=(code[i]+d+10)%10;else code[i]=(code[i]+1+d+11)%11-1;}
+function chalOk(o){return ival(o.c,0,CHARTS.length-1)&&ival(o.s,1,maxScore(CHARTS[o.c]));}
+/* yes: called when the player presses the button, for a key that is new for this code. Back calls nothing. */
+function chalShow(o,yes){
+  showInfo({title:tr('chalFrom',NAMES[o.n]),lines:[tr('chalBeat',o.s,CHARTS[o.c].name)],look:lookArr(o.l),stamp:keyStampOf(o.pk),btn:tr('playNow'),act:function(){if(yes)yes();startBattle(CHARTS[o.c],'chal',{s:o.s,name:NAMES[o.n]});},back:'online'});
+}
 function codeOk(){
-  var c=codeStr();
-  if(codeFor==='join'){roomEnter(c,false);}
-  else if(codeFor==='chal'){
-    query(NS+'-c-'+c,function(o){return ival(o.c,0,CHARTS.length-1)&&ival(o.s,1,maxScore(CHARTS[o.c]));},function(o){
-      showInfo({title:tr('chalFrom',NAMES[o.n]),lines:[tr('chalBeat',o.s,CHARTS[o.c].name)],look:lookArr(o.l),btn:tr('playNow'),act:function(){startBattle(CHARTS[o.c],'chal',{s:o.s,name:NAMES[o.n]});},back:'online'});
-    });
-  }else{
-    query(NS+'-b-'+c,validBuild,function(o){visitBuild(o,c);});
-  }
+  var c=codeStr(),i,e=0,chk='';
+  if(codeFor==='join'){roomEnter(c,false);return;}
+  for(i=5;i<code.length;i++){if(code[i]<0)e++;else chk+=code[i];}
+  if(e>0&&e<3){toast(tr('codePart'),4);return;}
+  if(codeFor==='chal')query('c',c,chk,chalOk,chalShow);
+  else query('b',c,chk,validBuild,function(o){visitBuild(o,c);});
 }
 function leaveVisit(){if(net)net.unsub('rx');tour=false;visiting=null;worlds=[];loadDistrict(DIST[save.d]?save.d:0);P.x=D.spawn[0]*T+16;P.y=D.spawn[1]*T+16;P.car=null;P.target=null;state='play';toast(tr('backHome'),3);}
 function shareBuild(){
@@ -1255,26 +1448,28 @@ function shareBuild(){
   if(!m.length){toast(tr('buildNone'),3);return;}
   c=genCode();x={d:DI,m:m,k:c,w:weekNum(),th:themeNow()};if(save.node&&save.node.d===DI&&!save.node.carry)x.nd=[Math.max(1,Math.min(MH-2,Math.floor(save.node.y/T)))*MW+Math.max(1,Math.min(MW-2,Math.floor(save.node.x/T))),Math.min(1000000,num(save.node.h,0))];
   pub(NS+':b:'+c,NS+'-b-'+c,x);
-  showInfo({title:tr('buildCode'),code:c,lines:[tr('buildP',tr(D.nameK))],back:'online'});
+  showInfo({title:tr('buildCode'),code:c,chk:myCheck('b',c),stamp:myStamp(),stampK:'yourStamp',lines:[tr('buildP',tr(D.nameK)),tr('stampTell'),tr('codeOld')],back:'online'});
 }
+/* The one place that switches the saved setting off. */
+function onlineOff(){save.online=false;persist();netStop();}
 function onlineAct(i){
   if(i===0){
     if(!netAvail()){toast(tr('onNoWs'),3);return;}
-    if(relayCustom&&!relayOk){
-      showInfo({title:tr('relayAskT'),lines:[tr('relayAsk',RELAYS.length),tr('relayAsk2')],btn:tr('relayYes'),act:function(){relayOk=true;save.online=true;persist();netStart();info=null;state='online';menuT=Date.now();},back:'online'});
-      return;
+    if(relayAsk()){
+      if(relayOk){relayOk=false;netStop();return;} /* off for this visit, nothing saved */
+      relayPage();return;
     }
-    if(save.online){save.online=false;persist();netStop();return;}
+    if(onOn()){onlineOff();return;}
     var cancelOnline=function(){closePage();openOnline();};
     panelPage(say2('Go online?','Kas lubada võrgumäng?'),tr('onNotice'),cancelOnline);
     btn(say2('Stay offline','Jään võrguühenduseta'),cancelOnline,'primary');
     btn(say2('A grown-up said yes','Täiskasvanu lubas'),function(){
-      save.online=true;persist();closePage();openOnline();
+      save.online=true;save.oc=1;persist();closePage();openOnline();
     });return;
   }
   if(i===8){state='pause';menuT=Date.now();setGain(0.12);return;}
   if(i===6&&visiting){leaveVisit();return;}
-  if(!save.online||!net){toast(tr('onFirst'),3);return;}
+  if(!onOn()||!net){toast(tr('onFirst'),3);return;}
   if(i===1){lbOff=false;lbOpen();}
   else if(i===2)roomEnter(genCode(),true);
   else if(i===3)codeOpen('join');
@@ -1282,6 +1477,24 @@ function onlineAct(i){
   else if(i===5)shareBuild();
   else if(i===6)codeOpen('visit');
   else voteOpen();
+}
+/* The page for a relay link: the same grown-up page as normal online play. Only the host and port of each address
+   are shown, so a link cannot print words of its own choosing after them. The yes is for this visit only and is not saved.
+   The addresses are kept in the save once something is published, for a later deletion request, and the page says so. */
+function relayPage(){
+  var i,back=function(){closePage();openOnline();};
+  panelPage(tr('relayAskT'),tr('relayAsk',RELAYS.length),back);
+  el(sheet,'p',tr('relayAsk2'));
+  for(i=0;i<RELAYS.length;i++)el(sheet,'p',relayHost(RELAYS[i]),'addr');
+  el(sheet,'p',tr('relayNotice'));
+  el(sheet,'p',tr('relayOnce')+' '+tr('relayKeep'));
+  if(savedOn())el(sheet,'p',tr('relaySavedOn'));
+  btn(say2('Stay offline','Jään võrguühenduseta'),back,'primary');
+  if(savedOn()){
+    btn(tr('relayUsual'),function(){relayCustom=false;relayOk=true;RELAYS=RELAY_DEF;closePage();openOnline();});
+    btn(tr('relayOff'),function(){onlineOff();closePage();openOnline();});
+  }
+  btn(say2('A grown-up said yes','Täiskasvanu lubas'),function(){relayOk=true;closePage();openOnline();});
 }
 /* dance rooms: every member republishes one small replaceable state message */
 var EMOTES=6,ROOM_MAX=12;
@@ -1295,29 +1508,50 @@ function roomEnter(c,host){
   var mine=BTGNet.pubKey(ident());
   room={code:c,host:host,hostPk:host?mine:'',twoHosts:false,g:0,st:'lobby',c:0,pc:0,s:0,m:0,t:0,e:0,ec:0,eAt:0,members:{},mcount:0,lastSend:0,dirty:false,paidG:-1,note:''};rsel=0;state='room';menuT=Date.now();
   net.unsub('room');
-  net.sub('room',{kinds:[30078],'#t':[NS+'-r-'+c],since:Math.floor(Date.now()/1000)-45},function(ev){
-    var o,cur,eAt,known;
-    if(!room||ev.pubkey===mine)return;
+  var rm=room;
+  net.sub('room',{kinds:[30078],'#t':[NS+'-r-'+c],since:Math.floor(Date.now()/1000)-45},function(ev,s){
+    var o,known;
+    if(!room||room!==rm||ev.pubkey===mine)return;
+    if(ev.created_at>Date.now()/1000+60)return; /* dated ahead of now: it would outrank every real message that follows */
     known=has(room.members,ev.pubkey);
     if(!known&&room.mcount>=ROOM_MAX)return; /* the room is full */
     o=parseMsg(ev);
     if(!o||!ival(o.g,0,100000)||!ival(o.c,0,CHARTS.length-1)||!ival(o.s,0,maxScore(CHARTS[o.c]))||(o.st!=='lobby'&&o.st!=='play'&&o.st!=='done'))return;
     if(!opt(o.m,0,3)||!opt(o.t,0,1)||!opt(o.e,0,EMOTES)||!opt(o.ec,0,100000)||!opt(o.h,0,1))return;
-    /* a host steers the room, so a host's signature is always checked; other players are checked when first seen */
-    if((o.h===1||!known)&&!BTGNet.verifyEvent(ev))return;
+    /* A host steers the room, so a host's signature is always checked; other players are checked when first seen.
+       The check waits for its turn and never runs during a song. A player already in the list is shown at once,
+       but an unchecked message only changes what is drawn (v). It never replaces the last checked message (o),
+       so it cannot make a real message that follows count as older. A message only steers the room after its check. */
+    if(known)show(o);
+    if(o.h===1||!known){
+      if(net.check&&s)net.check(ev,s,'room',function(ok){if(ok&&room===rm)apply(o);});
+      else if(BTGNet.verifyEvent(ev))apply(o); /* an older cached net.js has no queue */
+    }
+  },null,{max:400});
+  function show(o){
+    var cur=room.members[o.pk];
+    if(cur.v.at>o.at)return;
+    if(o.e&&cur.v.ec!==o.ec)cur.eAt=Date.now();
+    cur.v=o;cur.seen=Date.now();
+  }
+  /* The signature of this message was checked. The room may have changed while the message waited. */
+  function apply(o){
+    var known=has(room.members,o.pk),cur,eAt;
+    if(!known&&room.mcount>=ROOM_MAX)return;
     cur=known?room.members[o.pk]:null;if(cur&&cur.o.at>o.at)return;
-    eAt=cur?cur.eAt:0;if(o.e&&(!cur||cur.o.ec!==o.ec))eAt=Date.now();
+    eAt=cur?cur.eAt:0;if(o.e&&(!cur||cur.v.ec!==o.ec))eAt=Date.now();
     if(!known)room.mcount++;
-    room.members[o.pk]={o:o,seen:Date.now(),eAt:eAt};
-    if(o.h===1&&o.pk!==room.hostPk){
+    room.members[o.pk]={o:o,v:(cur&&cur.v.at>o.at)?cur.v:o,seen:Date.now(),eAt:eAt};
+    if(o.h!==1)return;
+    if(o.pk!==room.hostPk){
       if(!room.hostPk)room.hostPk=o.pk; /* a guest follows the first host it sees, and nobody else */
       else{room.twoHosts=true;room.note='roomTwoHosts';return;}
     }
-    if(!room.host&&!room.twoHosts&&o.pk===room.hostPk&&o.h===1){
+    if(!room.host&&!room.twoHosts&&o.pk===room.hostPk){
       if(room.st!=='play'){room.c=o.c;room.m=o.m||0;room.t=o.t||0;}
       if(o.st==='play'&&o.g>room.g&&o.g<=room.g+50&&state==='room'){room.g=o.g;room.c=o.c;room.m=o.m||0;room.t=o.t||0;roomPlay();}
     }
-  });
+  }
   roomSend();
 }
 function roomPlay(){room.st='play';room.pc=room.c;room.s=0;if(room.note!=='roomTwoHosts')room.note='';roomSend();startBattle(CHARTS[room.c],'room');}
@@ -1325,7 +1559,7 @@ function roomLeave(){if(net)net.unsub('room');room=null;state='online';}
 function roomList(){
   var a=[],k,m,now=Date.now();
   a.push({name:NAMES[save.ni]||NAMES[0],look:P.look,pet:inti(save.pet,0,6,0),st:room.st,s:room.s,me:1,h:room.host?1:0,g:room.g,e:(now-room.eAt<6000)?room.e:0});
-  for(k in room.members)if(has(room.members,k)){m=room.members[k];a.push({name:NAMES[m.o.n],look:lookArr(m.o.l),pet:m.o.p||0,st:m.o.st,s:m.o.s,h:k===room.hostPk?1:0,g:m.o.g,e:(now-m.eAt<6000)?m.o.e:0});}
+  for(k in room.members)if(has(room.members,k)){m=room.members[k];a.push({name:NAMES[m.v.n],look:lookArr(m.v.l),pet:m.v.p||0,st:m.v.st,s:m.v.s,h:k===room.hostPk?1:0,g:m.v.g,e:(now-m.eAt<6000)?m.v.e:0});}
   a.sort(function(x,y){return y.s-x.s;});return a;
 }
 function roomTeam(){
@@ -1529,45 +1763,114 @@ function visitBuild(o,code){
 }
 var rxCount=0;
 function react(i){
-  if(!visiting||!visiting.code||!net||!save.online)return;
+  if(!visiting||!visiting.code||!net||!onOn())return;
   visiting.rx=i;pub(NS+':x:'+visiting.code,NS+'-x-'+visiting.code,{r:i});toast(tr('rxSent',tr('rx'+i)),2);
 }
 function fReact(i){return function(){react(i);};}
 /* When a code matches more than one player, the player chooses; the game never picks silently. */
-var pickList=[],pickSel=0,pickFn=null;
+var pickList=[],pickSel=0,pickFn=null,pickKnown='';
 function pickAct(i){if(i>=pickList.length){state='online';return;}var f=pickFn,o=pickList[i];pickFn=null;if(f)f(o);}
 function fPick2(j){return function(){pickSel=j;pickAct(j);};}
 function drawPick(){
   var i,o,y;
   bgFill();title(tr('pickT'),W/2,56,34);
-  wrapC(tr('pickWarn'),W/2,92,760,14,20,'#ffd43b');
+  wrapC(tr('pickWarn2'),W/2,92,760,14,20,'#ffd43b');
   card(150,140,660,236,22);
   for(i=0;i<pickList.length;i++){
     o=pickList[i];y=152+i*54;
     if(pickSel===i){ctx.fillStyle='rgba(255,212,59,0.14)';rr(162,y,636,48,12);ctx.fill();ctx.strokeStyle='rgba(255,212,59,0.7)';ctx.lineWidth=1.5;ctx.stroke();}
     guy(196,y+42,2.6,lookArr(o.l),{},'idle',0);if(o.p)pet(o.p,226,y+40,2,0);
-    text(NAMES[o.n],250,y+30,18,'#fff');
+    if(pickKnown&&o.pk===pickKnown){text(NAMES[o.n],250,y+22,18,'#fff');text(tr('seenBefore'),250,y+40,12,'#ffd43b');}
+    else text(NAMES[o.n],250,y+30,18,'#fff');
+    drawKeyStamp(keyStampOf(o.pk),478,y+11,26);
     text(o.m?tr('galBlocks',o.m.length|0):tr('scoreIs',o.s|0),780,y+30,15,'#cfc6e6','right','normal');
     hz(162,y,636,48,fPick2(i));
   }
   menuBtn(W/2-100,394,200,44,tr('back'),pickSel>=pickList.length,fPick2(99),false);
-  text(tr('hintMenu'),W/2,470,13,'#cfc6e6','center','normal');
+  text(tr('pickNoStamp'),W/2,464,14,'#ffd43b','center','normal');
+  text(tr('hintMenu'),W/2,492,13,'#cfc6e6','center','normal');
 }
-/* Ask the relays to delete what a player published. Relays are run by others and may not comply. */
-function forget(s){
+/* Ask the relays to delete what a player published. Relays are run by others and may not comply.
+   Whether a player ever published is told by the key, never by the online switch. Every relay the player used
+   gets the request over its own connection, the answers are shown, and the player is erased only when every
+   relay took the request or the person at the screen chooses to delete anyway. Nothing connects before a yes. */
+var fgJob=null,fgRes={},fgEv=null,fgUrls=[],fgMore=false;
+function forgetNeeded(s){return !!s&&typeof s.sk==='string'&&/^[0-9a-f]{64}$/.test(s.sk);}
+function forgetRelays(s){
+  var out=[],i,a=isList(s.rl)?s.rl:[];
+  var others=0;
+  function add(u){var def=RELAY_DEF.indexOf(u)>=0;if(okRelay(u)&&out.indexOf(u)<0&&(def||others<8)){out.push(u);if(!def)others++;}}
+  /* the usual relays first and always; at most eight others, so nothing can push the usual ones off the list */
+  for(i=0;i<a.length;i++)if(RELAY_DEF.indexOf(a[i])>=0)add(a[i]);
+  for(i=0;i<a.length;i++)add(a[i]);
+  /* an older save has no list: the usual relays, and the relays of a link only when that link was agreed to in this visit */
+  if(!out.length){for(i=0;i<RELAY_DEF.length;i++)add(RELAY_DEF[i]);if(relayCustom&&relayOk)for(i=0;i<RELAYS.length;i++)add(RELAYS[i]);}
+  return out;
+}
+function forgetEvent(s){
   var pk,tags=[],i,d;
   try{
-    if(!s||!s.sk||!s.online||!netAvail()||!relayOk)return;
-    var removal=new BTGNet.Client(RELAYS);
-    removal.connect();
-    setTimeout(function(){removal.close();},5000);
     pk=BTGNet.pubKey(s.sk);
     for(i=0;i<CHARTS.length;i++)tags.push(['a','30078:'+pk+':'+NS+':s:'+CHARTS[i].id]);
-    tags.push(['a','30078:'+pk+':'+NS+':v:d4']);tags.push(['a','30078:'+pk+':'+NS+':v:d5']);tags.push(['a','30078:'+pk+':'+NS+':v:d6']);tags.push(['a','30078:'+pk+':'+NS+':v:d7']);tags.push(['a','30078:'+pk+':'+NS+':v:d8']);tags.push(['a','30078:'+pk+':'+NS+':v:d9']);tags.push(['a','30078:'+pk+':'+NS+':v:d10']);
+    for(i=3;i<=10;i++)tags.push(['a','30078:'+pk+':'+NS+':v:d'+i]);
     d=isList(s.pubd)?s.pubd:[];
     for(i=0;i<d.length&&i<200;i++)if(typeof d[i]==='string'&&/^[a-z0-9:]{3,40}$/.test(d[i]))tags.push(['a','30078:'+pk+':'+d[i]]);
-    removal.publish(BTGNet.makeEvent(s.sk,5,tags,''));
-  }catch(e){}
+    tags.push(['k','30078']);
+    return BTGNet.makeEvent(s.sk,5,tags,'');
+  }catch(e){return null;}
+}
+function relayHost(u){var m=/^wss?:\/\/([^\/]+)/.exec(u);return m?m[1]:u;}
+function forgetClose(){
+  sheet.className='';deck.className='';nightTrack=null;
+  deck.style.display='none';sheet.textContent='';backFromDeck=null;
+  dockKey='';keys={};hot=[];state='profiles';menuT=Date.now();pdel=-1;
+}
+function forgetLines(){
+  var i,st;
+  for(i=0;i<fgUrls.length;i++)if(has(fgRes,fgUrls[i])){st=fgRes[fgUrls[i]];el(sheet,'p',tr(st==='ok'?'fgOk':(st==='no'?'fgNo':(st==='sent'?'fgSilent':'fgNone')),relayHost(fgUrls[i])));}
+  if(fgMore)el(sheet,'p',tr('fgMore')); /* the list in the save was full once: a server used earlier is not in it */
+}
+function forgetAsk(i){
+  var s=store.slots[i],k,hosts=[];
+  if(fgJob)return;
+  fgUrls=forgetRelays(s);fgRes={};fgMore=s.rlx===1;fgEv=(netAvail()&&BTGNet.deliver&&fgUrls.length)?forgetEvent(s):null;
+  for(k=0;k<fgUrls.length;k++)hosts.push(relayHost(fgUrls[k]));
+  panelPage(tr('fgT'),tr('fgP',s.name),forgetClose);
+  el(sheet,'p',tr('fgList',hosts.join(', ')));
+  forgetLines();
+  if(!fgEv)el(sheet,'p',tr('fgNoWs'));
+  btn(tr('fgKeep'),forgetClose,'primary');
+  if(fgEv)btn(tr('fgAsk'),function(){forgetRun(i);});
+  btn(tr('fgLocal'),function(){eraseProfile(i);forgetEnd(false);});
+}
+function forgetRun(i){
+  var urls=[],k;
+  if(fgJob||!fgEv)return;
+  for(k=0;k<fgUrls.length;k++)if(fgRes[fgUrls[k]]!=='ok')urls.push(fgUrls[k]);
+  panelPage(tr('fgWaitT'),tr('fgWait'),null);
+  fgJob=BTGNet.deliver(urls,fgEv,8000,function(list){
+    var j,rank={none:0,sent:1,no:2,ok:3},st;
+    fgJob=null;
+    for(j=0;j<list.length;j++){st=list[j].st;if(!has(fgRes,list[j].url)||rank[st]>rank[fgRes[list[j].url]])fgRes[list[j].url]=st;}
+    forgetDone(i);
+  });
+}
+function forgetDone(i){
+  var k,all=true;
+  for(k=0;k<fgUrls.length;k++)if(fgRes[fgUrls[k]]!=='ok')all=false;
+  if(all){eraseProfile(i);forgetEnd(true);return;}
+  panelPage(tr('fgPartT'),'',forgetClose);
+  forgetLines();
+  el(sheet,'p',tr('fgPartP'));
+  btn(tr('fgRetry'),function(){forgetRun(i);},'primary');
+  btn(tr('fgAnyway'),function(){eraseProfile(i);forgetEnd(false);});
+  btn(tr('fgKeep'),forgetClose);
+}
+/* The player is erased. Say what the servers answered. */
+function forgetEnd(all){
+  panelPage(tr('fgDoneT'),tr(all?'fgDoneP':'fgLocalDone'),forgetClose);
+  forgetLines();fgEv=null;
+  btn(tr('ok'),forgetClose,'primary');
 }
 function kitAct(i){
   var k;
@@ -2224,14 +2527,15 @@ function pressInner(name){
     return;
   }
   if(state==='code'){
-    if(name==='left')codeI=(codeI+4)%5;else if(name==='right')codeI=(codeI+1)%5;
-    else if(name==='up')code[codeI]=(code[codeI]+1)%10;else if(name==='down')code[codeI]=(code[codeI]+9)%10;
+    if(name==='left')codeI=(codeI+code.length-1)%code.length;else if(name==='right')codeI=(codeI+1)%code.length;
+    else if(name==='up')codeStep(codeI,1);else if(name==='down')codeStep(codeI,-1);
     else if(name==='action'){if(Date.now()-menuT>250)codeOk();}else if(name==='break')state='online';
     return;
   }
   if(state==='info'){
-    if(name==='action'&&!info.wait&&Date.now()-menuT>400){if(info.act)info.act();else infoBack();}
+    if(name==='action'&&!info.wait&&Date.now()-menuT>400){if(info.act&&!(info.careful&&!info.sel))info.act();else infoBack();}
     else if(name==='break')infoBack();
+    else if(info.careful&&(name==='left'||name==='right'||name==='up'||name==='down'))info.sel=info.sel?0:1;
     return;
   }
   if(state==='room'){
@@ -2306,7 +2610,8 @@ document.addEventListener('keydown',function(e){
   if(window.BTGNet)BTGNet.addEntropy([k&255,now0()&255,(now0()>>8)&255]);
   if(k>=32&&k<=40||k===13)e.preventDefault();
   if(keys[k])return;keys[k]=1;pointerMode=false;
-  if(state==='code'&&((k>=48&&k<=57)||(k>=96&&k<=105))){code[codeI]=k>=96?k-96:k-48;codeI=Math.min(4,codeI+1);return;}
+  if(state==='code'&&((k>=48&&k<=57)||(k>=96&&k<=105))){code[codeI]=k>=96?k-96:k-48;codeI=Math.min(code.length-1,codeI+1);return;}
+  if(state==='code'&&(k===8||k===46)&&codeI>=5){code[codeI]=-1;if(k===8&&codeI>5)codeI--;return;}
   if((state==='battle'||MENU[state])&&LANE_KEYS[k]!==undefined){press(['left','down','up','right'][LANE_KEYS[k]]);return;}
   if(state==='play'&&k===77){town();return;}
   if(state==='title'&&k===81){quick();return;}
@@ -3027,7 +3332,7 @@ function updateBattle(){
       if((b.mode==='story'||save.done[b.n.id])&&b.score>(save.tapBest[b.n.id]||0)){
         save.tapBest[b.n.id]=b.score;b.newBest=true;persist();
       }
-    }else if((b.mode==='story'||save.done[b.n.id])&&b.score>(save.best[b.n.id]||0)){save.best[b.n.id]=b.score;b.newBest=true;persist();if(save.online&&net)pub(NS+':s:'+b.n.id,NS+'-s-'+b.n.id,{s:b.score});}
+    }else if((b.mode==='story'||save.done[b.n.id])&&b.score>(save.best[b.n.id]||0)){save.best[b.n.id]=b.score;b.newBest=true;persist();if(onOn()&&net)pub(NS+':s:'+b.n.id,NS+'-s-'+b.n.id,{s:b.score});}
   }
 }
 
@@ -3303,7 +3608,7 @@ function drawPlay(){
   }
   ctx.drawImage(hudCv,0,0,W*K,100*K,0,0,W,100);ctx.drawImage(hudCv,0,410*K,W*K,130*K,0,410,W,130);
   drawModesHud();
-  if(save.online&&relayOk)pillC(157,65,tr('online'),'#5631a3','#fff');
+  if(onOn())pillC(157,65,tr('online'),'#5631a3','#fff');
   if(DI===0&&!save.done.r1&&!busy()){
     var sam=npcs[0],samX=sam.x-cam.rx,samY=sam.y-cam.ry;
     if(samX>=0&&samX<W&&samY>0&&samY<112){
@@ -3334,7 +3639,7 @@ function drawPlay(){
   hz(820,412,44,44,btCycle);
   hz(10,H-106,132,100,cityMap);
   menuBtn(150,482,110,42,say2('Town · M','Linn · M'),false,town,false);
-  if(visiting&&visiting.code&&save.online&&net){
+  if(visiting&&visiting.code&&onOn()&&net){
     card(W/2-240,100,480,40,20);text(tr('react'),W/2-222,126,14,'#ffd43b');if(rxCount)text(''+rxCount,W/2+232,126,13,'#51cf66','right');
     for(i=1;i<=4;i++){sx=W/2-134+(i-1)*92;ctx.fillStyle=visiting.rx===i?'#2fbf8a':'rgba(255,255,255,0.14)';rr(sx,106,84,28,14);ctx.fill();text(tr('rx'+i),sx+42,125,13,'#fff','center');hz(sx,106,84,28,fReact(i));}
   }
@@ -3549,7 +3854,7 @@ function fLb(j){return function(){lbSel=j;lbAct(j);};}
 var loff=0;
 function fSong(j){return function(){lbI=j;};}
 function fShift(d){return function(){lbShift(d);};}
-function fDigit(i,d){return function(){codeI=i;code[i]=(code[i]+d+10)%10;};}
+function fDigit(i,d){return function(){codeI=i;codeStep(i,d);};}
 function fRoom(j){return function(){rsel=j;roomAct(j);};}
 function fRoomSong(d){return function(){if(room&&room.host){room.c=(room.c+d+CHARTS.length)%CHARTS.length;roomDirty();}};}
 function menuBtn(x,y,w,h,label,sel,fn,dim){
@@ -3559,16 +3864,16 @@ function menuBtn(x,y,w,h,label,sel,fn,dim){
   hz(x,y,w,h,fn);
 }
 function netLine(y){
-  var now=Date.now(),s=!netAvail()?tr('onNoWs'):(!save.online||!net?'':(now-net.slowAt<30000?tr('onSlow'):(now-net.refusedAt<8000?tr('onRefused'):(netN?tr('onConn',netN,RELAYS.length):(now-net.startedAt>10000?tr('onNone'):tr('onConnecting'))))));
+  var now=Date.now(),s=!netAvail()?tr('onNoWs'):(!onOn()||!net?'':(now-net.droppedAt<30000?tr('onDropped'):now-net.slowAt<30000?tr('onSlow'):(now-net.refusedAt<8000?tr('onRefused'):(netN?tr('onConn',netN,RELAYS.length):(now-net.startedAt>10000?tr('onNone'):tr('onConnecting'))))));
   if(s){ctx.fillStyle=netN?'#51cf66':'#ffd43b';ctx.beginPath();ctx.arc(W/2-tw(s,13)/2-12,y-4,4,0,6.283,false);ctx.fill();text(s,W/2,y,13,'#cfc6e6','center','normal');}
 }
 function drawOnline(){
-  var i,labs=[(save.online&&relayOk)?'onToggleOn':'onToggleOff','oLb','oRoomNew','oRoomJoin','oChal','oShare',visiting?'oLeave':'oVisit','oVote','back'],y,dim;
+  var i,labs=[onOn()?'onToggleOn':'onToggleOff','oLb','oRoomNew','oRoomJoin','oChal','oShare',visiting?'oLeave':'oVisit','oVote','back'],y,dim;
   bgFill();title(tr('onTitle'),W/2,52,36);
   card(30,76,330,404,22);text(tr('online'),52,106,12,'#ffd43b');
   y=wrap(tr('onNotice'),52,134,290,14.5,20,'#e6e0f5');
   for(i=0;i<9;i++){
-    dim=(i>0&&i<8&&!(save.online&&relayOk)&&!(i===6&&visiting));
+    dim=(i>0&&i<8&&!onOn()&&!(i===6&&visiting));
     menuBtn(390,76+i*46,540,40,tr(labs[i]),osel===i,fOnline(i),dim);
   }
   netLine(512);drawToast();
@@ -3615,28 +3920,72 @@ function drawLb(){
   netLine(512);drawToast();
 }
 function drawCode(){
-  var i,x,tk={join:'codeJoin',chal:'codeChal',visit:'codeVisit'}[codeFor];
+  var i,x,n=code.length,big=n>5,pitch=big?72:80,x0=big?W/2-294:W/2-190,tk={join:'codeJoin',chal:'codeChal',visit:'codeVisit'}[codeFor];
   bgFill();title(tr(tk),W/2,90,36);
-  for(i=0;i<5;i++){
-    x=W/2-190+i*80;
+  for(i=0;i<n;i++){
+    x=x0+i*pitch+(i>=5?24:0);
     card(x,170,60,84,16,codeI===i?'rgba(90,70,140,0.95)':null);
     if(codeI===i){ctx.strokeStyle='#ffd43b';ctx.lineWidth=2.5;rr(x,170,60,84,16);ctx.stroke();}
-    text(''+code[i],x+30,230,48,'#fff','center');
+    if(code[i]<0){ctx.fillStyle='#8f84ad';ctx.beginPath();ctx.arc(x+30,212,5,0,6.283,false);ctx.fill();}
+    else text(''+code[i],x+30,230,48,i>=5?'#ffd43b':'#fff','center');
     ctx.save();ctx.translate(x+30,142);ctx.rotate(-1.5708);arrowBtn(0,0,1,function(){});ctx.restore();hot.pop();hz(x+9,121,42,42,fDigit(i,1));
     ctx.save();ctx.translate(x+30,282);ctx.rotate(1.5708);arrowBtn(0,0,1,function(){});ctx.restore();hot.pop();hz(x+9,261,42,42,fDigit(i,-1));
   }
-  menuBtn(W/2-200,340,190,48,tr('ok'),true,function(){codeOk();},false);
-  menuBtn(W/2+10,340,190,48,tr('back'),false,function(){state='online';},false);
-  text(tr('hintMenu'),W/2,430,13,'#cfc6e6','center','normal');
-  netLine(512);
+  if(big)text(tr('codeHint5'),W/2,330,14,'#cfc6e6','center','normal');
+  menuBtn(W/2-200,big?350:340,190,48,tr('ok'),true,function(){codeOk();},false);
+  menuBtn(W/2+10,big?350:340,190,48,tr('back'),false,function(){state='online';},false);
+  text(tr('hintMenu'),W/2,big?438:430,13,'#cfc6e6','center','normal');
+  netLine(512);drawToast();
 }
+/* A stamp is a small picture of a key: six badges, each one of eight shapes in one of eight colours.
+   The shapes alone tell two stamps apart, so it also works without colour. */
+var STAMPC=['#ff6b6b','#ff922b','#ffd43b','#51cf66','#22b8cf','#4dabf7','#b197fc','#f1f3f5'];
+function stampW(s){return 6*s+30;}
+function drawKeyStamp(st,x,y,s){
+  var i,k,v,cx,cy=y+s/2,r=s*0.36,a;
+  ctx.save();ctx.lineJoin='round';
+  for(i=0;i<st.length&&i<6;i++){
+    v=st[i]|0;cx=x+i*(s+6)+s/2;
+    ctx.fillStyle='rgba(255,255,255,0.16)';rr(cx-s/2,y,s,s,6);ctx.fill();
+    ctx.fillStyle=STAMPC[(v>>3)&7];ctx.strokeStyle='#160a2a';ctx.lineWidth=2;
+    ctx.beginPath();
+    k=v&7;
+    if(k===0)ctx.arc(cx,cy,r,0,6.283,false);
+    else if(k===1)ctx.rect(cx-r*0.86,cy-r*0.86,r*1.72,r*1.72);
+    else if(k===2){ctx.moveTo(cx,cy-r);ctx.lineTo(cx+r,cy+r*0.85);ctx.lineTo(cx-r,cy+r*0.85);ctx.closePath();}
+    else if(k===3){ctx.moveTo(cx,cy-r*1.1);ctx.lineTo(cx+r*0.85,cy);ctx.lineTo(cx,cy+r*1.1);ctx.lineTo(cx-r*0.85,cy);ctx.closePath();}
+    else if(k===4){for(a=0;a<10;a++)ctx.lineTo(cx+Math.sin(a*0.6283)*(a%2?r*0.45:r*1.1),cy-Math.cos(a*0.6283)*(a%2?r*0.45:r*1.1));ctx.closePath();}
+    else if(k===5){ctx.moveTo(cx,cy+r);ctx.bezierCurveTo(cx-r*1.7,cy-r*0.2,cx-r*0.6,cy-r*1.5,cx,cy-r*0.5);ctx.bezierCurveTo(cx+r*0.6,cy-r*1.5,cx+r*1.7,cy-r*0.2,cx,cy+r);ctx.closePath();}
+    else if(k===6){a=r*0.36;ctx.moveTo(cx-a,cy-r);ctx.lineTo(cx+a,cy-r);ctx.lineTo(cx+a,cy-a);ctx.lineTo(cx+r,cy-a);ctx.lineTo(cx+r,cy+a);ctx.lineTo(cx+a,cy+a);ctx.lineTo(cx+a,cy+r);ctx.lineTo(cx-a,cy+r);ctx.lineTo(cx-a,cy+a);ctx.lineTo(cx-r,cy+a);ctx.lineTo(cx-r,cy-a);ctx.lineTo(cx-a,cy-a);ctx.closePath();}
+    else{ctx.arc(cx,cy,r*0.72,0,6.283,false);ctx.lineWidth=r*0.62+3;ctx.stroke();ctx.strokeStyle=STAMPC[(v>>3)&7];ctx.lineWidth=r*0.62;ctx.stroke();continue;}
+    ctx.fill();ctx.stroke();
+  }
+  ctx.restore();
+}
+function fInfo(j){return function(){info.sel=j;if(j&&info.act)info.act();else infoBack();};}
 function drawInfo(){
-  var i,y=150;
+  var i,y=150,c,w;
   bgFill();title(info.title,W/2,110,34);
   if(info.look){floorShadow(W/2,250,50);guy(W/2,250,9,info.look,{},dancePose(),(Date.now()%500)/500);y=290;}
-  if(info.code){card(W/2-170,150,340,96,24);text(info.code.split('').join(' '),W/2,216,56,'#ffd43b','center');y=290;}
+  if(info.code){
+    c=info.code+(info.chk||'');
+    if(c.length>5){card(W/2-225,150,450,96,24);text(c.slice(0,5).split('').join(' ')+'   '+c.slice(5).split('').join(' '),W/2,214,46,'#ffd43b','center');}
+    else{card(W/2-170,150,340,96,24);text(c.split('').join(' '),W/2,216,56,'#ffd43b','center');}
+    y=290;
+  }
   if(info.wait){ctx.fillStyle='#ffd43b';for(i=0;i<3;i++){ctx.globalAlpha=0.3+0.7*Math.abs(Math.sin(Date.now()/300+i));ctx.beginPath();ctx.arc(W/2-24+i*24,220,7,0,6.283,false);ctx.fill();}ctx.globalAlpha=1;}
-  if(info.lines)for(i=0;i<info.lines.length;i++){text(info.lines[i],W/2,y,17,'#fff','center','normal');y+=28;}
+  if(info.stamp){
+    c=tr(info.stampK||'stampOf');w=tw(c,15)+12+stampW(26);
+    text(c,W/2-w/2,y,15,'#ffd43b');drawKeyStamp(info.stamp,W/2+w/2-stampW(26),y-19,26);y+=40;
+  }
+  if(info.lines)for(i=0;i<info.lines.length;i++){text(info.lines[i],W/2,y,17,'#fff','center','normal');y+=info.lines.length>2?24:28;} /* three lines sit closer, so the Back button stays clear of the edge */
+  if(info.careful){
+    /* a choice that needs care: Back is chosen first */
+    menuBtn(W/2-250,y+16,240,44,info.btn,info.sel===1,fInfo(1),false);
+    menuBtn(W/2+10,y+16,240,44,tr('back'),!info.sel,fInfo(0),false);
+    text(tr('hintMenu'),W/2,y+88,13,'#cfc6e6','center','normal');
+    return;
+  }
   if(!info.wait)cta(info.btn||tr('goContinue'),W/2,y+20,true);
   menuBtn(W/2-90,y+84,180,40,tr('back'),false,function(){infoBack();},false);
 }
@@ -3858,6 +4207,7 @@ function pnow(){return(window.performance&&performance.now)?performance.now():Da
 function loopErr(e){errN++;lastErr=String(e&&e.message||e);if(window.console&&errN<5)try{console.error(e);}catch(e2){}}
 function loop(){
   var now=Date.now(),raw=lastT?(now-lastT)/1000:0.016,dt=Math.min(0.05,raw);lastT=now;frame++;
+  try{netPump();}catch(en){loopErr(en);}
   if(state==='play'&&raw<0.2){
     qAcc+=raw;qN++;
     if(qN>=60){
@@ -3909,7 +4259,7 @@ function panelPage(name,body,back){
   state='deck';hot=[];P.target=null;keys={};backFromDeck=back;
   sheet.textContent='';deck.style.display='block';deck.scrollTop=0;dock.style.display='none';
   sheet.style.fontSize=save&&save.set&&save.set.big?'20px':'16px';
-  el(sheet,'small','BLOCKTOWN   /   '+tr(D.nameK).toUpperCase());
+  el(sheet,'small','BLOCKTOWN'+(D?'   /   '+tr(D.nameK).toUpperCase():''));
   el(sheet,'h1',name).id='sheet-title';deck.setAttribute('aria-labelledby','sheet-title');
   if(body)el(sheet,'p',body);
   if(saveFail||saveRO)el(sheet,'p',tr(saveNote||'saveFailMsg')).setAttribute('role','alert');

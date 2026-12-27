@@ -40,6 +40,7 @@ the end.
 | 2.0.0 | The Last Ferry | Ten connected chapters, a touring stage, map pins, Tap and Lanes, protected travel copies. See [THE_LAST_FERRY.md](THE_LAST_FERRY.md) | Shipped with device and first-time player sessions unverified |
 | 3.0.0 | Blocktown Radio | A three-song set, ten listener requests, a light desk, family broadcast, coaching, set cards and a closing show. See [BLOCKTOWN_RADIO.md](BLOCKTOWN_RADIO.md) | Shipped with device and first-time player sessions unverified |
 | 4.0.0 | The Night Line | Five tram lines with a route workshop, shared turns and the First Light finale. See [THE_NIGHT_LINE.md](THE_NIGHT_LINE.md) | Shipped with the pilot playtest, device and first-time player sessions unverified |
+| 4.0.1 | Online fixes | Check digits and stamps for build and challenge codes, relay links through the grown-up page, limits on what a relay can make the game do, and a deletion request that reaches every relay. See [ONLINE.md](ONLINE.md) | Shipped, checked on a local test relay only. Public relays, devices and child sessions unverified |
 
 Sizes are relative: small is about a day of focused work, medium two to three, large four or more.
 
@@ -143,6 +144,7 @@ Sizes are relative: small is about a day of focused work, medium two to three, l
 
 - Run the device and first-time player sessions that 1.0.0 to 4.0.0 shipped without ([issue 31](https://github.com/okaynowhat/Blocktown-Groove/issues/31)), starting with the Night Line pilot playtest, and fix what they find.
 - Quest 2 and newer Quest sessions before headset driving is enabled or WebXR leaves alpha.
+- Open from 4.0.1: decide whether a relay that never connected should still count as missing in a code search (see the known limits in [ONLINE.md](ONLINE.md)), run the online fixes against the public relays, and have the new Estonian text reviewed.
 - Night Line follow-ups that were left out of 4.0.0: station art for each line, the animated passenger ride in First Light and an optional stationary WebXR line map.
 
 ## After 1.0

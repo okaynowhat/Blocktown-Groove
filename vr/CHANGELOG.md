@@ -7,6 +7,7 @@ All notable changes to Blocktown Groove VR are recorded here. This app has its o
 - Put play controls directly below the safety guidance. Keep the edition's separate save visible before entry.
 - Add a local travel file on the start screen. Preview a copy and put it into an empty profile only. Online settings, keys and high scores stay on the original device.
 - Use the selected rival's district audio for guest battles, then return to the local district track.
+- Carry the network module of the 2D game 4.0.1 (`src/net/vendor/net.cjs`): cheap tests before any signature check, limits per relay, and a relay that floods or keeps sending messages that do not fit what was asked for is dropped. This edition still shows five-digit codes without check digits or stamps and sends no deletion request.
 - Keep the heard battle time still while paused. On a real sound device the latency estimate keeps changing, which moved a paused battle by about 10 ms.
 
 ## [0.9.0] - 2026-12-18

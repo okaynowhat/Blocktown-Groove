@@ -173,7 +173,9 @@ export function run2dOnline(o) {
     const v = (x) => (x === 'max' ? max : x);
     Object.assign(r, { g: 1, st: 'done', s: v(mine), t: 1, c: 0, pc: 0 });
     others.forEach(([st, sc], i) => {
-      r.members[`k${i}`] = { o: { ...base, n: 1, g: 1, st, s: v(sc), c: 0, at: T0 }, seen: s.scope.clock, eAt: 0 };
+      // o is the last checked message, v what is drawn (the 2D game keeps both from 4.0.1).
+      const msg = { ...base, n: 1, g: 1, st, s: v(sc), c: 0, at: T0 };
+      r.members[`k${i}`] = { o: msg, v: msg, seen: s.scope.clock, eAt: 0 };
       r.mcount++;
     });
     s.api.roomTick();
@@ -185,7 +187,8 @@ export function run2dOnline(o) {
     const r = s.scope.room;
     Object.assign(r, { g: 1, st: mine[0], s: mine[1] });
     others.forEach(([st, sc, g], i) => {
-      r.members[`k${i}`] = { o: { ...base, n: i + 1, g, st, s: sc, c: 0, at: T0 }, seen: s.scope.clock, eAt: 0 };
+      const msg = { ...base, n: i + 1, g, st, s: sc, c: 0, at: T0 };
+      r.members[`k${i}`] = { o: msg, v: msg, seen: s.scope.clock, eAt: 0 };
       r.mcount++;
     });
     const list = s.api.roomList();

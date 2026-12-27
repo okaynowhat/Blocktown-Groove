@@ -36,7 +36,7 @@ const html=src.slice(0,at)+'window.runGame=function(s){return eval(s);};\n'+src.
  await eq("doubleCue(battle,0)",[0,1]);
  await p.keyboard.press('Space');
  await eq("[battle.assisted,battle.combo,doubleCue(battle,0)]",[true,2,null]);
- await eq("window.published=[];pub=function(d,t,o){window.published.push(o)};save.online=true;net={};"+finish+";net=null;save.online=false;[window.published,save.tapBest.r1,!!save.best.r1]",[[],166,false]);
+ await eq("window.published=[];pub=function(d,t,o){window.published.push(o)};save.online=true;save.oc=1;net={};"+finish+";net=null;save.online=false;[window.published,save.tapBest.r1,!!save.best.r1]",[[],166,false]);
  await run("endBattle();startBattle(CHARTS[0]);pauseDance();true");
  await click('Lanes');
  await eq("[state,battle.input,battle.assisted]",['battle',1,false]);
@@ -46,7 +46,7 @@ const html=src.slice(0,at)+'window.runGame=function(s){return eval(s);};\n'+src.
    var fingers=[360,440].map(function(x,i){return new Touch({identifier:i,target:cv,clientX:r.left+x*r.width/W,clientY:r.top+500*r.height/H})});
    cv.dispatchEvent(new TouchEvent('touchstart',{touches:fingers,changedTouches:fingers,cancelable:true}));true`);
  await eq("[battle.combo,battle.assisted]",[2,false]);
- await eq("save.online=true;net={};"+finish+";net=null;save.online=false;[window.published.length,save.best.r1,save.tapBest.r1]",[1,206,166]);
+ await eq("save.online=true;save.oc=1;net={};"+finish+";net=null;save.online=false;[window.published.length,save.best.r1,save.tapBest.r1]",[1,206,166]);
  await run("endBattle();startBattle(CHARTS[1]);pauseDance();true");
  await click('Resume');
  await eq("battle.resumeAt-clock()>=3*BEAT",true);
@@ -94,7 +94,7 @@ const html=src.slice(0,at)+'window.runGame=function(s){return eval(s);};\n'+src.
  await run("window.tick=clock();clock=function(){return window.tick};battle.t0=clock()-battle.notes[0].t;true");
  await p.keyboard.press('Space');
  await eq("battle.combo",1);
- await eq("window.published=[];pub=function(){window.published.push(1)};save.online=true;net={};"+finish+";net=null;save.online=false;[state,save.radio.turns.map(function(a){return {hits:a.hits,mode:a.mode}}),window.published]",['deck',[{hits:1,mode:2}],[]]);
+ await eq("window.published=[];pub=function(){window.published.push(1)};save.online=true;save.oc=1;net={};"+finish+";net=null;save.online=false;[state,save.radio.turns.map(function(a){return {hits:a.hits,mode:a.mode}}),window.published]",['deck',[{hits:1,mode:2}],[]]);
  await eq(rewards,before);
  await eq("JSON.stringify(portable(save)).indexOf('radio')",-1);
  await click('Lanes');await click('Play · 2 / 3');await p.keyboard.press('Escape');
