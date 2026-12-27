@@ -1,5 +1,5 @@
 // Exercise both directions with disposable saves on one isolated local origin.
-// Run from a clone with PR #10 available, or supply an extracted v2 play.html.
+// Uses the stored build from before Blocktown Radio, or an extracted v2 play.html given as the first argument.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,8 +7,20 @@ const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
 
 const root = path.join(__dirname, '..');
+// The earlier build is stored as it was in tests/fixtures/rollback (never edit it), so this runs from any clone.
+// With Git history at hand the stored file is also compared with the commit it came from.
+// The stored files are pinned by SHA-256, so a changed copy fails even in a clone without history.
+const PINS = {'play-before-radio-8da24a9.html': '98396ace732520ba5947452be0a905dfce8c6bdefdd449e66cedc8968dce10cf'};
+const stored = (name, commit) => {
+  const bytes = fs.readFileSync(path.join(__dirname, 'fixtures/rollback', name)), text = bytes.toString('utf8');
+  assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'), PINS[name], 'tests/fixtures/rollback/' + name + ' is not the stored build (SHA-256 differs)');
+  let old = null;
+  try { old = execFileSync('git', ['show', commit + ':play.html'], {cwd: root, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore']}); } catch (e) {}
+  if (old !== null) assert.equal(text, old, name + ' differs from commit ' + commit);
+  return text;
+};
 const previous = process.argv[2] ? fs.readFileSync(process.argv[2], 'utf8') :
-  execFileSync('git', ['show', '8da24a9aaae09d367b44bbe45a705e7950c64e68:play.html'], {cwd: root, encoding: 'utf8'});
+  stored('play-before-radio-8da24a9.html', '8da24a9aaae09d367b44bbe45a705e7950c64e68');
 const current = fs.readFileSync(path.join(root, 'play.html'), 'utf8');
 assert.ok(!previous.includes('function radioStarter(') && current.includes('function radioStarter('));
 const network = fs.readFileSync(path.join(root, 'net.js'), 'utf8');
@@ -20,6 +32,8 @@ const network = fs.readFileSync(path.join(root, 'net.js'), 'utf8');
     const errors = [];
     let build = previous;
     page.on('pageerror', e => errors.push(e.message));
+    // The game catches errors inside its frame loop and prints them, so a printed error must fail the check too.
+    page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
     page.on('websocket', () => errors.push('Unexpected WebSocket'));
     await page.route('**/*', route => {
       const url = new URL(route.request().url());

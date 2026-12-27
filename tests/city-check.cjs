@@ -100,6 +100,19 @@ const html=src.slice(0,at)+'window.runGame=function(s){return eval(s);};\n'+src.
  await eq("sheet.querySelector('h1').textContent",'District passport');
  await run("closePage();openAcad();les={step:5,c:1,i:1};menuT=0;lesNext();true");
  await click('Try in town');await eq("sheet.querySelector('h1').textContent",'Fees');
+ // Another tab changed another player. A save from this tab writes its own player and keeps the other tab's change.
+ await run("closePage();persist();true");
+ const two=await p.evaluate(k=>{
+   const d=JSON.parse(localStorage.getItem(k)),j=(d.cur+1)%3;
+   d.slots[j]=JSON.parse(JSON.stringify(d.slots[d.cur]));d.slots[j].coins=4242;d.slots[j].name='Other tab';
+   localStorage.setItem(k,JSON.stringify(d));return [d.cur,j];
+ },await run('STORE_KEY'));
+ await eq("save.coins=77;persist()",true);
+ const kept=JSON.parse(await p.evaluate(k=>localStorage.getItem(k),await run('STORE_KEY')));
+ assert.equal(kept.slots[two[0]].coins,77,'this tab saved its own player');
+ assert.equal(kept.slots[two[1]]&&kept.slots[two[1]].coins,4242,'a save from this tab must keep the change another tab made to another player');
+ await eq("store.slots["+two[1]+"].coins",4242);
+ console.log('PASS a save keeps what another tab changed for another player');
  await run("closePage();Storage.prototype.setItem=function(){throw Error('blocked')};persist();town();true");
  await eq("!!saveFail&&!!sheet.querySelector('[role=alert]')",true);await check();
  console.log('PASS trail puzzle, blur, restart, calibration, controller, lesson link and storage warning');

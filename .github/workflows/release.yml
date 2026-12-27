@@ -1,7 +1,11 @@
 name: Release
 
 # Creates the git tag and GitHub release for the version in the VERSION file.
-# Safe to run repeatedly: it does nothing when the tag already exists.
+# Safe to run repeatedly: it does nothing when the tag already exists and the published files are unchanged.
+# It fails when the tag exists and the game has changed since: then VERSION must be raised first.
+# Nothing is tagged or released unless the whole release gate (tests/browser/check.sh) passed in this same run,
+# on the same commit. The gate jobs can only read; the one job that can write installs nothing.
+# A manual run from a branch other than main runs the checks and then skips the release.
 on:
   push:
     branches: [main]
@@ -17,7 +21,7 @@ concurrency:
 
 jobs:
   check:
-    # Read-only job. It is the only one that installs anything from npm:
+    # Read-only job. Reads the version and runs the quick syntax check. It installs
     # one package, pinned with an integrity hash in tests/ci/package-lock.json, with install scripts off.
     runs-on: ubuntu-latest
     permissions:
@@ -31,20 +35,75 @@ jobs:
       - name: Read and check the version
         id: v
         run: |
-          v="$(tr -d ' \n\r' < VERSION)"
-          echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' || { echo "VERSION is not a semantic version: $v"; exit 1; }
-          grep -q "var VERSION='$v'" play.html || { echo "play.html does not carry version $v"; exit 1; }
-          grep -q "^## \[$v\]" CHANGELOG.md || { echo "CHANGELOG.md has no entry for $v"; exit 1; }
-          grep -q "Version $v\\." index.html || { echo "index.html does not show version $v"; exit 1; }
+          v="$(bash tests/version-check.sh)"
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Check old-browser syntax
         run: |
           (cd tests/ci && npm ci --ignore-scripts --no-audit --no-fund)
           NODE_PATH="$PWD/tests/ci/node_modules" node tests/es5-check.js
 
+  vr-build:
+    # Builds the VR app. Read-only: dependencies come from vr/package-lock.json with integrity hashes
+    # and install scripts off. The result is handed to the gate job as an artifact.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install, check and build
+        working-directory: vr
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vr-dist
+          path: vr/dist
+          if-no-files-found: error
+          retention-days: 3
+
+  browser:
+    # The release gate: tests/browser/check.sh, the same script the pull request checks and the deploy run.
+    needs: [check, vr-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: vr-dist
+          path: vr/dist
+      - name: Install pinned browser runner and Chromium
+        working-directory: tests/browser
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Install the local test relay (pinned by tests/package-lock.json, install scripts off)
+        working-directory: tests
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run the release gate (every check in tests/, localhost only)
+        env:
+          # A hung browser step must fail by itself, well inside the job limit, and still print the summary.
+          GATE_STEP_SECONDS: "600"
+        run: bash tests/browser/check.sh
+
   release:
-    # The only job that can write to the repository. It installs nothing and runs no project code.
-    needs: check
+    # The only job that can write to the repository. It installs nothing from npm and runs no project code.
+    # It starts only after the syntax check, the VR build and the whole gate passed, and only on main.
+    needs: [check, vr-build, browser]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -64,6 +123,9 @@ jobs:
           if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
             git tag -a "$tag" -m "Blocktown Groove $tag"
             git push origin "$tag"
+          elif ! git diff --quiet "$tag" HEAD -- play.html net.js index.html parents.html assets; then
+            echo "Tag $tag exists and the published files have changed since it was made. Raise VERSION and write a changelog entry."
+            exit 1
           fi
           awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on && /^\[[0-9]/ {exit} on {print}' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           if ! gh release view "$tag" >/dev/null 2>&1; then

@@ -22,6 +22,8 @@ async function firstVisit(touch) {
     context.setDefaultTimeout(8000);
     const page = await context.newPage();
     page.on('pageerror', err => errors.push(err.message));
+    // The game catches errors inside its frame loop and prints them, so a printed error must fail the check too.
+    page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
     page.on('websocket', () => errors.push('WebSocket attempted'));
     page.on('request', req => { if (/^https?:/.test(req.url())) errors.push('External request attempted'); });
     await page.goto(game + '?lang=' + language);

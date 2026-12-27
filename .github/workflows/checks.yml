@@ -1,6 +1,6 @@
 name: Checks
 
-# Runs the same read-only checks as the Pages deployment on every pull request,
+# Runs the same read-only checks as the Pages deployment and the release on every pull request,
 # so a branch shows a result before it is merged. It publishes nothing.
 on:
   pull_request:
@@ -20,6 +20,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check that the version agrees in VERSION, play.html, CHANGELOG.md and index.html
+        run: bash tests/version-check.sh
       - name: Check old-browser syntax
         run: |
           (cd tests/ci && npm ci --ignore-scripts --no-audit --no-fund)
@@ -47,9 +49,10 @@ jobs:
           retention-days: 3
 
   browser:
+    # The release gate: tests/browser/check.sh, the same script the deploy and the release run.
     needs: [syntax, vr-build]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,5 +72,8 @@ jobs:
       - name: Install the local test relay (pinned by tests/package-lock.json, install scripts off)
         working-directory: tests
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Check 2D and cross-edition copies without public relays
+      - name: Run the release gate (every check in tests/, localhost only)
+        env:
+          # A hung browser step must fail by itself, well inside the job limit, and still print the summary.
+          GATE_STEP_SECONDS: "600"
         run: bash tests/browser/check.sh

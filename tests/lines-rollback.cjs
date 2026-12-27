@@ -1,6 +1,6 @@
 // The Night Line network against two earlier builds, on disposable saves and one isolated origin.
-// Run from a clone that has the v3.0.0 release and the 3.2 route editor commit, or pass two
-// extracted play.html files: the 3.0.0 build first, then the route editor build.
+// Uses the stored 3.0.0 release and the stored 3.2 route editor build, or two extracted play.html
+// files given as arguments: the 3.0.0 build first, then the route editor build.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -8,9 +8,23 @@ const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
 
 const root = path.join(__dirname, '..');
-const show = ref => execFileSync('git', ['show', ref + ':play.html'], {cwd: root, encoding: 'utf8', maxBuffer: 1 << 26});
-const radio = process.argv[2] ? fs.readFileSync(process.argv[2], 'utf8') : show('8f97a587230d388afe7f66efaae91e3d42c64b8b');
-const editor = process.argv[3] ? fs.readFileSync(process.argv[3], 'utf8') : show('25401b0081b455468af2f9f7d64d4b4a3a4be47a');
+// Both earlier builds are stored as they were in tests/fixtures/rollback (never edit them), so this runs from any clone.
+// With Git history at hand each stored file is also compared with the commit it came from.
+// The stored files are pinned by SHA-256, so a changed copy fails even in a clone without history.
+const PINS = {
+  'play-3.0.0-8f97a58.html': '69744a2c4c1a9c7d84117d9243ce33fb16a9b6a362b2c67da0bccadb96919067',
+  'play-route-editor-25401b0.html': 'fd8adb338b2a87a5d3b813397a800255445ded10e91138f5655d56158b2b9a0d'
+};
+const stored = (name, commit) => {
+  const bytes = fs.readFileSync(path.join(__dirname, 'fixtures/rollback', name)), text = bytes.toString('utf8');
+  assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'), PINS[name], 'tests/fixtures/rollback/' + name + ' is not the stored build (SHA-256 differs)');
+  let old = null;
+  try { old = execFileSync('git', ['show', commit + ':play.html'], {cwd: root, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore']}); } catch (e) {}
+  if (old !== null) assert.equal(text, old, name + ' differs from commit ' + commit);
+  return text;
+};
+const radio = process.argv[2] ? fs.readFileSync(process.argv[2], 'utf8') : stored('play-3.0.0-8f97a58.html', '8f97a587230d388afe7f66efaae91e3d42c64b8b');
+const editor = process.argv[3] ? fs.readFileSync(process.argv[3], 'utf8') : stored('play-route-editor-25401b0.html', '25401b0081b455468af2f9f7d64d4b4a3a4be47a');
 const current = fs.readFileSync(path.join(root, 'play.html'), 'utf8');
 assert.ok(!radio.includes('function nightOpen(') && editor.includes('function routeEditor(') && !editor.includes('function lineHub('));
 assert.ok(current.includes('function lineHub('));
@@ -23,6 +37,8 @@ const network = fs.readFileSync(path.join(root, 'net.js'), 'utf8');
     const errors = [];
     let build = current;
     page.on('pageerror', e => errors.push(e.message));
+    // The game catches errors inside its frame loop and prints them, so a printed error must fail the check too.
+    page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
     page.on('websocket', () => errors.push('Unexpected WebSocket'));
     await page.route('**/*', route => {
       const url = new URL(route.request().url());

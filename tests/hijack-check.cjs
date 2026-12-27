@@ -1,7 +1,7 @@
 // Can a stranger take over a build code or a challenge code? Eleven attacks and the regressions around them.
 // Local test relay only (tests/relay.js on a spare port). No public relay is contacted.
 const L=require('./online-lab.cjs');const {assert,N,sleep}=L;
-const PORT=7794,PORT2=7795,PORT3=7797,Q='?lang=en&ns=tst1&relay=ws://localhost:'+PORT;
+const [PORT,PORT3,DEAD]=L.freePorts(3),Q='?lang=en&ns=tst1&relay=ws://localhost:'+PORT;
 const now=()=>Math.floor(Date.now()/1000);
 // A second small relay in this process. It answers a build search late (slow.delay) or never (slow.never), and holds only what the test gives it.
 const slow={delay:0,never:false,events:[]};
@@ -189,7 +189,7 @@ wss3.on('connection',ws=>ws.on('message',raw=>{let m;try{m=JSON.parse(raw);}catc
   await part('ATTACK 9b: one relay of the list is down: a first visit is cautioned every time and never remembered, a remembered friend goes straight in',async()=>{
     const FK=L.stranger(relay.url),k5='7'+String(Date.now()%10000).padStart(4,'0'),chk=N.codeCheck('b',k5,FK.pk);
     await twin(FK,k5,now()-60);
-    const V3=await L.player(browser,{query:Q+',ws://localhost:7798'});await V3.open();await V3.enter(0);await V3.online();   // nothing listens on 7798
+    const V3=await L.player(browser,{query:Q+',ws://localhost:'+DEAD});await V3.open();await V3.enter(0);await V3.online();   // nothing listens on that port
     for(let i=1;i<=2;i++){
       await V3.search('visit',k5+chk);
       await V3.eq('[state,info.title,info.careful,info.sel,JSON.stringify(info.stamp),!!visiting]',['info','Not every server answered',true,0,JSON.stringify(N.keyStamp(FK.pk)),false],'visit '+i+': the caution with the stamp, Back chosen');

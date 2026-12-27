@@ -28,11 +28,7 @@ jobs:
       - name: Read and check the version
         id: v
         run: |
-          v="$(tr -d ' \n\r' < VERSION)"
-          echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' || { echo "VERSION is not a semantic version: $v"; exit 1; }
-          grep -q "var VERSION='$v'" play.html || { echo "play.html does not carry version $v"; exit 1; }
-          grep -q "^## \[$v\]" CHANGELOG.md || { echo "CHANGELOG.md has no entry for $v"; exit 1; }
-          grep -q "Version $v\\." index.html || { echo "index.html does not show version $v"; exit 1; }
+          v="$(bash tests/version-check.sh)"
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Check old-browser syntax
         run: |
@@ -65,9 +61,10 @@ jobs:
           retention-days: 7
 
   browser:
+    # The release gate: tests/browser/check.sh, the same script the pull request checks and the release run.
     needs: [check, vr-build]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -89,12 +86,17 @@ jobs:
       - name: Install the local test relay (pinned by tests/package-lock.json, install scripts off)
         working-directory: tests
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Check 2D and cross-edition copies without public relays
+      - name: Run the release gate (every check in tests/, localhost only)
+        env:
+          # A hung browser step must fail by itself, well inside the job limit, and still print the summary.
+          GATE_STEP_SECONDS: "600"
         run: bash tests/browser/check.sh
 
   deploy:
-    # Publishes only after the checks pass. It installs nothing from npm and builds nothing.
+    # Publishes only after the checks pass, and only from main: a manual run from another branch
+    # runs the checks and then skips the deploy. It installs nothing from npm and builds nothing.
     needs: [check, vr-build, browser]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read

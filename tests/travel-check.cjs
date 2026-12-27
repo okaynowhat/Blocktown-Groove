@@ -11,6 +11,8 @@ const fs = require('node:fs/promises');
     const p = await context.newPage();
     const errors = [];
     p.on('pageerror', err => errors.push(err.message));
+    // The game catches errors inside its frame loop and prints them, so a printed error must fail the check too.
+    p.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
     p.setDefaultTimeout(60000);
     await p.route('**/*', r => {
       const url = new URL(r.request().url());

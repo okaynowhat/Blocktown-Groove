@@ -4,6 +4,12 @@ Build a stage, drive the speakers across town and dance with your neighbours. Bl
 
 [Play the published game](https://okaynowhat.github.io/Blocktown-Groove/) · [Compare editions and source versions](docs/EDITIONS.md) · [For parents](https://okaynowhat.github.io/Blocktown-Groove/parents.html)
 
+So far the game has been tried only in one desktop browser (Chromium), mostly by automated checks. It is built for the PS4 browser, but nobody has played it on a real PS4, phone, tablet or headset yet. [The checklist for that first evening](docs/GATE_A.md) is ready.
+
+## What comes next
+
+[Carnival Week](docs/CARNIVAL_WEEK.md) is the plan from here to 5.0.0: safe saves first, then a first session on a real PS4 Pro, then a parade float to build and drive. It is a plan without dates, and nothing of it is in the game yet. What was decided about the smaller findings of the 4.0.0 review is in [docs/LOW_FINDINGS.md](docs/LOW_FINDINGS.md).
+
 ## The Night Line
 
 After the Radio finale a call comes in from the old tram depot. Restore five night lines across the ten districts and decide who gets to the show and home again.
@@ -64,6 +70,7 @@ The editions save separately in the browser. Choose **Move progress** in 2D Town
 
 The 2D game uses ES5 and Canvas. Open `play.html` directly for local play. Keep `net.js` alongside it for optional online features. The bilingual landing page is `index.html`.
 
-1. Review the [roadmap](docs/ROADMAP.md) and run the [checks](tests/README.md#offline-browser-checks). In `vr/`, run `npm ci --ignore-scripts` and `npm run check` to typecheck, test and build WebXR.
+1. Review the [roadmap](docs/ROADMAP.md) and run [the release gate](tests/README.md#the-release-gate): `bash tests/browser/check.sh`. It is one script that checks that the version agrees everywhere, that `play.html` stays under 640,000 bytes and that all 31 check scripts pass, on this machine only. In `vr/`, run `npm ci --ignore-scripts` and `npm run check` first to typecheck, test and build WebXR: one check of the gate needs the build.
 2. For a 2D release, update `VERSION`, the version constant in `play.html`, both languages on `index.html` and `CHANGELOG.md`. Regenerate the guide with `node tests/editions-check.mjs --write` after either edition changes. Verify it with `node tests/editions-check.mjs`.
-3. Review the changes before merging to `main`. The release workflow checks the version and creates the tag and release. The Pages workflow runs its own checks before deployment.
+3. Before a release, and whenever the gate or a workflow changes, run `bash tests/gate-proof.sh`. It breaks a copy of the game on purpose, one way at a time, and checks that the gate stops each time. It takes about an hour.
+4. Review the changes before merging to `main`. The pull request checks, the Pages deploy and the release all run the same gate. The release workflow creates the tag and the release only after the gate passed in the same run, and only on `main`. None of these workflows has run on GitHub since they were changed in 4.1.0.

@@ -3,7 +3,7 @@
 const path=require('path'),fs=require('fs');
 const N=require(process.env.BTG_NET?path.resolve(process.env.BTG_NET):'../net.js');
 const {WebSocketServer,WebSocket}=require('ws');const crypto=require('crypto');const {schnorr}=require('@noble/curves/secp256k1.js');
-const PORTS=[7785,7786,7787],URLS=PORTS.map(p=>'ws://localhost:'+p);
+const PORTS=require('./ports.js').freePorts(4),SLOW=PORTS.pop(),URLS=PORTS.map(p=>'ws://localhost:'+p);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let bad=0;const expect=(c,m)=>{if(c)console.log('ok  ',m);else{bad++;console.log('FAIL',m);}};
 const got=[[],[],[]],mode=['ok','ok','ok'],live=[new Set(),new Set(),new Set()];
@@ -61,9 +61,9 @@ const reset=()=>{for(const g of got)g.length=0;};
     expect(JSON.stringify(states(r))==='["no","ok"]'&&r.calls===1,'D4: answers for another event, a text "true", an oversized frame and broken JSON are ignored; the first real answer counts ('+JSON.stringify(states(r))+')');
     // D5. A relay that opens late, an empty list and a socket that cannot be made.
     reset();mode[0]='ok';
-    {const slow=new WebSocketServer({port:7788,verifyClient:(info,cb)=>setTimeout(()=>cb(true),400)});let n=0;
+    {const slow=new WebSocketServer({port:SLOW,verifyClient:(info,cb)=>setTimeout(()=>cb(true),400)});let n=0;
      slow.on('connection',ws=>ws.on('message',raw=>{const m=JSON.parse(raw);n++;ws.send(JSON.stringify(['OK',m[1].id,true,'']));}));
-     r=await run([URLS[0],'ws://localhost:7788'],ev,3000);slow.close();
+     r=await run([URLS[0],'ws://localhost:'+SLOW],ev,3000);slow.close();
      expect(JSON.stringify(states(r))==='["ok","ok"]'&&n===1&&r.took>=380,'D5: a relay that opens only after 400 ms still gets the request ('+JSON.stringify(states(r))+', '+r.took+' ms)');}
     r=await run([],ev,500);
     expect(r.list&&r.list.length===0&&r.calls===1,'D5: an empty list ends at once with an empty report');

@@ -14,6 +14,8 @@ const path = require('node:path');
     const page = await browser.newPage({ viewport: { width: 980, height: 660 }, offline: true, acceptDownloads: true });
     const errors = [], external = [];
     page.on('pageerror', e => errors.push(String(e)));
+    // The game catches errors inside its frame loop and prints them, so a printed error must fail the check too.
+    page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
     page.on('websocket', socket => external.push(socket.url()));
     page.on('request', request => {
       if (/^https?:/.test(request.url())) external.push(request.url());

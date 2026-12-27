@@ -19,6 +19,7 @@ html,body{margin:0;padding:0;height:100%;background:#111;overflow:hidden}
 #sheet .primary,#dock .primary{background:#ffcf49;color:#211332;border-color:#ffe186}
 #sheet button:focus,#dock button:focus{outline:3px solid #77f6d5;outline-offset:1px}
 #sheet button:disabled{opacity:.64;cursor:default}
+#sheet[data-wait] button{pointer-events:none;opacity:.8}
 #sheet .wide{width:97%;text-align:left}
 #sheet canvas{max-width:100%;height:auto;border-radius:12px;display:block;margin:10px auto}
 #sheet .cell{padding:0;margin:3px;box-sizing:border-box;width:calc(20% - 6px);border:2px solid #ac9ce1;font-size:1.1em}
@@ -946,8 +947,14 @@ function backupRaw(raw){
   var keys=[],i,k;
   try{
     for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf(STORE_KEY+'-backup-')===0)keys.push(k);}
-    keys.sort();while(keys.length>=3)localStorage.removeItem(keys.shift());
-    localStorage.setItem(STORE_KEY+'-backup-'+new Date().getTime(),raw);return true;
+    keys.sort();
+    /* The same unreadable save is kept once, however often the page is reloaded. */
+    for(i=0;i<keys.length;i++)if(localStorage.getItem(keys[i])===raw)return true;
+    k=STORE_KEY+'-backup-'+new Date().getTime();
+    /* Write first and drop the oldest copies after; only a full store drops one first. */
+    try{localStorage.setItem(k,raw);}catch(e1){if(!keys.length)return false;localStorage.removeItem(keys.shift());localStorage.setItem(k,raw);}
+    while(keys.length>=3)localStorage.removeItem(keys.shift());
+    return true;
   }catch(e){return false;}
 }
 (function(){
@@ -1140,7 +1147,7 @@ function cChange(row,d){
 }
 function cDone(){persist();P.look=lookOf(save);menuT=Date.now();if(cfrom==='shop')state='shop';else enterGame(psel);}
 /* ---------- online (Nostr) ---------- */
-var VERSION='4.0.1';
+var VERSION='4.1.0';
 /* ?ns= and plain ws:// relays are for testing and only work from a local copy of the game. */
 var LOCAL=(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
 var NS=(function(){var m=/[?&]ns=([a-z0-9]{3,12})(&|$)/.exec(location.search);return(m&&LOCAL)?m[1]:'btg1';})();
@@ -2225,7 +2232,7 @@ function lesNext(){
     var returnToClass=function(){closePage();state='acad';menuT=Date.now();};
     panelPage(say2('Field trip','Õpperetk'),trips()[trip][0],returnToClass);
     btn(say2('Try in town','Proovi linnas'),function(){question(trip);},'primary');
-    btn('Block Academy',returnToClass);
+    btn(tr('acadT'),returnToClass);
   }
 }
 function fOpt(j){return function(){if(les&&les.step===4){les.sel=j;les.wrong=false;lesNext();}};}
@@ -2580,7 +2587,7 @@ function pressInner(name){
     return;
   }
   if(state==='help'){if(Date.now()-helpT>500){state='play';if(helpFirst){helpFirst=0;toast(tr('welcome'),4);}}return;}
-  if(state==='win'){if(name==='action'&&Date.now()-menuT>800){state='play';if(!busy())storyPage(DI);}return;}
+  if(state==='win'){if(name==='action'&&Date.now()-menuT>800){state='play';songLock();if(!busy())storyPage(DI);}return;}
   if(state==='battle'){
     if(battle.over){if(name==='action'&&clock()-battle.overT>0.8)endBattle();return;}
     if(name==='pause'&&battle.mode!=='room'){pauseDance();return;}
@@ -2594,6 +2601,7 @@ function pressInner(name){
 }
 document.addEventListener('keydown',function(e){
   var k=e.keyCode||e.which;
+  if(LOCK_KEYS[k])heldK[k]=Date.now();
   if(k===9&&state==='deck'){
     var active=document.activeElement,list=sheet.querySelectorAll('button:not(:disabled)'),last=list.length-1;
     if(last<0){e.preventDefault();return;}
@@ -2625,7 +2633,7 @@ document.addEventListener('keydown',function(e){
   else if(k===80||k===27)press('pause');
   else if(state==='title'||state==='help')press('action');
 },false);
-document.addEventListener('keyup',function(e){keys[e.keyCode||e.which]=0;},false);
+document.addEventListener('keyup',function(e){keys[e.keyCode||e.which]=0;heldK[e.keyCode||e.which]=0;},false);
 function pollPad(){
   var gp=null,list,i;
   try{list=navigator.getGamepads?navigator.getGamepads():(navigator.webkitGetGamepads?navigator.webkitGetGamepads():[]);}catch(e){list=[];}
@@ -2726,6 +2734,12 @@ function pointer(e){
 cv.addEventListener('mousedown',pointer,false);
 cv.addEventListener('touchstart',pointer,false);
 cv.addEventListener('click',pointer,false);
+(function(){
+  function down(e){if(!e.button)ptrDown=Date.now();}
+  function up(e){if(!e.touches||!e.touches.length)ptrDown=0;}
+  document.addEventListener('mousedown',down,true);document.addEventListener('touchstart',down,true);
+  document.addEventListener('mouseup',up,true);document.addEventListener('touchend',up,true);document.addEventListener('touchcancel',up,true);
+})();
 
 /* ---------- actions ---------- */
 /* ---------- the player's own node, and the fee choice for deliveries ---------- */
@@ -3173,6 +3187,7 @@ function lanePress(l){
 }
 function endBattle(){
   var b=battle,n=b.n,m=b.mode;
+  songLock();
   if(m!=='story'){
     battle=null;setGain(0.3);
     if(m==='room'&&room){room.st='done';room.s=b.score;roomSend();state='room';menuT=Date.now();rsel=0;}
@@ -3205,7 +3220,7 @@ function moveEnt(e,dx,dy,r){
 }
 function update(dt){
   var pad=pollPad(),mx=pad.x,my=pad.y,l,d,i,b,h;
-  music();roomTick();
+  locked();music();roomTick();
   if(saveFail&&state==='play'&&(!saveWarnT||now0()-saveWarnT>30000)){saveWarnT=now0();toast(tr('saveFailMsg'),5);}
   if(save&&state!=='pause'&&state!=='title'&&state!=='profiles'&&state!=='news'&&state!=='creator')playT+=dt;
   if(state==='play'&&save&&save.set&&BRK[save.set.brk]&&playT>=BRK[save.set.brk]*60&&!tag&&!race&&!zone&&!hunt&&!delivery){i=BRK[save.set.brk];playT=0;P.target=null;showInfo({title:tr('brkT'),lines:[tr('brkP1',i),tr('brkP2')],btn:tr('brkBtn'),act:function(){info=null;state='play';},back:'play'});}
@@ -3299,6 +3314,7 @@ function updateBattle(){
     if(!n.rdone&&t>=n.t){n.rdone=1;b.rpose=['left','down','up','right'][(n.lane+1)%4];b.rposeT=t;}
   }
   if(t>b.end){
+    songLock();
     if(b.mode==='tram'){battle=null;setGain(0.3);nightArrive();return;}
     if(b.mode==='drill'){
       battle=null;setGain(0.2);radioCoach(b.target.index);
@@ -4234,21 +4250,49 @@ var deck=document.getElementById('deck'),sheet=document.getElementById('sheet'),
     dock=document.getElementById('dock'),notice=document.getElementById('notice'),
     backFromDeck=null,dockKey='',captionUntil=0,scene=null;
 MENU.deck=1;
-L.en.news1='Quick play and an eight-beat warm-up with Sam';
-L.en.news2='Open Town for directions, the passport and studio';
-L.en.news3='Win a dance, build a stage and host Block Party';
-L.en.news4='Host Blocktown Radio, then restore the Night Line';
-L.en.news5='Find calm battles, captions and timing under Town';
-L.et.news1='Kiirmäng ja kaheksa löögiga soojendus Samiga';
-L.et.news2='Ava Linn, et leida kaart, pass ja stuudio';
-L.et.news3='Võida tants, ehita lava ja korralda Block Party';
-L.et.news4='Juhi Blocktowni raadiot ja taasta siis Ööliin';
-L.et.news5='Menüüs Linn on rahulik tants, helitekstid ja ajastus';
+L.en.news1='After a song, buttons wait a moment before they work';
+L.en.news2='A late press can no longer pick something by mistake';
+L.en.news3='A broken save is set aside once, not three times';
+L.en.news4='The Block Academy button now follows your language';
+L.en.news5='The game pages now say only what has been tried';
+L.et.news1='Pärast lugu ootavad nupud hetke, enne kui tööle hakkavad';
+L.et.news2='Hiline vajutus ei vali enam kogemata midagi';
+L.et.news3='Katkine salvestus pannakse kõrvale ühe korra, mitte kolm korda';
+L.et.news4='Plokiakadeemia nupp on nüüd sinu keeles';
+L.et.news5='Mängu lehed ütlevad nüüd ainult seda, mida on proovitud';
 function say2(en,et){return LANG==='et'?et:en;}
 function el(parent,tag,label,style){
   var e=document.createElement(tag);if(style)e.className=style;
   if(label!==undefined)e.textContent=label;parent.appendChild(e);return e;
 }
+/* A press meant for the last arrow must not answer the page that opens after a song.
+   For LOCK_MS, and then until every key, pad button and finger is up (never longer than
+   LOCK_MAX), the new page ignores accept, back and pause from keyboard, pad, mouse and touch,
+   and the arrow keys and D-pad do not move the focus. Tab still does.
+   Only the keys that can accept, go back or pause count as held, and only when they went down
+   at most LOCK_OLD before the page opened: a key whose release was never seen is forgotten.
+   A finger or main mouse button counts only when it went down after the page opened: one that
+   was down before cannot press anything here, and its release may never be seen (the phone
+   pads are removed while the finger is still on them). Wall time, like menuT. */
+var LOCK_MS=600,LOCK_MAX=2000,LOCK_OLD=3000,lockT=0,heldK={},ptrDown=0,
+    LOCK_KEYS={13:1,32:1,27:1,88:1,67:1,80:1};
+function inputHeld(){
+  var k;
+  if(ptrDown>=lockT||padPrev[0]||padPrev[1]||padPrev[2]||padPrev[3]||padPrev[9])return true;
+  for(k in heldK)if(heldK[k]&&heldK[k]>=lockT-LOCK_OLD)return true;
+  return false;
+}
+function songLock(){lockT=Date.now();ptrDown=0;sheet.setAttribute('data-wait','1');}
+function locked(){
+  var age;
+  if(!lockT)return false;
+  age=Date.now()-lockT;
+  if(age>=0&&(age<LOCK_MS||(age<LOCK_MAX&&inputHeld())))return true;
+  lockT=0;sheet.removeAttribute('data-wait');
+  return false;
+}
+/* While the lock holds, no click, tap or Enter on the page reaches a button, link or field. */
+deck.addEventListener('click',function(e){if(locked()){e.stopPropagation();e.preventDefault();}},true);
 function btn(label,fn,style,parent){
   var b=el(parent||sheet,'button',label,style);
   if(!fn)b.disabled=true;else b.onclick=function(){if(b.parentNode)fn();};
@@ -4273,6 +4317,7 @@ function closePage(){
 function backBtn(){btn('‹ '+tr('back'),backFromDeck);}
 function deckPress(key){
   var buttons=sheet.querySelectorAll('button:not(:disabled)'),i,n=buttons.length;
+  if(locked())return;
   if(key==='pause'||key==='break'){if(backFromDeck)backFromDeck();return;}
   if(!n)return;
   for(i=0;i<n&&buttons[i]!==document.activeElement;i++){}
@@ -7303,7 +7348,7 @@ function lessons(){
   btn(say2('Festival budget','Peo eelarve'),function(){budget(0,0,0);},'primary');
   [0,1,2].forEach(fieldButton);
   trips().forEach(function(row,i){btn(((t.lessons&(1<<i))?'★ ':'○ ')+row[0],function(){question(i);},'wide');});
-  btn('Block Academy',function(){closePage();openAcad();});backBtn();
+  btn(tr('acadT'),function(){closePage();openAcad();});backBtn();
 }
 function question(i){
   var q=trips()[i],t=TData();
@@ -7424,7 +7469,7 @@ migrate();
 resize();
 try{document.addEventListener('visibilitychange',function(){if(document.hidden)loseFocus();},false);}catch(e){}
 function loseFocus(){
-  keys={};
+  keys={};heldK={};ptrDown=0;
   if(state==='play')press('pause');
   else if(state==='battle'&&battle.mode!=='room'&&!battle.over)pauseDance();
 }

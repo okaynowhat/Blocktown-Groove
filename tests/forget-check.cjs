@@ -1,7 +1,7 @@
 // Deleting a player who ever went online: every relay is asked, the answers are shown honestly, and nothing connects
 // before someone agrees. Three small relays in this process plus tests/relay.js, all on localhost.
 const L=require('./online-lab.cjs');const {assert,sleep,N,WS}=L;
-const PORTS=[7801,7802,7803],URLS=PORTS.map(p=>'ws://localhost:'+p),REAL=7804,KEY='blocktown-groove-v2';
+const PORTS=L.freePorts(4),REAL=PORTS.pop(),URLS=PORTS.map(p=>'ws://localhost:'+p),KEY='blocktown-groove-v2';
 const Q='?lang=en&ns=tst1&relay='+URLS.join(',');
 const got=[[],[],[]],mode=['ok','ok','ok'];
 PORTS.forEach((port,i)=>{const wss=new WS.WebSocketServer({port});wss.on('connection',ws=>ws.on('message',raw=>{
@@ -42,17 +42,19 @@ const reset=()=>{got.forEach(g=>g.length=0);mode[0]=mode[1]=mode[2]='ok';};
 
   const A=await L.player(browser,{query:Q});
   await part('F1: all three relays get the request, and only then is the player erased',async()=>{
-    reset();const me=await played(A);
+    reset();const me=await played(A);const charts=await A.run('CHARTS.map(function(c){return c.id;})');assert.ok(charts.length>=10&&charts.every(c=>typeof c==='string'&&c.length>0));
     await A.eq('JSON.stringify(save.rl)',JSON.stringify(URLS),'the relays the player used are remembered');
     const before=(await ws(A)).length;await del(A,0);
     await A.eq('state','deck');assert.equal(await head(A),'Ask the servers to delete too?');
     assert.deepEqual(await buttons(A),['Keep the player','Ask the servers, then delete','Delete on this device only']);
-    assert.ok((await lines(A)).some(t=>t==='Servers: localhost:7801, localhost:7802, localhost:7803'),'the servers are named before anything connects');
+    assert.ok((await lines(A)).some(t=>t==='Servers: localhost:'+PORTS[0]+', localhost:'+PORTS[1]+', localhost:'+PORTS[2]+''),'the servers are named before anything connects');
     assert.equal((await ws(A)).length,before,'no connection before a yes');assert.ok((await stored(A)).slots[0],'the player is still there');
     await click(A,'Ask the servers, then delete');await A.p.getByText('Player deleted',{exact:true}).waitFor();
     const f=fives();assert.deepEqual(f.map(g=>g.length),[1,1,1],'one request per relay');
     for(const g of f){const e=g[0];assert.equal(e.pubkey,me.pk);assert.equal(e.content,'');assert.ok(signed(e),'signed by the player\'s key');
       const a=tagsOf(e);assert.ok(a.indexOf('30078:'+me.pk+':tst1:s:'+me.song)>=0&&a.indexOf('30078:'+me.pk+':tst1:b:'+me.c5)>=0&&a.indexOf('30078:'+me.pk+':tst1:v:d3')>=0,'names the score, the build code and the oldest vote');
+      for(let d=3;d<=10;d++)assert.ok(a.indexOf('30078:'+me.pk+':tst1:v:d'+d)>=0,'the request names the vote of district '+d);
+      for(const c of charts)assert.ok(a.indexOf('30078:'+me.pk+':tst1:s:'+c)>=0,'the request names the score of song '+c);
       assert.ok(a.every(t=>t.indexOf('30078:'+me.pk+':')===0));assert.deepEqual(e.tags.filter(t=>t[0]==='k'),[['k','30078']]);}
     assert.deepEqual((await lines(A)).filter(t=>/: took the request$/.test(t)).length,3);
     await A.eq('store.slots[0]',null);assert.equal((await stored(A)).slots[0],null);
@@ -73,14 +75,14 @@ const reset=()=>{got.forEach(g=>g.length=0);mode[0]=mode[1]=mode[2]='ok';};
     await A.p.keyboard.press('Escape');await A.p.keyboard.press('x');await A.run('press("break");press("action");press("pause");forgetRun(0);true');
     await A.eq('[state,!!fgJob]',['deck',true]);assert.equal(await head(A),'Asking the servers...');
     await A.p.getByText('Not every server said yes',{exact:true}).waitFor({timeout:12000});
-    const l=await lines(A);assert.deepEqual(l.slice(0,3),['localhost:7801: took the request','localhost:7802: no answer','localhost:7803: said no']);
+    const l=await lines(A);assert.deepEqual(l.slice(0,3),['localhost:'+PORTS[0]+': took the request','localhost:'+PORTS[1]+': no answer','localhost:'+PORTS[2]+': said no']);
     assert.deepEqual(await buttons(A),['Try again','Delete anyway','Keep the player']);
     const st=await stored(A);assert.equal(st.slots[0].sk,sk,'the player and the key are still on the device');
     assert.deepEqual(fives().map(g=>g.length),[1,1,1]);const id=fives()[0][0].id;
     mode[1]='ok';await click(A,'Try again');await A.p.getByText('Not every server said yes',{exact:true}).waitFor();
     assert.deepEqual(fives().map(g=>g.length),[1,2,2],'the relay that already took it is not asked again');
     assert.ok(fives().every(g=>g.every(e=>e.id===id)),'the same request is sent again');
-    assert.deepEqual((await lines(A)).slice(0,3),['localhost:7801: took the request','localhost:7802: took the request','localhost:7803: said no']);
+    assert.deepEqual((await lines(A)).slice(0,3),['localhost:'+PORTS[0]+': took the request','localhost:'+PORTS[1]+': took the request','localhost:'+PORTS[2]+': said no']);
     await click(A,'Keep the player');await A.eq('[state,!!store.slots[0]]',['profiles',true]);assert.equal((await stored(A)).slots[0].sk,sk);
     await del(A,0);await click(A,'Ask the servers, then delete');await A.p.getByText('Not every server said yes',{exact:true}).waitFor();
     await click(A,'Delete anyway');assert.equal(await head(A),'Player deleted');
@@ -108,7 +110,7 @@ const reset=()=>{got.forEach(g=>g.length=0);mode[0]=mode[1]=mode[2]='ok';};
     await seed(B,[slot({sk,pubd:['tst1:b:13579','tst1:r:24680']}),null,null],{online:true});await B.open();
     await B.eq('[state==="deck",store.slots[0].online,store.online,D===null]',[false,false,false,true],'the old device-wide yes is not carried over');
     await del(B,0);await B.eq('state','deck');assert.deepEqual(await ws(B),[]);
-    assert.ok((await lines(B)).some(t=>t==='Servers: relay.primal.net, relay.ditto.pub, relay.coinos.io, localhost:7801, localhost:7802, localhost:7803'),'with no list in the save the usual relays are named, plus the relays of this local test link');
+    assert.ok((await lines(B)).some(t=>t==='Servers: relay.primal.net, relay.ditto.pub, relay.coinos.io, localhost:'+PORTS[0]+', localhost:'+PORTS[1]+', localhost:'+PORTS[2]+''),'with no list in the save the usual relays are named, plus the relays of this local test link');
     await click(B,'Ask the servers, then delete');await B.p.getByText('Not every server said yes',{exact:true}).waitFor();
     assert.deepEqual(fives().map(g=>g.length),[1,1,1]);assert.ok(tagsOf(fives()[0][0]).indexOf('30078:'+pk+':tst1:b:13579')>=0);
     assert.deepEqual(await B.p.evaluate(()=>window.__blocked),['wss://relay.primal.net','wss://relay.ditto.pub','wss://relay.coinos.io'],'this test refuses the public addresses before any connection; the game reports them as not reached');
@@ -137,7 +139,7 @@ const reset=()=>{got.forEach(g=>g.length=0);mode[0]=mode[1]=mode[2]='ok';};
     await C.eq('[save.rl===undefined,JSON.stringify(forgetRelays(save))]',[true,JSON.stringify(D.concat(URLS))],'before anything is published: the usual relays and this link');
     await C.run('save.mods={};save.mods[DI]={};save.mods[DI][MW*6+6]=4;state="online";shareBuild();state="play";true');
     await C.eq('[JSON.stringify(save.rl),JSON.stringify(forgetRelays(save))]',[JSON.stringify(D.concat(URLS)),JSON.stringify(D.concat(URLS))],'after a publish through the link the usual relays are still in the list, first');
-    await del(C,0);assert.ok((await lines(C)).some(t=>t==='Servers: relay.primal.net, relay.ditto.pub, relay.coinos.io, localhost:7801, localhost:7802, localhost:7803'));
+    await del(C,0);assert.ok((await lines(C)).some(t=>t==='Servers: relay.primal.net, relay.ditto.pub, relay.coinos.io, localhost:'+PORTS[0]+', localhost:'+PORTS[1]+', localhost:'+PORTS[2]+''));
     assert.ok((await lines(C)).indexOf('Some servers used before are not in this list.')<0);
     await click(C,'Keep the player');
     // A list that was full once: the page says that it is not complete.

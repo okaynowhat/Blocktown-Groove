@@ -163,7 +163,10 @@ const html=src.slice(0,at)+'window.runGame=function(s){return eval(s);};\n'+src.
  await run(finish);
  await click('Coach 1');await click('Rehearse 8 beats');
  await eq("[battle.mode,battle.notes.length>0,battle.notes.every(function(n){return n.t<13*BEAT})]",['drill',true,true]);
- await run(finish);await p.keyboard.press('Escape');
+ await run(finish);
+ // The page that opens after a song ignores presses for a moment (the 4.1 press lock).
+ await p.waitForFunction(()=>!document.getElementById('sheet').hasAttribute('data-wait'));
+ await p.keyboard.press('Escape');
  await eq('save.radio.turns.length',1);
  // The other profile can be updated by a save refresh, so set the live controls at the handoff.
  await run('store.slots[0].set.calm=1;store.slots[0].set.music=0;store.slots[0].online=true;true');
@@ -197,5 +200,38 @@ const html=src.slice(0,at)+'window.runGame=function(s){return eval(s);};\n'+src.
  await p.getByText('Praam jõuab koju',{exact:true}).waitFor();
  await check();
  console.log('PASS 10 requests, light desk, guest and profile controls, coaching, jobs, both venues, retry and programme');
+ // ---- Judging, with the frozen clock: how far off a press may be, the timing setting, a challenge and calm mode.
+ await run("setLang('en');if(state==='deck')closePage();battle=null;state='play';save.set.calm=0;save.set.offset=3;true");
+ // One arrow at t=1 in lane 0; the press comes `off` seconds late (negative: early).
+ const judge=(input,lane,off,setting)=>run("save.set.offset="+setting+";startBattle(CHARTS[0]);battle.input="+input+";battle.guest=null;battle.resumeAt=0;"+
+   "battle.notes=[{t:1,lane:0,hit:0}];battle.t0=clock()-1-("+off+");lanePress("+lane+");var h=battle.notes[0].hit;battle=null;state='play';h");
+ for(const [input,lane,off,setting,hit,what] of [
+   [1,0,0.17,3,1,'Lanes: 0.17 s late is a hit'],[1,0,0.19,3,0,'Lanes: 0.19 s late is a miss'],[1,0,-0.17,3,1,'Lanes: 0.17 s early is a hit'],
+   [1,0,-0.19,3,0,'Lanes: 0.19 s early is a miss'],[1,0,0.3,3,0,'Lanes: 0.3 s late is a miss'],[1,1,0,3,0,'Lanes: the wrong arrow on time is a miss'],
+   [2,-1,0.23,3,1,'Tap: 0.23 s late is a hit'],[2,-1,0.25,3,0,'Tap: 0.25 s late is a miss'],[2,-1,-0.3,3,0,'Tap: 0.3 s early is a miss'],
+   // The timing setting moves the judged moment by 0.04 s a step, 3 is the middle.
+   [1,0,0.25,5,1,'setting 5: 0.25 s late is judged as 0.17 s late'],[1,0,0.25,3,0,'setting 3: 0.25 s late is a miss'],
+   [1,0,-0.25,1,1,'setting 1: 0.25 s early is judged as 0.17 s early'],[1,0,0.17,1,0,'setting 1: 0.17 s late is judged as 0.25 s late'],
+   [1,0,0.29,6,1,'setting 6: 0.29 s late is judged as 0.17 s late'],[1,0,-0.29,0,1,'setting 0: 0.29 s early is judged as 0.17 s early']]){
+   assert.equal(await judge(input,lane,off,setting),hit,what);
+ }
+ await run("save.set.offset=3;true");
+ console.log('PASS judging: hit window of 0.18 s for an arrow and 0.24 s for a tap, the timing setting moves the judged moment by 0.04 s a step');
+ // A challenge is won only with MORE points than the challenger.
+ const chal=score=>run("startBattle(CHARTS[0],'chal',{s:1300,name:'Test'});battle.resumeAt=0;battle.notes.forEach(function(n){n.hit=1;});battle.score="+score+";"+
+   "battle.t0=clock()-battle.end-1;updateBattle();var w=battle.over&&battle.over.win;battle=null;state='play';w");
+ assert.equal(await chal(900),false,'a challenge with fewer points is lost');
+ assert.equal(await chal(1299),false,'a challenge one point short is lost');
+ assert.equal(await chal(1300),false,'a challenge with the same points is lost');
+ assert.equal(await chal(1301),true,'a challenge with one point more is won');
+ console.log('PASS challenge: fewer or equal points lose, one point more wins');
+ // Calm mode: a won song throws no confetti. Without calm mode it does.
+ const party=calm=>run("save.set.calm="+calm+";conf=[];startBattle(CHARTS[0]);battle.resumeAt=0;battle.notes.forEach(function(n){n.hit=1;});battle.meter=1;"+
+   "battle.t0=clock()-battle.end-1;updateBattle();var r=[!!(battle.over&&battle.over.win),conf.length];battle=null;state='play';r");
+ assert.deepEqual(await party(1),[true,0],'calm mode: a won song must not start confetti');
+ assert.deepEqual(await party(0),[true,70],'without calm mode a won song starts confetti');
+ await run("save.set.calm=0;conf=[];true");
+ await check();
+ console.log('PASS calm mode: a won song has no confetti, without calm mode it has');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -62,7 +62,9 @@ jobs:
 
   release:
     # The only job that can write to the repository. It installs nothing and runs no project code.
+    # Only on main: a manual run from another branch builds and then skips the release.
     needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

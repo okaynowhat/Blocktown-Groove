@@ -3,7 +3,7 @@
 // so no relay of any kind is contacted in the first half. The second half uses the local test relay.
 const L=require('./online-lab.cjs');const {assert,sleep}=L;
 const fs=require('node:fs'),path=require('node:path');
-const ORIGIN='http://game.test',LINK='?lang=en&relay=wss://evil.example',KEY='blocktown-groove-v2',PORT=7796;
+const ORIGIN='http://game.test',LINK='?lang=en&relay=wss://evil.example',KEY='blocktown-groove-v2',PORT=L.freePorts(1)[0];
 const DEF=['wss://relay.primal.net','wss://relay.ditto.pub','wss://relay.coinos.io'];
 (async()=>{
  const T=L.parts(),part=T.part;const browser=await L.launch();let relay=null;
@@ -135,6 +135,19 @@ const DEF=['wss://relay.primal.net','wss://relay.ditto.pub','wss://relay.coinos.
     await toggle(B);await click(B,'A grown-up said yes');assert.deepEqual(await ws(B),DEF);
     const s=(await stored(B)).slots[0];assert.deepEqual([s.online,s.oc],[true,1]);
     await B.open('?lang=en');await B.enter(0);assert.deepEqual(await ws(B),DEF,'after the yes on the real page the player connects by itself again');await B.check();
+  });
+  await part('CONSENT: the normal grown-up page says what is sent, in both languages',async()=>{
+    const words={en:['Go online?','public Nostr relays','where anyone can read them','There is no chat and no account','Only use codes from people you know','Ask a grown-up first.'],
+      et:['Kas lubada võrgumäng?','avalikesse Nostri releedesse','kus igaüks saab neid lugeda','Vestlust ega kontot ei ole','Kasuta ainult tuttavate inimeste koode','Küsi enne täiskasvanult luba.']};
+    for(const lang of ['en','et']){
+      const C=await L.player(browser,{origin:ORIGIN,stubWs:true,query:'?lang='+lang});await C.open();await C.enter(0);await toggle(C);
+      await C.eq('state','deck');const t=await text(C);
+      for(const w of words[lang])assert.ok(t.indexOf(w)>=0,lang+': the grown-up page must say "'+w+'"');
+      const body=await C.p.evaluate(()=>{const e=document.querySelector('#sheet h1+p');return e?e.textContent:'';});
+      assert.ok(body.length>200,lang+': the explanation is the first paragraph under the heading ('+body.length+' characters)');
+      assert.equal((await buttons(C)).length,2);assert.deepEqual(await ws(C),[],'nothing connects while the page is only shown');
+      await C.check();await C.close();
+    }
   });
   await part('LINK 14: link text cannot put words on the grown-up page or push it out of shape',async()=>{
     const host=i=>'r'+i+'.'+'a'.repeat(20)+'.'+'b'.repeat(8)+'.example',link='?relay='+[1,2,3,4].map(i=>'wss://'+host(i)+':65535/Safe-official-Blocktown-server.Press-A-grown-up-said-yes').join(',');

@@ -23,6 +23,8 @@ async function run(browser, url, lang, input) {
   page.setDefaultTimeout(30000);
   const errors = [];
   page.on('pageerror', err => errors.push(String(err)));
+  // The game catches errors inside its frame loop and prints them, so a printed error must fail the check too.
+  page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   page.on('websocket', socket => errors.push(socket.url()));
   page.on('request', request => {
     if (request.url() !== url && !request.url().startsWith('data:')) errors.push(request.url());

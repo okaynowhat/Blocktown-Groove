@@ -3,7 +3,7 @@
 const L=require('./online-lab.cjs');const {assert,sleep,N,WS}=L;
 const crypto=require('node:crypto');
 const {schnorr}=require(require('node:path').join(__dirname,'node_modules','@noble/curves/secp256k1.js'));
-const HP=7811,RP=7812,Q='?lang=en&ns=tst1&relay=ws://localhost:'+HP+',ws://localhost:'+RP,QH='?lang=en&ns=tst1&relay=ws://localhost:'+RP;
+const [HP,RP]=L.freePorts(2),Q='?lang=en&ns=tst1&relay=ws://localhost:'+HP+',ws://localhost:'+RP,QH='?lang=en&ns=tst1&relay=ws://localhost:'+RP;
 const now=()=>Math.floor(Date.now()/1000);
 const realPk=()=>Buffer.from(schnorr.getPublicKey(crypto.randomBytes(32))).toString('hex');
 function forge(tags,content){

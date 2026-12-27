@@ -3,10 +3,58 @@
 All notable changes to Blocktown Groove are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/). The game has not yet been played on a real PS4, phone or
-headset: see the device list under 1.0.0. Save data and online message formats are frozen from 1.0.0-rc.1, as described
+headset: see "Not yet verified" under 1.0.0 and the known limits of the newest entry. Save data and online message formats are frozen from 1.0.0-rc.1, as described
 in [docs/FORMATS.md](docs/FORMATS.md).
 
 ## [Unreleased]
+
+## [4.1.0] - 2026-12-27
+
+Honest and gated. The first stage of the Carnival Week plan: no new play yet. The pages say only what has been tried, a late press after a song no longer chooses something, and one script now decides whether a version may go out. Saves and online messages are unchanged from 4.0.1, and a 4.0.1 game and a 4.1.0 game play together as before.
+
+### Added
+
+- `tests/browser/check.sh` is the one gate. The pull request checks, the Pages deploy and the release all run it, and the jobs that publish or tag start only after it passed in the same run, and only on `main`. Every file in `tests/` and its folders must be on the gate's run list or on its skip list with a reason, and each check must print at least the number of passed lines the gate expects from it, so a new test cannot be forgotten and an emptied one does not pass. Thirty-one check scripts run. `real-relay-check.js` (public relays) and `verify-webxr.mjs` (real graphics hardware) stay outside on purpose.
+- Version agreement is one script (`tests/version-check.sh`): `VERSION`, the one `var VERSION` in `play.html`, the newest changelog entry (with a date and some text) and the footer of the landing page in both languages.
+- The signature test can fail now: it uses the stored official BIP-340 vectors (pinned by SHA-256) and a reference library, and refuses messages with a correct id and a wrong signature. It also checks that keys come from the system's random generator.
+- New checks: the press lock (keyboard, mouse, touch, phone pads, simulated controller), the backup of an unreadable save, the two pages in a browser (script errors, links, both languages, the Play link), how far off a press may be and what the timing setting does, a challenge with equal points, confetti in calm mode, what the grown-up page says, a save while another tab changed another player, and every vote and song in the deletion request. The older rollback, radio, first visit and route input checks joined the gate. The stored older builds are pinned by SHA-256.
+- The old-browser check also refuses built-in objects and methods newer than ES5 (for example `Promise`, `Set`, `Object.assign`, `padStart`), not only newer syntax.
+- `tests/gate-proof.sh` makes deliberate breaks in a copy and checks that the gate stops for each one. It is slow and run by hand before a release.
+- The checks pick free ports on the machine instead of fixed ones.
+- Documents: [docs/CARNIVAL_WEEK.md](docs/CARNIVAL_WEEK.md) (the plan for the stages from here to 5.0.0, with this stage marked done), [docs/GATE_A.md](docs/GATE_A.md) (a one-page checklist for the first evening on a real PS4 Pro with a child) and [docs/LOW_FINDINGS.md](docs/LOW_FINDINGS.md) (every Low finding of the 4.0.0 review with what was decided, why, and which test covers the ones that were fixed).
+- A root `.gitignore` for `node_modules/` and the default output file of `scripts/night-preview.mjs`.
+
+### Changed
+
+- The landing page and the parents page say what has been tried: one desktop browser (Chromium), mostly by automated checks, never a real PS4, tablet, phone, headset or controller. "Built for PS4" replaces the bare device list. The invitation to report how the game runs is addressed to grown-ups, because reporting needs an account on another site.
+- The landing page lists what is new by version, and a short "Planned next: Carnival Week" list that says it is a plan without dates and that parts may change or be left out. Nothing of it is in the game.
+- The parents page: the game can be paused while exploring and during a dance battle; a song in an online dance room cannot be paused, only left. The earlier sentence said battles could not be paused.
+- The mouse row of the controls table says that in Lanes mode a click must be on the arrow's lane.
+- Links and buttons on both pages are at least 44 pixels tall on a phone.
+- "What's new" in the game lists this release.
+- [docs/FORMATS.md](docs/FORMATS.md) no longer says that every unknown field of a save is kept: that holds at the top level of a player, not inside objects the game knows, so a build as old as 1.0.0 drops newer Town fields. It also says that a travel file is not tamper proof. The format itself is unchanged.
+- [docs/ROADMAP.md](docs/ROADMAP.md), [README.md](README.md) and [tests/README.md](tests/README.md) describe the gate, the proof script and the Carnival Week stages. `tests/package.json` no longer carries a version of its own.
+
+### Fixed
+
+- A press meant for the last arrow of a song could answer the page that opened next: it pressed the first button, went back, or (as the 4.0.0 review saw) ran on through several pages. For 0.6 seconds after a song or battle ends, and then until the accept, back and pause keys, the controller buttons and any new finger or click are released (never longer than 2 seconds), the page ignores accept, back, pause, clicks and taps, and the arrow keys and D-pad do not move the chosen button. Tab still moves it. The buttons look slightly faded while they wait.
+- A finger resting on a dance pad of the phone layout when the song ends does not keep that wait going, and neither does a key or mouse button whose release the game never saw.
+- A save that could not be read was put aside again on every reload, so three reloads filled all three backup places with the same copy and could push out older ones. The same unreadable save is now kept once. The new copy is written before an old one is removed.
+- The "Block Academy" button was English in the Estonian game in two places. It now follows the language.
+
+### Known limits
+
+- None of the workflows has run on GitHub with these changes. They were read and parsed only. Whether the Pages environment allows deploys from `main` only is a repository setting that was not looked at. The actions used by the jobs that can write are named by version tag, not by commit.
+- The VR release workflow does not run the gate. The VR edition is frozen at 0.9.0.
+- The Pages deploy does not notice a game that changed without a new version number. The release does, once the tag exists.
+- Outside a song end nothing waits: on a freshly opened Town page a second quick press of Cross or Enter still presses the first button.
+- The wait is 0.6 seconds by the clock. A press later than that counts as meant. Whether that suits children has not been watched.
+- Still tried only in one desktop browser (headless Chromium), with a simulated controller and simulated touch. No real PS4, phone, tablet, headset or controller, and no child has played this version. The list of built-ins the old-browser check refuses is not a list of what a PS4 lacks: nobody has looked on a console.
+- Older game text and documents still contain long dashes.
+- The other findings of the 4.0.0 review that were sorted as "accept" stay as they were, among them: backup copies can hold a deleted player's key, and there is no Content-Security-Policy. [docs/LOW_FINDINGS.md](docs/LOW_FINDINGS.md) has the whole list.
+- Nothing in this release was run against public relays: every online check uses the test relay on the same machine, and `real-relay-check.js` was not run. The online fixes of 4.0.1 are still unconfirmed on real relay software.
+- The Estonian text added or changed in this release is our own translation and has not been reviewed by a native speaker.
+- Two findings of the 4.0.0 review about two tabs stay open for 4.2 (Sam's Locker): a game tab left open can overwrite or wipe a player that changed in another tab, with no warning (M4), and once The Night Line has been opened a second tab with the same player stops saving and shows a wrong message about full storage (M5).
 
 ## [4.0.1] - 2026-12-27
 
@@ -599,6 +647,7 @@ Release candidate for 1.0.0. It becomes 1.0.0 once it has been played on a real 
 ### Added
 - First playable version: a blocky city with building, driving, pizza deliveries, rhythm dance battles and the Shrinking Dance Floor.
 
+[4.1.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v4.1.0
 [4.0.1]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v4.0.1
 [4.0.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v4.0.0
 [3.0.0]: https://github.com/okaynowhat/Blocktown-Groove/releases/tag/v3.0.0

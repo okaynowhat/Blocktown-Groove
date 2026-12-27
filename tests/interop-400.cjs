@@ -2,8 +2,12 @@
 // The 4.0.0 files are kept as they were released in tests/fixtures/4.0.0, so this runs in the browser job from any clone.
 // Where Git history is at hand, the copies are compared with the release commit.
 const L=require('./online-lab.cjs');const {assert,sleep}=L;
-const REV='1d5cd38',PORT=7821,Q='?lang=en&ns=tst1&relay=ws://localhost:'+PORT,KEY='blocktown-groove-v2';
+const REV='1d5cd38',PORT=L.freePorts(1)[0],Q='?lang=en&ns=tst1&relay=ws://localhost:'+PORT,KEY='blocktown-groove-v2';
 const oldPlay=L.read('tests/fixtures/4.0.0/play.html'),oldNet=L.read('tests/fixtures/4.0.0/net.js');
+// Pinned by SHA-256, so a changed copy fails even in a clone without history.
+{const sha=f=>require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync(require('node:path').join(L.root,f))).digest('hex');
+ if(sha('tests/fixtures/4.0.0/play.html')!=='81463b8e27a27509f5114f24a4eed307c4ca7bbc1231b93b6f6754d8db9092cf'||sha('tests/fixtures/4.0.0/net.js')!=='79986dc636c01786663f441507f4faff90866ec0136d14605cf71d27689150ef'){
+  console.log('INTEROP FAIL: the stored 4.0.0 copies are not the released files (SHA-256 differs)');process.exit(1);}}
 if(oldPlay.indexOf("var VERSION='4.0.0'")<0){console.log('INTEROP FAIL: tests/fixtures/4.0.0/play.html is not the 4.0.0 release');process.exit(1);}
 {const gp=L.old(REV,'play.html'),gn=L.old(REV,'net.js');
  if(gp===null||gn===null)console.log('     (no Git history here: the stored 4.0.0 copies are used as they are)');

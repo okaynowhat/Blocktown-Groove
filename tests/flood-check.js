@@ -5,7 +5,7 @@ const path=require('path');
 const N=require(process.env.BTG_NET?path.resolve(process.env.BTG_NET):'../net.js');
 const {WebSocketServer,WebSocket}=require('ws');const {spawn}=require('child_process');const crypto=require('crypto');
 const {schnorr}=require('@noble/curves/secp256k1.js');
-const HP=7792,RP=7793,HOST='ws://localhost:'+HP,HONEST='ws://localhost:'+RP;
+const [HP,RP]=require('./ports.js').freePorts(2),HOST='ws://localhost:'+HP,HONEST='ws://localhost:'+RP;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const now=()=>Math.floor(Date.now()/1000);
 let bad=0;const fail=m=>{bad++;console.log('FAIL',m);};const pass=m=>console.log('ok  ',m);

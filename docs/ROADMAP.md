@@ -41,6 +41,8 @@ the end.
 | 3.0.0 | Blocktown Radio | A three-song set, ten listener requests, a light desk, family broadcast, coaching, set cards and a closing show. See [BLOCKTOWN_RADIO.md](BLOCKTOWN_RADIO.md) | Shipped with device and first-time player sessions unverified |
 | 4.0.0 | The Night Line | Five tram lines with a route workshop, shared turns and the First Light finale. See [THE_NIGHT_LINE.md](THE_NIGHT_LINE.md) | Shipped with the pilot playtest, device and first-time player sessions unverified |
 | 4.0.1 | Online fixes | Check digits and stamps for build and challenge codes, relay links through the grown-up page, limits on what a relay can make the game do, and a deletion request that reaches every relay. See [ONLINE.md](ONLINE.md) | Shipped, checked on a local test relay only. Public relays, devices and child sessions unverified |
+| 4.1.0 | Honest and gated | The pages say only what has been tried, a late press after a song chooses nothing, one gate decides whether a version may go out, and the Low findings of the 4.0.0 review are sorted. See [LOW_FINDINGS.md](LOW_FINDINGS.md) | Shipped, checked in one desktop browser on one machine. The workflows have not run on GitHub with these changes. Devices and child sessions unverified |
+| 4.2 to 5.0.0 | Carnival Week | Safe saves and a tune-up bench, a first evening on a real PS4 Pro (Gate A), then a parade float to build and drive. See [CARNIVAL_WEEK.md](CARNIVAL_WEEK.md) and [GATE_A.md](GATE_A.md) | Planned. No dates, and parts may change or be left out |
 
 Sizes are relative: small is about a day of focused work, medium two to three, large four or more.
 
@@ -140,11 +142,26 @@ Sizes are relative: small is about a day of focused work, medium two to three, l
 - The rc.16 build promoted unchanged on 26 December 2026.
 - Still open: play it on a PS4 Pro (controller, pointer, sound, speed and online play), on a phone and on a Quest headset, and fix what that finds in a later release.
 
+## Next: Carnival Week (4.2 to 5.0.0)
+
+The stages from here are those of the [Carnival Week plan](CARNIVAL_WEEK.md). It is a plan without dates. In short:
+
+- **4.2 Safe saves and tune-up.** Sam's Locker (the dancer's last good copies, and a second open tab announced at once, which closes review items M4 and M5) and the Tune-up Bench (a few minutes to try buttons and sound timing on this screen).
+- **Gate A.** One evening on a real PS4 Pro with a child, following the one page checklist in [GATE_A.md](GATE_A.md), then a phone. No new feature after 4.2 starts without its written results.
+- **4.3 Garage pilot.** Fixes from Gate A and the Float Garage in Downtown only.
+- **4.4 First round.** Last Float Dancing and the Horn Box.
+- **4.5 Ideas in play.** The Parade Van and the two Midway stalls, with one glossary in both languages.
+- **4.6 Together.** Two on one pad, the Carnival Card and a new start screen.
+- **5.0.0.** A frozen candidate, a second independent review, a native Estonian read and two weeks of real play.
+
+The older list below still holds where it does not disagree with that plan. The VR items in it wait: the plan freezes the VR edition until a headset exists.
+
 ## After 4.0
 
 - Run the device and first-time player sessions that 1.0.0 to 4.0.0 shipped without ([issue 31](https://github.com/okaynowhat/Blocktown-Groove/issues/31)), starting with the Night Line pilot playtest, and fix what they find.
 - Quest 2 and newer Quest sessions before headset driving is enabled or WebXR leaves alpha.
 - Open from 4.0.1: decide whether a relay that never connected should still count as missing in a code search (see the known limits in [ONLINE.md](ONLINE.md)), run the online fixes against the public relays, and have the new Estonian text reviewed.
+- Open from 4.1.0: see the workflows run once on GitHub, look at the repository settings for `main` and the Pages environment, and decide on the Low findings that were accepted ([LOW_FINDINGS.md](LOW_FINDINGS.md)).
 - Night Line follow-ups that were left out of 4.0.0: station art for each line, the animated passenger ride in First Light and an optional stationary WebXR line map.
 
 ## After 1.0

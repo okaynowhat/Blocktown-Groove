@@ -42,7 +42,11 @@ is part of a travel file. A build older than 4.0.1 does not read them and writes
 What the game does with saved data, from 1.0.0-rc.4:
 
 - **Repair.** On load, a field that is missing or of the wrong type is replaced by its default. Fields
-  the game does not know are kept. A value of the right type that this version does not recognise is
+  the game does not know are kept at the top level of a player. Inside an object the game knows (for
+  example `town`) a build keeps only the fields it knows itself, so going back to a much
+  older build loses newer fields there: the 4.0.0 review saw the 1.0.0 build drop the Last Ferry venue
+  and encore progress held in `town`. Going back that far is not a supported path and no check covers
+  it; the checks go back to the build before Blocktown Radio. A value of the right type that this version does not recognise is
   not rewritten in storage; the game uses a safe value while playing.
 - **Newer format.** A save whose `fmt` is higher than this version understands is opened read-only
   from a copy. Nothing is written back, so an older cached copy of the game cannot damage it. The
@@ -101,6 +105,8 @@ Optional 2D fields preserve format 1. `tapBest` maps rival IDs to local tap scor
 The separate `btg-trip-1` JSON file is a manual copy. The common fields are the format marker, preset name index `ni`, the five look indices, coins, blocks, district index `d`, defeated IDs `done`, outfit IDs `items`, and six 7-bit course masks `courses`. A 2D file may carry `town`. VR ignores it and does not restore it on re-export. Keep the original file if 2D-only progress matters.
 
 Both importers limit file size to 64 KiB, use their own lists of recognised IDs and offer an offline copy in a free slot after preview. Keys, publication history, online settings, device chest, city edits, scores, pets, shop purchases and edition-specific controls are outside the common copy. No background sync is performed.
+
+A travel file is not tamper proof. It is plain JSON without a signature, so editing it by hand is the same as editing the save: an edited file can carry any coin count up to the limit and any list of wins. It carries no online identity and no scores.
 
 ## Night Line records
 

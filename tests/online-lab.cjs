@@ -10,6 +10,7 @@ const WS=require(path.join(__dirname,'node_modules','ws'));
 // BTG_PLAY and BTG_NET may name the files of another build, to show that a check fails there.
 const src=(env,f)=>process.env[env]?fs.readFileSync(path.resolve(process.env[env]),'utf8'):read(f);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const {freePorts}=require('./ports.js');
 // A temporary copy of the game with one hook that can read and call its inner state. The shipped file has no such hook.
 function hooked(src){const at=src.lastIndexOf('})();');return src.slice(0,at)+'window.runGame=function(s){return eval(s);};\n'+src.slice(at);}
 // An earlier release, read from Git history without changing anything. Returns null in a shallow clone.
@@ -109,4 +110,4 @@ function parts(){
   const failed=[];
   return {failed,part:async(name,fn)=>{try{await fn();console.log('PASS',name);}catch(e){failed.push(name);console.log('FAIL',name,'\n     ',String(e&&e.message||e).split('\n').slice(0,16).join('\n      '));}}};
 }
-module.exports={parts,assert,read,root,N,WS,sleep,hooked,old,startRelay,launch,player,stranger,tap};
+module.exports={freePorts,parts,assert,read,root,N,WS,sleep,hooked,old,startRelay,launch,player,stranger,tap};
