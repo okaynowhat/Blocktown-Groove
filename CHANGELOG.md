@@ -8,6 +8,10 @@ in [docs/FORMATS.md](docs/FORMATS.md).
 
 ## [Unreleased]
 
+### Changed
+
+- `tests/real-relay-check.js` now fails when a relay fails: it exits 1 unless every relay accepted, delivered, replaced and read back the test events. Each relay gets its own run tag so mirrored relays cannot satisfy each other's waits, the live subscription is confirmed before publishing, and the connect timeout no longer fires after a successful connection. Ported from the earlier experiments branch. It was syntax checked only and has not been run against public relays.
+
 ## [4.1.0] - 2026-12-27
 
 Honest and gated. The first stage of the Carnival Week plan: no new play yet. The pages say only what has been tried, a late press after a song no longer chooses something, and one script now decides whether a version may go out. Saves and online messages are unchanged from 4.0.1, and a 4.0.1 game and a 4.1.0 game play together as before.

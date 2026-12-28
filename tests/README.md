@@ -112,7 +112,7 @@ other files when a check is run by hand; inside the gate only the checkout count
   the chosen button. Touch and controller are simulated.
 - `npm run relay` starts the local relay on port 7777. Open `play.html?relay=ws://localhost:7777` in two browser
   windows to try online play locally.
-- `npm run real-relays` is `real-relay-check.js`: it needs an open network connection and writes to public relays.
+- `npm run real-relays` is `real-relay-check.js`: it needs an open network connection and writes to public relays. It exits 1 unless every relay accepted, delivered, replaced and read back the test events.
 
 The browser scripts fail on an uncaught page error, and also on an error printed to the console, because the
 game catches errors inside its frame loop and prints them.
