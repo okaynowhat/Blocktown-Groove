@@ -10,7 +10,7 @@ in [docs/FORMATS.md](docs/FORMATS.md).
 
 ### Changed
 
-- `tests/real-relay-check.js` now fails when a relay fails: it exits 1 unless every relay accepted, delivered, replaced and read back the test events. Each relay gets its own run tag so mirrored relays cannot satisfy each other's waits, the live subscription is confirmed before publishing, and the connect timeout no longer fires after a successful connection. Ported from the earlier experiments branch. It was syntax checked only and has not been run against public relays.
+- `tests/real-relay-check.js` now fails when a relay fails: it exits 1 unless every relay accepted, delivered, replaced and read back the test events. Each relay gets its own run tag so mirrored relays cannot satisfy each other's waits, the live subscription is confirmed before publishing, and the connect timeout no longer fires after a successful connection. Ported from the earlier experiments branch. Run once against the three public relays on 2026-12-29 at 4.1.0: all three passed every check and the script exited 0.
 
 ## [4.1.0] - 2026-12-27
 
