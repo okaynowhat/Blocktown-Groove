@@ -8,9 +8,39 @@ in [docs/FORMATS.md](docs/FORMATS.md).
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-29
+
+Safe saves and tune-up. The second stage of the Carnival Week plan. Saves from every older version load, travel files and online messages are unchanged, and older builds keep the two new save fields untouched.
+
+### Added
+
+- Sam's Locker, on the player screen (B, Square or the button at the top left) and under Town: up to three copies of each dancer on the device, one for each day of play, with picture, date, pieces and coins. A copy goes into an empty place or, after a question with "leave it" chosen, takes the place of the same dancer, who is put in the locker first. Copies hold no signing key and nothing else of online play.
+- Tune-up Bench, under Town and under Comfort & sound: nine buttons, eight taps to a beat, a short drive and a saved picture. Each part can be skipped. It ends with a pass and a line for the grown-up to copy down. It offers a timing setting only for a clear delay (50 ms or more), rounds down, and changes nothing without a yes.
+- Four checks in the gate: two tabs, the locker, the bench, and a test dancer that misses like a person. Four new cases in the gate proof.
+
 ### Changed
 
+- One tab per dancer. The tab that opens a dancer last keeps it. The older tab stops at once, says why and offers a reload. What it had not saved goes to the locker.
 - `tests/real-relay-check.js` now fails when a relay fails: it exits 1 unless every relay accepted, delivered, replaced and read back the test events. Each relay gets its own run tag so mirrored relays cannot satisfy each other's waits, the live subscription is confirmed before publishing, and the connect timeout no longer fires after a successful connection. Ported from the earlier experiments branch. Run once against the three public relays on 2026-12-29 at 4.1.0: all three passed every check and the script exited 0.
+- Deleting a player also deletes its copies and wipes its key from saves that were put aside as unreadable.
+
+### Fixed
+
+- A tab left open could overwrite or wipe a player that changed in another tab (M4 of the 4.0.0 review).
+- After The Night Line had been opened a second tab stopped saving and blamed full storage (M5). If storage was cleared during a game, that player could never save again (L08).
+- A tab with another player wiped coins buried in the chest in the meantime.
+- An imported travel file could drop unsaved progress of the player in use (P07).
+- `first-visit.cjs` expected exactly 20 coins after the first win and failed on days whose daily quest is finished by that win. It stopped the Pages deploy on 2026-12-29. The game was right.
+
+### Known limits
+
+- No grown-up and no child has tried the bench or the locker. The plan asks for a grown-up who finishes the bench without help: that is still open.
+- Tried in one desktop browser (headless Chromium) with a simulated controller and touch. Whether a PS4 passes messages between tabs is not known. Without them a tab notices when it next saves or comes to the front.
+- A tab that still runs an older version has no guard. Two tabs that save within a few milliseconds of each other can still miss each other.
+- Copies are in the same browser as the save and go when its data is cleared. A travel file is the only copy elsewhere, and it does not carry everything.
+- The spreads used by the test dancer are assumptions, not measurements of children.
+- `play.html` is close to its budget of 640,000 bytes. Room must be made before the next feature.
+- The new Estonian text is our own translation and has not been reviewed by a native speaker.
 
 ## [4.1.0] - 2026-12-27
 

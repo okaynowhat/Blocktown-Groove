@@ -8,7 +8,7 @@ So far the game has been tried only in one desktop browser (Chromium), mostly by
 
 ## What comes next
 
-[Carnival Week](docs/CARNIVAL_WEEK.md) is the plan from here to 5.0.0: safe saves first, then a first session on a real PS4 Pro, then a parade float to build and drive. It is a plan without dates, and nothing of it is in the game yet. What was decided about the smaller findings of the 4.0.0 review is in [docs/LOW_FINDINGS.md](docs/LOW_FINDINGS.md).
+[Carnival Week](docs/CARNIVAL_WEEK.md) is the plan from here to 5.0.0: safe saves first (built in 4.2), then a first session on a real PS4 Pro, then a parade float to build and drive. It is a plan without dates, and nothing after 4.2 is in the game yet. What was decided about the smaller findings of the 4.0.0 review is in [docs/LOW_FINDINGS.md](docs/LOW_FINDINGS.md).
 
 ## The Night Line
 

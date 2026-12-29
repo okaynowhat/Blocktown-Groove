@@ -1,6 +1,6 @@
 # Gate A: the first evening on a real PS4 Pro
 
-One page for a parent. One evening, one PS4 Pro, one child of about 10 or 11, about 45 minutes. Nobody has done this yet: up to 4.1.0 the game has only run in one desktop browser, mostly under automated checks, so every answer below is new information, and "it did not work" is as useful as "it worked".
+One page for a parent. One evening, one PS4 Pro, one child of about 10 or 11, about 45 minutes. Nobody has done this yet: up to 4.2.0 the game has only run in one desktop browser, mostly under automated checks, so every answer below is new information, and "it did not work" is as useful as "it worked".
 
 **Before you start**
 
@@ -17,7 +17,7 @@ Tick each one **yes**, **no** or **not tried**, and add a few words.
 | # | Do this | Look for and write down |
 |---|---|---|
 | 1 | Open the PS4 Internet Browser and go to `okaynowhat.github.io/Blocktown-Groove/` | Does the page appear? Is the picture cut off at any edge? |
-| 2 | Scroll to the bottom of the page | The version in the last line (it should read 4.1.0 or later). Write it down: results count for that version only |
+| 2 | Scroll to the bottom of the page | The version in the last line (it should read 4.2.0 or later). Write it down: results count for that version only |
 | 3 | Choose **Play now** and start the stopwatch | Seconds until the title screen with the dancer shows. The same version in small print at the bottom right |
 | 4 | Press **Cross** on the title screen | Does the game react to the controller at all, or only to the on-screen pointer? If only the pointer works, carry on with the pointer and say so |
 | 5 | Choose **Quick play** and make a dancer if asked | Can the child do it alone? Which button did they try first? |
@@ -36,6 +36,10 @@ Tick each one **yes**, **no** or **not tried**, and add a few words.
 | 18 | Close the browser completely (PS button, then close the application), open it again and go back to the game | Is the dancer still there with the same coins and pieces? If not, what was shown instead? Any message about saving? |
 | 19 | Open **Town** and try to save a poster or photo as a picture, if you got that far | Does anything happen at all? The game may do nothing here on a PS4: that is worth knowing |
 | 20 | Stop. Ask the child three things | What would you do next? What was annoying? Would you play again tomorrow? Write the answers in the child's words |
+
+**A shorter way through steps 7, 9, 11 and 19**
+
+From 4.2.0 **Options**, then **Town**, then **Tune-up Bench** tries the buttons, the beat, a short drive and saving a picture, and ends with a page to copy down (version, screen size, pictures a second, browser). Do it after step 6, let a grown-up do it alone, and write down where they got stuck: whether the bench explains itself is one of the things to find out. Steps 7 and 9 are still worth a look in the real game. In step 18, if the dancer is gone, open **Sam's Locker** on the player screen and write down what it shows.
 
 **If something goes wrong**
 

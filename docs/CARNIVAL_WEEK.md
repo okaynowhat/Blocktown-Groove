@@ -1,6 +1,6 @@
 # Carnival Week: the plan to 5.0.0
 
-This is a plan, not a description of the game. Nothing below the two finished stages (4.0.1 and 4.1) is in the game, there are no dates, and any part may change or be left out. The plan was written after the review of 4.0.0 and after four proposals were compared. The Low findings of that review are sorted in [LOW_FINDINGS.md](LOW_FINDINGS.md), and the first session on a real console is described in [GATE_A.md](GATE_A.md).
+This is a plan, not a description of the game. Nothing below the finished stages (4.0.1, 4.1 and 4.2) is in the game, there are no dates, and any part may change or be left out. The plan was written after the review of 4.0.0 and after four proposals were compared. The Low findings of that review are sorted in [LOW_FINDINGS.md](LOW_FINDINGS.md), and the first session on a real console is described in [GATE_A.md](GATE_A.md).
 
 ## Theme and working title
 
@@ -65,7 +65,7 @@ If size or time runs out: feature 8 goes first, then the card in feature 9, then
 | Step zero | Open | Show the child four pictures (float, van, stalls, duet) and ask which they would play | Ten minutes. If the answer surprises us, the plan changes here |
 | 4.0.1 | **Done** (released 2026-12-27) | The online fixes after the review, including check digits on codes | A stranger cannot swap in a build, and each fix has a test that fails without it. Shown on a local test relay only |
 | 4.1 Honest and gated | **Done** (4.1.0, 2026-12-27) | The landing and parents pages say only what was tried; "for understanding, not for investing" is back; every test is in the release gate and the signature test can fail; a wait after songs so a late press chooses nothing; the Low findings sorted into fix, accept or drop | A deliberately broken signature check and a broken save each stop the gate. Shown with `tests/gate-proof.sh` on one machine. No workflow has run on GitHub with these changes yet |
-| 4.2 Safe saves and tune-up | Next | Features 1 and 2; a test dancer with human timing errors. (The size budget, planned for this stage, joined the gate in 4.1) | The two-tab tests pass (review items M4 and M5); a grown-up finishes the bench without help |
+| 4.2 Safe saves and tune-up | **Built** (4.2.0). One proof is open: no grown-up has tried the bench yet | Features 1 and 2; a test dancer with human timing errors. (The size budget, planned for this stage, joined the gate in 4.1) | The two-tab tests pass (review items M4 and M5); a grown-up finishes the bench without help |
 | Gate A: real device, real child | Open | One evening, one PS4 Pro, one child, the one page checklist in [GATE_A.md](GATE_A.md), then a phone. Record load time, frame pace in the busiest scene, whether a controller is seen, sound timing, picture saving and storage limits. With the parent's consent, the child may stop at any time, and notes carry no names or photos | Written results against one named build. Nothing below starts without it |
 | 4.3 Garage pilot | Planned | Fixes from Gate A; feature 3 in Downtown only; a written originality check of names, look and tunes | A child builds a float without help in five minutes and chooses to drive it |
 | 4.4 First round | Planned | Features 4 and 7 | The child asks for another round; being out does not upset |
@@ -76,7 +76,7 @@ If size or time runs out: feature 8 goes first, then the card in feature 9, then
 
 If Gate A never happens, work may go on with a slowed desktop profile as a stand-in, but the release is then called 5.0 beta and carries an "untried on" list.
 
-Size budget: 640,000 bytes for `play.html` (611,604 at 4.1.0), partly paid for by merging the three existing pass the controller systems.
+Size budget: 640,000 bytes for `play.html` (611,604 at 4.1.0, 638,103 at 4.2.0, so almost nothing is left: room must be made before the Float Garage), partly paid for by merging the three existing pass the controller systems.
 
 ## Deliberately left out
 

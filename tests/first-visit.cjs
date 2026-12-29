@@ -69,15 +69,17 @@ async function firstVisit(touch) {
     }
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('blocktown-groove-v2')).slots[0].done.r1);
     const win = await saved();
-    assert.ok(win.items.cap && win.coins === 20 && win.tapBest.r1 > 0 && !win.best?.r1 && !win.online);
+    // The day decides the quests: a first win can also finish one (15 coins each) or the weekly one (60).
+    const coins = 20 + 15 * win.q.list.filter(q => q.d).length + (win.q.w.d ? 60 : 0);
+    assert.ok(win.items.cap && win.coins === coins && win.tapBest.r1 > 0 && !win.best?.r1 && !win.online);
     await context.close();
     page = await launch();
     await press(button(touch ? /^Jätka · / : /^Continue · /));
     await button('GO').waitFor();
     const back = await saved();
-    assert.ok(back.done.r1 && back.items.cap && back.coins === 20 && back.tapBest.r1 === win.tapBest.r1);
+    assert.ok(back.done.r1 && back.items.cap && back.coins === coins && back.tapBest.r1 === win.tapBest.r1);
     assert.deepEqual(errors, []);
-    console.log('PASS', language, touch ? 'touch and rotation' : 'pointer', elapsed, 's to Sam, Tap win, browser restart, cap and 20 coins');
+    console.log('PASS', language, touch ? 'touch and rotation' : 'pointer', elapsed, 's to Sam, Tap win, browser restart, cap and', coins, 'coins');
   } finally {
     await context?.close();
     await rm(profile, {recursive: true, force: true});

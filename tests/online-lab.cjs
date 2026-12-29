@@ -110,4 +110,4 @@ function parts(){
   const failed=[];
   return {failed,part:async(name,fn)=>{try{await fn();console.log('PASS',name);}catch(e){failed.push(name);console.log('FAIL',name,'\n     ',String(e&&e.message||e).split('\n').slice(0,16).join('\n      '));}}};
 }
-module.exports={freePorts,parts,assert,read,root,N,WS,sleep,hooked,old,startRelay,launch,player,stranger,tap};
+module.exports={src,freePorts,parts,assert,read,root,N,WS,sleep,hooked,old,startRelay,launch,player,stranger,tap};

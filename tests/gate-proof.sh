@@ -29,6 +29,10 @@
 #   g2  play.html: a save overwrites what another tab changed for another player
 #   g3  play.html: the deletion request names only one district vote
 #   g4  net.js: secret keys are made with Math.random
+#   m1  play.html: a tab writes over progress made in another tab
+#   m2  play.html: copies in Sam's Locker keep the signing key
+#   m3  play.html: a deleted player leaves copies behind
+#   m4  play.html: the Tune-up Bench offers a change for every small error
 #   h1  index.html: the Play links point at a file that does not exist
 #   h2  index.html: the page script stops at its first line
 #   h3  parents.html: the page script stops at its first line
@@ -45,7 +49,7 @@
 # PROOF_KEEP=1 keeps the temporary folder. Needs the same installs as the gate, and CHROMIUM if set for it.
 set -uo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
-ALL=(a b1 b2 b3 c1 c2 c3 c4 d e e2 e3 f1 f2 f3 f4 g1 g2 g3 g4 h1 h2 h3 i1 j1 j2 k1 l1)
+ALL=(a b1 b2 b3 c1 c2 c3 c4 d e e2 e3 f1 f2 f3 f4 g1 g2 g3 g4 m1 m2 m3 m4 h1 h2 h3 i1 j1 j2 k1 l1)
 CASES=("$@"); [ "${#CASES[@]}" -gt 0 ] || CASES=("${ALL[@]}")
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/btg-gate-proof-XXXXXX")"
 WORK="$TMP/work"; BASE="$TMP/base"; mkdir -p "$WORK" "$BASE"
@@ -133,11 +137,20 @@ for c in "${CASES[@]}"; do
     g1) what="the grown-up page has no explanation"; want="relay-link.cjs"
         swap play.html "tr('onNotice'),cancelOnline);" "'',cancelOnline);" ;;
     g2) what="a save overwrites another tab's other player"; want="city-check.cjs"
-        swap play.html "for(i=0;i<3;i++)if(!dirty[i]){try{store.slots[i]=migrateSlot(r.v.slots[i]);}catch(e2){}}" "" ;;
+        swap play.html "for(i=0;i<3;i++)if(!dirty[i]){try{store.slots[i]=migrateSlot(clone(r.v.slots[i]));}catch(e2){}}" ""
+        swap play.html "return r.ok===1&&!dirty[j]?r.v.slots[j]:s;" "return s;" ;;
     g3) what="the deletion request names one district vote"; want="forget-check.cjs"
         swap play.html "for(i=3;i<=10;i++)tags.push(['a','30078:'+pk+':'+NS+':v:d'+i]);" "for(i=3;i<=3;i++)tags.push(['a','30078:'+pk+':'+NS+':v:d'+i]);" ;;
     g4) what="secret keys made with Math.random"; want="crypto-check.js"
         swap net.js "do{b=randomBytes(32);d=b2n(b);}" "do{b=[];for(d=0;d<32;d++)b.push(Math.floor(Math.random()*256));d=b2n(b);}" ;;
+    m1) what="a tab writes over another tab's progress"; want="tabs-check.cjs"
+        swap play.html "if(dirty[i]&&store.slots[i]&&slotMoved(r.v,i))" "if(false)" ;;
+    m2) what="copies keep the signing key"; want="locker-check.cjs"
+        swap play.html "c=clone(s);NETK.forEach(function(k){delete c[k];});" "c=clone(s);" ;;
+    m3) what="a deleted player leaves copies"; want="tabs-check.cjs|locker-check.cjs"
+        swap play.html "lockerForget(store.slots[i]);dirty[i]=true;" "dirty[i]=true;" ;;
+    m4) what="the bench offers a change for every small error"; want="human-check.cjs|bench-check.cjs"
+        swap play.html "Math.abs(m)<50?0:" "Math.abs(m)<5?0:" ;;
     h1) what="Play links point at plya.html"; want="pages-check.cjs"
         swapall index.html 'href="play.html' 'href="plya.html' ;;
     h2) what="the landing page script stops at once"; want="pages-check.cjs"

@@ -32,14 +32,14 @@ The gate runs these steps in order and prints a summary with every failed step a
    must read `## [x.y.z] - YYYY-MM-DD` and have at least three lines of text) and the footer of `index.html` in
    both languages must name the same version.
 3. **Size budget:** `play.html` may be at most 640,000 bytes.
-4. **Thirty-one check scripts**, quick ones first. Each must exit 0 and print at least the number of passed
+4. **Thirty-five check scripts**, quick ones first. Each must exit 0 and print at least the number of passed
    lines written next to its name in `check.sh` (lines that start with `PASS` or `ok`, or carry the word `OK`),
    so a script that was emptied or cut short does not pass. When a check gains or loses a part, change its
    number in the same commit. For `code-check.js`, `backoff-check.js`, `editions-check.mjs` and
    `radio-offline.cjs` the number is 1, because they print one result line: for these four the count proves
    little.
    `es5-check.js`, `crypto-check.js`, `code-check.js`, `backoff-check.js`, `flood-check.js`, `deliver-check.js`,
-   `editions-check.mjs`, `pages-check.cjs`, `backup-check.cjs`, `radio-rollback.cjs`, `lines-rollback.cjs`, `interop-400.cjs`,
+   `editions-check.mjs`, `pages-check.cjs`, `backup-check.cjs`, `tabs-check.cjs`, `locker-check.cjs`, `bench-check.cjs`, `human-check.cjs`, `radio-rollback.cjs`, `lines-rollback.cjs`, `interop-400.cjs`,
    `press-lock.cjs`, `city-check.cjs`, `town-check.cjs`, `rhythm-check.cjs`, `story-check.cjs`,
    `campaign-check.cjs`, `night-check.cjs`, `route-check.cjs`, `route-inputs.cjs`, `controller-route.cjs`,
    `lines-check.cjs`, `lines-pad.cjs`, `hijack-check.cjs`, `relay-link.cjs`, `room-flood.cjs`, `forget-check.cjs`,
@@ -106,6 +106,14 @@ other files when a check is run by hand; inside the gate only the checkout count
 - `deliver-check.js` (`npm run deliver`): the deletion request reaches every relay over its own connection and
   each answer (took it, refused, silent, unreachable) is reported.
 - `backup-check.cjs`: three reloads of one unreadable save leave one backup, not three.
+- `tabs-check.cjs`: two real tabs of one browser with the same or different players, with and without storage
+  events, a player made or deleted in one of them, and storage cleared during a game.
+- `locker-check.cjs`: when Sam's Locker makes a copy, what a copy never holds, every way back, deletion, a full or
+  blocked store and a damaged locker.
+- `bench-check.cjs`: the Tune-up Bench by keyboard, simulated controller, mouse and simulated touch.
+- `human-check.cjs`: a test dancer whose presses are early or late by a random amount plays thirty songs per row and prints
+  arrows hit and score. The spreads (30, 65 and 120 ms) are assumptions, not measurements of children. It also
+  limits how much a wrong offer of the bench may cost.
 - `press-lock.cjs`: keys, a controller button and taps repeated through the end of a song do not choose
   anything on the page that follows. Also: a finger on a dance pad of the phone layout when the song ends, a
   key or right mouse button whose release never arrives, and late arrow or D-pad presses, which must not move

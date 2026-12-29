@@ -170,8 +170,8 @@ const fs = require('node:fs/promises');
     await other.goto('http://localhost/other');
     const changed=await other.evaluate(()=>{
       const key='blocktown-groove-v2', data=JSON.parse(localStorage.getItem(key));
+      // Only another player: a change to the one in use would stop this tab at once (tabs-check.cjs).
       data.slots[1]={...data.slots[0],coins:73};
-      data.slots[0].coins=91;
       localStorage.setItem(key,JSON.stringify(data));
       return data.slots;
     });
