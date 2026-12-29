@@ -30,7 +30,7 @@ RUN=(
   "editions-check.mjs 1"     # 2D and VR lists agree, docs/EDITIONS.md is current
   "pages-check.cjs 4"        # landing page and parents page in a browser, both languages, links, Play link
   "backup-check.cjs 2"       # an unreadable save is put aside once
-  "tabs-check.cjs 10"        # two real tabs with one or two players (findings M4 and M5)
+  "tabs-check.cjs 11"        # two real tabs with one or two players (findings M4 and M5)
   "locker-check.cjs 9"       # copies of a dancer: made, brought back, deleted, never with a key
   "bench-check.cjs 10"       # Tune-up Bench by keyboard, controller, mouse and touch
   "human-check.cjs 4"        # a dancer that misses like a person

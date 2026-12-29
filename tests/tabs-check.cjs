@@ -116,6 +116,14 @@ const KEY='blocktown-groove-v2';
   const d=await c.tab();await d.enter(0);await b.stopped();assert.doesNotMatch(await b.text(),/in Sam’s Locker/);
   await c.done();
  });
+ await part('what the game fills in by itself while drawing is never called unsaved progress',async()=>{
+  // The first tab saves before it has drawn a frame, so the second tab meets a save without those fields.
+  const c=await mk(),a=await c.tab();await a.run('menuT=0;pickProfile(0);cDone();save.coins=10;persist();true');
+  assert.equal((await c.slots(a))[0].node,undefined,'the save must still lack the node, or this checks nothing');
+  const b=await c.tab();await b.enter(0);await b.p.waitForFunction(()=>window.runGame('!!save.node'));
+  const d=await c.tab();await d.enter(0);await b.stopped();assert.doesNotMatch(await b.text(),/in Sam’s Locker/);
+  await c.done();
+ });
  await browser.close();
  if(failed.length){console.log('TABS FAIL: '+failed.length);process.exit(1);}
 })().catch(e=>{console.error(e);process.exit(1);});

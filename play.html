@@ -1124,6 +1124,7 @@ function progressOf(s){return ['done','items','owned'].reduce(function(n,k){retu
    playing: neither is progress. */
 function gains(s){
   var c=migrateSlot(clone(s));c.town=cleanTown(c.town);
+  if(c.node&&!(c.node.h||c.node.pend||c.node.carry||c.node.rej))delete c.node;
   return Object.keys(c).sort().filter(function(k){return NETK.concat(['cid','stat','q','sea','set','d','pin','seenHelp','cityTips']).indexOf(k)<0&&JSON.stringify(c[k])!=='{}';}).map(function(k){return k+JSON.stringify(c[k]);}).join();
 }
 function dayOf(t){var d=new Date(t);return d.getFullYear()*400+d.getMonth()*32+d.getDate();}
