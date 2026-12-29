@@ -111,6 +111,8 @@ const KEY='blocktown-groove-v2';
   assert.match(await a.text(),/in Sam’s Locker/);
   await a.p.waitForTimeout(2000);
   assert.deepEqual(await b.run('lockerRead().filter(function(e){return e.k===1;}).map(function(e){return e.s.coins;})'),[500]);
+  // Defaults that the game fills in while it draws are not progress, whatever order they come in.
+  assert.equal(await b.run('(function(){var p=clone(save),q=clone(save),r;delete p.town;delete p.fun;delete p.best;q.town=cleanTown(null);q.fun={};r=clone(q);r.town.wins=1;return gains(p)===gains(q)&&gains(q)!==gains(r);})()'),true);
   const d=await c.tab();await d.enter(0);await b.stopped();assert.doesNotMatch(await b.text(),/in Sam’s Locker/);
   await c.done();
  });

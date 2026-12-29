@@ -76,7 +76,7 @@ If size or time runs out: feature 8 goes first, then the card in feature 9, then
 
 If Gate A never happens, work may go on with a slowed desktop profile as a stand-in, but the release is then called 5.0 beta and carries an "untried on" list.
 
-Size budget: 640,000 bytes for `play.html` (611,604 at 4.1.0, 638,103 at 4.2.0, so almost nothing is left: room must be made before the Float Garage), partly paid for by merging the three existing pass the controller systems.
+Size budget: 640,000 bytes for `play.html` (611,604 at 4.1.0, 638,316 at 4.2.0, so almost nothing is left: room must be made before the Float Garage), partly paid for by merging the three existing pass the controller systems.
 
 ## Deliberately left out
 

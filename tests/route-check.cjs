@@ -122,7 +122,7 @@ function checkSolver() {
       return s.slots[0];
     },key);
     await page.bringToFront();
-    if (!await button('reload').isVisible()) await click('apply');
+    // The stale tab stops by itself, without a click.
     await button('reload').waitFor();
     assert.deepEqual(await player(), newer, 'stale editor overwrote another tab');
     await other.close();
