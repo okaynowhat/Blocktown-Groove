@@ -180,7 +180,7 @@ const key = 'blocktown-groove-v2';
     await layout();
     console.log('PASS N2 workshop blocks a gap, repairs, undoes and resumes a draft');
 
-    // A second tab changes the player. The stale tab must stop and offer a reload.
+    // A second tab changes the player. The stale tab must stop by itself, at once, and offer a reload.
     const other = await context.newPage();
     watch(other);
     await other.goto(game('en'));
@@ -189,9 +189,8 @@ const key = 'blocktown-groove-v2';
       data.slots[data.cur].coins += 7;
       localStorage.setItem(k, JSON.stringify(data));
     }, key);
-    await other.close();
-    await click('pick1-1');
     await button('reload').waitFor();
+    await other.close();
     assert.equal((await slot()).coins, base.coins + 7, 'the other tab keeps its change');
     await expectLine(2, {pick:[3]});
     await Promise.all([page.waitForEvent('load'), click('reload')]);

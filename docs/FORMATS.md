@@ -39,6 +39,33 @@ is part of a travel file. A build older than 4.0.1 does not read them and writes
   most 30 pairs `[id, key]`. `id` is `b` or `c` followed by the five digits of the code, `key` is 64
   hex characters. Pairs of any other shape are dropped on load.
 
+Two optional fields were added in 4.2.0. Both stay on the device and are not part of a travel file. Older
+builds keep them untouched.
+
+- `cid`: a random number for the dancer (6 to 12 characters `a-z0-9`), so that copies in Sam's Locker can be
+  matched to it. Made when the player is opened. Any other value is removed on load.
+- `tune`: results of the Tune-up Bench, numbers only. `b` buttons seen of 9, `p` 1 when a controller sent any,
+  `m` middle of the taps in ms, `n` taps used, `l` lap in seconds, `f` pictures a second, `w` slow pictures,
+  `i` 1 when a saved picture arrived and 2 when it did not. -1 means skipped.
+
+## Sam's Locker
+
+From 4.2.0, under a key of its own, `blocktown-groove-v2-locker`:
+
+```
+{ v: 1, c: [ { t: time in ms, id: cid, k: 0..3, s: slot }, ... ] }   newest first, at most 9
+```
+
+`k` is 0 for the copy of the day, 1 for unsaved gains of a tab that was stopped, 2 for a dancer put away before a
+swap and 3 for a copy kept by hand. At most three per dancer. `s` is a slot without `sk`, `online`, `oc`, `pubd`,
+`rl`, `rlx` and `kc`. A copy put in an empty place gets a new `cid`. Deleting a player removes its copies and wipes
+its key from saves that were put aside as unreadable. When storage is full the save goes first and copies are
+dropped. A locker with a higher `v` is left alone. Builds before 4.2.0 never read or write this key.
+
+`blocktown-groove-v2-tab` holds `slot|tab|time` of the player opened last. It only serves to tell other tabs.
+
+## What the game does
+
 What the game does with saved data, from 1.0.0-rc.4:
 
 - **Repair.** On load, a field that is missing or of the wrong type is replaced by its default. Fields
@@ -55,8 +82,10 @@ What the game does with saved data, from 1.0.0-rc.4:
   `blocktown-groove-v2-backup-<time>` (the three most recent are kept) and only then does a fresh
   game start. If the copy cannot be made, the game plays without saving and leaves the data alone.
 - **Two tabs.** Before each write the game re-reads storage and keeps other players' slots as they
-  are there, so two open tabs playing different players do not overwrite each other. Two tabs playing
-  the same player still overwrite each other, last write wins.
+  are there, so two open tabs playing different players do not overwrite each other. From 4.2.0 the tab that
+  opened a player last keeps it. An older tab stops, puts what it had not saved in the locker and offers a
+  reload. It never writes over a slot that changed since it last read it. A tab still running an older
+  build has none of this.
 - **Failed writes.** If the browser refuses a write (storage full or blocked), the player is warned
   that progress is not being saved.
 
